@@ -140,6 +140,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .chip .ico{width:17px;height:17px}
 .chip select{border:0;background:transparent;font-weight:700;font-size:.84rem;padding:0;min-height:30px}
+.chip.zb{min-width:48px;justify-content:center;padding:3px 0}
+.chip.zb .ico{width:22px;height:22px;stroke-width:2.4}
 .chip.acc[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
 /* Lienzo: elementos flotantes */
@@ -214,6 +216,8 @@ table.tk tfoot td{font-weight:700;border-bottom:0}
   .main > .lib{left:0}
   .main > .props{right:0}
 }
+/* iPad de 11" en horizontal: la barra de abajo cabe entera, con los botones + y − a la vista */
+@media (max-width:1300px){ .status{gap:5px} .chip{padding:3px 8px} .chip.zb{min-width:44px;padding:3px 0} .coord{min-width:172px} }
 @media (max-width:900px){ .bar-r .tb:not(.exp){font-size:0;gap:0;min-width:44px} .docname{max-width:110px} }
 @media (max-width:560px){ .tb{min-width:44px;font-size:0;gap:0} .tb.home{font-size:.9rem} .props{width:min(300px,92vw)} .coord{min-width:150px} }
 </style>
@@ -329,7 +333,9 @@ table.tk tfoot td{font-weight:700;border-bottom:0}
     <button class="chip" id="st-touch" type="button" title="Qué hace el dedo" data-ico="finger">Dedo: dibuja</button>
     <button class="chip" id="st-bg" type="button" title="Fondo negro o blanco" data-ico="contrast">Fondo negro</button>
     <button class="chip" id="st-fit" type="button" title="Ver todo (F)" data-ico="fit">Ver todo</button>
+    <button class="chip zb" id="st-zout" type="button" title="Alejar (−)" aria-label="Alejar el plano" data-ico="zout"></button>
     <span class="chip" id="st-zoom" title="Escala de la lámina y ampliación">1:50 · 100%</span>
+    <button class="chip zb" id="st-zin" type="button" title="Ampliar (+)" aria-label="Ampliar el plano" data-ico="zin"></button>
   </footer>
 
   <!-- Mis planos -->
@@ -1021,6 +1027,8 @@ const ICONS = {
   pencil:'<path d="M4 20l1.5-5L16 4.5a2.1 2.1 0 0 1 3 3L8.5 18z"/><path d="M14 6.5l3 3"/>',
   contrast:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
   fit:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/>',
+  zin:'<path d="M12 5v14M5 12h14"/>',
+  zout:'<path d="M5 12h14"/>',
   doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
   cad:'<path d="M4 20L20 4M4 4h7M4 4v7"/><circle cx="16" cy="16" r="4"/>',
   image:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/>',
@@ -2840,6 +2848,10 @@ $('#st-fine').addEventListener('click', () => { prefs.fine = !prefs.fine; savePr
 $('#st-touch').addEventListener('click', () => { prefs.touch = prefs.touch === 'nav' ? 'draw' : 'nav'; savePrefs(); updStatus(); renderProps(); toast(prefs.touch === 'nav' ? 'El dedo mueve y amplía el plano; el Pencil dibuja' : 'El dedo dibuja; con dos dedos mueves y amplías', 2600); });
 $('#st-bg').addEventListener('click', () => { mark(); doc.bg = doc.bg === 'white' ? 'black' : 'white'; setLastPref('bg', doc.bg); updStatus(); changed(); });
 $('#st-fit').addEventListener('click', () => fitView());
+/* Botones + y −: amplían o alejan desde el centro del plano */
+const zoomStep = k => zoomAt([CW / 2, CH / 2], k);
+$('#st-zin').addEventListener('click', () => zoomStep(1.4));
+$('#st-zout').addEventListener('click', () => zoomStep(1 / 1.4));
 $('#st-zoom').addEventListener('click', () => openSheet());
 function fitView(b){
   b = b || extents();
@@ -2900,6 +2912,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Delete' || e.key === 'Backspace') { if (draft && TOOLS[draft.tool].back) TOOLS[draft.tool].back(); else delSel(); e.preventDefault(); return; }
   if (e.key.startsWith('Arrow') && sel.size) { const k = e.shiftKey ? 10 : e.altKey ? 0.1 : 1; nudge(e.key === 'ArrowLeft' ? -k : e.key === 'ArrowRight' ? k : 0, e.key === 'ArrowUp' ? -k : e.key === 'ArrowDown' ? k : 0); e.preventDefault(); return; }
   if (e.key === 'f' || e.key === 'F') { fitView(); return; }
+  if (e.key === '+' || e.key === '=') { zoomStep(1.4); return; }
+  if (e.key === '-') { zoomStep(1 / 1.4); return; }
   if (e.key === 'o' || e.key === 'O' || e.key === 'F8') { prefs.ortho = !prefs.ortho; savePrefs(); updStatus(); return; }
   if (e.key === 'g' || e.key === 'G') { prefs.snap = !prefs.snap; savePrefs(); updStatus(); return; }
   if (e.key === 'x' || e.key === 'X') { prefs.fine = !prefs.fine; savePrefs(); updStatus(); return; }
