@@ -197,7 +197,7 @@ button.mtag{text-decoration:underline;text-underline-offset:3px;text-decoration-
   .lib .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .main > .lib{grid-column:auto;grid-row:auto}
   .bar{gap:2px;padding:4px 6px}
-  .bar > *{order:2} .bar > #b-home{order:0} .bar > #b-lib{order:1} .bar > #b-export{order:1}
+  .bar > *{order:2} .bar > #b-home{order:0} .bar > #b-lib{order:1} .bar > #b-2d{order:1} .bar > #b-export{order:1}
   .tb{min-width:40px;min-height:44px;padding:2px 4px;font-size:.66rem}
   .zoom{left:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
   .zoom button{min-width:40px;height:40px}
@@ -284,6 +284,8 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
 .dd-it svg{width:40px;height:40px;flex:none;background:#fff;border:1px solid var(--line);border-radius:7px;pointer-events:none}
 .dd-it span{display:flex;flex-direction:column;pointer-events:none}
 .dd-it small{color:var(--muted);font-size:.74rem}
+.i2d{display:inline-flex;align-items:center;justify-content:center;width:auto!important;min-width:24px;height:24px;padding:0 2px;font:800 15px/1 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;border:2px solid currentColor;border-radius:5px;stroke:none;fill:none}
+.dd-it.d2{min-height:64px}.dd-it.d2 svg{width:58px;height:58px}
 .dd-foot{padding:8px;border-top:1px solid var(--line)}
 .dd-foot .btn{width:100%;min-height:40px;font-size:.88rem}
 /* Escribir en el plano */
@@ -343,6 +345,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
     <button class="tb" id="b-redo" type="button" title="Rehacer"><svg class="ico" viewBox="0 0 24 24"><path d="M20 9H9a5 5 0 0 0 0 10h6"/><path d="M16 5l4 4-4 4"/></svg><span class="nl">Rehacer</span></button>
     <span class="grow"></span>
     <button class="tb" id="b-lib" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="dd" title="Símbolos: buscar, elegir e insertar"><span class="tbl"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg><svg class="ddchev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span><span class="nl">Símbolos</span></button>
+    <button class="tb" id="b-2d" type="button" aria-haspopup="true" aria-expanded="false" aria-pressed="false" aria-controls="dd" title="Aparatos 2D vistos de frente: buscar, elegir e insertar" aria-label="2D: aparatos vistos de frente"><span class="tbl"><b class="ico i2d" aria-hidden="true">2D</b><svg class="ddchev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span><span class="nl">Aparatos</span></button>
     <button class="tb" id="b-props" type="button" aria-pressed="true" title="Mostrar u ocultar propiedades"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h4M13 17h7"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="10.5" cy="17" r="2.2"/></svg><span class="nl">Propiedades</span></button>
     <button class="tb exp" id="b-export" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg><span class="nl2">Exportar</span></button>
   </header>
@@ -390,7 +393,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
   <!-- Menú desplegable de símbolos -->
   <div class="dd" id="dd" hidden role="dialog" aria-label="Símbolos">
     <div class="dd-head"><input type="search" id="dd-q" placeholder="Buscar símbolo" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar símbolo"><button class="x" type="button" id="dd-x" aria-label="Cerrar">×</button></div>
-    <p class="dd-tip">Toca un símbolo y luego el plano donde lo quieras (puedes poner varios), o arrástralo hasta su sitio.</p>
+    <p class="dd-tip" id="dd-tip">Toca un símbolo y luego el plano donde lo quieras (puedes poner varios), o arrástralo hasta su sitio.</p>
     <div class="dd-list" id="dd-list" role="menu"></div>
     <div class="dd-foot"><button type="button" class="btn" id="dd-panel">Dejar el panel de símbolos fijo a la izquierda</button></div>
   </div>
@@ -438,11 +441,15 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
   <div class="modal" id="m-gen" hidden>
     <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mg-t">
       <div class="mhead"><h2 id="mg-t">Generar cuadro de vivienda</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
-      <p class="hint">Rellena el cuadro y pulsa «Crear esquema». En «Circuito» escribe el que quieras (C4.1, C14, Piscina…): si es uno de la ITC-BT-25, se ponen solos su descripción, magnetotérmico y cable. Después puedes mover, cambiar o añadir lo que quieras.</p>
+      <p class="hint">Rellena el cuadro y pulsa «Crear esquema». En «Circuito» escribe el que quieras (C4.1, C14, Piscina…): si es uno de la ITC-BT-25, se ponen solos su descripción, magnetotérmico y cable. Con «Cuadro en 2D» se dibuja el cuadro visto de frente con los aparatos 2D. Después puedes mover, cambiar o añadir lo que quieras.</p>
       <div class="row" id="g-presets"></div>
       <div class="two">
         <label class="f"><span class="fl">Nombre del esquema</span><input type="text" id="g-name"></label>
         <label class="f"><span class="fl">Derivación individual <small>texto del cable</small></span><input type="text" id="g-di"></label>
+      </div>
+      <div class="two">
+        <div class="f"><span class="fl">Dibujo</span><div class="chips" id="g-dib"></div></div>
+        <div class="f" id="g-vista-f"><span class="fl">Cuadro en 2D</span><div class="chips" id="g-vista"></div></div>
       </div>
       <div class="f"><span class="fl">Suministro</span><div class="chips" id="g-sum"></div></div>
       <div class="two">
@@ -965,10 +972,1106 @@ const CATS = [
   {k:'plano', n:'Planos de vivienda'}
 ];
 
+/* ===================== Aparatos en 2D (vistos de frente) =====================
+   Dibujos vectoriales con medidas reales en mm: un módulo DIN mide 18 mm de ancho, los aparatos modulares
+   90 mm de alto y su frontal 45 mm. Origen: borde izquierdo del aparato, a la altura del eje del carril DIN
+   (o del centro del aparato si no va en carril). Se colocan a escala 1:2 y se puede cambiar.
+   No tienen bornes del esquema: no cuentan en la simulación ni en la revisión REBT. */
+const MOD = 18;
+const clamp2 = (v, a, b) => Math.max(a, Math.min(b, v));
+const K2 = {body:'#ECECE7', bodyD:'#D3D3CC', bodyL:'#FAFAF7', face:'#F6F6F2', faceL:'#FFFFFF', line:'#2F3033', mid:'#6E7074', soft:'#A9ABAE',
+  recess:'#45484C', recessD:'#232528', screw:'#C9CCD0', screwM:'#A3A7AC', screwD:'#55585C', lever:'#2B2D31', leverL:'#4B4E53', leverH:'#62666C',
+  red:'#D32F2F', redD:'#9E1B1B', green:'#2E9E44', greenD:'#1E6B2E', blue:'#1E63C6', blueL:'#4F8FE8', yellow:'#F2C200', amber:'#F39C12', orange:'#EF7D00',
+  lcd:'#C3D8AE', lcdD:'#253318', copper:'#C7813A', copperL:'#E2A564', steel:'#C5C9CD', steelL:'#E7EAEC', steelD:'#8B9095', black:'#1C1D1F', white:'#FFFFFF',
+  dark:'#33363A', darkL:'#4A4E53', grey:'#8F9296', ral7035:'#D7D8D2', ral7030:'#A3A49C', brown:'#7B4A26', pe:'#2E9E44', peY:'#F2C200'};
+
+/* ---------- Piezas de dibujo ---------- */
+function rrP(x, y, w, h, r){
+  r = Math.max(0, Math.min(r || 0, w / 2, h / 2));
+  if (!r) return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  const o = [];
+  const corner = (cx, cy, a0) => { for (let i = 0; i <= 3; i++) { const a = (a0 + 30 * i) * Math.PI / 180; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
+  corner(x + w - r, y + r, -90); corner(x + w - r, y + h - r, 0); corner(x + r, y + h - r, 90); corner(x + r, y + r, 180);
+  return o;
+}
+const F2 = (g, x, y, w, h, fill, r) => g.p(rrP(x, y, w, h, r), {close:true, fill, w:0});
+const B2 = (g, x, y, w, h, fill, c, r, lw) => g.p(rrP(x, y, w, h, r), {close:true, fill, c:c || K2.line, w:lw == null ? 0.2 : lw});
+const TX2 = (g, x, y, s, size, o) => g.t(x, y, s, Object.assign({size}, o || {}));
+const L2 = (g, x1, y1, x2, y2, c, w) => g.l(x1, y1, x2, y2, {c:c || K2.line, w:w == null ? 0.15 : w});
+function rotP(cx, cy, w, h, deg){
+  const a = deg * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+  return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => [cx + x * co - y * si, cy + x * si + y * co]);
+}
+const polar = (cx, cy, r, deg) => [cx + r * Math.cos(deg * Math.PI / 180), cy + r * Math.sin(deg * Math.PI / 180)];
+/* Tornillo de borne con cabeza Pozidriv (o ranura) y su brillo. */
+function screw2(g, x, y, r, flat){
+  g.c(x, y, r, {fill:K2.screwM, c:K2.screwD, w:0.12});
+  g.c(x, y, r * 0.84, {fill:K2.screw, w:0});
+  g.a(x, y, r * 0.78, 200, 290, {c:'#F1F3F5', w:Math.max(0.08, r * 0.12)});
+  const t = r * 0.26, L = r * 1.36;
+  g.p(rotP(x, y, L, t, flat ? 35 : 0), {close:true, fill:K2.recessD, w:0});
+  if (!flat) {
+    g.p(rotP(x, y, t, L, 0), {close:true, fill:K2.recessD, w:0});
+    [45, 135, 225, 315].forEach(a => { const p = polar(x, y, r * 0.42, a), q = polar(x, y, r * 0.6, a); g.l(p[0], p[1], q[0], q[1], {c:'#6B6E72', w:0.06}); });
+  }
+}
+/* Hueco del borne (visto de frente) con su tornillo. */
+function bay2(g, cx, cy, w, h){
+  B2(g, cx - w / 2, cy - h / 2, w, h, K2.recess, K2.line, Math.min(w, h) * 0.16, 0.14);
+  F2(g, cx - w / 2 + 0.45, cy - h / 2 + 0.45, w - 0.9, Math.min(1.5, h * 0.18), K2.recessD, 0.4);
+  screw2(g, cx, cy + h * 0.04, Math.min(w, h) * 0.34);
+}
+function led2(g, x, y, r, col, on){
+  g.c(x, y, r * 1.45, {fill:'#C9CBCC', c:K2.mid, w:0.08});
+  g.c(x, y, r, {fill:on === false ? '#7A7C7E' : col, c:K2.line, w:0.08});
+  if (on !== false) g.c(x - r * 0.32, y - r * 0.32, r * 0.32, {fill:'#FFFFFF', w:0});
+}
+/* Botón redondo con anillo. */
+function rbtn2(g, x, y, r, col, label, lc){
+  g.c(x, y, r * 1.22, {fill:'#BFC1C3', c:K2.mid, w:0.1});
+  g.c(x, y, r, {fill:col, c:K2.line, w:0.12});
+  g.a(x, y, r * 0.78, 200, 300, {c:'#FFFFFF', w:Math.max(0.1, r * 0.12)});
+  if (label) TX2(g, x, y, label, r * 1.05, {bold:true, c:lc || K2.white});
+}
+/* Potenciómetro / mando giratorio con su escala. */
+function knob2(g, x, y, r, ang, ticks, col){
+  const n = ticks ? ticks.length : 0;
+  if (n) ticks.forEach((tk, i) => {
+    const a = 135 + 270 * i / (n - 1), p = polar(x, y, r * 1.25, a), q = polar(x, y, r * 1.5, a);
+    g.l(p[0], p[1], q[0], q[1], {c:K2.line, w:0.12});
+    if (tk !== '') { const t = polar(x, y, r * 2.05, a); TX2(g, t[0], t[1], tk, r * 0.62, {c:K2.line}); }
+  });
+  g.c(x, y, r, {fill:col || '#D9DBDD', c:K2.line, w:0.14});
+  g.c(x, y, r * 0.72, {fill:col ? K2.darkL : '#EEF0F1', w:0});
+  g.p(rotP(...polar(x, y, r * 0.38, ang), r * 0.95, r * 0.22, ang), {close:true, fill:col ? K2.white : K2.line, w:0});
+}
+/* Rejilla de ventilación. */
+function vents2(g, x, y, w, h, n, vertical){
+  for (let i = 0; i < n; i++) {
+    if (vertical) { const xx = x + (i + 0.5) * w / n - 0.5; F2(g, xx, y, 1, h, K2.recessD, 0.45); }
+    else { const yy = y + (i + 0.5) * h / n - 0.5; F2(g, x, yy, w, 1, K2.recessD, 0.45); }
+  }
+}
+/* Dígitos de 7 segmentos (pantallas LED y LCD). */
+const SEG7 = {'0':'abcdef', '1':'bc', '2':'abdeg', '3':'abcdg', '4':'bcfg', '5':'acdfg', '6':'acdefg', '7':'abc', '8':'abcdefg', '9':'abcdfg', '-':'g', 'A':'abcefg', 'H':'bcefg', 'E':'adefg', 'F':'aefg', 'r':'eg', 'P':'abefg', 'L':'def', 'U':'bcdef', 'n':'ceg', 'o':'cdeg', 't':'defg', 'd':'bcdeg', 'b':'cdefg', 'C':'adef', ' ':''};
+function seg7(g, x, y, h, txt, on, off){
+  const w = h * 0.55, t = h * 0.12, gap = h * 0.3;
+  let cx = x;
+  for (const ch of String(txt)) {
+    if (ch === '.' || ch === ',') { g.c(cx - gap * 0.45, y + h - t * 0.6, t * 0.6, {fill:on, w:0}); continue; }
+    const S = SEG7[ch] != null ? SEG7[ch] : '';
+    const seg = (k, x1, y1, x2, y2) => { const isH = y1 === y2; const pts = isH ? [[x1 + t * 0.5, y1], [x1 + t, y1 - t / 2], [x2 - t, y1 - t / 2], [x2 - t * 0.5, y1], [x2 - t, y1 + t / 2], [x1 + t, y1 + t / 2]] : [[x1, y1 + t * 0.5], [x1 + t / 2, y1 + t], [x1 + t / 2, y2 - t], [x1, y2 - t * 0.5], [x1 - t / 2, y2 - t], [x1 - t / 2, y1 + t]]; g.p(pts, {close:true, fill:S.includes(k) ? on : (off || 'none'), w:0}); };
+    const xl = cx + h * 0.06, xr = cx + w, ym = y + h / 2, sk = h * 0.06;
+    seg('a', xl + sk, y, xr + sk, y); seg('g', xl, ym, xr, ym); seg('d', xl - sk, y + h, xr - sk, y + h);
+    seg('f', xl + sk * 0.5, y, xl + sk * 0.5, ym); seg('b', xr + sk * 0.5, y, xr + sk * 0.5, ym);
+    seg('e', xl - sk * 0.5, ym, xl - sk * 0.5, y + h); seg('c', xr - sk * 0.5, ym, xr - sk * 0.5, y + h);
+    cx += w + gap;
+  }
+}
+/* Signos dibujados (las letras del PDF no los tienen): tierra, triángulos, sol, luna y aviso. */
+function earth2(g, x, y, s, c){ c = c || K2.line; const w = Math.max(0.1, s * 0.09); L2(g, x, y - s * 0.55, x, y, c, w); L2(g, x - s * 0.45, y, x + s * 0.45, y, c, w); L2(g, x - s * 0.3, y + s * 0.22, x + s * 0.3, y + s * 0.22, c, w); L2(g, x - s * 0.15, y + s * 0.44, x + s * 0.15, y + s * 0.44, c, w); }
+function tri2(g, x, y, s, dir, c){ const d = {u:[[0, -1], [0.87, 0.5], [-0.87, 0.5]], d:[[0, 1], [0.87, -0.5], [-0.87, -0.5]], r:[[1, 0], [-0.5, 0.87], [-0.5, -0.87]], l:[[-1, 0], [0.5, 0.87], [0.5, -0.87]]}[dir]; g.p(d.map(q => [x + q[0] * s * 0.5, y + q[1] * s * 0.5]), {close:true, fill:c || K2.line, w:0}); }
+function sun2(g, x, y, s, c){ c = c || K2.line; g.c(x, y, s * 0.24, {fill:'none', c, w:Math.max(0.08, s * 0.07)}); for (let i = 0; i < 8; i++) { const p = polar(x, y, s * 0.34, i * 45), q = polar(x, y, s * 0.5, i * 45); g.l(p[0], p[1], q[0], q[1], {c, w:Math.max(0.08, s * 0.07)}); } }
+function moon2(g, x, y, s, c){ g.c(x, y, s * 0.42, {fill:c || K2.line, w:0}); g.c(x + s * 0.2, y - s * 0.12, s * 0.36, {fill:K2.face, w:0}); }
+function warn2(g, x, y, s){ g.p([[x, y - s * 0.5], [x + s * 0.55, y + s * 0.45], [x - s * 0.55, y + s * 0.45]], {close:true, fill:K2.amber, c:K2.black, w:0.12}); TX2(g, x, y + s * 0.12, '!', s * 0.62, {bold:true, c:K2.black}); }
+/* Marca de un borne: texto o el signo de tierra. */
+function lab2(g, x, y, s, size, o){ if (s === '⏚') earth2(g, x, y + size * 0.05, size * 1.1, (o && o.c) || K2.line); else TX2(g, x, y, s, size, o); }
+/* Sello de precinto. */
+function seal2(g, x, y){ g.c(x, y, 1.1, {fill:K2.recessD, c:K2.line, w:0.08}); g.c(x, y, 0.45, {fill:'#777', w:0}); }
+
+/* ---------- Cuerpo de un aparato modular de carril DIN ----------
+   n módulos de 18 mm. top / bot: un elemento por módulo con la marca de su borne (o una lista si hay varios
+   bornes en el mismo módulo; null = sin borne). Devuelve el ancho. */
+let FRONT = false;
+const isFront = p => /^frontal/i.test(String((p && p.vista) || ''));
+function dinBody(g, n, o){
+  o = o || {};
+  const W = n * MOD, body = o.body || K2.body;
+  if (FRONT) {
+    B2(g, 0, -22.5, W, 45, o.face || K2.face, K2.line, 0.8, 0.22);
+    F2(g, 0.5, -22, W - 1, 0.6, K2.faceL, 0.2); F2(g, W - 0.9, -21.5, 0.6, 43, K2.bodyD, 0.2);
+    return W;
+  }
+  /* Pestaña de enganche al carril (abajo) con su ranura para el destornillador. */
+  B2(g, W / 2 - 4.2, 42.5, 8.4, 5, '#D6D6D0', K2.mid, 0.7, 0.14);
+  F2(g, W / 2 - 1.8, 45.2, 3.6, 1.4, K2.recess, 0.5);
+  B2(g, 0, -45, W, 90, body, K2.line, 1.4, 0.25);
+  F2(g, W - 1.05, -44, 0.7, 88, o.bodyD || K2.bodyD, 0.3);
+  F2(g, 0.35, -44, 0.55, 88, K2.bodyL, 0.25);
+  F2(g, 0.3, -24, W - 0.6, 1.3, o.bodyD || K2.bodyD, 0.2);
+  F2(g, 0.3, 22.6, W - 0.6, 1.3, o.bodyD || K2.bodyD, 0.2);
+  /* Frontal (lo que asoma por la tapa del cuadro). */
+  B2(g, 0.7, -22.5, W - 1.4, 45, o.face || K2.face, K2.mid, 0.8, 0.15);
+  F2(g, 1.1, -22.1, W - 2.2, 0.55, K2.faceL, 0.2);
+  F2(g, 1.1, 21.4, W - 2.2, 0.6, '#E3E3DD', 0.2);
+  const terms = (row, ys, sign) => (row || []).forEach((lab, i) => {
+    if (lab == null) return;
+    const labs = Array.isArray(lab) ? lab : [lab], k = labs.length, cx0 = i * MOD;
+    labs.forEach((s, j) => {
+      const cw = (MOD - 1.6) / k, cx = cx0 + 0.8 + cw * (j + 0.5), bw = Math.min(8.6, cw - 0.9);
+      bay2(g, cx, ys, bw, Math.min(8.6, bw + 0.6));
+      if (k === 1 && !o.noComb) F2(g, cx - 1.7, ys + sign * 6.4 - 0.8, 3.4, 1.6, K2.recess, 0.5);
+      if (s !== '') lab2(g, k === 1 ? cx + 5.4 : cx, ys + sign * (k === 1 ? 6.4 : 6.6), s, k > 2 ? 1.6 : 1.9, {bold:true, c:K2.line});
+    });
+  });
+  terms(o.top, -35.5, 1); terms(o.bot, 35.5, -1);
+  if (o.vents) { for (let i = 0; i < n; i++) { vents2(g, i * MOD + 4, -44.2, MOD - 8, 1.4, 1); vents2(g, i * MOD + 4, 42.6, MOD - 8, 1.4, 1); } }
+  return W;
+}
+/* Tira de marcaje del aparato, con su referencia. */
+function tag2(g, x, w, ref){
+  B2(g, x + 1, -21.2, w - 2, 4.6, K2.white, '#B8B8B2', 0.5, 0.1);
+  if (ref) TX2(g, x + w / 2, -18.9, ref, 2.6, {bold:true, c:K2.line});
+}
+/* Maneta de un interruptor modular, con sus estrías y la marca I / O. */
+function lever2(g, cx, w, on, top, bot){
+  top = top == null ? -15.2 : top; bot = bot == null ? 3.2 : bot;
+  B2(g, cx - w / 2 - 0.9, top, w + 1.8, bot - top, K2.recessD, K2.line, 1, 0.14);
+  const h = (bot - top) * 0.56, y = on ? top + 0.8 : bot - 0.8 - h;
+  B2(g, cx - w / 2, y, w, h, K2.lever, K2.black, 0.9, 0.14);
+  F2(g, cx - w / 2 + 0.5, y + 0.5, 0.9, h - 1, K2.leverH, 0.4);
+  for (let i = 0; i < 3; i++) F2(g, cx - w / 2 + 1.6, y + (on ? h - 2.1 : 0.9) + i * 0.55 * (on ? -1 : 1), w - 3.2, 0.28, K2.leverL);
+  TX2(g, cx, y + h * (on ? 0.38 : 0.62), on ? 'I' : 'O', Math.min(2.6, w * 0.5), {bold:true, c:K2.white});
+  if (on) TX2(g, cx, y + h * 0.62, 'ON', Math.min(1.5, w * 0.26), {bold:true, c:'#DADADA'});
+  else TX2(g, cx, y + h * 0.38, 'OFF', Math.min(1.5, w * 0.26), {bold:true, c:'#DADADA'});
+}
+/* Ventanita que indica si los contactos están cerrados (rojo) o abiertos (verde). */
+function ind2(g, x, y, on){
+  B2(g, x, y, 3.4, 4.4, K2.recessD, K2.line, 0.5, 0.1);
+  F2(g, x + 0.5, y + 0.5, 2.4, 3.4, on ? K2.red : K2.green, 0.3);
+  TX2(g, x + 1.7, y + 2.2, on ? 'I' : 'O', 1.6, {bold:true, c:K2.white});
+}
+/* Pequeño esquema impreso en el frontal. */
+function printBreaker(g, x, y, s){
+  const c = K2.mid, w = 0.1;
+  L2(g, x, y, x, y + s * 0.3, c, w); L2(g, x, y + s * 0.3, x - s * 0.22, y + s * 0.62, c, w); L2(g, x, y + s * 0.62, x, y + s, c, w);
+  L2(g, x - s * 0.08, y + s * 0.3 - s * 0.06, x + s * 0.08, y + s * 0.3 + s * 0.06, c, w); L2(g, x - s * 0.08, y + s * 0.3 + s * 0.06, x + s * 0.08, y + s * 0.3 - s * 0.06, c, w);
+}
+function printRCD(g, x, y, s, n){
+  const c = K2.mid, w = 0.1, dx = s * 0.3;
+  for (let i = 0; i < n; i++) { const xx = x + i * dx; L2(g, xx, y, xx, y + s * 0.3, c, w); L2(g, xx, y + s * 0.3, xx - s * 0.16, y + s * 0.55, c, w); L2(g, xx, y + s * 0.6, xx, y + s, c, w); }
+  g.e(x + dx * (n - 1) / 2, y + s * 0.78, dx * (n - 1) / 2 + s * 0.14, s * 0.07, {c, w});
+  L2(g, x + dx * (n - 1) / 2 + s * 0.3, y + s * 0.78, x + dx * (n - 1) + s * 0.3, y + s * 0.78, c, w);
+}
+/* Sinusoide del tipo de diferencial (AC, A, F, B). */
+function classMark(g, x, y, clase){
+  B2(g, x, y, 7.4, 4.4, K2.white, K2.mid, 0.4, 0.1);
+  const pts = []; for (let i = 0; i <= 16; i++) pts.push([x + 0.8 + i * 0.36, y + 2.2 - 1.3 * Math.sin(i / 16 * Math.PI * 2)]);
+  g.p(pts, {c:K2.line, w:0.12});
+  const c = String(clase || 'AC').toUpperCase();
+  if (c !== 'AC') { const q = []; for (let i = 0; i <= 8; i++) q.push([x + 0.8 + i * 0.36, y + 4 - 1.2 * Math.sin(i / 8 * Math.PI)]); g.p(q, {c:K2.line, w:0.12}); }
+  if (c === 'B') L2(g, x + 0.8, y + 0.7, x + 6.6, y + 0.7, K2.line, 0.12);
+  TX2(g, x + 9.2, y + 2.2, c, 2.2, {bold:true, c:K2.line});
+}
+const polesOf = p => String(p || '').toUpperCase().replace(/\s/g, '');
+const nPol = p => POLOS[polesOf(p)] || 1;
+function poleLabels(p, a, b){
+  const P = polesOf(p);
+  const L = {'1P':[['1'], ['2']], '1P+N':[['1', 'N'], ['2', 'N']], '2P':[['1', '3'], ['2', '4']], '3P':[['1', '3', '5'], ['2', '4', '6']], '3P+N':[['1', '3', '5', 'N'], ['2', '4', '6', 'N']], '4P':[['1', '3', '5', '7'], ['2', '4', '6', '8']]}[P] || [['1'], ['2']];
+  return [a ? a(L[0]) : L[0], b ? b(L[1]) : L[1]];
+}
+const inA = v => { v = String(v == null ? '' : v).trim(); return isNum(v) ? v + ' A' : v; };
+
+/* ---------- Propiedades ---------- */
+const P2_EST = {k:'estado', l:'Maneta', d:'ON', chips:['ON', 'OFF'], cl:['Arriba (I)', 'Abajo (O)']};
+const P2_L = (d, chips) => ({k:'L', l:'Largo', u:'mm', d:String(d), chips:chips || ['100', '150', '200', '250', '300', '400', '500']});
+const P2_MODS = (d, chips) => ({k:'mods', l:'Módulos', d:String(d), chips:chips || ['1', '2', '3', '4', '6', '8', '12']});
+
+/* Cada aparato: n (nombre), cat, d2 (es 2D), sc0 (escala al ponerlo), bbf(p) (caja), draw(g, p), layer (detrás). */
+const S2 = {};
+
+/* ---------- Protección ---------- */
+function drawMCB(g, p, o){
+  o = o || {};
+  const n = nPol(p.polos), on = p.estado !== 'OFF';
+  const [top, bot] = poleLabels(p.polos);
+  const W = dinBody(g, n, {top, bot});
+  tag2(g, 0, W, p.ref);
+  for (let i = 0; i < n; i++) lever2(g, i * MOD + MOD / 2, 6.2, on);
+  if (n > 1) { const y = on ? -11 : -1.6; B2(g, MOD / 2 - 2.6, y, (n - 1) * MOD + 5.2, 2.2, K2.leverL, K2.black, 0.6, 0.12); }
+  ind2(g, (n - 1) * MOD + 13.6, -11.5, on);
+  const rating = (p.curva || '') + (String(p.In || '').trim() || '');
+  TX2(g, MOD / 2, 7.6, rating, rating.length > 4 ? 3.6 : 4.6, {bold:true, c:K2.line});
+  if (o.icp) TX2(g, MOD / 2, 11.6, 'ICP-M', 2, {bold:true, c:K2.red});
+  const pdc = String(p.pdc || '').trim();
+  if (pdc && !o.icp) {
+    const kA = parseFloat(pdc.replace(',', '.')), txt = isFinite(kA) && kA < 100 ? String(Math.round(kA * 1000)) : pdc;
+    B2(g, MOD / 2 - 4.6, 10.4, 9.2, 4, K2.white, K2.line, 0.2, 0.12); TX2(g, MOD / 2, 12.4, txt, 2.2, {bold:true, c:K2.line});
+    B2(g, MOD / 2 - 1.7, 15.4, 3.4, 3.4, K2.white, K2.line, 0, 0.12); TX2(g, MOD / 2, 17.1, '3', 2, {bold:true, c:K2.line});
+  }
+  printBreaker(g, 3, 13.4, 6);
+  TX2(g, MOD / 2, 20.3, n > 1 ? '400 V~' : '230 V~', 1.4, {c:K2.mid});
+  for (let i = 1; i < n; i++) { const x = i * MOD + MOD / 2; TX2(g, x, 7.6, rating, rating.length > 4 ? 3.6 : 4.6, {bold:true, c:K2.line}); printBreaker(g, x - 6, 13.4, 6); }
+  if (o.icp) { seal2(g, 3.2, -9); seal2(g, W - 3.2, 18); B2(g, 1.3, -22, W - 2.6, 44, 'none', '#7FA7C9', 0.8, 0.14); TX2(g, W / 2, 17.5, 'Precintable', 1.3, {c:'#4E7FA8'}); }
+}
+const PIA_PROPS = [P_REF('Q1'), P_POL('1P+N'), P_IN('16'), P_CUR, {k:'pdc', l:'Poder de corte', u:'kA', d:'6', chips:['4,5', '6', '10', '15', '25']}, P2_EST];
+S2.d2pia = {n:'Magnetotérmico (PIA)', cat:'d2prot', pre:'Q', props:PIA_PROPS, bbf:p => [0, -45, nPol(p.polos) * MOD, 47.5], draw(g, p){ drawMCB(g, p); }};
+S2.d2iga = {n:'Interruptor general automático (IGA)', cat:'d2prot', pre:'', props:[P_REF('IGA'), P_POL('2P'), P_IN('40', ['25', '32', '40', '50', '63']), P_CUR, {k:'pdc', l:'Poder de corte', u:'kA', d:'6', chips:['4,5', '6', '10', '15']}, P2_EST], bbf:p => [0, -45, nPol(p.polos) * MOD, 47.5], draw(g, p){ drawMCB(g, p); }};
+S2.d2icp = {n:'ICP-M (control de potencia)', cat:'d2prot', pre:'', props:[P_REF('ICP'), P_POL('1P+N', ['1P+N', '2P', '3P+N', '4P']), P_IN('25', ['15', '20', '25', '32', '40', '50', '63']), {k:'curva', l:'Curva', d:'', chips:['', 'ICP']}, P2_EST], bbf:p => [0, -45, nPol(p.polos) * MOD, 47.5], draw(g, p){ drawMCB(g, Object.assign({}, p, {curva:p.curva || ''}), {icp:true}); }};
+function drawRCD(g, p, o){
+  o = o || {};
+  const n = Math.max(2, nPol(p.polos) === 3 ? 4 : nPol(p.polos)), on = p.estado !== 'OFF';
+  const lab = n >= 4 ? [['1', '3', '5', 'N'], ['2', '4', '6', 'N']] : [['1', 'N'], ['2', 'N']];
+  const mods = o.mods || n;
+  const W = dinBody(g, mods, {top:lab[0].concat(Array(mods - n).fill(null)), bot:lab[1].concat(Array(mods - n).fill(null))});
+  tag2(g, 0, n * MOD, p.ref);
+  const cx = n * MOD / 2;
+  lever2(g, cx, n >= 4 ? 13 : 9, on);
+  ind2(g, 1.8, -11.5, on);
+  /* Botón de prueba T */
+  rbtn2(g, n * MOD - 5, -10.2, 2.3, '#E8CF3A', 'T', K2.line);
+  TX2(g, cx, 6.2, 'In ' + inA(p.In), 2.3, {bold:true, c:K2.line});
+  TX2(g, cx, 9.9, 'IΔn ' + (sensTxt(p.sens) || '30 mA'), 2.6, {bold:true, c:K2.line});
+  classMark(g, cx - 6.4, 12.6, p.clase);
+  if (String(p.clase || '').toUpperCase().includes('SI')) TX2(g, cx + 7.4, 14.8, 'SI', 2.2, {bold:true, c:K2.blue});
+  printRCD(g, 2.4, 13.2, 7, n >= 4 ? 4 : 2);
+  TX2(g, cx, 20.3, (n >= 4 ? '400 V~' : '230 V~') + (o.combo ? '' : '  ·  10 kA'), 1.4, {c:K2.mid});
+  if (o.combo) { TX2(g, n * MOD - 5, 5.8, (p.curva || 'C') + String(p.In || ''), 3, {bold:true, c:K2.line}); }
+  return W;
+}
+const DIF_PROPS = [P_REF('ID1'), P_POL('2P', ['2P', '4P']), P_IN('40', ['25', '40', '63', '80']), P_SENS, P_CLASE, P2_EST];
+S2.d2dif = {n:'Interruptor diferencial', cat:'d2prot', pre:'ID', props:DIF_PROPS, bbf:p => [0, -45, (nPol(p.polos) >= 3 ? 4 : 2) * MOD, 47.5], draw(g, p){ drawRCD(g, p); }};
+S2.d2mtd = {n:'Magnetotérmico-diferencial (combinado)', cat:'d2prot', pre:'Q', props:[P_REF('Q1'), P_POL('1P+N', ['1P+N', '4P']), P_IN('16', ['6', '10', '16', '20', '25', '32', '40']), P_CUR, P_SENS, P_CLASE, P2_EST], bbf:p => [0, -45, (nPol(p.polos) >= 3 ? 4 : 2) * MOD, 47.5], draw(g, p){ drawRCD(g, p, {combo:true}); }};
+S2.d2rearme = {n:'Diferencial con rearme automático', cat:'d2prot', pre:'ID', props:DIF_PROPS, bbf:p => [0, -45, ((nPol(p.polos) >= 3 ? 4 : 2) + 2) * MOD, 47.5],
+  draw(g, p){
+    const n = nPol(p.polos) >= 3 ? 4 : 2, W = drawRCD(g, p, {mods:n + 2}), x = n * MOD;
+    B2(g, x + 0.6, -22, 2 * MOD - 1.8, 44, '#EEF1F4', K2.mid, 0.6, 0.12);
+    TX2(g, x + MOD, -14.5, 'REARME', 2.2, {bold:true, c:K2.blue}); TX2(g, x + MOD, -11.6, 'AUTOMÁTICO', 1.5, {bold:true, c:K2.blue});
+    led2(g, x + 7, -5.5, 1, K2.green); TX2(g, x + 10, -5.5, 'ON', 1.5, {anchor:'start'});
+    led2(g, x + 7, -1.2, 1, K2.red, false); TX2(g, x + 10, -1.2, 'BLOQUEO', 1.5, {anchor:'start'});
+    B2(g, x + 7, 4.2, 22, 5, K2.recessD, K2.line, 2.5, 0.12); B2(g, x + 7.6, 4.8, 9, 3.8, K2.white, K2.line, 1.9, 0.1);
+    TX2(g, x + 9, 11.4, 'AUTO', 1.4, {bold:true}); TX2(g, x + 27, 11.4, 'OFF', 1.4, {bold:true});
+    TX2(g, x + MOD, 16.8, '3 intentos · 230 V~', 1.4, {c:K2.mid});
+    return W;
+  }};
+S2.d2bloqdif = {n:'Bloque diferencial adosable', cat:'d2prot', pre:'', props:[P_REF(''), P_POL('2P', ['2P', '4P']), P_IN('40', ['25', '40', '63']), P_SENS, P_CLASE], bbf:p => [0, -45, (nPol(p.polos) >= 3 ? 3 : 2) * MOD, 47.5],
+  draw(g, p){
+    const n = nPol(p.polos) >= 3 ? 3 : 2, four = n === 3;
+    const W = dinBody(g, n, {top:Array(n).fill(null), bot:four ? ['2', '4', ['6', 'N']] : ['2', 'N']});
+    tag2(g, 0, W, p.ref);
+    if (!FRONT) for (let i = 0; i < n; i++) { F2(g, i * MOD + 3, -42, MOD - 6, 3, K2.copper, 0.5); F2(g, i * MOD + 3.5, -41.4, MOD - 7, 0.8, K2.copperL, 0.3); }
+    B2(g, W / 2 - 4.5, -14.5, 9, 9, K2.recessD, K2.line, 1, 0.12); B2(g, W / 2 - 3.4, -13.4, 6.8, 4, K2.lever, K2.black, 0.6, 0.1); TX2(g, W / 2, -11.4, 'R', 1.8, {bold:true, c:K2.white});
+    rbtn2(g, W - 5, -10, 2.2, '#E8CF3A', 'T', K2.line);
+    TX2(g, W / 2, 2, 'IΔn ' + (sensTxt(p.sens) || '30 mA'), 2.5, {bold:true}); TX2(g, W / 2, 5.8, 'In ≤ ' + inA(p.In), 2, {bold:true});
+    classMark(g, W / 2 - 6, 9.4, p.clase);
+    TX2(g, W / 2, 19, 'Bloque diferencial', 1.5, {c:K2.mid});
+  }};
+S2.d2sobret = {n:'Protector contra sobretensiones transitorias', cat:'d2prot', pre:'', props:[P_REF('SPD'), P_POL('1P+N', ['1P+N', '3P+N']), {k:'tipo', l:'Tipo', d:'2', chips:['1', '1+2', '2', '3']}, {k:'imax', l:'Imax', u:'kA', d:'40', chips:['15', '20', '40', '65']}, {k:'up', l:'Up', u:'kV', d:'1,5', chips:['1', '1,2', '1,5', '2,5']}], bbf:p => [0, -45, (nPol(p.polos) >= 3 ? 4 : 2) * MOD, 47.5],
+  draw(g, p){
+    const n = nPol(p.polos) >= 3 ? 4 : 2, labs = n === 4 ? ['L1', 'L2', 'L3', 'N'] : ['L', 'N'];
+    const bot = Array(n).fill(null); bot[n - 1] = 'PE';
+    const W = dinBody(g, n, {top:labs, bot});
+    for (let i = 0; i < n; i++) {
+      const x = i * MOD;
+      B2(g, x + 1.4, -22, MOD - 2.8, 43.4, '#F2F2EE', K2.mid, 0.8, 0.14);
+      for (let k = 0; k < 4; k++) F2(g, x + 3.6, -20.6 + k * 1.1, MOD - 7.2, 0.45, '#C9C9C3');
+      B2(g, x + 4.4, -14.2, MOD - 8.8, 6, K2.recessD, K2.line, 0.6, 0.12); F2(g, x + 5, -13.6, MOD - 10, 4.8, K2.green, 0.4); TX2(g, x + MOD / 2, -11.2, 'OK', 1.6, {bold:true, c:K2.white});
+      TX2(g, x + MOD / 2, -4.6, labs[i], 2.6, {bold:true});
+      TX2(g, x + MOD / 2, -0.6, 'Tipo ' + (p.tipo || '2'), 1.6, {bold:true, c:K2.red});
+      TX2(g, x + MOD / 2, 3, 'Uc 275 V', 1.3); TX2(g, x + MOD / 2, 5.6, 'In 20 kA', 1.3); TX2(g, x + MOD / 2, 8.2, 'Imax ' + un(p.imax || '40', 'kA'), 1.3); TX2(g, x + MOD / 2, 10.8, 'Up ' + un(p.up || '1,5', 'kV'), 1.3);
+      const zx = x + MOD / 2;
+      L2(g, zx, 13.4, zx, 15, K2.mid, 0.1); g.p([[zx - 1.1, 15], [zx + 1.1, 15], [zx, 16.6]], {close:true, c:K2.mid, w:0.1, fill:'none'}); L2(g, zx - 1.1, 16.6, zx + 1.1, 16.6, K2.mid, 0.1); L2(g, zx, 16.6, zx, 18.2, K2.mid, 0.1);
+      L2(g, zx - 1.4, 18.2, zx + 1.4, 18.2, K2.mid, 0.1); L2(g, zx - 0.9, 18.8, zx + 0.9, 18.8, K2.mid, 0.1); L2(g, zx - 0.4, 19.4, zx + 0.4, 19.4, K2.mid, 0.1);
+    }
+    tag2(g, 0, W, p.ref);
+  }};
+S2.d2pop = {n:'Protector de sobretensiones permanentes', cat:'d2prot', pre:'', props:[P_REF(''), {k:'u', l:'Disparo', u:'V', d:'255', chips:['245', '255', '275']}], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 1, {top:['L'], bot:['N']}); tag2(g, 0, W, p.ref);
+    B2(g, 4.4, -14, 9.2, 7, K2.recessD, K2.line, 0.8, 0.12); led2(g, 9, -10.5, 1.4, K2.red, false);
+    TX2(g, 9, -3.6, 'U >', 3, {bold:true}); TX2(g, 9, 0.6, un(p.u || '255', 'V'), 2, {bold:true});
+    rbtn2(g, 9, 7, 2.2, '#E8CF3A', 'T', K2.line);
+    TX2(g, 9, 13, 'Sobretensión', 1.3, {c:K2.mid}); TX2(g, 9, 15.2, 'permanente', 1.3, {c:K2.mid}); TX2(g, 9, 18.6, '230 V~', 1.3, {c:K2.mid});
+  }};
+S2.d2fus = {n:'Base portafusibles 10×38 (seccionable)', cat:'d2prot', pre:'F', props:[P_REF('F1'), P_POL('1P', ['1P', '1P+N', '2P', '3P', '3P+N', '4P']), {k:'In', l:'Fusible', u:'A', d:'16', chips:['2', '4', '6', '10', '16', '20', '25', '32']}, {k:'tipo', l:'Tipo', d:'gG', chips:['gG', 'aM', 'gPV']}, {k:'estado', l:'Portafusible', d:'ON', chips:['ON', 'OFF'], cl:['Cerrado', 'Abierto']}], bbf:p => [0, -45, nPol(p.polos) * MOD, 47.5],
+  draw(g, p){
+    const n = nPol(p.polos), [top, bot] = poleLabels(p.polos), on = p.estado !== 'OFF';
+    dinBody(g, n, {top, bot, noComb:true});
+    for (let i = 0; i < n; i++) {
+      const x = i * MOD, dy = on ? 0 : 3;
+      B2(g, x + 1.3, -22 + dy, MOD - 2.6, 43.4 - dy, '#EFEFEA', K2.line, 0.8, 0.16);
+      for (let k = 0; k < 5; k++) F2(g, x + 3.4, -20.5 + dy + k * 1.05, MOD - 6.8, 0.45, '#BEBEB8');
+      B2(g, x + 4.2, -12.4 + dy, MOD - 8.4, 24, '#2E3134', K2.line, 0.8, 0.12);
+      F2(g, x + 5.4, -10.8 + dy, MOD - 10.8, 3.6, K2.steel, 0.5); F2(g, x + 5.4, 6.8 + dy, MOD - 10.8, 3.6, K2.steel, 0.5);
+      F2(g, x + 5.9, -7.2 + dy, MOD - 11.8, 14, '#F3EEE2', 0.3); F2(g, x + 6.4, -7.2 + dy, 1, 14, '#FFFFFF', 0.3);
+      TX2(g, x + MOD / 2, -2.4 + dy, (p.tipo || 'gG'), 1.6, {bold:true}); TX2(g, x + MOD / 2, 0.4 + dy, inA(p.In), 1.8, {bold:true}); TX2(g, x + MOD / 2, 3 + dy, '10×38', 1.2);
+      led2(g, x + MOD / 2, 15.4 + dy, 0.9, K2.red, false);
+      TX2(g, x + MOD / 2, 18.6 + dy, i ? '' : (p.ref || ''), 1.8, {bold:true});
+    }
+  }};
+S2.d2nh = {n:'Base y fusible NH (cuchillas)', cat:'d2prot', pre:'F', props:[P_REF('F1'), {k:'tam', l:'Tamaño', d:'00', chips:['000', '00', '1', '2', '3']}, {k:'In', l:'Fusible', u:'A', d:'100', chips:['40', '63', '80', '100', '125', '160', '250', '400']}, {k:'tipo', l:'Tipo', d:'gG', chips:['gG', 'aM']}], bbf:() => [0, -62, 34, 62],
+  draw(g, p){
+    B2(g, 0, -62, 34, 124, '#2F3236', K2.line, 2, 0.25); F2(g, 1, -61, 32, 2, K2.darkL, 1);
+    [-1, 1].forEach(s => {
+      const y = s * 48;
+      B2(g, 5, y - 9, 24, 18, '#3B3F44', K2.line, 1, 0.14);
+      screw2(g, 17, y + s * 3, 4.4, true);
+      B2(g, 8, y - s * 13 - 4, 18, 8, K2.steelD, K2.line, 0.6, 0.14); F2(g, 9, y - s * 13 - 3, 16, 1.4, K2.steelL, 0.4);
+    });
+    B2(g, 3.5, -30, 27, 60, '#E7E2D4', K2.line, 1.2, 0.22);
+    F2(g, 4.5, -29, 2, 58, '#F7F4EA', 0.6); F2(g, 27.5, -29, 2, 58, '#CFC9B8', 0.6);
+    B2(g, 9.5, -35, 15, 6, K2.steelD, K2.line, 1, 0.14); B2(g, 9.5, 29, 15, 6, K2.steelD, K2.line, 1, 0.14);
+    F2(g, 13, -34, 8, 3.2, K2.steelL, 0.8); F2(g, 13, 30.6, 8, 3.2, K2.steelL, 0.8);
+    B2(g, 7, -24, 20, 12, K2.white, K2.mid, 0.5, 0.1);
+    TX2(g, 17, -21, 'NH' + (p.tam || '00'), 2.6, {bold:true}); TX2(g, 17, -16.6, (p.tipo || 'gG') + '  500 V', 1.7, {bold:true});
+    TX2(g, 17, -2, inA(p.In), 5.4, {bold:true});
+    g.c(17, 12, 2.4, {fill:K2.red, c:K2.line, w:0.12}); TX2(g, 17, 17, 'indicador', 1.3, {c:K2.mid});
+    TX2(g, 17, 23, p.ref || '', 2.2, {bold:true});
+  }};
+S2.d2guardamotor = {n:'Guardamotor', cat:'d2prot', pre:'Q', props:[P_REF('Q1'), {k:'rango', l:'Regulación', u:'A', d:'4-6,3', chips:['1-1,6', '1,6-2,5', '2,5-4', '4-6,3', '6-10', '9-14', '13-18', '17-23', '20-25']}, {k:'In', l:'Ajuste', u:'A', d:'5', chips:[]}, P2_EST], bbf:() => [0, -45, 45, 47.5],
+  draw(g, p){
+    const on = p.estado !== 'OFF';
+    const W = 45;
+    if (!FRONT) {
+      B2(g, W / 2 - 4.2, 42.5, 8.4, 5, '#D6D6D0', K2.mid, 0.7, 0.14);
+      B2(g, 0, -45, W, 90, K2.ral7035, K2.line, 2, 0.25); F2(g, W - 1.2, -44, 0.8, 88, '#BDBEB6', 0.3);
+      ['1/L1', '3/L2', '5/L3'].forEach((s, i) => { bay2(g, 7.5 + i * 15, -36.5, 9.4, 9.4); TX2(g, 7.5 + i * 15, -29.6, s, 1.6, {bold:true}); });
+      ['2/T1', '4/T2', '6/T3'].forEach((s, i) => { bay2(g, 7.5 + i * 15, 36.5, 9.4, 9.4); TX2(g, 7.5 + i * 15, 29.6, s, 1.6, {bold:true}); });
+    }
+    B2(g, 2.5, FRONT ? -22.5 : -26.5, W - 5, FRONT ? 45 : 53, '#ECEDE7', K2.mid, 1.4, 0.16);
+    tag2(g, 2.2, W - 4.4, p.ref);
+    /* Mando giratorio */
+    const cx = 17, cy = 1;
+    g.c(cx, cy, 10.5, {fill:'#2A2C2F', c:K2.black, w:0.2}); g.c(cx, cy, 9.4, {fill:'#3A3D41', w:0});
+    const a = on ? 0 : -90;
+    g.p(rotP(cx, cy, 19, 6, a), {close:true, fill:'#1F2124', c:K2.black, w:0.14}); g.p(rotP(...polar(cx, cy, 6.5, a), 4.5, 2, a), {close:true, fill:K2.white, w:0});
+    TX2(g, cx + 12.6, cy, 'I', 2.4, {bold:true}); TX2(g, cx, cy - 12.6, 'O', 2.4, {bold:true}); TX2(g, cx + 9.4, cy - 9.4, 'TRIP', 1.3, {bold:true, c:K2.red});
+    /* Ajuste de la protección térmica */
+    const rg = String(p.rango || '4-6,3').split('-');
+    knob2(g, 37, -10, 3, 0, [rg[0] || '', '', rg[1] || ''], '#3D6FB6');
+    TX2(g, 37, -2.4, 'Ir (A)', 1.3, {bold:true});
+    rbtn2(g, 37, 6.6, 2.2, K2.red, 'T', K2.white); TX2(g, 37, 10.6, 'TEST', 1.2, {bold:true});
+    TX2(g, W / 2, 16.6, 'Guardamotor  ' + (p.In ? un(p.In, 'A') : (p.rango || '') + ' A'), 1.6, {bold:true});
+    TX2(g, W / 2, 19.6, '400 V  ·  Icu 50 kA  ·  AC-3', 1.3, {c:K2.mid});
+    printBreaker(g, 5, 18, 5);
+  }};
+S2.d2termico = {n:'Relé térmico', cat:'d2prot', pre:'F', props:[P_REF('F1'), {k:'rango', l:'Regulación', u:'A', d:'5,5-8', chips:['1-1,6', '2,5-4', '4-6', '5,5-8', '7-10', '9-13', '12-18', '17-25']}, {k:'modo', l:'Rearme', d:'M', chips:['M', 'A'], cl:['Manual', 'Automático']}], bbf:() => [0, -30, 45, 30],
+  draw(g, p){
+    const W = 45;
+    B2(g, 0, -30, W, 60, K2.ral7035, K2.line, 1.6, 0.25); F2(g, W - 1.2, -29, 0.8, 58, '#BDBEB6', 0.3);
+    [['95', 4], ['96', 10]].forEach(([s, x]) => { bay2(g, x, -24, 5.4, 5.4); TX2(g, x, -19.4, s, 1.3, {bold:true}); });
+    [['97', 35], ['98', 41]].forEach(([s, x]) => { bay2(g, x, -24, 5.4, 5.4); TX2(g, x, -19.4, s, 1.3, {bold:true}); });
+    ['2/T1', '4/T2', '6/T3'].forEach((s, i) => { bay2(g, 7.5 + i * 15, 22.5, 9.4, 9.4); TX2(g, 7.5 + i * 15, 15.6, s, 1.5, {bold:true}); });
+    B2(g, 2, -16, W - 4, 27, '#ECEDE7', K2.mid, 1, 0.14);
+    const rg = String(p.rango || '5,5-8').split('-');
+    knob2(g, 13, -4, 4.4, 30, [rg[0] || '', '', '', rg[1] || ''], '#3D6FB6'); TX2(g, 13, 6.4, 'Ir (A)', 1.3, {bold:true});
+    rbtn2(g, 30, -8, 2.6, K2.blue, 'R', K2.white); TX2(g, 30, -3.6, 'RESET', 1.2, {bold:true});
+    rbtn2(g, 39.5, -8, 2.3, K2.red, '', K2.white); TX2(g, 39.5, -3.6, 'STOP', 1.2, {bold:true});
+    B2(g, 26, 0.6, 16, 5.4, K2.recessD, K2.line, 0.6, 0.1); F2(g, p.modo === 'A' ? 34.4 : 26.6, 1.2, 7, 4.2, K2.white, 0.4); TX2(g, 30, 8.4, 'M', 1.4, {bold:true}); TX2(g, 38, 8.4, 'A', 1.4, {bold:true});
+    TX2(g, 5, -12.6, p.ref || '', 2, {bold:true, anchor:'start'});
+  }};
+S2.d2cajamol = {n:'Interruptor de caja moldeada', cat:'d2prot', pre:'Q', props:[P_REF('Q1'), P_POL('3P', ['3P', '4P']), P_IN('160', ['63', '100', '125', '160', '250', '400', '630']), {k:'icu', l:'Icu', u:'kA', d:'36', chips:['16', '25', '36', '50', '70']}, P2_EST], bbf:p => [0, -80, nPol(p.polos) >= 4 ? 140 : 105, 80],
+  draw(g, p){
+    const W = nPol(p.polos) >= 4 ? 140 : 105, n = W === 140 ? 4 : 3, on = p.estado !== 'OFF';
+    B2(g, 0, -80, W, 160, '#34373B', K2.black, 3, 0.3); F2(g, 1, -79, W - 2, 2, '#4C5056', 2);
+    const labs = n === 4 ? ['1', '3', '5', 'N'] : ['1', '3', '5'], labs2 = n === 4 ? ['2', '4', '6', 'N'] : ['2', '4', '6'];
+    for (let i = 0; i < n; i++) {
+      const x = W / n * (i + 0.5);
+      [-1, 1].forEach(s => {
+        B2(g, x - 13, s * 64 - 12, 26, 24, '#2A2C2F', K2.black, 1.5, 0.2);
+        F2(g, x - 9, s * 64 - 8, 18, 16, K2.copper, 1); F2(g, x - 8, s * 64 - 7, 16, 3, K2.copperL, 0.8);
+        screw2(g, x, s * 64 + 1, 5, false);
+        TX2(g, x, s * 49, s < 0 ? labs[i] : labs2[i], 3, {bold:true, c:K2.white});
+      });
+    }
+    B2(g, 6, -44, W - 12, 88, '#3E4247', K2.black, 2, 0.2);
+    B2(g, W / 2 - 11, -36, 22, 46, '#202225', K2.black, 2, 0.2);
+    const y = on ? -34 : -10;
+    B2(g, W / 2 - 8, y, 16, 22, '#111214', K2.black, 1.6, 0.2); F2(g, W / 2 - 6.6, y + 1.4, 2, 19, '#3C3F44', 0.8);
+    TX2(g, W / 2 + 15, -30, 'I  ON', 2.6, {bold:true, c:K2.white, anchor:'start'}); TX2(g, W / 2 + 15, -12, 'TRIP', 2.2, {bold:true, c:K2.amber, anchor:'start'}); TX2(g, W / 2 + 15, 6, 'O  OFF', 2.6, {bold:true, c:K2.white, anchor:'start'});
+    B2(g, 10, -40, 26, 30, '#26282B', K2.black, 1.4, 0.14);
+    knob2(g, 18, -30, 3.2, 300, null, null); TX2(g, 18, -23, 'Ir', 2, {bold:true, c:K2.white});
+    knob2(g, 29, -30, 3.2, 20, null, null); TX2(g, 29, -23, 'Im', 2, {bold:true, c:K2.white});
+    TX2(g, 23, -14.5, '0,8 … 1 × In', 1.6, {c:'#C9CDD2'});
+    rbtn2(g, 20, 4, 2.6, K2.red, '', K2.white); TX2(g, 20, 9, 'PUSH TO TRIP', 1.5, {bold:true, c:K2.white});
+    B2(g, 12, 18, W - 24, 22, '#F0F0EC', K2.line, 1, 0.14);
+    TX2(g, W / 2, 23, (p.ref ? p.ref + '   ' : '') + 'In ' + inA(p.In), 3.4, {bold:true});
+    TX2(g, W / 2, 29, 'Icu ' + un(p.icu || '36', 'kA') + ' / 415 V   ·   Ue 690 V', 1.9);
+    TX2(g, W / 2, 34, n + 'P  ·  IEC 60947-2', 1.7, {c:K2.mid});
+  }};
+
+/* ---------- Maniobra y mando ---------- */
+S2.d2secc = {n:'Interruptor de corte en carga (seccionador)', cat:'d2man', pre:'Q', props:[P_REF('Q1'), P_POL('2P', ['1P', '2P', '3P', '4P']), P_IN('63', ['32', '40', '63', '80', '100', '125']), P2_EST], bbf:p => [0, -45, nPol(p.polos) * MOD, 47.5],
+  draw(g, p){
+    const n = nPol(p.polos), [top, bot] = poleLabels(p.polos), on = p.estado !== 'OFF';
+    const W = dinBody(g, n, {top, bot}); tag2(g, 0, W, p.ref);
+    const lw = Math.max(10, W - 6);
+    B2(g, W / 2 - lw / 2 - 0.9, -15.2, lw + 1.8, 18.4, K2.recessD, K2.line, 1, 0.14);
+    const y = on ? -14.4 : -5;
+    B2(g, W / 2 - lw / 2, y, lw, 10.4, on ? K2.red : K2.green, K2.black, 0.9, 0.14);
+    F2(g, W / 2 - lw / 2 + 0.6, y + 0.6, lw - 1.2, 1, '#FFFFFF', 0.4);
+    TX2(g, W / 2, y + 5.2, on ? 'I  ON' : 'O  OFF', 2.4, {bold:true, c:K2.white});
+    TX2(g, W / 2, 8.6, inA(p.In), 4, {bold:true});
+    TX2(g, W / 2, 13, n > 1 ? '400 V~' : '230 V~', 1.6, {c:K2.mid});
+    L2(g, 4, 15.6, 4, 17.4, K2.mid, 0.1); L2(g, 4, 17.4, 2.8, 19.4, K2.mid, 0.1); L2(g, 4, 19.6, 4, 21, K2.mid, 0.1); L2(g, 3.3, 15.6, 4.7, 15.6, K2.mid, 0.1);
+    TX2(g, W / 2 + 2, 18.5, n > 1 ? 'Interruptor de corte en carga' : 'Seccionador', n > 1 ? 1.3 : 1.2, {c:K2.mid});
+  }};
+S2.d2conmut = {n:'Conmutador I-0-II (red / grupo)', cat:'d2man', pre:'Q', props:[P_REF('Q1'), P_POL('4P', ['2P', '4P']), P_IN('63', ['40', '63', '80', '100', '125']), {k:'pos', l:'Posición', d:'I', chips:['I', '0', 'II']}], bbf:p => [0, -45, (nPol(p.polos) >= 3 ? 4 : 2) * MOD, 47.5],
+  draw(g, p){
+    const n = nPol(p.polos) >= 3 ? 4 : 2, W = dinBody(g, n, n === 4 ? {top:[['1', '3'], ['5', '7'], ['1′', '3′'], ['5′', '7′']], bot:[['2', '4'], ['6', '8'], null, null]} : {top:[['1', '3'], ['1′', '3′']], bot:[['2', '4'], null]});
+    tag2(g, 0, W, p.ref);
+    const cx = W / 2, cy = -1, a = p.pos === 'II' ? 45 : p.pos === '0' ? 0 : -45;
+    g.c(cx, cy, 11.5, {fill:'#E2E3DD', c:K2.mid, w:0.14});
+    TX2(g, cx - 10, cy - 10, 'I', 2.6, {bold:true}); TX2(g, cx, cy - 13.6, '0', 2.6, {bold:true}); TX2(g, cx + 10, cy - 10, 'II', 2.6, {bold:true});
+    g.c(cx, cy, 8.4, {fill:K2.lever, c:K2.black, w:0.16});
+    g.p(rotP(cx, cy, 4, 18, a), {close:true, fill:'#16171A', c:K2.black, w:0.14}); g.p(rotP(...polar(cx, cy, 6.4, a - 90), 1.4, 3.4, a), {close:true, fill:K2.white, w:0});
+    TX2(g, cx, 14, inA(p.In) + '  ·  I-0-II', 2, {bold:true}); TX2(g, cx, 18.4, 'Red  ·  0  ·  Grupo', 1.4, {c:K2.mid});
+  }};
+const contFour = p => /^(3|4)|\+2/.test(String(p.cont || ''));
+const contMods = p => (contFour(p) ? 2 : 1) + (+(String(p.In || '').replace(',', '.')) >= 40 ? 1 : 0);
+S2.d2contmod = {n:'Contactor modular', cat:'d2man', pre:'KM', props:[P_REF('KM1'), {k:'cont', l:'Contactos', d:'2NA', chips:['2NA', '1NA+1NC', '4NA', '2NA+2NC', '3NA+1NC']}, P_IN('25', ['16', '20', '25', '40', '63']), {k:'bob', l:'Bobina', d:'230 V~', chips:['24 V~', '24 V=', '230 V~']}, {k:'man', l:'Mando manual', d:'AUTO', chips:['AUTO', '0', 'I']}], bbf:p => [0, -45, contMods(p) * MOD, 47.5],
+  draw(g, p){
+    const four = contFour(p), n = contMods(p);
+    const pad = Array(n - (four ? 2 : 1)).fill(null);
+    const W = dinBody(g, n, four ? {top:[['A1', '1'], ['3', '5', '7']].concat(pad), bot:[['A2', '2'], ['4', '6', '8']].concat(pad)} : {top:[['A1', '1', '3']].concat(pad), bot:[['A2', '2', '4']].concat(pad)});
+    tag2(g, 0, W, p.ref);
+    const cx = W / 2;
+    B2(g, cx - 4.5, -14.6, 9, 13.4, K2.recessD, K2.line, 1, 0.12);
+    const my = p.man === 'I' ? -13.8 : p.man === '0' ? -8.9 : -11.4;
+    B2(g, cx - 3.6, my + (p.man === 'I' ? 0 : p.man === '0' ? 2.4 : 1.2), 7.2, 5, K2.lever, K2.black, 0.6, 0.12);
+    TX2(g, cx + 6.4, -13.2, 'I', 1.5, {bold:true}); TX2(g, cx + 6.6, -9.6, 'A', 1.5, {bold:true}); TX2(g, cx + 6.4, -5.8, '0', 1.5, {bold:true});
+    ind2(g, cx - 1.7, 0.4, false);
+    TX2(g, cx, 8.4, four ? p.cont : (p.cont || '2NA'), 2, {bold:true});
+    TX2(g, cx, 11.8, 'AC-1 ' + inA(p.In), 1.6, {bold:true});
+    TX2(g, cx, 15.2, p.bob || '230 V~', 1.6);
+    g.r(cx - 2.2, 17, 4.4, 2.6, {c:K2.mid, w:0.1}); L2(g, cx - 2.2, 19.6, cx + 2.2, 17, K2.mid, 0.08);
+  }};
+S2.d2contind = {n:'Contactor (industrial)', cat:'d2man', pre:'KM', props:[P_REF('KM1'), {k:'kw', l:'Potencia AC-3', u:'kW', d:'4', chips:['2,2', '4', '5,5', '7,5', '11', '15', '18,5']}, {k:'bob', l:'Bobina', d:'230 V~', chips:['24 V~', '24 V=', '110 V~', '230 V~', '400 V~']}, {k:'aux', l:'Contacto auxiliar', d:'NA', chips:['NA', 'NC']}], bbf:() => [0, -42.5, 45, 42.5],
+  draw(g, p){
+    const W = 45, H = 85;
+    B2(g, 0, -H / 2, W, H, K2.ral7035, K2.line, 2.2, 0.25); F2(g, W - 1.3, -H / 2 + 1, 0.9, H - 2, '#BDBEB6', 0.3); F2(g, 0.4, -H / 2 + 1, 0.6, H - 2, '#F1F1EC', 0.3);
+    [['A1', 5], ['1/L1', 15], ['3/L2', 25], ['5/L3', 35], [p.aux === 'NC' ? '21' : '13', 42]].forEach(([s, x], i) => { const w = i === 0 || i === 4 ? 5.4 : 8.6; bay2(g, x, -35, w, 8.6); TX2(g, x, -28.4, s, 1.4, {bold:true}); });
+    [['A2', 5], ['2/T1', 15], ['4/T2', 25], ['6/T3', 35], [p.aux === 'NC' ? '22' : '14', 42]].forEach(([s, x], i) => { const w = i === 0 || i === 4 ? 5.4 : 8.6; bay2(g, x, 35, w, 8.6); TX2(g, x, 28.4, s, 1.4, {bold:true}); });
+    B2(g, 3, -25, W - 6, 50, '#E6E7E1', K2.mid, 1.6, 0.16);
+    B2(g, 7, -22, W - 14, 9, '#CFD0CA', K2.mid, 0.8, 0.12); for (let i = 0; i < 4; i++) F2(g, 9 + i * 7.4, -20.8, 3.4, 6.6, '#BCBDB6', 0.4);
+    TX2(g, W / 2, -9, 'zona para contactos auxiliares', 1.2, {c:K2.mid});
+    B2(g, W / 2 - 5, -6, 10, 7, K2.recessD, K2.line, 0.6, 0.12); F2(g, W / 2 - 3.8, -4.8, 7.6, 4.6, '#E8E8E2', 0.4); TX2(g, W / 2, -2.5, 'O', 2, {bold:true});
+    B2(g, 6, 4, W - 12, 16, K2.white, K2.mid, 0.8, 0.12);
+    TX2(g, W / 2, 7.6, p.ref || 'KM', 2.6, {bold:true}); TX2(g, W / 2, 11.6, un(p.kw || '4', 'kW') + ' / 400 V · AC-3', 1.6, {bold:true}); TX2(g, W / 2, 15, 'Bobina ' + (p.bob || '230 V~'), 1.5); TX2(g, W / 2, 18, '50/60 Hz', 1.3, {c:K2.mid});
+    B2(g, W / 2 - 4.2, 40, 8.4, 4, '#D6D6D0', K2.mid, 0.7, 0.14);
+  }};
+S2.d2auxblk = {n:'Bloque de contactos auxiliares', cat:'d2man', pre:'', props:[{k:'cont', l:'Contactos', d:'2NA+2NC', chips:['1NA+1NC', '2NA+2NC', '4NA']}], bbf:() => [0, -12, 45, 12],
+  draw(g, p){
+    const W = 45, nc = String(p.cont || '').includes('2NC') ? 2 : String(p.cont || '').includes('1NC') ? 1 : 0, n = String(p.cont || '').startsWith('1') ? 2 : 4;
+    B2(g, 0, -12, W, 24, '#E4E5DF', K2.line, 1.4, 0.22);
+    const lab = n === 2 ? (nc ? [['53', '54'], ['61', '62']] : [['53', '54'], ['63', '64']]) : nc === 2 ? [['53', '54'], ['61', '62'], ['71', '72'], ['83', '84']] : [['53', '54'], ['63', '64'], ['73', '74'], ['83', '84']];
+    lab.forEach((pr, i) => { const x = W / lab.length * (i + 0.5); bay2(g, x, -6.5, 6, 6); bay2(g, x, 6.5, 6, 6); TX2(g, x, -1.6, pr[0], 1.3, {bold:true}); TX2(g, x, 1.6, pr[1], 1.3, {bold:true}); });
+  }};
+S2.d2tele = {n:'Telerruptor (relé de impulsos)', cat:'d2man', pre:'KT', props:[P_REF('KT1'), P_IN('16', ['16', '32']), {k:'bob', l:'Bobina', d:'230 V~', chips:['12 V~', '24 V~', '230 V~']}, {k:'estado', l:'Contacto', d:'OFF', chips:['ON', 'OFF'], cl:['Cerrado', 'Abierto']}], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 1, {top:[['A1', '1']], bot:[['A2', '2']]}); tag2(g, 0, W, p.ref);
+    B2(g, 4.2, -14.4, 9.6, 12, K2.recessD, K2.line, 1, 0.12); B2(g, 5, -13.6, 8, 10.4, K2.lever, K2.black, 0.8, 0.12);
+    tri2(g, 9, -11.6, 2, 'u', K2.white); tri2(g, 9, -8.4, 2, 'd', K2.white); TX2(g, 9, -5.6, 'MAN', 1.2, {bold:true, c:'#D0D0D0'});
+    ind2(g, 7.3, 0.4, p.estado === 'ON');
+    TX2(g, 9, 9, 'TL', 3, {bold:true}); TX2(g, 9, 12.6, inA(p.In) + ' 250 V~', 1.3, {bold:true}); TX2(g, 9, 15.4, 'Bob. ' + (p.bob || '230 V~'), 1.3); TX2(g, 9, 18.8, 'Telerruptor', 1.2, {c:K2.mid});
+  }};
+S2.d2rele = {n:'Relé de interfaz (enchufable)', cat:'d2man', pre:'KA', props:[P_REF('KA1'), {k:'bob', l:'Bobina', d:'24 V=', chips:['12 V=', '24 V=', '24 V~', '230 V~']}, {k:'cont', l:'Contactos', d:'1C', chips:['1C', '2C']}], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 1, {top:[['11', '12', '14']], bot:[['A1', '', 'A2']], noComb:true}); void W;
+    B2(g, 1.6, -22, 14.8, 43.4, '#7FB1D9', '#3E6F99', 1, 0.16);
+    F2(g, 2.4, -21.2, 13.2, 1.4, '#B9DAF2', 0.6); F2(g, 2.4, -19, 1.2, 38, '#A7CDEB', 0.5);
+    B2(g, 4.2, -17, 9.6, 18, '#E7EEF4', '#3E6F99', 0.6, 0.1);
+    F2(g, 5.4, -15.4, 7.2, 6, '#9A6E3B', 0.4); for (let i = 0; i < 6; i++) L2(g, 5.6, -15 + i, 12.4, -15 + i, '#7A5025', 0.08);
+    B2(g, 5.2, -8, 7.6, 7.2, K2.steelD, K2.line, 0.3, 0.08); L2(g, 9, -8, 9, -0.8, K2.steelL, 0.3);
+    F2(g, 7.4, 3, 3.2, 4.6, K2.orange, 0.6); TX2(g, 9, 9.2, 'test', 1.1, {c:K2.line});
+    led2(g, 9, 12.6, 0.9, K2.yellow);
+    TX2(g, 9, 16.2, (p.bob || '24 V='), 1.4, {bold:true}); TX2(g, 9, 18.8, (p.cont || '1C') + ' 6 A', 1.3);
+    TX2(g, 9, -19.4, p.ref || '', 1.8, {bold:true});
+  }};
+S2.d2temp = {n:'Temporizador modular', cat:'d2man', pre:'KT', props:[P_REF('KT1'), {k:'func', l:'Función', d:'Retardo a la conexión', chips:['Retardo a la conexión', 'Retardo a la desconexión', 'Intermitente', 'Multifunción']}, {k:'esc', l:'Escala', d:'1 min', chips:['1 s', '10 s', '1 min', '10 min', '1 h', '10 h']}], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 1, {top:[['A1', '15']], bot:[['A2', '16', '18']]}); tag2(g, 0, W, p.ref);
+    led2(g, 5, -13.6, 0.8, K2.green); TX2(g, 5, -11.2, 'U', 1.2, {bold:true}); led2(g, 13, -13.6, 0.8, K2.yellow); TX2(g, 13, -11.2, 'R', 1.2, {bold:true});
+    knob2(g, 9, -3.4, 2.6, -60, ['1s', '', '', '', '', '10h']); TX2(g, 9, 1.8, p.esc || '1 min', 1.2, {bold:true});
+    knob2(g, 9, 9.4, 2.6, 30, ['0', '', '', '', '1']); TX2(g, 9, 14.6, 't', 1.4, {bold:true});
+    const f = String(p.func || ''), ab = f.startsWith('Retardo a la conexión') ? 'E' : f.startsWith('Retardo a la des') ? 'R' : f.startsWith('Inter') ? 'Bp' : 'Multi';
+    TX2(g, 9, 18.6, 'Func. ' + ab, 1.3, {bold:true});
+  }};
+function drawClockFace(g, cx, cy, r){
+  g.c(cx, cy, r, {fill:'#F4F1E8', c:K2.line, w:0.16});
+  for (let i = 0; i < 96; i++) {
+    const a = -90 + i * 3.75, p1 = polar(cx, cy, r * 0.98, a), p2 = polar(cx, cy, r * (i % 4 ? 0.82 : 0.76), a);
+    const pushed = (i >= 28 && i < 36) || (i >= 70 && i < 86);
+    g.p(rotP((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, r * 0.18, Math.max(0.25, r * 0.045), a), {close:true, fill:pushed ? K2.red : '#CFCAB8', w:0});
+  }
+  [0, 3, 6, 9, 12, 15, 18, 21].forEach(h => { const t = polar(cx, cy, r * 0.58, -90 + h * 15); TX2(g, t[0], t[1], String(h), r * 0.17, {bold:true}); });
+  g.c(cx, cy, r * 0.26, {fill:'#E0DCCD', c:K2.mid, w:0.1}); g.c(cx, cy, r * 0.08, {fill:K2.line, w:0});
+  g.p([[cx, cy - r * 1.14], [cx - r * 0.09, cy - r * 1.3], [cx + r * 0.09, cy - r * 1.3]], {close:true, fill:K2.red, w:0});
+}
+S2.d2reloj = {n:'Reloj horario analógico', cat:'d2man', pre:'', props:[P_REF(''), {k:'tipo', l:'Programa', d:'Diario', chips:['Diario', 'Semanal']}], bbf:() => [0, -45, 3 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 3, {top:['L', null, 'N'], bot:['1', '2', '3']}); void W;
+    B2(g, 3, -21.6, 3 * MOD - 6, 4.6, K2.white, '#B8B8B2', 0.5, 0.1); TX2(g, 3 * MOD / 2, -19.3, (p.ref ? p.ref + ' · ' : '') + 'Reloj ' + (p.tipo || 'Diario').toLowerCase(), 2, {bold:true});
+    drawClockFace(g, 27, 2, 13);
+    B2(g, 44, 10, 6, 10, K2.recessD, K2.line, 0.6, 0.1); F2(g, 44.6, 10.6, 4.8, 4, K2.white, 0.4);
+    TX2(g, 47, 8.2, 'I', 1.4, {bold:true}); g.c(51.4, 15, 0.9, {fill:'none', c:K2.line, w:0.12}); g.c(51.4, 15, 0.3, {fill:K2.line, w:0}); TX2(g, 47, 21.4, '0', 1.4, {bold:true});
+    TX2(g, 6, 16, '96 seg.', 1.3, {c:K2.mid, anchor:'start'}); TX2(g, 6, 18.6, '15 min', 1.3, {c:K2.mid, anchor:'start'});
+  }};
+S2.d2relojd = {n:'Reloj horario digital / astronómico', cat:'d2man', pre:'', props:[P_REF(''), {k:'hora', l:'Pantalla', d:'12:30', chips:['12:30', '08:00', '21:45']}, {k:'astro', l:'Astronómico', d:'Sí', chips:['Sí', 'No']}], bbf:() => [0, -45, 2 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 2, {top:['L', 'N'], bot:[['1', '2'], ['3', '']]}); tag2(g, 0, W, p.ref);
+    B2(g, 3, -15, W - 6, 13, K2.dark, K2.line, 0.8, 0.12); F2(g, 4, -14, W - 8, 11, K2.lcd, 0.4);
+    const hh = 6.2, hx = 6.6, step = hh * 0.85, cxs = hx + 2 * step - hh * 0.15;
+    seg7(g, hx, -12.6, hh, String(p.hora || '12:30').replace(':', '').slice(0, 4), K2.lcdD, '#B3C99E');
+    g.c(cxs, -10.8, 0.45, {fill:K2.lcdD, w:0}); g.c(cxs, -8.2, 0.45, {fill:K2.lcdD, w:0});
+    TX2(g, 5, -4.6, 'L M X J V S D', 1.2, {bold:true, c:K2.lcdD, anchor:'start'}); if (p.astro !== 'No') { TX2(g, W - 5, -4.6, 'ASTRO', 1.1, {bold:true, c:K2.lcdD, anchor:'end'}); sun2(g, W - 12.6, -4.6, 2, K2.lcdD); }
+    ['MENU', '−', '+', 'OK'].forEach((s, i) => { const x = 5.6 + i * 8.3; B2(g, x - 3.2, 2, 6.4, 4.6, '#D8D9D4', K2.mid, 1, 0.12); F2(g, x - 2.6, 2.5, 5.2, 0.8, K2.white, 0.4); TX2(g, x, 8.8, s, 1.3, {bold:true}); });
+    TX2(g, W / 2, 14, p.astro !== 'No' ? 'Reloj astronómico' : 'Reloj digital semanal', 1.5, {bold:true}); TX2(g, W / 2, 17, '16 A 250 V~', 1.3, {c:K2.mid});
+  }};
+S2.d2crep = {n:'Interruptor crepuscular', cat:'d2man', pre:'', props:[P_REF(''), {k:'lux', l:'Ajuste', u:'lx', d:'20', chips:['2', '5', '20', '50', '200']}], bbf:() => [0, -45, 2 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 2, {top:['L', 'N'], bot:[['1', '2'], ['S', 'S']]}); tag2(g, 0, W, p.ref);
+    knob2(g, 11, -6, 4, 40, ['2', '', '20', '', '200']); TX2(g, 11, 2.6, 'lux', 1.4, {bold:true});
+    knob2(g, 27, -6, 3, -30, ['0', '', '2\'']); TX2(g, 27, 1.2, 'retardo', 1.2, {bold:true});
+    led2(g, 27, 8, 0.9, K2.yellow); TX2(g, 27, 10.8, 'OUT', 1.1, {bold:true});
+    sun2(g, 8, 9.2, 3.2); TX2(g, 11, 9.2, '/', 2); moon2(g, 14, 9.2, 3); TX2(g, W / 2, 16, 'Interruptor crepuscular  ' + un(p.lux || '20', 'lx'), 1.4, {bold:true});
+  }};
+S2.d2pulmod = {n:'Pulsador modular (marcha / paro)', cat:'d2man', pre:'S', props:[P_REF('S1')], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 1, {top:[['13', '21']], bot:[['14', '22']]}); tag2(g, 0, W, p.ref);
+    B2(g, 3.4, -14.4, 11.2, 13, '#C8CAC5', K2.mid, 1, 0.12); B2(g, 4.2, -13.6, 9.6, 11.4, K2.green, K2.greenD, 1, 0.14); F2(g, 5, -12.8, 8, 1.2, '#7ED18E', 0.5); TX2(g, 9, -7.9, 'I', 4, {bold:true, c:K2.white});
+    B2(g, 3.4, 0.8, 11.2, 13, '#C8CAC5', K2.mid, 1, 0.12); B2(g, 4.2, 1.6, 9.6, 11.4, K2.red, K2.redD, 1, 0.14); F2(g, 5, 2.4, 8, 1.2, '#F08A8A', 0.5); TX2(g, 9, 7.3, 'O', 4, {bold:true, c:K2.white});
+    TX2(g, 9, 18.6, '1NA + 1NC', 1.3, {c:K2.mid});
+  }};
+const LAMPC = {verde:'#3CC45A', rojo:'#E53935', 'ámbar':'#FFB300', azul:'#2D7FF9', blanco:'#F4F4F4'};
+S2.d2pilmod = {n:'Piloto luminoso modular', cat:'d2man', pre:'H', props:[P_REF('H1'), {k:'col', l:'Pilotos', d:'verde', chips:['verde', 'rojo', 'ámbar', 'azul', 'blanco', 'L1-L2-L3']}, {k:'on', l:'Encendido', d:'Sí', chips:['Sí', 'No']}], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    const tri = p.col === 'L1-L2-L3';
+    const W = dinBody(g, 1, {top:tri ? [['L1', 'L2', 'L3']] : ['X1'], bot:['N']}); tag2(g, 0, W, p.ref);
+    const lamps = tri ? [['L1', '#FF6B3D'], ['L2', '#FF6B3D'], ['L3', '#FF6B3D']] : [[p.col || 'verde', LAMPC[p.col] || LAMPC.verde]];
+    lamps.forEach(([lb, c], i) => {
+      const y = tri ? -11 + i * 10 : -4, r = tri ? 3.4 : 5.4, on = p.on !== 'No';
+      g.c(9, y, r + 1.2, {fill:'#BDBFC0', c:K2.mid, w:0.12}); g.c(9, y, r, {fill:on ? c : '#9A9C9E', c:K2.line, w:0.12});
+      g.c(9, y, r * 0.62, {fill:on ? '#FFFFFF' : '#B1B3B5', w:0}); g.c(9, y, r * 0.48, {fill:on ? c : '#9A9C9E', w:0});
+      g.c(9 - r * 0.35, y - r * 0.35, r * 0.25, {fill:'#FFFFFF', w:0});
+      if (tri) TX2(g, 15.4, y, lb, 1.3, {bold:true});
+    });
+    if (!tri) TX2(g, 9, 6.8, String(p.col || 'verde').toUpperCase(), 1.5, {bold:true});
+    TX2(g, 9, 17.4, '230 V~ LED', 1.3, {c:K2.mid});
+  }};
+S2.d2cvolt = {n:'Relé de control de tensión / fases', cat:'d2man', pre:'KA', props:[P_REF('KA1'), {k:'tipo', l:'Tipo', d:'Trifásico', chips:['Monofásico', 'Trifásico']}], bbf:() => [0, -45, 2 * MOD, 47.5],
+  draw(g, p){
+    const tri = p.tipo !== 'Monofásico';
+    const W = dinBody(g, 2, {top:tri ? [['L1', 'L2'], ['L3', 'N']] : ['L', 'N'], bot:[['11', '12'], ['14', '']]}); tag2(g, 0, W, p.ref);
+    knob2(g, 8, -8, 2.5, -40, ['', '', '']); TX2(g, 8, -2.8, 'U>', 1.3, {bold:true});
+    knob2(g, 18, -8, 2.5, 20, ['', '', '']); TX2(g, 18, -2.8, 'U<', 1.3, {bold:true});
+    knob2(g, 28, -8, 2.5, 80, ['', '', '']); TX2(g, 28, -2.8, 't', 1.3, {bold:true});
+    led2(g, 8, 4, 0.8, K2.green); TX2(g, 8, 6.6, 'U', 1.1, {bold:true}); led2(g, 18, 4, 0.8, K2.yellow); TX2(g, 18, 6.6, 'R', 1.1, {bold:true}); led2(g, 28, 4, 0.8, K2.red, false); TX2(g, 28, 6.6, 'FALLO', 1.1, {bold:true});
+    TX2(g, W / 2, 12.4, tri ? 'Control de fases 3×400 V' : 'Control de tensión 230 V', 1.4, {bold:true}); TX2(g, W / 2, 15.4, 'secuencia · falta · asimetría', 1.2, {c:K2.mid});
+  }};
+S2.d2vf = {n:'Variador de frecuencia', cat:'d2man', pre:'U', props:[P_REF('U1'), {k:'kw', l:'Potencia', u:'kW', d:'2,2', chips:['0,75', '1,5', '2,2', '4', '5,5', '7,5']}, {k:'hz', l:'Pantalla', d:'50.0', chips:['50.0', '35.5', '0.0']}], bbf:() => [0, -90, 100, 90],
+  draw(g, p){
+    const W = 100;
+    B2(g, 0, -90, W, 180, '#2F3236', K2.black, 3, 0.3); F2(g, 1.2, -88.8, W - 2.4, 3, '#464A50', 2);
+    for (let i = 0; i < 14; i++) F2(g, 10 + i * 5.8, -84, 3, 12, '#1D1F22', 1.2);
+    B2(g, 8, -66, W - 16, 96, '#E9EAE6', K2.line, 2.5, 0.2);
+    TX2(g, 14, -59, (p.ref ? p.ref + '  ·  ' : '') + 'Variador de frecuencia', 2.8, {bold:true, anchor:'start'});
+    TX2(g, 14, -54, un(p.kw || '2,2', 'kW') + '  ·  3 × 400 V  ·  0-400 Hz', 2, {c:K2.mid, anchor:'start'});
+    B2(g, 16, -48, W - 32, 22, K2.black, K2.black, 1.4, 0.2);
+    seg7(g, 24, -44, 13, String(p.hz || '50.0'), '#FF3B30', '#3A1210');
+    ['Hz', 'A', 'RUN', 'FWD', 'REV'].forEach((s, i) => { led2(g, 74 + (i > 2 ? 0 : 0), -43 + i * 3.4, 0.7, i < 1 || s === 'RUN' || s === 'FWD' ? '#38E05A' : '#38E05A', i < 1 || s === 'RUN' || s === 'FWD'); TX2(g, 76.4, -43 + i * 3.4, s, 1.5, {bold:true, c:K2.white, anchor:'start'}); });
+    const key = (x, y, w, h, col, s, tc) => {
+      B2(g, x, y, w, h, col, K2.line, 1.8, 0.16); F2(g, x + 0.8, y + 0.8, w - 1.6, 1.2, '#FFFFFF', 0.6);
+      const cx = x + w / 2, cy = y + h / 2 + 0.4;
+      if (s === 'UP') tri2(g, cx, cy, 4, 'u'); else if (s === 'DOWN') tri2(g, cx, cy, 4, 'd'); else if (s === 'LR') { tri2(g, cx - 2.6, cy, 3.4, 'l'); tri2(g, cx + 2.6, cy, 3.4, 'r'); }
+      else TX2(g, cx, cy, s, 2.4, {bold:true, c:tc || K2.line});
+    };
+    key(16, -20, 18, 10, '#D5D6D1', 'PRG'); key(41, -20, 18, 10, '#D5D6D1', 'UP'); key(66, -20, 18, 10, '#D5D6D1', 'ENT');
+    key(16, -6, 18, 10, '#D5D6D1', 'FUNC'); key(41, -6, 18, 10, '#D5D6D1', 'DOWN'); key(66, -6, 18, 10, '#D5D6D1', 'LR');
+    key(16, 8, 26, 12, K2.green, 'RUN', K2.white); key(58, 8, 26, 12, K2.red, 'STOP/RST', K2.white);
+    knob2(g, 50, 14, 3.4, 60, null, '#3C3F44');
+    TX2(g, W / 2, 25.6, 'Consigna', 1.6, {c:K2.mid});
+    B2(g, 8, 36, W - 16, 46, '#26282B', K2.black, 2, 0.2);
+    for (let i = 0; i < 10; i++) F2(g, 14 + i * 7.6, 40, 4, 16, '#17181A', 1.4);
+    TX2(g, W / 2, 63, 'R/L1   S/L2   T/L3      U/T1   V/T2   W/T3', 2, {bold:true, c:'#C9CDD2'});
+    seal2(g, 14, 76); seal2(g, W - 14, 76); screw2(g, W / 2, 76, 2.2);
+    warn2(g, 25, 85.6, 3.4); TX2(g, 29, 86, 'Esperar 10 min antes de abrir', 1.6, {c:K2.amber, bold:true, anchor:'start'});
+  }};
+S2.d2arr = {n:'Arrancador suave', cat:'d2man', pre:'U', props:[P_REF('U1'), {k:'kw', l:'Potencia', u:'kW', d:'7,5', chips:['4', '5,5', '7,5', '11', '15', '22']}], bbf:() => [0, -62, 45, 62],
+  draw(g, p){
+    const W = 45;
+    B2(g, 0, -62, W, 124, '#E4E5DF', K2.line, 2, 0.25);
+    for (let i = 0; i < 7; i++) F2(g, 4 + i * 5.6, -60, 3, 12, '#9EA09A', 1);
+    ['1/L1', '3/L2', '5/L3'].forEach((s, i) => { bay2(g, 7.5 + i * 15, -41, 9.4, 9.4); TX2(g, 7.5 + i * 15, -34, s, 1.5, {bold:true}); });
+    ['2/T1', '4/T2', '6/T3'].forEach((s, i) => { bay2(g, 7.5 + i * 15, 48, 9.4, 9.4); TX2(g, 7.5 + i * 15, 41, s, 1.5, {bold:true}); });
+    B2(g, 3, -30, W - 6, 66, K2.white, K2.mid, 1.4, 0.16);
+    TX2(g, W / 2, -25, (p.ref ? p.ref + ' · ' : '') + 'Arrancador suave', 1.8, {bold:true}); TX2(g, W / 2, -21.4, un(p.kw || '7,5', 'kW') + ' · 400 V', 1.6);
+    [['t arr.', -10, 30], ['U ini.', 4, -20], ['t paro', 18, 60]].forEach(([s, y, a]) => { knob2(g, 14, y, 3.2, a, ['', '', '', '']); TX2(g, 25, y, s, 1.5, {bold:true, anchor:'start'}); });
+    led2(g, 9, 28, 0.9, K2.green); TX2(g, 9, 31, 'ON', 1.2, {bold:true}); led2(g, 22.5, 28, 0.9, K2.yellow); TX2(g, 22.5, 31, 'RUN', 1.2, {bold:true}); led2(g, 36, 28, 0.9, K2.red, false); TX2(g, 36, 31, 'FALLO', 1.2, {bold:true});
+  }};
+S2.d2plc = {n:'Autómata programable (PLC)', cat:'d2man', pre:'A', props:[P_REF('A1'), {k:'io', l:'Entradas / salidas', d:'14E / 10S', chips:['8E / 6S', '14E / 10S', '24E / 16S']}, {k:'modo', l:'Estado', d:'RUN', chips:['RUN', 'STOP']}], bbf:p => [0, -50, String(p.io || '').startsWith('24') ? 150 : String(p.io || '').startsWith('8') ? 80 : 110, 50],
+  draw(g, p){
+    const io = String(p.io || '14E / 10S'), W = io.startsWith('24') ? 150 : io.startsWith('8') ? 80 : 110, ni = parseInt(io, 10) || 14, no = parseInt(io.split('/')[1], 10) || 10;
+    B2(g, 0, -50, W, 100, '#E7E8E3', K2.line, 2, 0.25); F2(g, W - 1.3, -49, 0.9, 98, '#C3C4BE', 0.3);
+    const row = (y, n, pre, col) => {
+      B2(g, 3, y - 5.5, W - 6, 11, col, K2.line, 1, 0.14);
+      for (let i = 0; i < n + 3; i++) { const x = 6 + i * (W - 12) / (n + 3) + (W - 12) / (n + 3) / 2 - 2.5; bay2(g, x + 2.5, y + 1.2, 4.2, 4.6); }
+      TX2(g, 5, y - 3.4, pre, 1.3, {bold:true, anchor:'start'});
+    };
+    row(-41, ni, 'L+  M  ' + ' I0.0 …', '#F28C28');
+    row(41, no, 'L1  N  PE  Q0.0 …', '#F28C28');
+    B2(g, 5, -32, W - 10, 64, '#F4F4F0', K2.mid, 1.4, 0.16);
+    TX2(g, 9, -26.6, (p.ref ? p.ref + ' · ' : '') + 'CPU ' + io + ' · DC/DC/Relé', 2.2, {bold:true, anchor:'start'});
+    [['RUN', K2.green, p.modo !== 'STOP'], ['STOP', K2.amber, p.modo === 'STOP'], ['ERROR', K2.red, false], ['MAINT', K2.amber, false]].forEach(([s, c, on], i) => { led2(g, 11, -19 + i * 4.4, 0.9, c, on); TX2(g, 14, -19 + i * 4.4, s, 1.5, {bold:true, anchor:'start'}); });
+    const leds = (y, n, pre) => { for (let i = 0; i < n; i++) { const x = 34 + (i % 8) * 6.4 + (i >= 8 ? 0 : 0), yy = y + Math.floor(i / 8) * 6; led2(g, x, yy, 0.7, K2.green, i % 3 === 0); TX2(g, x, yy + 2.6, pre + Math.floor(i / 8) + '.' + (i % 8), 1, {c:K2.mid}); } };
+    leds(-18, Math.min(ni, 16), 'I'); leds(4, Math.min(no, 16), 'Q');
+    B2(g, W - 26, 6, 18, 14, '#3A3D41', K2.line, 1, 0.14); B2(g, W - 22, 8.4, 10, 7.4, '#1E1F22', K2.black, 0.4, 0.1);
+    for (let i = 0; i < 4; i++) F2(g, W - 21 + i * 2.4, 9, 1, 2, '#D4AF37', 0.2);
+    TX2(g, W - 17, 22.6, 'PROFINET', 1.3, {bold:true});
+    B2(g, W - 26, -20, 18, 8, '#C9CAC4', K2.mid, 0.8, 0.12); TX2(g, W - 17, -16, 'SD', 1.6, {bold:true});
+  }};
+
+/* ---------- Alimentación y otros modulares ---------- */
+S2.d2enchmod = {n:'Base de enchufe modular', cat:'d2ali', pre:'', props:[P_REF('')], bbf:() => [0, -45, 2.5 * MOD, 47.5],
+  draw(g, p){
+    const W = 2.5 * MOD;
+    if (!FRONT) {
+      B2(g, W / 2 - 4.2, 42.5, 8.4, 5, '#D6D6D0', K2.mid, 0.7, 0.14);
+      B2(g, 0, -45, W, 90, K2.body, K2.line, 1.4, 0.25);
+      [['L', 9], ['N', 22.5], ['⏚', 36]].forEach(([s, x]) => { bay2(g, x, -35.5, 8.4, 8.6); lab2(g, x, -28.6, s, 1.8, {bold:true}); });
+    }
+    B2(g, 0.7, -22.5, W - 1.4, 45, K2.face, K2.mid, 0.8, 0.15);
+    const cx = W / 2, cy = 0;
+    g.c(cx, cy, 18.6, {fill:'#E3E3DE', c:K2.mid, w:0.16}); g.c(cx, cy, 17, {fill:'#D2D2CC', w:0}); g.c(cx, cy, 15.6, {fill:'#C5C5BF', c:K2.mid, w:0.1});
+    g.c(cx - 9.5, cy, 2.4, {fill:K2.recessD, c:K2.line, w:0.1}); g.c(cx + 9.5, cy, 2.4, {fill:K2.recessD, c:K2.line, w:0.1});
+    B2(g, cx - 3.2, cy - 15.6, 6.4, 3, K2.steelD, K2.line, 0.4, 0.1); B2(g, cx - 3.2, cy + 12.6, 6.4, 3, K2.steelD, K2.line, 0.4, 0.1);
+    TX2(g, cx, cy + 9, '16 A 250 V~', 1.3, {c:K2.mid}); if (p.ref) TX2(g, cx, -19, p.ref, 1.8, {bold:true});
+  }};
+S2.d2trafo = {n:'Transformador modular (seguridad / timbre)', cat:'d2ali', pre:'T', props:[P_REF('T1'), {k:'va', l:'Potencia', u:'VA', d:'16', chips:['8', '16', '25', '40', '63']}, {k:'us', l:'Secundario', d:'12-24 V', chips:['8-12 V', '12-24 V', '24 V']}], bbf:() => [0, -45, 3 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 3, {top:['L', null, 'N'], bot:['0', '12', '24'], vents:true}); tag2(g, 0, W, p.ref);
+    const cx = W / 2;
+    g.c(cx - 3, -6, 5.4, {c:K2.line, w:0.2}); g.c(cx + 3, -6, 5.4, {c:K2.line, w:0.2});
+    TX2(g, cx, 4.6, '230 V~ / ' + (p.us || '12-24 V') + '~', 2, {bold:true}); TX2(g, cx, 8.6, un(p.va || '16', 'VA'), 2.6, {bold:true});
+    TX2(g, cx, 13, 'SELV  ·  cortocircuitable', 1.4, {c:K2.mid}); g.r(cx - 3.6, 15.4, 3.4, 3.4, {c:K2.line, w:0.12}); g.r(cx + 0.2, 15.4, 3.4, 3.4, {c:K2.line, w:0.12}); g.r(cx + 1, 16.2, 1.8, 1.8, {c:K2.line, w:0.12});
+  }};
+S2.d2fuente = {n:'Fuente de alimentación 24 V DC', cat:'d2ali', pre:'G', props:[P_REF('G1'), {k:'w', l:'Potencia', u:'W', d:'60', chips:['30', '60', '100', '120', '240']}, {k:'v', l:'Salida', d:'24 V', chips:['5 V', '12 V', '24 V', '48 V']}], bbf:() => [0, -45, 3 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 3, {top:['L', 'N', '⏚'], bot:['+V', '+V', '−V'], vents:true}); tag2(g, 0, W, p.ref);
+    for (let i = 0; i < 6; i++) F2(g, 4 + i * 8, -14, 4.6, 1, K2.recessD, 0.4);
+    led2(g, 10, -6, 1, K2.green); TX2(g, 13, -6, 'DC OK', 1.5, {bold:true, anchor:'start'});
+    knob2(g, 41, -6, 2.2, 0, null); TX2(g, 41, -1.6, 'ADJ', 1.3, {bold:true});
+    TX2(g, W / 2, 6, (p.v || '24 V') + ' DC', 4, {bold:true}); TX2(g, W / 2, 11, un(p.w || '60', 'W') + '  ·  ' + (Math.round((parseFloat(String(p.w || '60')) / (parseFloat(String(p.v || '24')) || 24)) * 10) / 10 || 2.5).toString().replace('.', ',') + ' A', 1.8);
+    TX2(g, W / 2, 15.6, 'Entrada 100-240 V~', 1.4, {c:K2.mid});
+  }};
+S2.d2termost = {n:'Termostato de cuadro', cat:'d2ali', pre:'', props:[P_REF(''), {k:'t', l:'Ajuste', u:'°C', d:'35', chips:['20', '25', '30', '35', '40', '50']}, {k:'tipo', l:'Contacto', d:'NA (ventilar)', chips:['NA (ventilar)', 'NC (calentar)']}], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 1, {top:['1'], bot:['2']}, {}); tag2(g, 0, W, p.ref);
+    const cool = !String(p.tipo || '').startsWith('NC'), cx = 9;
+    g.c(cx, -4, 7, {fill:cool ? '#CFE3F7' : '#F7D9CF', c:K2.mid, w:0.14});
+    knob2(g, cx, -4, 4.4, -40 + (parseFloat(p.t) || 35) * 2.4, null, cool ? K2.blue : K2.red);
+    TX2(g, cx, 7, (p.t || '35') + ' °C', 2, {bold:true}); TX2(g, cx, 10.6, '0 … 60 °C', 1.3, {c:K2.mid});
+    TX2(g, cx, 14.4, cool ? 'NA · ventilar' : 'NC · calentar', 1.3, {bold:true, c:cool ? K2.blue : K2.red});
+  }};
+
+/* ---------- Medida ---------- */
+S2.d2contmono = {n:'Contador de energía modular (monofásico)', cat:'d2med', pre:'P', props:[P_REF(''), {k:'kwh', l:'Lectura', u:'kWh', d:'001234,5', chips:[]}], bbf:() => [0, -45, 2 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 2, {top:['L', 'N'], bot:['L′', 'N′']}); tag2(g, 0, W, p.ref);
+    B2(g, 3, -15, W - 6, 10.6, K2.dark, K2.line, 0.8, 0.12); F2(g, 3.8, -14.2, W - 7.6, 9, K2.lcd, 0.4);
+    seg7(g, 4.6, -12.8, 4.4, String(p.kwh || '001234,5').replace(/[^0-9.,]/g, '').slice(0, 8), K2.lcdD, '#B3C99E');
+    TX2(g, W - 4.6, -6.6, 'kWh', 1.2, {bold:true, c:K2.lcdD, anchor:'end'});
+    led2(g, 7, 1.4, 0.9, K2.red); TX2(g, 10, 1.4, '1000 imp/kWh', 1.3, {anchor:'start'});
+    TX2(g, W / 2, 7, '230 V  5(45) A  50 Hz', 1.4, {bold:true}); TX2(g, W / 2, 10.4, 'Clase B  ·  MID', 1.4);
+    seal2(g, 4, 16.4); seal2(g, W - 4, 16.4);
+  }};
+S2.d2contri = {n:'Contador de energía modular (trifásico)', cat:'d2med', pre:'P', props:[P_REF(''), {k:'kwh', l:'Lectura', u:'kWh', d:'0012345,6', chips:[]}], bbf:() => [0, -45, 4 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 4, {top:['L1', 'L2', 'L3', 'N'], bot:['L1′', 'L2′', 'L3′', 'N′']}); tag2(g, 0, W, p.ref);
+    B2(g, 6, -15.4, W - 12, 13, K2.dark, K2.line, 0.8, 0.12); F2(g, 7, -14.4, W - 14, 11, K2.lcd, 0.4);
+    seg7(g, 9, -13.6, 5.4, String(p.kwh || '0012345,6').replace(/[^0-9.,]/g, '').slice(0, 9), K2.lcdD, '#B3C99E');
+    TX2(g, W - 8, -5.2, 'kWh', 1.6, {bold:true, c:K2.lcdD, anchor:'end'}); TX2(g, 9, -5.2, 'L1 L2 L3', 1.2, {bold:true, c:K2.lcdD, anchor:'start'});
+    ['L1', 'L2', 'L3'].forEach((s, i) => { led2(g, 10 + i * 8, 2.6, 0.8, K2.green); TX2(g, 10 + i * 8, 5.2, s, 1.1, {bold:true}); });
+    led2(g, 44, 2.6, 0.9, K2.red); TX2(g, 47, 2.6, 'imp', 1.2, {anchor:'start'});
+    rbtn2(g, 62, 3, 2, '#D5D6D1', '', K2.line); tri2(g, 62.3, 3, 1.8, 'r');
+    TX2(g, W / 2, 10.6, '3 × 230/400 V   10(80) A   50 Hz', 1.6, {bold:true}); TX2(g, W / 2, 14, 'Clase B  ·  MID  ·  1000 imp/kWh', 1.4);
+    seal2(g, 4, 17.4); seal2(g, W - 4, 17.4);
+  }};
+S2.d2contcia = {n:'Contador de la compañía (electrónico)', cat:'d2med', pre:'', props:[{k:'kwh', l:'Lectura', u:'kWh', d:'00012345', chips:[]}, {k:'tipo', l:'Tipo', d:'Monofásico', chips:['Monofásico', 'Trifásico']}], bbf:() => [0, -95, 130, 95],
+  draw(g, p){
+    const W = 130, tri = p.tipo === 'Trifásico';
+    B2(g, 0, -95, W, 190, '#EDEDE9', K2.line, 4, 0.3); F2(g, 1.4, -93.6, W - 2.8, 3, K2.white, 2); F2(g, W - 2.4, -92, 1.4, 184, '#CBCCC6', 0.6);
+    B2(g, 7, -86, W - 14, 118, '#F7F8F5', '#AEB3B8', 3, 0.2);
+    B2(g, 16, -78, W - 32, 26, K2.dark, K2.line, 1.6, 0.2); F2(g, 18, -76, W - 36, 22, K2.lcd, 0.8);
+    seg7(g, 22, -73, 12, String(p.kwh || '00012345').replace(/[^0-9]/g, '').slice(0, 8), K2.lcdD, '#B3C99E');
+    TX2(g, W - 22, -58, 'kWh', 2.4, {bold:true, c:K2.lcdD, anchor:'end'}); TX2(g, 21, -58, '1.8.0  T1', 2, {bold:true, c:K2.lcdD, anchor:'start'});
+    g.c(28, -38, 6, {fill:'#2F3236', c:K2.line, w:0.2}); g.c(28, -38, 3.4, {fill:'#5C6168', w:0}); TX2(g, 28, -29, 'puerto óptico', 1.8, {c:K2.mid});
+    led2(g, 56, -40, 1.4, K2.red); TX2(g, 60, -40, 'imp/kWh', 2, {anchor:'start'});
+    rbtn2(g, 100, -38, 4.4, '#C7C9C4', '', K2.line); TX2(g, 100, -30, 'P', 2.2, {bold:true});
+    B2(g, 16, -22, W - 32, 44, K2.white, '#B9BCC0', 1.2, 0.14);
+    TX2(g, W / 2, -15, 'Contador electrónico ' + (tri ? 'trifásico' : 'monofásico'), 2.8, {bold:true});
+    TX2(g, W / 2, -9, tri ? '3 × 230/400 V   5(100) A' : '230 V   5(60) A   50 Hz', 2.4); TX2(g, W / 2, -3.6, 'Clase B  ·  Telegestión PLC', 2.2, {c:K2.mid});
+    for (let i = 0; i < 34; i++) F2(g, 30 + i * 2.1, 4, (i % 3 ? 0.6 : 1.1), 10, K2.black);
+    TX2(g, W / 2, 18, 'Nº 0000000000', 2, {c:K2.mid});
+    B2(g, 7, 40, W - 14, 50, '#DCDDD8', K2.line, 3, 0.22);
+    TX2(g, W / 2, 47, 'Cubrebornes precintado', 2, {c:K2.mid});
+    for (let i = 0; i < (tri ? 8 : 4); i++) F2(g, 18 + i * (W - 36) / (tri ? 8 : 4), 54, 7, 14, '#B9BAB5', 1);
+    seal2(g, 14, 84); seal2(g, W - 14, 84); screw2(g, W / 2, 82, 3);
+  }};
+S2.d2ferraris = {n:'Contador electromecánico (de disco)', cat:'d2med', pre:'', props:[{k:'kwh', l:'Lectura', u:'kWh', d:'12345', chips:[]}], bbf:() => [0, -85, 120, 85],
+  draw(g, p){
+    const W = 120;
+    B2(g, 0, -85, W, 170, '#1F2124', K2.black, 6, 0.3);
+    B2(g, 6, -78, W - 12, 108, '#E9ECEE', '#6A7178', 4, 0.2); F2(g, 8, -76, W - 16, 4, K2.white, 2);
+    B2(g, 22, -66, W - 44, 16, K2.black, K2.line, 1, 0.2);
+    const digits = String(p.kwh || '12345').replace(/\D/g, '').padStart(5, '0').slice(-5) + '8';
+    for (let i = 0; i < 6; i++) { const x = 24.5 + i * 12; F2(g, x, -64, 10, 12, i === 5 ? K2.red : '#111', 0.8); TX2(g, x + 5, -58, digits[i], 7, {bold:true, c:K2.white}); }
+    TX2(g, W / 2, -44, 'kWh', 3, {bold:true});
+    B2(g, 20, -34, W - 40, 12, '#B8BEC4', '#6A7178', 2, 0.14); F2(g, 22, -30.4, W - 44, 4.4, '#6E747B', 1);
+    F2(g, W / 2 - 2, -30.4, 4, 4.4, K2.red, 0.4);
+    TX2(g, W / 2, -16, '230 V   10(40) A   50 Hz', 2.6, {bold:true}); TX2(g, W / 2, -10, '375 rev/kWh', 2.2); TX2(g, W / 2, -4.4, 'Clase 2', 2.2, {c:K2.mid});
+    B2(g, 6, 36, W - 12, 44, '#2B2E31', K2.black, 3, 0.2); TX2(g, W / 2, 46, 'Cubrebornes', 2, {c:'#9DA3A9'});
+    seal2(g, 14, 72); seal2(g, W - 14, 72); screw2(g, W / 2, 70, 3);
+  }};
+S2.d2analiz = {n:'Analizador de redes (96 × 96)', cat:'d2med', pre:'P', props:[P_REF('')], bbf:() => [0, -48, 96, 48],
+  draw(g, p){
+    B2(g, 0, -48, 96, 96, '#26282B', K2.black, 2.4, 0.3); F2(g, 1.6, -46.4, 92.8, 2, '#3C3F44', 1);
+    B2(g, 10, -38, 76, 48, K2.dark, K2.black, 1.4, 0.2); F2(g, 12, -36, 72, 44, '#D4E6F5', 1);
+    [['V L1', '230.1'], ['V L2', '229.8'], ['V L3', '231.0'], ['A Σ', '12.40']].forEach(([a, b], i) => { TX2(g, 15, -29 + i * 10, a, 3, {bold:true, c:'#18324A', anchor:'start'}); seg7(g, 40, -32.6 + i * 10, 7, b, '#18324A', 'none'); });
+    ['l', 'u', 'd', 'r'].forEach((s, i) => { rbtn2(g, 22 + i * 17.3, 26, 4.4, '#C9CBC6', '', K2.line); tri2(g, 22 + i * 17.3, 26, 3.6, s); });
+    TX2(g, 48, 40, (p.ref ? p.ref + ' · ' : '') + 'Analizador de redes', 2.4, {bold:true, c:K2.white});
+  }};
+function drawMeter(g, p, unit, max){
+  B2(g, 0, -36, 72, 72, '#1F2124', K2.black, 2, 0.3); F2(g, 1.4, -34.6, 69.2, 1.6, '#3C3F44', 0.8);
+  B2(g, 5, -31, 62, 62, K2.white, '#6E7074', 1.2, 0.2);
+  const cx = 36, cy = 27, r = 32, a0 = -135, a1 = -45;
+  g.a(cx, cy, r, a0, a1, {c:K2.line, w:0.3});
+  const steps = 25;
+  for (let i = 0; i <= steps; i++) {
+    const a = a0 + (a1 - a0) * i / steps, big = i % 5 === 0, p1 = polar(cx, cy, r, a), p2 = polar(cx, cy, r + (big ? 4 : 2.2), a);
+    g.l(p1[0], p1[1], p2[0], p2[1], {c:K2.line, w:big ? 0.3 : 0.15});
+    if (big) { const t = polar(cx, cy, r + 7.2, a); TX2(g, t[0], t[1], String(Math.round(max * i / steps)), 2.8, {bold:true}); }
+  }
+  if (unit === 'V') { const a = a0 + (a1 - a0) * 230 / max, p1 = polar(cx, cy, r - 1, a), p2 = polar(cx, cy, r + 4, a); g.l(p1[0], p1[1], p2[0], p2[1], {c:K2.red, w:0.6}); }
+  TX2(g, cx + 17, 12, unit, 7, {bold:true}); TX2(g, cx - 17, 13, '~  1,5', 2.4, {c:K2.mid});
+  const val = +(String(p.val || '').replace(',', '.')) || max * 0.46;
+  const a = a0 + (a1 - a0) * Math.min(1, Math.max(0, val / max)), tip = polar(cx, cy, r + 2, a);
+  g.l(cx, cy, tip[0], tip[1], {c:K2.black, w:0.45});
+  F2(g, 8, 24, 56, 6, '#E9E9E4', 0.5); g.c(cx, cy, 2.4, {fill:K2.black, w:0});
+  if (p.ref) TX2(g, 14, 27, p.ref, 2.2, {bold:true, anchor:'start'});
+}
+S2.d2volt = {n:'Voltímetro analógico (72 × 72)', cat:'d2med', pre:'P', props:[P_REF(''), {k:'max', l:'Escala', u:'V', d:'500', chips:['300', '500']}, {k:'val', l:'Lectura', u:'V', d:'230', chips:['0', '230', '400']}], bbf:() => [0, -36, 72, 36], draw(g, p){ drawMeter(g, p, 'V', +(p.max || 500) || 500); }};
+S2.d2amp = {n:'Amperímetro analógico (72 × 72)', cat:'d2med', pre:'P', props:[P_REF(''), {k:'max', l:'Escala', u:'A', d:'100', chips:['50', '100', '200', '400']}, {k:'val', l:'Lectura', u:'A', d:'40', chips:[]}], bbf:() => [0, -36, 72, 36], draw(g, p){ drawMeter(g, p, 'A', +(p.max || 100) || 100); }};
+S2.d2digmod = {n:'Voltímetro / amperímetro digital modular', cat:'d2med', pre:'P', props:[P_REF(''), {k:'mag', l:'Mide', d:'V', chips:['V', 'A', 'Hz']}, {k:'val', l:'Lectura', d:'230', chips:['230', '400', '16.5', '50.0']}], bbf:() => [0, -45, 2 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 2, {top:['L', 'N'], bot:p.mag === 'A' ? [['S1', 'S2'], null] : [null, null]}); tag2(g, 0, W, p.ref);
+    B2(g, 3, -14, W - 6, 13, K2.black, K2.line, 0.8, 0.12);
+    seg7(g, 6, -12, 8.6, String(p.val || '230').slice(0, 5), '#FF3B30', '#3A1210');
+    TX2(g, W / 2, 4.4, p.mag === 'A' ? 'A' : p.mag === 'Hz' ? 'Hz' : 'V', 3.4, {bold:true}); TX2(g, W / 2, 9, p.mag === 'A' ? 'con transformador ../5 A' : 'True RMS', 1.3, {c:K2.mid});
+    rbtn2(g, W / 2, 14.6, 1.8, '#D5D6D1', '', K2.line);
+  }};
+
+/* ---------- Pulsadores y pilotos de panel (Ø22) ---------- */
+function bezel22(g, cx, cy, legend, lc){
+  if (legend != null) { B2(g, cx - 16, cy - 31, 32, 11, '#2A2C2F', K2.black, 1, 0.16); F2(g, cx - 14.5, cy - 29.5, 29, 8, lc || '#F2F2EE', 0.6); TX2(g, cx, cy - 25.5, legend, 2.6, {bold:true}); }
+  g.c(cx, cy, 15, {fill:'#B9BCC0', c:K2.screwD, w:0.2}); g.c(cx, cy, 14, {fill:'#D8DBDE', w:0}); g.a(cx, cy, 13.4, 200, 300, {c:K2.white, w:0.6});
+  g.c(cx, cy, 12.2, {fill:'#9EA2A6', c:K2.screwD, w:0.14});
+}
+const P22 = (d) => ({k:'leyenda', l:'Leyenda', d:d, chips:[]});
+S2.d2pmarcha = {n:'Pulsador marcha Ø22 (verde)', cat:'d2pan', pre:'S', props:[P_REF('S2'), P22('MARCHA')], bbf:() => [0, -31, 32, 15],
+  draw(g, p){ bezel22(g, 16, 0, p.leyenda || ''); g.c(16, 0, 11, {fill:K2.green, c:K2.greenD, w:0.2}); g.c(16, 0, 8.6, {fill:'#38B653', w:0}); g.a(16, 0, 9.6, 205, 290, {c:'#9BE3A9', w:0.8}); TX2(g, 16, 0.4, 'I', 7, {bold:true, c:K2.white}); }};
+S2.d2pparo = {n:'Pulsador paro Ø22 (rojo)', cat:'d2pan', pre:'S', props:[P_REF('S1'), P22('PARO')], bbf:() => [0, -31, 32, 15],
+  draw(g, p){ bezel22(g, 16, 0, p.leyenda || ''); g.c(16, 0, 11, {fill:K2.red, c:K2.redD, w:0.2}); g.c(16, 0, 8.6, {fill:'#E04848', w:0}); g.a(16, 0, 9.6, 205, 290, {c:'#F6A3A3', w:0.8}); TX2(g, 16, 0.4, 'O', 7, {bold:true, c:K2.white}); }};
+S2.d2seta = {n:'Seta de emergencia', cat:'d2pan', pre:'S', props:[P_REF('S0'), {k:'estado', l:'Estado', d:'Rearmada', chips:['Rearmada', 'Pulsada']}], bbf:() => [0, -30, 60, 30],
+  draw(g, p){
+    const cx = 30;
+    g.c(cx, 0, 30, {fill:K2.yellow, c:'#9C7C00', w:0.25}); g.c(cx, 0, 27.6, {fill:'#F7D23A', w:0});
+    TX2(g, cx, -22.6, 'PARADA DE', 3, {bold:true}); TX2(g, cx, 22.6, 'EMERGENCIA', 3, {bold:true});
+    g.c(cx, 0, 16, {fill:'#B9BCC0', c:K2.screwD, w:0.2});
+    const r = p.estado === 'Pulsada' ? 18.6 : 20;
+    g.c(cx, 0, r, {fill:K2.red, c:K2.redD, w:0.3}); g.c(cx, 0, r * 0.86, {fill:'#DA3B3B', w:0}); g.c(cx, 0, r * 0.6, {fill:'#E55050', w:0});
+    g.a(cx, 0, r * 0.74, 200, 300, {c:'#F7B0B0', w:1.4}); g.c(cx - r * 0.34, -r * 0.34, r * 0.12, {fill:'#FFFFFF', w:0});
+    if (p.estado === 'Pulsada') { g.a(cx, 0, 5.4, -60, 210, {c:K2.white, w:1}); tri2(g, ...polar(cx, 0, 5.4, -60), 3, 'r', K2.white); }
+  }};
+S2.d2piloto = {n:'Piloto luminoso Ø22', cat:'d2pan', pre:'H', props:[P_REF('H1'), {k:'col', l:'Color', d:'verde', chips:['verde', 'rojo', 'ámbar', 'azul', 'blanco']}, {k:'on', l:'Encendido', d:'Sí', chips:['Sí', 'No']}, P22('')], bbf:p => [0, p.leyenda ? -31 : -15, 32, 15],
+  draw(g, p){
+    const c = LAMPC[p.col] || LAMPC.verde, on = p.on !== 'No';
+    bezel22(g, 16, 0, p.leyenda ? p.leyenda : null);
+    g.c(16, 0, 11, {fill:on ? c : '#9EA0A2', c:K2.line, w:0.2});
+    for (let k = 0; k < 3; k++) g.c(16, 0, 9 - k * 2.6, {fill:'none', c:on ? '#FFFFFF' : '#B8BABC', w:0.25});
+    if (on) { g.c(16, 0, 5, {fill:'#FFFFFF', w:0}); g.c(16, 0, 3.6, {fill:c, w:0}); }
+    g.c(12, -4, 2.2, {fill:'#FFFFFF', w:0});
+  }};
+S2.d2selector = {n:'Selector Ø22 (2 o 3 posiciones)', cat:'d2pan', pre:'S', props:[P_REF('S3'), {k:'pos', l:'Posiciones', d:'0-I', chips:['0-I', 'I-0-II', 'MAN-0-AUT']}, {k:'sel', l:'Posición', d:'1', chips:['1', '2', '3'], cl:['Izquierda', 'Centro', 'Derecha']}, P22('')], bbf:p => [0, p.leyenda ? -31 : -19, 32, 15],
+  draw(g, p){
+    const pos = String(p.pos || '0-I').split('-'), n = pos.length, k = Math.min(n, +p.sel || 1) - 1;
+    bezel22(g, 16, 0, p.leyenda ? p.leyenda : null);
+    pos.forEach((s, i) => { const a = n === 2 ? -90 - 45 + i * 90 : -90 - 45 + i * 45; const t = polar(16, 0, 18, a); TX2(g, t[0], t[1], s, 2.2, {bold:true}); });
+    g.c(16, 0, 11, {fill:K2.lever, c:K2.black, w:0.2}); const a = (n === 2 ? -45 + k * 90 : -45 + k * 45);
+    g.p(rotP(16, 0, 4.8, 20, a), {close:true, fill:'#16171A', c:K2.black, w:0.16}); g.p(rotP(...polar(16, 0, 7.4, a - 90), 1.2, 2.8, a), {close:true, fill:K2.white, w:0});
+  }};
+S2.d2llave = {n:'Selector de llave Ø22', cat:'d2pan', pre:'S', props:[P_REF('S4'), {k:'pos', l:'Posición', d:'0', chips:['0', 'I']}, P22('')], bbf:p => [0, p.leyenda ? -31 : -19, 32, 15],
+  draw(g, p){
+    bezel22(g, 16, 0, p.leyenda ? p.leyenda : null);
+    TX2(g, 7, -14.4, '0', 2.2, {bold:true}); TX2(g, 25, -14.4, 'I', 2.2, {bold:true});
+    g.c(16, 0, 11, {fill:K2.steel, c:K2.screwD, w:0.2}); g.c(16, 0, 8, {fill:K2.steelL, c:K2.screwD, w:0.12});
+    const a = p.pos === 'I' ? 45 : -45;
+    g.p(rotP(16, 0, 1.6, 9, a), {close:true, fill:K2.recessD, w:0});
+    g.p(rotP(...polar(16, 0, 0.1, a), 7, 3.2, a + 90), {close:true, fill:'#C69A3A', c:'#7A5A1A', w:0.12});
+    g.c(...polar(16, 0, 7.5, a - 90), 3.4, {fill:'#D7AE4A', c:'#7A5A1A', w:0.14}); g.c(...polar(16, 0, 7.5, a - 90), 1, {fill:'#1C1D1F', w:0});
+  }};
+S2.d2levas = {n:'Conmutador de levas (48 × 48)', cat:'d2pan', pre:'S', props:[P_REF('S5'), {k:'pos', l:'Posiciones', d:'1-0-2', chips:['0-1', '1-0-2', '0-1-2-3']}, {k:'sel', l:'Posición', d:'2', chips:['1', '2', '3', '4']}], bbf:() => [0, -24, 48, 24],
+  draw(g, p){
+    B2(g, 0, -24, 48, 48, '#2A2C2F', K2.black, 1.4, 0.24); B2(g, 2, -22, 44, 44, '#E7E7E2', K2.mid, 0.8, 0.12);
+    [[5, -19], [43, -19], [5, 19], [43, 19]].forEach(([x, y]) => screw2(g, x, y, 1.8));
+    const pos = String(p.pos || '1-0-2').split('-'), n = pos.length, k = clamp2((+p.sel || 1) - 1, 0, n - 1);
+    const ang = i => n === 2 ? -90 + (i ? 45 : -45) * 1 : -90 + (i - (n - 1) / 2) * 60;
+    pos.forEach((s, i) => { const t = polar(24, 4, 17, ang(i)); TX2(g, t[0], t[1], s, 2.6, {bold:true}); });
+    g.c(24, 4, 11, {fill:K2.lever, c:K2.black, w:0.2});
+    const a = ang(k) + 90;
+    g.p(rotP(24, 4, 6, 24, a), {close:true, fill:'#151618', c:K2.black, w:0.16}); g.p(rotP(...polar(24, 4, 9, a - 90), 1.4, 4, a), {close:true, fill:K2.white, w:0});
+    if (p.ref) TX2(g, 24, 19.6, p.ref, 2, {bold:true});
+  }};
+
+/* ---------- Montaje y conexión ---------- */
+S2.d2carril = {n:'Carril DIN 35 mm', cat:'d2mon', pre:'', layer:-1, props:[P2_L(300, ['100', '150', '200', '250', '300', '400', '500'])], bbf:p => [0, -17.5, clamp2(+(p.L || 300) || 300, 20, 2000), 17.5],
+  draw(g, p){
+    const L = clamp2(+(p.L || 300) || 300, 20, 2000);
+    B2(g, 0, -17.5, L, 35, K2.steelD, K2.line, 0.4, 0.2);
+    F2(g, 0.3, -17.2, L - 0.6, 4.4, K2.steelL, 0.2); F2(g, 0.3, 12.8, L - 0.6, 4.4, K2.steelL, 0.2);
+    L2(g, 0, -12.5, L, -12.5, K2.line, 0.12); L2(g, 0, 12.5, L, 12.5, K2.line, 0.12);
+    B2(g, 0, -12.5, L, 25, K2.steel, K2.line, 0, 0.1); F2(g, 0, -12.2, L, 1, '#D9DCDF');
+    for (let x = 12.5; x + 7.5 < L; x += 25) { B2(g, x - 7.5, -2.6, 15, 5.2, K2.recessD, K2.line, 2.6, 0.1); F2(g, x - 6.6, 1.2, 13.2, 0.8, '#5A5D61', 0.4); }
+  }};
+const BCOL = {gris:['#B9BCB7', '#8E918C'], azul:['#3F86D9', '#22579A'], tierra:[K2.pe, '#1E6B2E'], negro:['#3A3C3F', '#1E1F21'], rojo:['#D84343', '#9B1F1F']};
+const BW = {'2,5':5.2, '4':6.2, '6':8.2, '10':10.2, '16':12.2, '35':16};
+function drawBorne(g, p){
+  const w = BW[String(p.sec || '2,5')] || 5.2, col = BCOL[p.col] || BCOL.gris, pe = p.col === 'tierra';
+  B2(g, 0, -29, w, 58, col[0], K2.line, 0.5, 0.18);
+  F2(g, 0.25, -28.6, 0.5, 57, '#FFFFFF', 0.2); F2(g, w - 0.7, -28.6, 0.5, 57, col[1], 0.2);
+  if (pe) for (let i = 0; i < 6; i++) g.p([[0, -24 + i * 9], [w, -27.6 + i * 9], [w, -24.6 + i * 9], [0, -21 + i * 9]], {close:true, fill:K2.peY, w:0});
+  [-1, 1].forEach(s => {
+    F2(g, w * 0.18, s * 27.2 - 1.2, w * 0.64, 2.4, K2.recessD, 0.3);
+    B2(g, w * 0.12, s * 18.5 - w * 0.4, w * 0.76, w * 0.8, K2.recess, K2.line, 0.3, 0.08);
+    screw2(g, w / 2, s * 18.5, w * 0.31, true);
+    F2(g, w * 0.32, s * 8.4 - 0.9, w * 0.36, 1.8, K2.recessD, 0.5);
+  });
+  B2(g, w * 0.1, -4.2, w * 0.8, 8.4, K2.white, K2.mid, 0.3, 0.08);
+  TX2(g, w / 2, 0, String(p.num || ''), Math.min(2.4, w * 0.42), {bold:true});
+  if (pe) earth2(g, w / 2, 13, Math.min(3.4, w * 0.62));
+}
+const BORNE_PROPS = col => [{k:'num', l:'Número', d:'1', chips:[]}, {k:'col', l:'Color', d:col, chips:['gris', 'azul', 'tierra', 'negro', 'rojo'], cl:['Gris', 'Azul (neutro)', 'Amarillo-verde', 'Negro', 'Rojo']}, {k:'sec', l:'Sección', u:'mm²', d:'2,5', chips:['2,5', '4', '6', '10', '16', '35']}];
+const bborne = p => [0, -29, BW[String(p.sec || '2,5')] || 5.2, 29];
+S2.d2borne = {n:'Borna de paso (gris)', cat:'d2mon', pre:'', props:BORNE_PROPS('gris'), bbf:bborne, draw:drawBorne};
+S2.d2bornen = {n:'Borna de neutro (azul)', cat:'d2mon', pre:'', props:BORNE_PROPS('azul'), bbf:bborne, draw:drawBorne};
+S2.d2bornet = {n:'Borna de tierra (amarillo-verde)', cat:'d2mon', pre:'', props:BORNE_PROPS('tierra'), bbf:bborne, draw:drawBorne};
+S2.d2tope = {n:'Tope final de bornas', cat:'d2mon', pre:'', props:[], bbf:() => [0, -22, 9, 22],
+  draw(g){ B2(g, 0, -22, 9, 44, '#3A3C3F', K2.black, 0.8, 0.18); F2(g, 0.5, -21, 1, 42, '#55585D', 0.4); screw2(g, 4.5, 0, 2.6); for (let i = 0; i < 4; i++) F2(g, 2, -18 + i * 2.2, 5, 0.8, '#26282A', 0.3); }};
+S2.d2repart = {n:'Repartidor (bloque de distribución)', cat:'d2mon', pre:'', nofront:true, props:[P_POL('4P', ['2P', '4P']), P_IN('125', ['40', '63', '80', '100', '125', '160'])], bbf:() => [0, -45, 6 * MOD, 47.5],
+  draw(g, p){
+    const W = 6 * MOD, four = nPol(p.polos) >= 3;
+    B2(g, W / 2 - 4.2, 42.5, 8.4, 5, '#D6D6D0', K2.mid, 0.7, 0.14);
+    B2(g, 0, -45, W, 90, K2.body, K2.line, 1.4, 0.25);
+    const rows = four ? [['L1', K2.brown], ['L2', '#2B2B2B'], ['L3', '#8C9196'], ['N', K2.blue]] : [['L', K2.brown], ['N', K2.blue]];
+    const rh = 80 / rows.length;
+    rows.forEach(([s, c], i) => {
+      const y = -40 + i * rh;
+      B2(g, 3, y, W - 6, rh - 2, c, K2.line, 1, 0.16); F2(g, 4, y + 0.8, W - 8, 1, '#FFFFFF', 0.4);
+      TX2(g, 8, y + (rh - 2) / 2, s, 3, {bold:true, c:K2.white});
+      bay2(g, 20, y + (rh - 2) / 2, Math.min(9, rh - 5), Math.min(9, rh - 5));
+      for (let k = 0; k < 9; k++) { const x = 31 + k * 8.4; g.c(x, y + (rh - 2) / 2, Math.min(2.5, rh * 0.15), {fill:K2.recessD, c:K2.line, w:0.08}); screw2(g, x, y + (rh - 2) / 2, Math.min(1.9, rh * 0.11), true); }
+    });
+    TX2(g, W - 6, -42.6, inA(p.In), 1.8, {bold:true, anchor:'end'});
+  }};
+S2.d2peine = {n:'Peine de conexión', cat:'d2mon', pre:'', props:[P_POL('1P+N', ['1P', '1P+N', '2P', '3P', '3P+N', '4P']), P2_MODS('12', ['4', '6', '8', '12', '18', '24', '36', '57'])], bbf:p => [0, -6, clamp2(+(p.mods || 12) || 12, 1, 72) * MOD, 6],
+  draw(g, p){
+    const L = clamp2(+(p.mods || 12) || 12, 1, 72) * MOD, np = nPol(p.polos);
+    const cols = {'1':[K2.brown], '2':[K2.brown, K2.blue], '3':[K2.brown, '#2B2B2B', '#8C9196'], '4':[K2.brown, '#2B2B2B', '#8C9196', K2.blue]}[np] || [K2.brown];
+    B2(g, 0, -6, L, 12, '#D7D3C8', K2.line, 1.4, 0.18);
+    cols.forEach((c, i) => F2(g, 1, -4.8 + i * (9.6 / cols.length), 2.2, 9.6 / cols.length - 0.4, c, 0.3));
+    F2(g, 4, -5.2, L - 8, 1, '#EFEDE6', 0.4);
+    for (let m = 0; m < L / MOD; m++) {
+      const pole = np === 2 && polesOf(p.polos) === '1P+N' ? m % 2 : m % np;
+      const x = m * MOD + MOD / 2;
+      F2(g, x - 1.6, 3, 3.2, 3, K2.copper, 0.3); F2(g, x - 1.1, 3.2, 1, 2.6, K2.copperL, 0.2);
+      g.c(x, -1.6, 0.9, {fill:cols[pole] || K2.brown, w:0});
+    }
+  }};
+S2.d2pletina = {n:'Pletina de tierra (barra equipotencial)', cat:'d2mon', pre:'', layer:-1, props:[P2_L(120, ['60', '80', '120', '160', '200', '300']), {k:'n', l:'Tornillos', d:'8', chips:['4', '6', '8', '10', '12']}], bbf:p => [0, -9, clamp2(+(p.L || 120) || 120, 30, 1000), 9],
+  draw(g, p){
+    const L = clamp2(+(p.L || 120) || 120, 30, 1000), n = clamp2(+(p.n || 8) || 8, 2, 40);
+    [0, L - 12].forEach(x => { B2(g, x, -9, 12, 18, '#C9302C', '#7A1715', 1, 0.16); F2(g, x + 1, -8, 2, 16, '#E06560', 0.5); });
+    B2(g, 10, -5, L - 20, 10, K2.copper, '#7A4A1E', 0.5, 0.16); F2(g, 11, -4.4, L - 22, 1.6, K2.copperL, 0.4);
+    for (let i = 0; i < n; i++) { const x = 14 + (L - 28) * (n > 1 ? i / (n - 1) : 0.5); screw2(g, x, 0.4, 2.6, false); }
+    earth2(g, 6, 0.2, 4.2, K2.white);
+  }};
+S2.d2canal = {n:'Canaleta ranurada', cat:'d2mon', pre:'', layer:-1, props:[P2_L(300, ['100', '200', '300', '400', '500', '600', '1000']), {k:'a', l:'Ancho', u:'mm', d:'40', chips:['25', '40', '60', '80', '100']}], bbf:p => { const a = clamp2(+(p.a || 40) || 40, 15, 200); return [0, -a / 2, clamp2(+(p.L || 300) || 300, 30, 3000), a / 2]; },
+  draw(g, p){
+    const L = clamp2(+(p.L || 300) || 300, 30, 3000), a = clamp2(+(p.a || 40) || 40, 15, 200);
+    B2(g, 0, -a / 2, L, a, K2.ral7030, '#5E6058', 0.4, 0.18);
+    const fh = Math.min(10, a * 0.22);
+    for (let x = 3; x + 3 < L; x += 8) { F2(g, x, -a / 2 + 0.4, 3.2, fh, '#5B5D55', 0.3); F2(g, x, a / 2 - 0.4 - fh, 3.2, fh, '#5B5D55', 0.3); }
+    B2(g, 0, -a / 2 + fh + 1, L, a - 2 * fh - 2, '#B3B4AC', '#5E6058', 0.4, 0.14);
+    F2(g, 0.4, -a / 2 + fh + 1.6, L - 0.8, 1.2, '#CACBC4', 0.3); F2(g, 0.4, a / 2 - fh - 2.8, L - 0.8, 1, '#9A9B93', 0.3);
+  }};
+S2.d2tapa = {n:'Tapa ciega (cubrehuecos)', cat:'d2mon', pre:'', props:[P2_MODS('1', ['1', '2', '3', '4', '6', '8', '12'])], bbf:p => [0, -22.5, clamp2(+(p.mods || 1) || 1, 0.5, 72) * MOD, 22.5],
+  draw(g, p){
+    const n = clamp2(+(p.mods || 1) || 1, 0.5, 72), L = n * MOD;
+    B2(g, 0, -22.5, L, 45, '#F4F4F0', K2.mid, 0.6, 0.16);
+    F2(g, 0.4, -22, L - 0.8, 1, K2.white, 0.3); F2(g, 0.4, 20.8, L - 0.8, 1.2, '#DCDCD6', 0.3);
+    for (let m = 1; m < n; m++) L2(g, m * MOD, -21, m * MOD, 21, '#C8C8C2', 0.12);
+  }};
+function cuadroGeom(p){
+  const filas = clamp2(+(p.filas || 2) || 2, 1, 8), mods = clamp2(+(p.mods || 18) || 18, 4, 72);
+  const W = mods * MOD + 60, H = filas * 125 + 70;
+  const axes = []; for (let i = 0; i < filas; i++) axes.push(-H / 2 + 35 + 62.5 + i * 125);
+  return {filas, mods, W, H, axes, x0:30};
+}
+S2.d2cuadro = {n:'Cuadro de distribución (envolvente)', cat:'d2mon', pre:'', layer:-2, sc0:0.5,
+  props:[{k:'filas', l:'Filas', d:'2', chips:['1', '2', '3', '4', '5']}, {k:'mods', l:'Módulos por fila', d:'18', chips:['8', '12', '14', '18', '24', '36']}, {k:'vista', l:'Vista', d:'Interior (sin tapa)', chips:['Interior (sin tapa)', 'Con tapa']}, {k:'puerta', l:'Puerta', d:'Sin puerta', chips:['Sin puerta', 'Transparente']}, {k:'nombre', l:'Rótulo', d:'CGMP', chips:['CGMP', 'Cuadro general', 'Subcuadro']}],
+  bbf:p => { const c = cuadroGeom(p); return [0, -c.H / 2, c.W, c.H / 2]; },
+  snaps:p => { const c = cuadroGeom(p); const o = []; c.axes.forEach(y => { o.push([c.x0, y]); o.push([c.x0 + c.mods * MOD, y]); }); return o; },
+  draw(g, p){
+    const c = cuadroGeom(p), W = c.W, H = c.H;
+    B2(g, 0, -H / 2, W, H, '#E9E9E5', K2.line, 6, 0.35); F2(g, 2, -H / 2 + 2, W - 4, 3, K2.white, 3); F2(g, W - 4, -H / 2 + 6, 2, H - 12, '#C9CAC4', 1);
+    if (!/^con tapa/i.test(String(p.vista || ''))) {
+      /* Interior: placa de montaje, carriles DIN y entradas de cables. */
+      B2(g, 7, -H / 2 + 7, W - 14, H - 14, '#DADBD5', '#8E908A', 3, 0.2);
+      B2(g, 12, -H / 2 + 12, W - 24, H - 24, '#EEEEEA', '#A9ABA5', 2, 0.14);
+      for (let i = 0; i < Math.floor((W - 40) / 30); i++) { g.c(26 + i * 30, -H / 2 + 4.5, 2.2, {fill:'#BFC0BA', c:'#8E908A', w:0.1}); g.c(26 + i * 30, H / 2 - 4.5, 2.2, {fill:'#BFC0BA', c:'#8E908A', w:0.1}); }
+      B2(g, W / 2 - 30, -H / 2 + 14, 60, 9, K2.white, '#A3A59F', 1.4, 0.12); TX2(g, W / 2, -H / 2 + 18.5, p.nombre || 'CGMP', 3.6, {bold:true});
+      c.axes.forEach((y, i) => {
+        const L = c.mods * MOD + 16, x = c.x0 - 8;
+        B2(g, x, y - 17.5, L, 35, K2.steelD, K2.line, 0.4, 0.18);
+        F2(g, x + 0.3, y - 17.2, L - 0.6, 4.4, K2.steelL, 0.2); F2(g, x + 0.3, y + 12.8, L - 0.6, 4.4, K2.steelL, 0.2);
+        B2(g, x, y - 12.5, L, 25, K2.steel, K2.line, 0, 0.1);
+        for (let xx = x + 12.5; xx + 7.5 < x + L; xx += 25) B2(g, xx - 7.5, y - 2.6, 15, 5.2, K2.recessD, K2.line, 2.6, 0.1);
+        screw2(g, x + 4, y, 2.2, true); screw2(g, x + L - 4, y, 2.2, true);
+        TX2(g, c.x0 - 14, y, String(i + 1), 3, {bold:true, c:'#8B8D88'});
+      });
+      [[16, -H / 2 + 16], [W - 16, -H / 2 + 16], [16, H / 2 - 16], [W - 16, H / 2 - 16]].forEach(([x, y]) => { g.c(x, y, 3.4, {fill:'#C9CAC4', c:'#8E908A', w:0.12}); g.c(x, y, 1.6, {fill:'#6E706A', w:0}); });
+      TX2(g, W / 2, H / 2 - 9, c.filas + ' × ' + c.mods + ' módulos  ·  interior sin tapa', 2.6, {c:K2.mid});
+      return;
+    }
+    B2(g, 9, -H / 2 + 9, W - 18, H - 18, '#F3F3EF', '#9C9E98', 4, 0.2);
+    B2(g, W / 2 - 34, -H / 2 + 12, 68, 12, K2.white, '#A3A59F', 1.6, 0.14); TX2(g, W / 2, -H / 2 + 18, p.nombre || 'CGMP', 4, {bold:true});
+    c.axes.forEach((y, i) => {
+      B2(g, c.x0 - 1, y - 23.5, c.mods * MOD + 2, 47, '#2D3034', K2.black, 0.6, 0.2);
+      B2(g, c.x0, y - 17.5, c.mods * MOD, 35, K2.steelD, '#5A5F64', 0.2, 0.1); F2(g, c.x0, y - 12.5, c.mods * MOD, 25, '#9CA1A6');
+      for (let x = c.x0 + 12.5; x + 7.5 < c.x0 + c.mods * MOD; x += 25) F2(g, x - 7.5, y - 2.6, 15, 5.2, '#4B4F54', 2.6);
+      B2(g, c.x0, y - 36, c.mods * MOD, 9, K2.white, '#B8B9B3', 0.8, 0.12);
+      for (let m = 1; m < c.mods; m++) L2(g, c.x0 + m * MOD, y - 35.4, c.x0 + m * MOD, y - 27.6, '#DADBD6', 0.08);
+      TX2(g, c.x0 - 6, y, String(i + 1), 3, {bold:true, c:'#8B8D88'});
+    });
+    [[16, -H / 2 + 16], [W - 16, -H / 2 + 16], [16, H / 2 - 16], [W - 16, H / 2 - 16]].forEach(([x, y]) => { g.c(x, y, 4.4, {fill:'#DADBD5', c:'#8E908A', w:0.14}); screw2(g, x, y, 2.6, true); });
+    if (p.puerta === 'Transparente') {
+      B2(g, 4, -H / 2 + 4, W - 8, H - 8, 'none', '#6C8EAD', 4, 0.5);
+      B2(g, W - 14, -14, 6, 28, '#3A3D41', K2.black, 2, 0.2); g.c(W - 11, -8, 1.4, {fill:'#C9CCD0', w:0});
+      [-H / 4, H / 4].forEach(y => B2(g, 1, y - 10, 4, 20, '#BDBFB9', K2.mid, 1, 0.14));
+    }
+    TX2(g, W / 2, H / 2 - 9, c.filas + ' × ' + c.mods + ' módulos  ·  IP40  ·  IK08', 2.6, {c:K2.mid});
+  }};
+S2.d2cajaemp = {n:'Caja de empalmes / registro', cat:'d2mon', pre:'', layer:-1, props:[{k:'tam', l:'Tamaño', d:'100 × 100', chips:['80 × 80', '100 × 100', '150 × 110', '220 × 170']}], bbf:p => { const s = String(p.tam || '100 × 100').split('×').map(v => parseFloat(v)); return [-6, -(s[1] || 100) / 2 - 6, (s[0] || 100) + 6, (s[1] || 100) / 2 + 6]; },
+  draw(g, p){
+    const s = String(p.tam || '100 × 100').split('×').map(v => parseFloat(v)), W = s[0] || 100, H = s[1] || 100;
+    B2(g, 0, -H / 2, W, H, K2.ral7035, K2.line, 4, 0.25); B2(g, 4, -H / 2 + 4, W - 8, H - 8, '#E2E3DD', K2.mid, 3, 0.14);
+    F2(g, 5, -H / 2 + 5, W - 10, 1.6, K2.white, 1);
+    [[9, -H / 2 + 9], [W - 9, -H / 2 + 9], [9, H / 2 - 9], [W - 9, H / 2 - 9]].forEach(([x, y]) => { g.c(x, y, 3.6, {fill:'#CFD0CA', c:K2.mid, w:0.12}); screw2(g, x, y, 2.2, true); });
+    [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => { const x = W / 2 + dx * (W / 2 + 3), y = dy * (H / 2 + 3); B2(g, x - (dx ? 3 : 7), y - (dy ? 3 : 7), dx ? 6 : 14, dy ? 6 : 14, '#9C9E98', K2.line, 1, 0.14); });
+    TX2(g, W / 2, 0, 'IP55', 3, {bold:true, c:K2.mid});
+  }};
+S2.d2prensa = {n:'Prensaestopas', cat:'d2mon', pre:'', props:[{k:'m', l:'Métrica', d:'M20', chips:['M16', 'M20', 'M25', 'M32', 'M40']}], bbf:p => { const r = (parseInt(String(p.m || 'M20').slice(1), 10) || 20) * 0.75; return [0, -r, 2 * r, r]; },
+  draw(g, p){
+    const d = parseInt(String(p.m || 'M20').slice(1), 10) || 20, r = d * 0.75;
+    const hex = []; for (let i = 0; i < 6; i++) hex.push(polar(r, 0, r, i * 60));
+    g.p(hex, {close:true, fill:'#5B5E62', c:K2.black, w:0.18});
+    g.c(r, 0, r * 0.78, {fill:'#45484C', c:K2.black, w:0.14}); g.c(r, 0, r * 0.58, {fill:'#2F3236', w:0});
+    for (let i = 0; i < 12; i++) { const a = i * 30, p1 = polar(r, 0, r * 0.6, a), p2 = polar(r, 0, r * 0.76, a); g.l(p1[0], p1[1], p2[0], p2[1], {c:'#6A6E73', w:0.15}); }
+    g.c(r, 0, r * 0.38, {fill:'#1C1D1F', w:0}); g.a(r, 0, r * 0.7, 200, 290, {c:'#8C9095', w:0.4});
+    TX2(g, r, r + 3, p.m || 'M20', 2.2, {bold:true});
+  }};
+S2.d2ventil = {n:'Ventilador de cuadro con filtro', cat:'d2mon', pre:'', props:[{k:'tam', l:'Tamaño', u:'mm', d:'120', chips:['92', '120', '150', '204', '255']}], bbf:p => { const s = +(p.tam || 120) || 120; return [0, -s / 2, s, s / 2]; },
+  draw(g, p){
+    const s = +(p.tam || 120) || 120;
+    B2(g, 0, -s / 2, s, s, '#D9DAD4', K2.line, s * 0.04, 0.24); B2(g, s * 0.08, -s * 0.42, s * 0.84, s * 0.84, '#C9CAC4', K2.mid, s * 0.02, 0.14);
+    const n = Math.round(s / 8);
+    for (let i = 0; i < n; i++) { const y = -s * 0.38 + i * s * 0.76 / (n - 1); F2(g, s * 0.12, y - s * 0.012, s * 0.76, s * 0.028, '#7C7E78', 0.3); F2(g, s * 0.12, y + s * 0.016, s * 0.76, s * 0.008, '#ECEDE8', 0.2); }
+    TX2(g, s / 2, s * 0.46, 'IP54  ·  230 V~', s * 0.04, {c:K2.mid});
+  }};
+S2.d2cgp = {n:'Caja general de protección (CGP)', cat:'d2mon', pre:'', layer:-1, sc0:0.25, props:[{k:'tipo', l:'Esquema', d:'CGP-7', chips:['CGP-1', 'CGP-7', 'CGP-9', 'CGP-10']}, P_IN('160', ['63', '100', '160', '250', '400'])], bbf:() => [0, -180, 300, 180],
+  draw(g, p){
+    const W = 300, H = 360;
+    B2(g, 0, -H / 2, W, H, '#8E9188', K2.black, 8, 0.4); B2(g, 8, -H / 2 + 8, W - 16, H - 16, '#C9CBC4', '#5E6058', 6, 0.24);
+    F2(g, 10, -H / 2 + 10, W - 20, 4, '#E2E3DD', 2);
+    for (let i = 0; i < 3; i++) {
+      const x = 40 + i * 70;
+      g.p(rrP(x - 4, -150, 42, 264, 3), {close:true, fill:'#3B3E42', c:K2.black, w:0.25});
+      [-120, 90].forEach(y => { B2(g, x + 3, y - 14, 28, 28, '#2B2E31', K2.black, 2, 0.2); screw2(g, x + 17, y, 7, true); });
+      B2(g, x + 2, -80, 30, 124, '#E7E2D4', K2.line, 2, 0.24); F2(g, x + 4, -78, 4, 120, '#F7F4EA', 1);
+      TX2(g, x + 17, -60, 'NH1', 4, {bold:true}); TX2(g, x + 17, -20, inA(p.In), 6, {bold:true}); g.c(x + 17, 20, 4, {fill:K2.red, c:K2.line, w:0.14});
+      TX2(g, x + 17, 132, 'L' + (i + 1), 6, {bold:true});
+    }
+    B2(g, 245, -150, 30, 264, '#4F5358', K2.black, 3, 0.25); F2(g, 252, -140, 16, 244, K2.copper, 2);
+    for (let k = 0; k < 4; k++) screw2(g, 260, -120 + k * 70, 6, true);
+    TX2(g, 260, 132, 'N', 6, {bold:true});
+    B2(g, 20, 150, W - 40, 22, '#5E6058', K2.black, 3, 0.2); for (let i = 0; i < 6; i++) g.c(45 + i * 42, 161, 7, {fill:'#2B2D30', c:K2.black, w:0.2});
+    B2(g, W / 2 - 60, -H / 2 + 18, 120, 18, K2.white, K2.mid, 2, 0.16); TX2(g, W / 2, -H / 2 + 27, (p.tipo || 'CGP-7') + '-' + (p.In || '160') + ' A', 7, {bold:true});
+  }};
+
+/* ---------- Mecanismos (vistos de frente) ---------- */
+function plate2(g, s){ B2(g, 0, -s / 2, s, s, '#F7F7F4', '#A0A29C', s * 0.1, 0.22); F2(g, s * 0.04, -s / 2 + s * 0.03, s * 0.92, s * 0.03, K2.white, s * 0.02); F2(g, s * 0.96 - 0.6, -s * 0.44, 0.8, s * 0.88, '#DEDFDA', 0.3); B2(g, s * 0.14, -s * 0.36, s * 0.72, s * 0.72, '#F1F1EE', '#C4C5C0', s * 0.06, 0.14); }
+S2.d2schuko = {n:'Base de enchufe Schuko (frontal)', cat:'d2mec', pre:'', props:[{k:'tipo', l:'Tipo', d:'Schuko 16 A', chips:['Schuko 16 A', 'Schuko 25 A (cocina)']}], bbf:() => [0, -40, 80, 40],
+  draw(g, p){
+    plate2(g, 80); const cx = 40;
+    g.c(cx, 0, 20, {fill:'#E1E1DC', c:'#9EA09A', w:0.2}); g.c(cx, 0, 18.4, {fill:'#D0D0CA', w:0}); g.c(cx, 0, 17.6, {fill:'#C6C6C0', c:'#8C8E88', w:0.12});
+    g.c(cx - 9.5, 0, 2.6, {fill:K2.recessD, c:K2.line, w:0.12}); g.c(cx + 9.5, 0, 2.6, {fill:K2.recessD, c:K2.line, w:0.12});
+    B2(g, cx - 3.4, -17.8, 6.8, 3.2, K2.steelD, K2.line, 0.5, 0.12); B2(g, cx - 3.4, 14.6, 6.8, 3.2, K2.steelD, K2.line, 0.5, 0.12);
+    TX2(g, cx, 10, String(p.tipo || '').includes('25') ? '25 A 250 V~' : '16 A 250 V~', 1.8, {c:K2.mid});
+  }};
+S2.d2interr = {n:'Interruptor / conmutador (frontal)', cat:'d2mec', pre:'', props:[{k:'tipo', l:'Tecla', d:'Simple', chips:['Simple', 'Doble', 'Pulsador']}], bbf:() => [0, -40, 80, 40],
+  draw(g, p){
+    plate2(g, 80);
+    const keys = p.tipo === 'Doble' ? 2 : 1;
+    for (let k = 0; k < keys; k++) {
+      const w = keys === 2 ? 26 : 52, x = keys === 2 ? 14 + k * 26 : 14;
+      B2(g, x, -26, w, 52, '#FBFBF9', '#A9ABA5', 2, 0.18); F2(g, x + 1, -25, w - 2, 2, K2.white, 1); F2(g, x + 1, 22, w - 2, 3, '#E2E3DE', 1);
+      if (p.tipo === 'Pulsador') { g.c(x + w / 2, -12, 3, {fill:'none', c:K2.mid, w:0.3}); g.c(x + w / 2, -12, 1, {fill:'#FF8A3D', w:0}); }
+      else F2(g, x + w / 2 - 2.6, -21, 5.2, 1.6, '#FF8A3D', 0.6);
+    }
+  }};
+S2.d2cetac = {n:'Base de enchufe industrial (CETAC)', cat:'d2mec', pre:'', props:[{k:'tipo', l:'Tipo', d:'3P+N+T 400 V', chips:['2P+T 230 V', '3P+T 400 V', '3P+N+T 400 V']}, P_IN('16', ['16', '32', '63'])], bbf:() => [0, -45, 85, 45],
+  draw(g, p){
+    const t = String(p.tipo || ''), rojo = t.includes('400'), pins = t.startsWith('2P') ? 3 : t.includes('N') ? 5 : 4;
+    const col = rojo ? K2.red : K2.blue, colD = rojo ? K2.redD : '#174C99';
+    B2(g, 0, -45, 85, 90, '#ECECE8', K2.line, 4, 0.25); [[7, -38], [78, -38], [7, 38], [78, 38]].forEach(([x, y]) => screw2(g, x, y, 2.2));
+    g.c(42.5, 2, 30, {fill:col, c:colD, w:0.3}); g.c(42.5, 2, 26, {fill:'#2B2D31', w:0});
+    for (let i = 0; i < pins; i++) { const q = polar(42.5, 2, 15, 90 + i * 360 / pins), earth = i === 0; g.c(q[0], q[1], earth ? 3.8 : 2.7, {fill:'#121315', c:'#55585D', w:0.14}); g.c(q[0] - 0.6, q[1] - 0.6, earth ? 1 : 0.7, {fill:'#3A3D41', w:0}); }
+    g.c(42.5, 2, 4, {fill:'#232528', c:'#3A3D41', w:0.12});
+    B2(g, 14, -45, 57, 12, colD, K2.black, 3, 0.2); F2(g, 18, -43, 49, 2, '#FFFFFF', 1);
+    TX2(g, 42.5, -38.6, inA(p.In) + '  ' + (t || '3P+N+T 400 V'), 2.6, {bold:true, c:K2.white});
+    TX2(g, 42.5, 37, '6h  ·  IP44', 2, {c:K2.mid});
+  }};
+
+const CATS2D = [
+  {k:'d2prot', n:'Protección'},
+  {k:'d2man', n:'Maniobra y automatismos'},
+  {k:'d2ali', n:'Alimentación y control'},
+  {k:'d2med', n:'Medida'},
+  {k:'d2pan', n:'Pulsadores y pilotos de panel'},
+  {k:'d2mon', n:'Montaje, bornas y cuadros'},
+  {k:'d2mec', n:'Enchufes e interruptores'}
+];
+/* Se añaden a la biblioteca general marcados como 2D: no tienen bornes ni etiqueta aparte. */
+const P2_VISTA = {k:'vista', l:'Vista', d:'Completa', chips:['Completa', 'Frontal (con tapa)'], cl:['Completa', 'Solo frontal']};
+Object.keys(S2).forEach(k => {
+  const d = S2[k];
+  d.d2 = true; d.kind = 'd2'; d.t = []; d.sc0 = d.sc0 || 0.5;
+  const b0 = d.bbf({});
+  /* Los modulares (90 mm de alto) se pueden ver enteros o solo su frontal de 45 mm, como asoma por la tapa. */
+  if (b0[1] === -45 && b0[3] === 47.5 && !d.nofront) {
+    d.din = true; d.props = d.props.concat([P2_VISTA]);
+    const bb = d.bbf, dr = d.draw;
+    d.bbf = p => { const b = bb(p); return isFront(p) ? [b[0], -22.5, b[2], 22.5] : b; };
+    d.draw = function(g, p){ FRONT = isFront(p); try { dr.call(this, g, p); } finally { FRONT = false; } };
+  }
+  d.bb = d.bbf((d.props || []).reduce((o, f) => (o[f.k] = f.d == null ? '' : f.d, o), {}));
+  SYM[k] = d;
+});
+
 /* ===================== Dibujo: primitivas → SVG (pantalla) y PDF (vectorial) ===================== */
 /* Anchos de Helvetica (1/1000 em) para medir textos igual en pantalla y en el PDF. */
 const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,0,222,556,333,1000,556,556,333,1000,667,333,1000,0,611,0,0,222,222,333,333,350,556,1000,333,1000,500,333,944,0,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],HBW=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,0,278,556,500,1000,556,556,333,1000,667,333,1000,0,611,0,0,278,278,500,500,350,556,1000,333,1000,556,333,944,0,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
-const SYMF={"Ω":[87,768],"Δ":[68,612],"∆":[68,612],"≤":[163,549],"≥":[179,549],"μ":[109,576],"µ":[109,576],"→":[174,987],"←":[172,987],"↑":[173,603],"↓":[175,603],"≈":[187,549],"√":[214,549],"φ":[102,521],"Φ":[70,763],"−":[45,549],"≠":[185,549],"∅":[198,823],"θ":[113,521],"λ":[108,549]};
+const SYMF={"Ω":[87,768],"Δ":[68,612],"∆":[68,612],"≤":[163,549],"≥":[179,549],"μ":[109,576],"µ":[109,576],"→":[174,987],"←":[172,987],"↑":[173,603],"↓":[175,603],"≈":[187,549],"√":[214,549],"φ":[102,521],"Φ":[70,763],"−":[45,549],"≠":[185,549],"∅":[198,823],"θ":[113,521],"λ":[108,549],"Σ":[83,592],"′":[162,247],"″":[178,411]};
 const CP1252={"€":128,"‚":130,"„":132,"…":133,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"™":153};
 const SYMW = {}; Object.keys(SYMF).forEach(k => { SYMW[SYMF[k][0]] = SYMF[k][1]; });
 
@@ -1005,7 +2108,7 @@ function symTerms(el){
   return d.t.map(t => { const q = rotPt(t[0] * k, t[1] * k, el.r || 0); return {x:r3(el.x + q[0]), y:r3(el.y + q[1]), ax:rotDir(t[2], el.r || 0)}; });
 }
 function symBox(el){
-  const d = SYM[el.k], k = symScale(el); const b = (d ? d.bb : [-5,-10,5,10]).map(v => v * k);
+  const d = SYM[el.k], k = symScale(el); const b = (d ? (d.bbf ? d.bbf(el.p || {}) : d.bb) : [-5,-10,5,10]).map(v => v * k);
   const a = rotPt(b[0], b[1], el.r || 0), c = rotPt(b[2], b[3], el.r || 0);
   return [el.x + Math.min(a[0], c[0]), el.y + Math.min(a[1], c[1]), el.x + Math.max(a[0], c[0]), el.y + Math.max(a[1], c[1])];
 }
@@ -1242,21 +2345,46 @@ function arcPath(x, y, r, a0, a1){
   const sx = x + r * Math.cos(rad(a0)), sy = y + r * Math.sin(rad(a0)), ex = x + r * Math.cos(rad(a1)), ey = y + r * Math.sin(rad(a1));
   return `M${f2(sx)} ${f2(sy)}A${f2(r)} ${f2(r)} 0 ${(a1 - a0) > 180 ? 1 : 0} 1 ${f2(ex)} ${f2(ey)}`;
 }
+/* Una pieza como trazo de un «path». Las cerradas con relleno van todas en el mismo sentido para que,
+   al juntar varias seguidas del mismo color en un solo trazo, no se hagan agujeros donde se tocan. */
+function primD(p){
+  if (p.t === 'p') {
+    let pts = p.pts;
+    if (p.close && p.fill) { let a = 0; for (let i = 0; i < pts.length; i++) { const q = pts[i], r = pts[(i + 1) % pts.length]; a += q[0] * r[1] - r[0] * q[1]; } if (a < 0) pts = pts.slice().reverse(); }
+    return 'M' + pts.map(q => f2(q[0]) + ' ' + f2(q[1])).join('L') + (p.close ? 'Z' : '');
+  }
+  const rx = p.t === 'c' ? p.r : p.rx, ry = p.t === 'c' ? p.r : p.ry;
+  return `M${f2(p.x - rx)} ${f2(p.y)}A${f2(rx)} ${f2(ry)} 0 1 1 ${f2(p.x + rx)} ${f2(p.y)}A${f2(rx)} ${f2(ry)} 0 1 1 ${f2(p.x - rx)} ${f2(p.y)}Z`;
+}
+/* Piezas que se pueden juntar con las de al lado si tienen el mismo aspecto: solo relleno o solo línea. */
+const mergeKey = p => (p.t === 'p' || p.t === 'c' || p.t === 'e') && (!p.fill !== !(p.w > 0)) ? (p.fill ? 'f' + p.fill : 's' + p.c + '|' + p.w + '|' + (p.dash ? p.dash.join(',') : '')) : null;
 function svgOf(prims){
   let s = '';
-  for (const p of prims) {
+  const one = p => {
     const stroke = p.w > 0 ? ` stroke="${p.c}" stroke-width="${f2(p.w)}"` : ' stroke="none"';
     const dash = p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : '';
     const fill = ` fill="${p.fill || 'none'}"`;
-    if (p.t === 'p') s += `<${p.close ? 'polygon' : 'polyline'} points="${p.pts.map(q => f2(q[0]) + ',' + f2(q[1])).join(' ')}"${stroke}${dash}${fill}/>`;
-    else if (p.t === 'c') s += `<circle cx="${f2(p.x)}" cy="${f2(p.y)}" r="${f2(p.r)}"${stroke}${dash}${fill}/>`;
-    else if (p.t === 'e') s += `<ellipse cx="${f2(p.x)}" cy="${f2(p.y)}" rx="${f2(p.rx)}" ry="${f2(p.ry)}"${stroke}${dash}${fill}/>`;
-    else if (p.t === 'a') s += `<path d="${arcPath(p.x, p.y, p.r, p.a0, p.a1)}${p.fill ? 'Z' : ''}"${stroke}${dash}${fill}/>`;
-    else if (p.t === 'x') {
+    if (p.t === 'p') return `<${p.close ? 'polygon' : 'polyline'} points="${p.pts.map(q => f2(q[0]) + ',' + f2(q[1])).join(' ')}"${stroke}${dash}${fill}/>`;
+    if (p.t === 'c') return `<circle cx="${f2(p.x)}" cy="${f2(p.y)}" r="${f2(p.r)}"${stroke}${dash}${fill}/>`;
+    if (p.t === 'e') return `<ellipse cx="${f2(p.x)}" cy="${f2(p.y)}" rx="${f2(p.rx)}" ry="${f2(p.ry)}"${stroke}${dash}${fill}/>`;
+    if (p.t === 'a') return `<path d="${arcPath(p.x, p.y, p.r, p.a0, p.a1)}${p.fill ? 'Z' : ''}"${stroke}${dash}${fill}/>`;
+    if (p.t === 'x') {
       const dy = p.base === 'mid' ? p.size * 0.355 : 0;
       const tr = p.rot ? ` transform="rotate(${p.rot} ${f2(p.x)} ${f2(p.y)})"` : '';
-      s += `<text x="${f2(p.x)}" y="${f2(p.y + dy)}" font-size="${f2(p.size)}"${p.bold ? ' font-weight="700"' : ''} text-anchor="${p.anchor}" fill="${p.c}"${tr}>${xesc(p.s)}</text>`;
+      return `<text x="${f2(p.x)}" y="${f2(p.y + dy)}" font-size="${f2(p.size)}"${p.bold ? ' font-weight="700"' : ''} text-anchor="${p.anchor}" fill="${p.c}"${tr}>${xesc(p.s)}</text>`;
     }
+    return '';
+  };
+  /* Varias piezas seguidas iguales (mismo relleno, o misma línea) van en un solo trazo: menos piezas que pintar
+     y el plano se mueve más suelto en el iPad y en el Mac. Se ve exactamente igual. */
+  for (let i = 0; i < prims.length;) {
+    const k = mergeKey(prims[i]);
+    let j = i + 1;
+    if (k) while (j < prims.length && mergeKey(prims[j]) === k) j++;
+    if (j - i < 2) { s += one(prims[i]); i++; continue; }
+    const p = prims[i], d = prims.slice(i, j).map(primD).join('');
+    s += p.fill ? `<path d="${d}" fill="${p.fill}" stroke="none"/>` : `<path d="${d}" fill="none" stroke="${p.c}" stroke-width="${f2(p.w)}"${p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : ''}/>`;
+    i = j;
   }
   return s;
 }
@@ -1728,7 +2856,9 @@ function simulate(depth){
 
 /* ---------- Dibujo en pantalla ---------- */
 const ORDER = {frame:0, wire:1, sym:2, text:3};
-const sorted = els => els.map((e, i) => [e, i]).sort((a, b) => (ORDER[a[0].type] - ORDER[b[0].type]) || (a[1] - b[1])).map(x => x[0]);
+/* Capa de cada elemento. Los aparatos 2D de fondo (cuadro, carril, canaleta…) van detrás de todo. */
+const layerOf = e => e.type === 'sym' && SYM[e.k] && SYM[e.k].layer != null ? SYM[e.k].layer : ORDER[e.type];
+const sorted = els => els.map((e, i) => [e, i]).sort((a, b) => (layerOf(a[0]) - layerOf(b[0])) || (a[1] - b[1])).map(x => x[0]);
 function elPrims(el, si, out){
   if (el.type === 'sym') return symPrims(el, si ? {sim:true, on:si.closed.has(el.id) ? si.closed.get(el.id) : true, live:si.liveSyms.has(el.id)} : {}, out);
   if (el.type === 'wire') return wirePrims(el, {live: !!(si && si.liveWires.has(el.id))}, out);
@@ -1743,7 +2873,7 @@ function elSVG(el, si){
   else if (el.type === 'wire') { hit = `<polyline class="hitw" points="${el.pts.map(p => f2(p[0]) + ',' + f2(p[1])).join(' ')}"/>`; const tb = wireTextBox(el); if (tb) hit += rect(tb, 0.6, 'hit'); }
   else if (el.type === 'text') hit = rect(textBox(el), 1, 'hit');
   else if (el.type === 'frame') { hit = `<rect class="hitf" x="${f2(el.x)}" y="${f2(el.y)}" width="${f2(el.w)}" height="${f2(el.h)}"/>`; if (el.s) hit += rect([el.x, el.y, el.x + 2 + textW(el.s, 2.8, true), el.y + 5], 0.5, 'hit'); }
-  return `<g data-id="${el.id}" data-o="${ORDER[el.type]}">${svgOf(elPrims(el, si, []))}${hit}</g>`;
+  return `<g data-id="${el.id}" data-o="${layerOf(el)}">${svgOf(elPrims(el, si, []))}${hit}</g>`;
 }
 let simInfo = null;
 function renderSheet(){
@@ -1766,7 +2896,7 @@ function rerenderEl(el){
   if (g) { g.replaceWith(tmp.firstChild); return; }
   /* Elemento nuevo: se añade en su capa (recuadros, cables, símbolos, textos) sin redibujar todo el plano. */
   if (sim || !byId(el.id)) { renderEls(); return; }
-  const o = ORDER[el.type];
+  const o = layerOf(el);
   let before = null;
   for (const n of gEls.children) { if (+n.dataset.o > o) { before = n; break; } }
   gEls.insertBefore(tmp.firstChild, before);
@@ -1802,7 +2932,8 @@ function renderOverlay(){
     }
   });
   if (tool === 'place' && placePt && SYM[placeKind] && !sim && !(act && act.type === 'pan')) {
-    s += `<g class="ghost">${svgOf(elPrims({type:'sym', id:'ghost', k:placeKind, x:placePt[0], y:placePt[1], r:placeRot, p:defaults(placeKind)}, null, []))}</g>`;
+    const gd = SYM[placeKind];
+    s += `<g class="ghost">${svgOf(elPrims({type:'sym', id:'ghost', k:placeKind, x:placePt[0], y:placePt[1], r:placeRot, p:defaults(placeKind), sc:gd.d2 && gd.sc0 !== 1 ? gd.sc0 : undefined}, null, []))}</g>`;
   }
   if (wireDraft) {
     let pts = wireDraft.pts;
@@ -1829,12 +2960,18 @@ function alignTargets(excl){
   const xs = [], ys = [];
   doc.els.forEach(e => {
     if (excl && excl.has(e.id)) return;
-    if (e.type === 'sym') { xs.push(e.x); ys.push(e.y); symTerms(e).forEach(t => { xs.push(t.x); ys.push(t.y); }); }
+    if (e.type === 'sym') { xs.push(e.x); ys.push(e.y); symTerms(e).forEach(t => { xs.push(t.x); ys.push(t.y); }); if (SYM[e.k] && SYM[e.k].d2) edges2d(e).forEach(q => { xs.push(q[0]); ys.push(q[1]); }); }
     else if (e.type === 'wire') e.pts.forEach(p => { xs.push(p[0]); ys.push(p[1]); });
     else if (e.type === 'text' || e.type === 'frame') { xs.push(e.x); ys.push(e.y); }
   });
   const u = a => Float64Array.from(new Set(a.filter(v => isFinite(v)).map(v => Math.round(v * 100) / 100))).sort();
   return {xs:u(xs), ys:u(ys)};
+}
+/* Bordes de un aparato 2D y puntos de enganche que ofrece (los carriles del cuadro). */
+function edges2d(e){
+  const b = symBox(e), d = SYM[e.k], o = [[b[0], b[1]], [b[2], b[3]]];
+  if (d.snaps) { const k = symScale(e); d.snaps(e.p || {}).forEach(q => { const r = rotPt(q[0] * k, q[1] * k, e.r || 0); o.push([e.x + r[0], e.y + r[1]]); }); }
+  return o;
 }
 function nearestIn(arr, v){
   if (!arr || !arr.length) return null;
@@ -1872,7 +3009,11 @@ let placePt = null, placeT = null;
 const placeRel = {};
 function placePos(k, w){
   const rk = k + '|' + placeRot;
-  if (!placeRel[rk]) placeRel[rk] = [[0, 0]].concat(symTerms({type:'sym', k, x:0, y:0, r:placeRot, p:defaults(k)}).map(t => [t.x, t.y]));
+  if (!placeRel[rk]) {
+    const d = SYM[k], gh = {type:'sym', k, x:0, y:0, r:placeRot, p:defaults(k), sc:d.d2 && d.sc0 !== 1 ? d.sc0 : undefined};
+    placeRel[rk] = [[0, 0]].concat(symTerms(gh).map(t => [t.x, t.y]));
+    if (d.d2) { const b = symBox(gh); placeRel[rk].push([b[0], b[1]], [b[2], b[3]]); }
+  }
   const key = allTerms();
   if (!placeT || placeT.key !== key || placeT.n !== doc.els.length) placeT = {key, n:doc.els.length, T:alignTargets(null)};
   const m = alignMove(placeRel[rk], placeT.T, w[0], w[1], wstep());
@@ -2088,11 +3229,11 @@ function draftAdd(s){
 }
 
 /* ---------- Colocar elementos ---------- */
-function nextRef(pre){
+function nextRef(pre, two){
   if (!pre) return '';
   const re = new RegExp('^' + pre + '(\\d+)$', 'i');
   let mx = 0;
-  doc.els.forEach(e => { if (e.type === 'sym' && e.p && e.p.ref) { const m = re.exec(e.p.ref); if (m) mx = Math.max(mx, +m[1]); } });
+  doc.els.forEach(e => { if (e.type === 'sym' && e.p && e.p.ref && !!(SYM[e.k] && SYM[e.k].d2) === !!two) { const m = re.exec(e.p.ref); if (m) mx = Math.max(mx, +m[1]); } });
   return pre + (mx + 1);
 }
 function nextCirc(){
@@ -2103,10 +3244,11 @@ function nextCirc(){
 function placeSymbol(k, w){
   const d = SYM[k]; if (!d) return;
   const p = defaults(k);
-  if ('ref' in p && d.pre) p.ref = nextRef(d.pre);
+  if ('ref' in p && d.pre) p.ref = nextRef(d.pre, d.d2);
   if (k === 'salida') p.circ = nextCirc();
   const q = placePos(k, w).p;
   const el = {type:'sym', id:uid(), k, x:q[0], y:q[1], r:placeRot, p};
+  if (d.d2 && d.sc0 && d.sc0 !== 1) el.sc = d.sc0;
   doc.els.push(el);
   addRecent(k);
   sel = new Set([el.id]);
@@ -2291,7 +3433,7 @@ function prepareDrag(){
   const refs = [];
   for (const e of moving) {
     if (refs.length >= 60) break;
-    if (e.type === 'sym') { refs.push([e.x, e.y]); symTerms(e).forEach(t => refs.push([t.x, t.y])); }
+    if (e.type === 'sym') { refs.push([e.x, e.y]); symTerms(e).forEach(t => refs.push([t.x, t.y])); if (SYM[e.k] && SYM[e.k].d2) { const b = symBox(e); refs.push([b[0], b[1]], [b[2], b[3]]); } }
     else if (e.type === 'wire') e.pts.forEach(p => refs.push([p[0], p[1]]));
     else refs.push([e.x, e.y]);
   }
@@ -2882,7 +4024,9 @@ function updateBanner(){
   b.className = 'banner mini ' + cls;
   if (b.innerHTML !== h) b.innerHTML = h;
   b.hidden = !h;
-  $('#b-lib').setAttribute('aria-pressed', String(tool === 'place'));
+  const two = tool === 'place' && SYM[placeKind] && SYM[placeKind].d2;
+  $('#b-lib').setAttribute('aria-pressed', String(tool === 'place' && !two));
+  $('#b-2d').setAttribute('aria-pressed', String(!!two));
 }
 $('#banner').addEventListener('input', e => { if (e.target.id === 'wc-any') { prefs.wireCol = e.target.value; savePrefs(); const n = $('#banner .bpal-n'); if (n) n.textContent = 'Otro color'; const d = $('#banner .dot'); if (d) d.setAttribute('style', swStyle(prefs.wireCol)); } });
 $('#banner').addEventListener('change', e => { if (e.target.id === 'wc-any') { wirePal = false; updateBanner(); } });
@@ -2914,7 +4058,11 @@ $('#b-multi').addEventListener('click', () => { multi = !multi; $('#b-multi').se
 function iconSVG(k){
   const d = SYM[k], el = {type:'sym', k, x:0, y:0, r:0, p:defaults(k), ls:0};
   const prims = symPrims(el, {}, []);
-  const b = d.bb, pad = 2.2;
+  const b = d.bbf ? d.bbf(el.p) : d.bb, pad = d.d2 ? Math.max(1, (b[3] - b[1]) * 0.03) : 2.2;
+  if (d.d2) {
+    const w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad, s = Math.max(w, h), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+    return `<svg viewBox="${f2(cx - s / 2)} ${f2(cy - s / 2)} ${f2(s)} ${f2(s)}" xmlns="${NS}" font-family="Helvetica,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">${svgOf(prims)}</svg>`;
+  }
   const w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad, s = Math.max(w, h);
   const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
   return `<svg viewBox="${f2(cx - s / 2)} ${f2(cy - s / 2)} ${f2(s)} ${f2(s)}" xmlns="${NS}" font-family="Helvetica,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round">${svgOf(prims.map(p => p.t === 'x' ? p : Object.assign({}, p, {w:p.w ? Math.max(p.w, 0.5) : p.w})))}</svg>`;
@@ -2928,7 +4076,7 @@ function buildLib(q){
   const tile = k => { ICONS[k] = ICONS[k] || iconSVG(k); return `<button class="tile" type="button" data-k="${k}" aria-pressed="${tool === 'place' && placeKind === k}">${ICONS[k]}<span>${hesc(SYM[k].n)}</span></button>`; };
   const sect = (key, name, ks, open) => `<button class="cat" type="button" data-cat="${key}" aria-expanded="${open}"><span>${hesc(name)}</span><small>${ks.length}</small><svg class="chev" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></svg></button>` + (open ? `<div class="tiles">${ks.map(tile).join('')}</div>` : '');
   let h = '';
-  const recent = (prefs.recent || []).filter(k => SYM[k]);
+  const recent = (prefs.recent || []).filter(k => SYM[k] && !SYM[k].d2);
   if (!q && recent.length) h += sect('_rec', 'Recientes', recent, !closed.includes('_rec'));
   CATS.forEach(c => {
     const ks = Object.keys(SYM).filter(k => SYM[k].cat === c.k && (!q || norm(SYM[k].n).includes(q) || norm(c.n).includes(q) || k.toLowerCase().includes(q)));
@@ -2946,6 +4094,7 @@ $('#lib-list').addEventListener('click', e => {
   prefs.closed = closed; savePrefs(); buildLib('');
 });
 function addRecent(k){
+  if (SYM[k] && SYM[k].d2) { prefs.recent2 = [k].concat((prefs.recent2 || []).filter(x => x !== k && SYM[x])).slice(0, 8); savePrefs(); return; }
   const was = (prefs.recent || [])[0];
   prefs.recent = [k].concat((prefs.recent || []).filter(x => x !== k)).slice(0, 8);
   savePrefs();
@@ -2999,44 +4148,55 @@ tileDrag($('#lib-list'), '.tile', k => {
 
 /* ---------- Menú desplegable «Símbolos»: buscar, elegir e insertar ---------- */
 const dd = $('#dd'), ddList = $('#dd-list'), ddQ = $('#dd-q');
-const ddCats = new Set(['_rec']);
+const ddCats = new Set(['_rec']), ddCats2 = new Set(['_rec', 'd2prot']);
+let ddMode = 'sym';
+const ddBtn = () => $(ddMode === '2d' ? '#b-2d' : '#b-lib');
+const catName2 = k => { const c = CATS2D.find(x => x.k === k); return c ? c.n : ''; };
 const normS = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const catName = k => { const c = CATS.find(x => x.k === k); return c ? c.n : ''; };
 function ddBuild(){
-  const q = normS(ddQ.value.trim());
-  const item = (k, sub) => { ICONS[k] = ICONS[k] || iconSVG(k); return `<button class="dd-it" type="button" role="menuitem" data-k="${k}">${ICONS[k]}<span>${hesc(SYM[k].n)}${sub ? `<small>${hesc(sub)}</small>` : ''}</span></button>`; };
+  const q = normS(ddQ.value.trim()), two = ddMode === '2d', cats = two ? CATS2D : CATS, cn = two ? catName2 : catName, open = two ? ddCats2 : ddCats;
+  const pool = Object.keys(SYM).filter(k => !!SYM[k].d2 === two);
+  const item = (k, sub) => { ICONS[k] = ICONS[k] || iconSVG(k); return `<button class="dd-it${two ? ' d2' : ''}" type="button" role="menuitem" data-k="${k}">${ICONS[k]}<span>${hesc(SYM[k].n)}${sub ? `<small>${hesc(sub)}</small>` : ''}</span></button>`; };
   let h = '';
   if (q) {
     /* Primero lo que se llama justo así, luego lo que empieza así, luego lo que lo contiene. */
-    const rank = k => { const n = normS(SYM[k].n); return n === q ? 0 : n.startsWith(q) ? 1 : new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(n) ? 2 : n.includes(q) ? 3 : k.toLowerCase().includes(q) ? 4 : normS(catName(SYM[k].cat)).includes(q) ? 5 : 9; };
-    const ks = Object.keys(SYM).map(k => [k, rank(k)]).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1]).map(x => x[0]);
-    h = ks.length ? ks.slice(0, 120).map(k => item(k, catName(SYM[k].cat))).join('') : '<p class="hint" style="padding:12px 6px">No hay ningún símbolo con ese nombre.</p>';
+    const rank = k => { const n = normS(SYM[k].n); return n === q ? 0 : n.startsWith(q) ? 1 : new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(n) ? 2 : n.includes(q) ? 3 : k.toLowerCase().includes(q) ? 4 : normS(cn(SYM[k].cat)).includes(q) ? 5 : 9; };
+    const ks = pool.map(k => [k, rank(k)]).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+    h = ks.length ? ks.slice(0, 120).map(k => item(k, cn(SYM[k].cat))).join('') : `<p class="hint" style="padding:12px 6px">No hay ningún ${two ? 'aparato 2D' : 'símbolo'} con ese nombre.</p>`;
   } else {
-    const sect = (key, name, ks) => { const open = ddCats.has(key); return `<button class="cat dd-cat" type="button" data-cat="${key}" aria-expanded="${open}"><span>${hesc(name)}</span><small>${ks.length}</small><svg class="chev" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></svg></button>` + (open ? `<div class="dd-grp" role="group">${ks.map(k => item(k)).join('')}</div>` : ''); };
-    const recent = (prefs.recent || []).filter(k => SYM[k]);
+    const sect = (key, name, ks) => { const o = open.has(key); return `<button class="cat dd-cat" type="button" data-cat="${key}" aria-expanded="${o}"><span>${hesc(name)}</span><small>${ks.length}</small><svg class="chev" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></svg></button>` + (o ? `<div class="dd-grp${two ? ' d2' : ''}" role="group">${ks.map(k => item(k)).join('')}</div>` : ''); };
+    const recent = ((two ? prefs.recent2 : prefs.recent) || []).filter(k => SYM[k] && !!SYM[k].d2 === two);
     if (recent.length) h += sect('_rec', 'Recientes', recent);
-    CATS.forEach(c => { const ks = Object.keys(SYM).filter(k => SYM[k].cat === c.k); if (ks.length) h += sect(c.k, c.n, ks); });
+    cats.forEach(c => { const ks = pool.filter(k => SYM[k].cat === c.k); if (ks.length) h += sect(c.k, c.n, ks); });
   }
   ddList.innerHTML = h;
   const libOn = isPhone() ? libPhone : prefs.lib;
   $('#dd-panel').textContent = libOn ? 'Quitar el panel de símbolos de la izquierda' : 'Dejar el panel de símbolos fijo a la izquierda';
+  $('#dd-panel').parentNode.hidden = two;
+  dd.classList.toggle('two', two);
 }
 function ddPlace(){
-  const b = $('#b-lib').getBoundingClientRect(), vw = innerWidth, vh = window.visualViewport ? window.visualViewport.height : innerHeight;
-  const W = Math.min(320, vw - 12), left = clamp(b.left + b.width / 2 - W / 2, 6, vw - W - 6), top = b.bottom + 6;
+  const b = ddBtn().getBoundingClientRect(), vw = innerWidth, vh = window.visualViewport ? window.visualViewport.height : innerHeight;
+  const W = Math.min(ddMode === '2d' ? 360 : 320, vw - 12), left = clamp(b.left + b.width / 2 - W / 2, 6, vw - W - 6), top = b.bottom + 6;
   dd.style.width = W + 'px'; dd.style.left = left + 'px'; dd.style.top = top + 'px';
   dd.style.maxHeight = Math.max(220, vh - top - 10) + 'px';
 }
-function ddShow(){
+function ddShow(mode){
   if (sim) setSim(false);
   edClose(true);
   ddQ.value = '';
-  dd.hidden = false; $('#b-lib').setAttribute('aria-expanded', 'true');
+  ddMode = mode === '2d' ? '2d' : 'sym';
+  $('#b-lib').setAttribute('aria-expanded', 'false'); $('#b-2d').setAttribute('aria-expanded', 'false');
+  dd.hidden = false; ddBtn().setAttribute('aria-expanded', 'true');
+  dd.setAttribute('aria-label', ddMode === '2d' ? 'Aparatos 2D' : 'Símbolos');
+  ddQ.placeholder = ddMode === '2d' ? 'Buscar aparato 2D' : 'Buscar símbolo';
+  $('#dd-tip').textContent = ddMode === '2d' ? 'Aparatos vistos de frente, a escala 1:2. Toca uno y luego el plano donde lo quieras, o arrástralo. Se alinean solos con el carril y con los de al lado.' : 'Toca un símbolo y luego el plano donde lo quieras (puedes poner varios), o arrástralo hasta su sitio.';
   ddBuild(); ddPlace(); ddList.scrollTop = 0;
   /* Con ratón o trackpad se puede escribir enseguida para buscar; en el iPad no se abre el teclado sin pedirlo. */
   if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) { try { ddQ.focus({preventScroll:true}); } catch (er) {} }
 }
-function ddClose(){ if (dd.hidden) return; dd.hidden = true; $('#b-lib').setAttribute('aria-expanded', 'false'); if (document.activeElement && dd.contains(document.activeElement)) document.activeElement.blur(); }
+function ddClose(){ if (dd.hidden) return; dd.hidden = true; $('#b-lib').setAttribute('aria-expanded', 'false'); $('#b-2d').setAttribute('aria-expanded', 'false'); if (document.activeElement && dd.contains(document.activeElement)) document.activeElement.blur(); }
 /* Pone el símbolo en el centro de lo que se ve de la hoja (sin pisar otro símbolo ni el cajetín) y lo deja seleccionado. */
 function insertSym(k){
   if (!SYM[k] || !doc) return;
@@ -3059,12 +4219,13 @@ function insertSym(k){
   if (sp[0] < r.left + 20 || sp[0] > r.right - 20 || sp[1] < r.top + 20 || sp[1] > r.bottom - 20) { view.x = x - r.width / 2 / view.s; view.y = y - r.height / 2 / view.s; applyView(); }
   toast('«' + SYM[k].n + '» puesto en la hoja. Arrástralo a su sitio.');
 }
-$('#b-lib').addEventListener('click', () => { if (dd.hidden) ddShow(); else ddClose(); });
+$('#b-lib').addEventListener('click', () => { if (!dd.hidden && ddMode === 'sym') ddClose(); else ddShow('sym'); });
+$('#b-2d').addEventListener('click', () => { if (!dd.hidden && ddMode === '2d') ddClose(); else ddShow('2d'); });
 $('#dd-x').addEventListener('click', ddClose);
 ddQ.addEventListener('input', () => { ddBuild(); ddList.scrollTop = 0; });
 ddList.addEventListener('click', e => {
   const c = e.target.closest('[data-cat]');
-  if (c) { const k = c.dataset.cat; if (ddCats.has(k)) ddCats.delete(k); else ddCats.add(k); const top = ddList.scrollTop; ddBuild(); ddList.scrollTop = top; const nb = ddList.querySelector(`[data-cat="${k}"]`); if (nb && e.detail === 0) nb.focus(); return; }
+  if (c) { const k = c.dataset.cat, set = ddMode === '2d' ? ddCats2 : ddCats; if (set.has(k)) set.delete(k); else set.add(k); const top = ddList.scrollTop; ddBuild(); ddList.scrollTop = top; const nb = ddList.querySelector(`[data-cat="${k}"]`); if (nb && e.detail === 0) nb.focus(); return; }
   /* Con el teclado (Enter o espacio sobre un símbolo) también se inserta. */
   const it = e.target.closest('.dd-it'); if (it && e.detail === 0) ddPick(it.dataset.k);
 });
@@ -3091,7 +4252,7 @@ dd.addEventListener('keydown', e => {
     else { const c = ddList.querySelector('[data-cat]'); if (c) c.click(); }
   }
 });
-document.addEventListener('pointerdown', e => { if (!dd.hidden && !dd.contains(e.target) && !$('#b-lib').contains(e.target)) ddClose(); }, true);
+document.addEventListener('pointerdown', e => { if (!dd.hidden && !dd.contains(e.target) && !$('#b-lib').contains(e.target) && !$('#b-2d').contains(e.target)) ddClose(); }, true);
 window.addEventListener('resize', () => { if (!dd.hidden) ddPlace(); });
 
 /* ---------- Dejar solo el cajetín ---------- */
@@ -3198,6 +4359,13 @@ function renderProps(){
       const d = SYM[el.k];
       title.textContent = d.n;
       const sc = symScale(el), scs = ['0.5', '0.75', '1', '1.5', '2'];
+      if (d.d2) {
+        const ess = ['1', '0.5', '0.4', '0.25', '0.2'], esl = ['1:1', '1:2', '1:2,5', '1:4', '1:5'];
+        h = d.props.map(f => fieldHTML('p', f.k, f.l, el.p[f.k] == null ? '' : el.p[f.k], {u:f.u, chips:f.chips, cl:f.cl, ph:f.ph})).join('')
+          + segHTML('Escala del dibujo' + (ess.includes(String(sc)) ? '' : ' · 1:' + fmtN(Math.round(10 / sc) / 10)), 'el', 'sc', String(sc), ess, esl)
+          + '<p class="hint" style="margin-top:-4px">Medidas reales: un módulo DIN mide 18 mm. Se alinea solo con el carril del cuadro y con los aparatos de al lado.</p>'
+          + ACTS(true);
+      } else
       h = d.props.map(f => fieldHTML('p', f.k, f.l, el.p[f.k] == null ? '' : el.p[f.k], {u:f.u, chips:f.chips, cl:f.cl, ph:f.ph})).join('')
         + segHTML('Texto del símbolo', 'el', 'ls', String(el.ls == null ? (d.lside || 1) : el.ls), ['-1', '1', '0'], ['Izquierda', 'Derecha', 'Oculto'])
         + segHTML('Tamaño' + (scs.includes(String(sc)) ? '' : ' · ' + Math.round(sc * 100) + ' %'), 'el', 'sc', String(sc), scs, ['50 %', '75 %', '100 %', '150 %', '200 %'])
@@ -3675,7 +4843,8 @@ const sensLab = v => sensTxt(v);
 let G = null;
 function genReset(p){
   const P = PRESETS[p || 'basica'];
-  G = {preset:p || 'basica', name:G && G.name ? G.name : 'Vivienda', di:G && G.di ? G.di : 'DI 2×10+T mm²', tri:G ? G.tri : false, iga:P.iga, sob:G ? G.sob : true, grupos:clone(P.grupos)};
+  G = {preset:p || 'basica', name:G && G.name ? G.name : 'Vivienda', di:G && G.di ? G.di : 'DI 2×10+T mm²', tri:G ? G.tri : false, iga:P.iga, sob:G ? G.sob : true, grupos:clone(P.grupos),
+    dib:G && G.dib ? G.dib : 'uni', vista:G && G.vista ? G.vista : 'Interior (sin tapa)'};
 }
 /* Al rehacer la lista, el campo que tenía el foco desaparece; se suelta antes para que el navegador no dispare
    otro «change» a mitad del cambio (y nunca se rehace dos veces a la vez). */
@@ -3695,6 +4864,11 @@ function genRender0(){
   $('#g-sum').innerHTML = `<button class="chip" type="button" data-gs="0" aria-pressed="${!G.tri}">Monofásico 230 V</button><button class="chip" type="button" data-gs="1" aria-pressed="${G.tri}">Trifásico 400 V</button>`;
   $('#g-iga').innerHTML = ['25','32','40','50','63'].map(v => `<button class="chip" type="button" data-gi="${v}" aria-pressed="${G.iga === v}">${v}</button>`).join('');
   $('#g-sob').innerHTML = `<button class="chip" type="button" data-gb="1" aria-pressed="${G.sob}">Sí</button><button class="chip" type="button" data-gb="0" aria-pressed="${!G.sob}">No</button>`;
+  const dib = G.dib || 'uni';
+  $('#g-dib').innerHTML = [['uni', 'Unifilar'], ['2d', 'Cuadro en 2D'], ['ambos', 'Los dos']].map(([v, t]) => `<button class="chip" type="button" data-gd="${v}" aria-pressed="${dib === v}">${t}</button>`).join('');
+  $('#g-vista').innerHTML = [['Interior (sin tapa)', 'Interior (sin tapa)'], ['Con tapa', 'Con tapa (solo frontales)']].map(([v, t]) => `<button class="chip" type="button" data-gv="${v}" aria-pressed="${G.vista === v}">${t}</button>`).join('');
+  $('#g-vista-f').hidden = dib === 'uni';
+  $('#g-go').textContent = dib === '2d' ? 'Crear cuadro en 2D' : dib === 'ambos' ? 'Crear unifilar y cuadro en 2D' : 'Crear esquema';
   const opts = (vals, v, labs) => vals.map((x, i) => `<option value="${hesc(x)}"${String(x) === String(v) ? ' selected' : ''}>${x === '' ? '—' : hesc(labs ? labs[i] : x)}</option>`).join('');
   /* Si el valor guardado no está en la lista (por ejemplo, de un archivo), se añade para no perderlo. */
   const withV = (vals, v) => v != null && String(v) !== '' && !vals.includes(String(v)) ? vals.concat([String(v)]) : vals;
@@ -3716,6 +4890,8 @@ $('#m-gen').addEventListener('click', e => {
   const gs = t.closest('[data-gs]'); if (gs) { G.tri = gs.dataset.gs === '1'; if (/^DI [24]×10\+T mm²$/.test(G.di)) G.di = G.tri ? 'DI 4×10+T mm²' : 'DI 2×10+T mm²'; genRender(); return; }
   const gi = t.closest('[data-gi]'); if (gi) { G.iga = gi.dataset.gi; genRender(); return; }
   const gb = t.closest('[data-gb]'); if (gb) { G.sob = gb.dataset.gb === '1'; genRender(); return; }
+  const gd = t.closest('[data-gd]'); if (gd) { G.dib = gd.dataset.gd; genRender(); return; }
+  const gv = t.closest('[data-gv]'); if (gv) { G.vista = gv.dataset.gv; genRender(); return; }
   const grp = t.closest('[data-g]'); const g = grp ? G.grupos[+grp.dataset.g] : null;
   if (t.closest('[data-grm]') && g) { G.grupos.splice(+grp.dataset.g, 1); genRender(); return; }
   if (t.closest('[data-crm]') && g) { g.circ.splice(+t.closest('[data-c]').dataset.c, 1); genRender(); return; }
@@ -3755,10 +4931,95 @@ $('#m-gen').addEventListener('change', e => {
   else c[f] = t.value;
 });
 $('#g-go').addEventListener('click', () => {
-  const d = generate(G);
-  Store.save(d); closeModals(); openDoc(d);
-  toast('Cuadro creado.', 2500);
+  const mode = G.dib || 'uni';
+  if (mode === 'uni') { const d = generate(G); Store.save(d); closeModals(); openDoc(d); toast('Cuadro creado.', 2500); return; }
+  const d2 = generate2d(G);
+  if (mode === 'ambos') {
+    const d = generate(G); Store.save(d); Store.save(d2); closeModals(); openDoc(d2);
+    toast('Creados el unifilar «' + d.name + '» y el cuadro en 2D. Los dos están en Mis esquemas.', 5000);
+  } else { Store.save(d2); closeModals(); openDoc(d2); toast('Cuadro en 2D creado.', 2500); }
+  if (d2.warn) setTimeout(() => toast(d2.warn, 7000), 2600);
+  delete d2.warn;
 });
+/* ---------- Generador del cuadro de vivienda en 2D (vista frontal con los aparatos 2D) ---------- */
+function generate2d(cfg){
+  const name = cfg.name || 'Vivienda';
+  const d = newDoc(name + ' · cuadro 2D');
+  d.info.titulo = name + ' · cuadro en 2D';
+  const tri = !!cfg.tri, tapa = /^con tapa/i.test(cfg.vista || ''), vista = tapa ? 'Frontal (con tapa)' : 'Completa';
+  const groups = cfg.grupos.length ? cfg.grupos : [{In:'40', sens:'30', clase:'AC', circ:[]}];
+  /* Aparatos en orden, en bloques: cabecera (IGA y sobretensiones) y cada diferencial con sus circuitos. */
+  const head = [{k:'d2iga', p:{ref:'IGA', In:cfg.iga || '40', polos:tri ? '4P' : '2P', curva:'C', pdc:'6'}}];
+  if (cfg.sob) head.push({k:'d2sobret', p:{ref:'SPD', polos:tri ? '3P+N' : '1P+N'}});
+  const blocks = [head];
+  groups.forEach((g, i) => {
+    const b = [{k:'d2dif', p:{ref:'ID' + (i + 1), In:g.In || '40', sens:g.sens || '30', clase:g.clase || 'AC', polos:tri ? '4P' : '2P'}, grp:i}];
+    g.circ.forEach(c => b.push({k:'d2pia', p:{ref:String(c.c || '').trim().slice(0, 8), In:c.In || '16', curva:'C', polos:'1P+N', pdc:'6'}, grp:i, pia:true}));
+    blocks.push(b);
+  });
+  blocks.forEach(b => b.forEach(it => { it.p = Object.assign(defaults(it.k), it.p, {vista}); const bb = SYM[it.k].bbf(it.p); it.m = Math.max(1, Math.round((bb[2] - bb[0]) / MOD)); }));
+  const pack = mods => {
+    const rows = [[]]; let used = 0;
+    blocks.forEach(b => {
+      const bm = b.reduce((n, it) => n + it.m, 0);
+      if (used && used + bm > mods) { rows.push([]); used = 0; }
+      b.forEach(it => { if (used && used + it.m > mods) { rows.push([]); used = 0; } rows[rows.length - 1].push(it); used += it.m; });
+    });
+    return rows;
+  };
+  const total = blocks.flat().reduce((n, it) => n + it.m, 0), biggest = Math.max(...blocks.map(b => b.reduce((n, it) => n + it.m, 0)));
+  let mods = total <= 12 ? 12 : biggest <= 18 ? 18 : biggest <= 24 ? 24 : 36, rows = pack(mods);
+  while (rows.length > 4 && mods < 36) { mods = mods === 12 ? 18 : mods === 18 ? 24 : 36; rows = pack(mods); }
+  if (rows.length > 8) d.warn = 'Son muchos aparatos: no caben en un cuadro de 8 filas. Los que sobran quedan debajo; repártelos en otro cuadro.';
+  const cp = Object.assign(defaults('d2cuadro'), {filas:String(Math.min(8, rows.length)), mods:String(mods), vista:tapa ? 'Con tapa' : 'Interior (sin tapa)', nombre:'CGMP'});
+  const geo = cuadroGeom(cp);
+  /* Leyenda con lo que hay en el cuadro. */
+  const legend = ['IGA  ·  Interruptor general automático ' + (cfg.iga || '40') + ' A, ' + (tri ? '4P' : '2P')];
+  if (cfg.sob) legend.push('SPD  ·  Protección contra sobretensiones');
+  groups.forEach((g, i) => {
+    legend.push('ID' + (i + 1) + '  ·  Diferencial ' + (g.In || '40') + ' A, ' + sensTxt(g.sens || '30') + ', tipo ' + (g.clase || 'AC'));
+    g.circ.forEach(c => legend.push('      ' + [String(c.c || '').trim() || '—', c.d, c.In ? 'PIA ' + c.In + ' A' : '', c.cable].filter(Boolean).join('  ·  ')));
+  });
+  const LS = 2.4, lw = Math.max(textW('Cuadro general de mando y protección', 3.2, true), ...legend.map(t => textW(t, LS, false))) + 2, lh = 3.2 * 1.25 + 2 + legend.length * LS * 1.25;
+  /* Se busca la hoja y la escala en las que el cuadro y la leyenda caben sin pisar el cajetín. */
+  const cands = [['a4', 'l', 0.5], ['a4', 'p', 0.5], ['a4', 'l', 0.4], ['a4', 'p', 0.4], ['a3', 'l', 0.5], ['a3', 'p', 0.5], ['a3', 'l', 0.4], ['a3', 'p', 0.4], ['a3', 'l', 1 / 3], ['a3', 'p', 1 / 3], ['a3', 'l', 0.25], ['a3', 'l', 0.2]];
+  const hit = (a, b) => a[0] < b[2] + 3 && a[2] > b[0] - 3 && a[1] < b[3] + 3 && a[3] > b[1] - 3;
+  let plan = null;
+  for (const [fmt, orient, sc] of cands) {
+    const [W, H] = pageSize({fmt, orient}), cw = geo.W * sc, ch = geo.H * sc, X0 = 20, Y0 = 20;
+    const cb = [W - 10 - Math.min(170, W - 20), H - 36, W - 10, H - 10], qb = [X0, Y0, X0 + cw, Y0 + ch];
+    if (qb[2] > W - 12 || qb[3] > H - 12 || hit(qb, cb)) continue;
+    const right = [qb[2] + 10, Y0, qb[2] + 10 + lw, Y0 + lh], below = [X0, qb[3] + 8, X0 + lw, qb[3] + 8 + lh];
+    const ok = L => L[2] <= W - 12 && L[3] <= H - 12 && !hit(L, cb);
+    const lb = ok(right) ? right : ok(below) ? below : null;
+    if (!lb) continue;
+    plan = {fmt, orient, sc, X0, Y0, lb}; break;
+  }
+  if (!plan) { plan = {fmt:'a3', orient:'l', sc:0.2, X0:20, Y0:20, lb:[20 + geo.W * 0.2 + 10, 20, 0, 0]}; d.warn = d.warn || 'El cuadro es muy grande: revisa que la leyenda no pise el cajetín.'; }
+  const sc = plan.sc;
+  d.page.fmt = plan.fmt; d.page.orient = plan.orient;
+  d.info.escala = '1:' + String(Math.round(10 / sc) / 10).replace('.', ',');
+  const els = d.els;
+  const put = (k, x, y, p) => { const e = {type:'sym', id:uid(), k, x:Math.round(x * 100) / 100, y:Math.round(y * 100) / 100, r:0, p}; if (sc !== 1) e.sc = sc; els.push(e); return e; };
+  const cq = put('d2cuadro', plan.X0, plan.Y0 + geo.H * sc / 2, cp);
+  rows.forEach((row, i) => {
+    const ay = cq.y + (i < geo.axes.length ? geo.axes[i] : geo.axes[geo.axes.length - 1] + (i - geo.axes.length + 1) * 125) * sc;
+    let x = cq.x + geo.x0 * sc, used = 0, run = null;
+    const flushRun = () => { if (run && run.m > 0 && !tapa) put('d2peine', run.x, ay - 33 * sc, Object.assign(defaults('d2peine'), {polos:'1P+N', mods:String(run.m)})); run = null; };
+    row.forEach(it => {
+      put(it.k, x, ay, it.p);
+      if (it.pia) { if (!run || run.grp !== it.grp) { flushRun(); run = {x, m:0, grp:it.grp}; } run.m += it.m; } else flushRun();
+      x += it.m * MOD * sc; used += it.m;
+    });
+    flushRun();
+    if (tapa && used < mods) put('d2tapa', x, ay, Object.assign(defaults('d2tapa'), {mods:String(mods - used)}));
+  });
+  if (!tapa) put('d2pletina', cq.x + geo.x0 * sc, cq.y + (geo.H / 2 - 30) * sc, Object.assign(defaults('d2pletina'), {L:'120', n:'8'}));
+  const lb = plan.lb;
+  els.push({type:'text', id:uid(), x:lb[0], y:lb[1], s:'Cuadro general de mando y protección', size:3.2, b:true});
+  els.push({type:'text', id:uid(), x:lb[0], y:lb[1] + 3.2 * 1.25 + 2, s:legend.join('\n'), size:LS, b:false});
+  return d;
+}
 function generate(cfg){
   const d = newDoc(cfg.name || 'Vivienda');
   d.info.titulo = cfg.name || '';
@@ -3824,7 +5085,7 @@ else {
   if (any && normDoc(any)) openDoc(any);
   else { doc = newDoc('Esquema 1'); lastSnap = snapOf(); renderAll(); renderProps(); showHome(); }
 }
-window.__unifilar = {get doc(){ return doc; }, get sel(){ return [...sel]; }, toScreen(x, y){ const r = stage.getBoundingClientRect(); return [r.left + (x - view.x) * view.s, r.top + (y - view.y) * view.s]; }, generate, Store, simulate, junctions, exportPDF, docSVG, pdfOf, docPrims, pageSize,
+window.__unifilar = {get doc(){ return doc; }, get sel(){ return [...sel]; }, toScreen(x, y){ const r = stage.getBoundingClientRect(); return [r.left + (x - view.x) * view.s, r.top + (y - view.y) * view.s]; }, generate, generate2d, normDoc, Store, simulate, junctions, exportPDF, docSVG, pdfOf, docPrims, pageSize,
   get view(){ return Object.assign({}, view); }, get editing(){ return ed ? Object.assign({}, ed) : null; }, edOpen, edClose, insertSym, onlyCajetin, ddShow, ddClose, cajetinFields, symScale, symTerms, redraw(){ commit(); renderAll(); renderProps(); }};
 })();
 
