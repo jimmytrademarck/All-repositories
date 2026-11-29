@@ -2640,6 +2640,12 @@ let clip = null, pasteN = 0;
 let act = null;
 const ptrs = new Map();
 const byId = id => doc.els.find(e => e.id === id);
+/* La selección solo puede tener lo que sigue en el plano (por si algo se quitó por otro camino). */
+function cleanSel(){
+  if (!sel.size || !doc) return;
+  const ids = new Set(doc.els.map(e => e.id));
+  for (const id of [...sel]) if (!ids.has(id)) sel.delete(id);
+}
 
 /* ---------- Deshacer y guardar ---------- */
 const snapOf = () => JSON.stringify({els:doc.els, page:doc.page, info:doc.info, name:doc.name});
@@ -2903,6 +2909,7 @@ function rerenderEl(el){
 }
 function renderOverlay(){
   if (!doc) return;
+  cleanSel();
   let s = '';
   const px = v => v / view.s;
   if (tool === 'wire' && !sim) {
@@ -4329,6 +4336,7 @@ const NUDGE = `<div class="f"><span class="fl">Mover 1 mm</span><div class="nudg
 const ACTS = (rot) => NUDGE + `<div class="row">${rot ? '<button class="btn grow1" type="button" data-act="rotl">↺ Girar</button><button class="btn grow1" type="button" data-act="rotr">Girar ↻</button>' : ''}</div><div class="row"><button class="btn grow1" type="button" data-act="dup">Duplicar</button><button class="btn del grow1" type="button" data-act="del">Borrar</button></div>`;
 const CABLES = ['2×1,5+T mm²', '2×2,5+T mm²', '2×4+T mm²', '2×6+T mm²', '2×10+T mm²', '4×6+T mm²', '4×10+T mm²', '4×16+T mm²'];
 function renderProps(){
+  cleanSel();
   const body = $('#props-body'), title = $('#props-title');
   let h = '';
   if (sim) {
@@ -4352,7 +4360,7 @@ function renderProps(){
       + fieldHTML('info', 'autor', 'Instalador / autor', I.autor)
       + `<div class="two"><div>${fieldHTML('info', 'fecha', 'Fecha', I.fecha)}</div><div>${fieldHTML('info', 'plano', 'Plano nº', I.plano)}</div></div>`
       + `<div class="two"><div>${fieldHTML('info', 'escala', 'Escala', I.escala, {ph:'S/E'})}</div><div>${fieldHTML('info', 'hoja', 'Hoja', I.hoja)}</div></div>`
-      + `<p class="sect">Cómo se usa</p><p class="hint">Abre «Símbolos» arriba y toca uno para ponerlo en la hoja (o arrástralo a su sitio). Con «Cable», arrastra de un borne a otro. Toca un elemento para cambiar sus datos y arrástralo para moverlo: va de milímetro en milímetro y una línea te avisa cuando queda alineado con otro borne; también puedes moverlo 1 mm con las flechas. El círculo de su esquina cambia el tamaño. Para escribir, usa «Texto» o toca dos veces un texto. La herramienta elegida sigue activa hasta que eliges otra. ${pencilOnly() && navigator.maxTouchPoints > 0 ? 'Se dibuja con el Apple Pencil; con dos dedos se amplía y se mueve el plano.' : 'Un dedo mueve la hoja; dos dedos hacen zoom.'}</p>`;
+      + `<p class="sect">Cómo se usa</p><p class="hint">Abre «Símbolos» arriba y toca uno para ponerlo en la hoja (o arrástralo a su sitio). Con «2D» pones aparatos vistos de frente (magnetotérmicos, diferenciales, cuadros…) para dibujar el cuadro tal como es. Con «Cable», arrastra de un borne a otro. Toca un elemento para cambiar sus datos y arrástralo para moverlo: va de milímetro en milímetro y una línea te avisa cuando queda alineado con otro borne; también puedes moverlo 1 mm con las flechas. El círculo de su esquina cambia el tamaño. Para escribir, usa «Texto» o toca dos veces un texto. La herramienta elegida sigue activa hasta que eliges otra. ${pencilOnly() && navigator.maxTouchPoints > 0 ? 'Se dibuja con el Apple Pencil; con dos dedos se amplía y se mueve el plano.' : 'Un dedo mueve la hoja; dos dedos hacen zoom.'}</p>`;
   } else if (sel.size === 1) {
     const el = byId([...sel][0]);
     if (el.type === 'sym') {
