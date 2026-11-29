@@ -89,7 +89,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
 #cv.pan{cursor:grab} #cv.panning{cursor:grabbing} #cv.sel{cursor:default}
 
-.props{width:276px;display:flex;flex-direction:column;min-height:0;background:var(--surface);border-left:1px solid var(--line);z-index:4}
+.props{width:276px;display:flex;flex-direction:column;min-height:0;background:var(--surface);border-left:1px solid var(--line);z-index:4;position:relative}
+/* Pestañas para plegar y desplegar el panel de la derecha */
+.edge{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:32px;height:76px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line-strong);border-right:0;border-radius:12px 0 0 12px;background:var(--surface);color:var(--ink);box-shadow:-3px 0 12px rgba(0,0,0,.28);touch-action:manipulation}
+.edge .ico{width:22px;height:22px;stroke-width:2.4}
+#props-hide{left:-32px}
+#props-show{right:0}
 .props-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 40px;flex:1 1 auto;min-height:0;touch-action:pan-y;display:flex;flex-direction:column;gap:12px}
 .ph{display:flex;align-items:center;gap:8px}
 .ph h3{margin:0;font-family:var(--f-display);font-size:1.12rem;line-height:1.15;flex:1 1 auto}
@@ -290,6 +295,7 @@ table.tk tfoot td{font-weight:700;border-bottom:0}
     <section class="stage" id="stage">
       <canvas id="cv" aria-label="Plano"></canvas>
       <div class="float" id="hud" hidden></div>
+      <button class="edge" id="props-show" type="button" data-ico="chevl" title="Desplegar el panel de la derecha" aria-label="Desplegar el panel de la derecha" hidden></button>
       <div class="float" id="finish" hidden>
         <button class="btn" type="button" id="f-undo">Quitar punto</button>
         <button class="btn" type="button" id="f-close">Cerrar</button>
@@ -310,7 +316,7 @@ table.tk tfoot td{font-weight:700;border-bottom:0}
       </div>
     </section>
 
-    <aside class="props" id="props" aria-label="Propiedades"><div class="props-body" id="props-body"></div></aside>
+    <aside class="props" id="props" aria-label="Propiedades"><button class="edge" id="props-hide" type="button" data-ico="chevr" title="Plegar el panel y ver el plano a pantalla completa" aria-label="Plegar el panel de la derecha"></button><div class="props-body" id="props-body"></div></aside>
   </div>
 
   <footer class="status" id="status">
@@ -1029,6 +1035,8 @@ const ICONS = {
   front:'<rect x="9" y="9" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".25"/><path d="M15 9V4H4v11h5"/>',
   back:'<rect x="4" y="4" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".25"/><path d="M9 15v5h11V9h-5"/>',
   chev:'<path d="M6 9l6 6 6-6"/>',
+  chevr:'<path d="M9 5l7 7-7 7"/>',
+  chevl:'<path d="M15 5l-7 7 7 7"/>',
   calib:'<path d="M3 17h18M5 17v-3M9 17v-5M13 17v-3M17 17v-5M21 17v-3"/><path d="M6 7h12M6 7l2-2M6 7l2 2M18 7l-2-2M18 7l-2 2"/>',
   explode:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>'
 };
@@ -2615,9 +2623,12 @@ function libDragEnd(e){
 $('#lib-list').addEventListener('pointerup', libDragEnd);
 $('#lib-list').addEventListener('pointercancel', libDragEnd);
 function showLib(v){ prefs.lib = v; savePrefs(); $('#lib').hidden = !v; $('#b-lib').setAttribute('aria-pressed', String(v)); setTimeout(resize, 0); }
-function showProps(v){ prefs.props = v; savePrefs(); $('#props').hidden = !v; $('#b-props').setAttribute('aria-pressed', String(v)); setTimeout(resize, 0); renderProps(); }
+function propsUI(v){ $('#props').hidden = !v; $('#props-show').hidden = v; $('#b-props').setAttribute('aria-pressed', String(v)); }
+function showProps(v){ prefs.props = v; savePrefs(); propsUI(v); setTimeout(resize, 0); renderProps(); }
 $('#b-lib').addEventListener('click', () => showLib(!prefs.lib));
 $('#b-props').addEventListener('click', () => showProps(!prefs.props));
+$('#props-hide').addEventListener('click', () => showProps(false));
+$('#props-show').addEventListener('click', () => showProps(true));
 
 /* ---------- Panel de propiedades ---------- */
 const TYPEN = {line:'Línea', wall:'Muro', pline:'Polilínea', circle:'Círculo', arc:'Arco', dim:'Cota', text:'Texto', sym:'Símbolo', area:'Superficie', free:'Boceto', img:'Imagen de fondo'};
@@ -3458,7 +3469,7 @@ window.addEventListener('resize', resize);
 async function boot(){
   $('#lib').hidden = !prefs.lib; $('#b-lib').setAttribute('aria-pressed', String(!!prefs.lib));
   if (matchMedia('(max-width:1000px)').matches) { prefs.lib = false; $('#lib').hidden = true; $('#b-lib').setAttribute('aria-pressed', 'false'); prefs.props = false; }
-  $('#props').hidden = !prefs.props; $('#b-props').setAttribute('aria-pressed', String(!!prefs.props));
+  propsUI(!!prefs.props);
   renderLib(); resize();
   let d = null;
   try { const last = localStorage.getItem('planos:last'); if (last) d = normDoc(await DB.get('docs', last)); } catch (err) {}
