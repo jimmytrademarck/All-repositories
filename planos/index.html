@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* Zona principal */
 .main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);min-height:0;position:relative}
 .main > .lib{grid-column:1;grid-row:1} .main > .stage{grid-column:2;grid-row:1} .main > .props{grid-column:3;grid-row:1}
-.lib{width:152px;display:flex;flex-direction:column;min-height:0;background:var(--surface);border-right:1px solid var(--line);z-index:4}
+.lib{width:9.5rem;display:flex;flex-direction:column;min-height:0;background:var(--surface);border-right:1px solid var(--line);z-index:4}
 .lib-search{padding:6px;border-bottom:1px solid var(--line);display:flex;gap:4px}
 .lib-search input{width:100%;height:40px;border:1px solid var(--line-strong);border-radius:9px;background:var(--bg);padding:0 8px;font-size:16px}
 .lib-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 6px 30px;flex:1 1 auto;min-height:0;touch-action:pan-y;scrollbar-width:none}
@@ -77,10 +77,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .cat small{font-family:var(--f-body);font-weight:600;letter-spacing:0;font-size:.68rem;background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--muted)}
 .cat .chev{width:14px;height:14px;transition:transform .15s}
 .cat[aria-expanded="false"] .chev{transform:rotate(-90deg)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;padding:5px 3px 4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:.64rem;line-height:1.1;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;overflow:hidden;min-height:76px;padding:5px 3px 4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:.64rem;line-height:1.1;text-align:center}
 .tile svg{width:44px;height:40px;flex:none;stroke:currentColor;fill:none;overflow:visible}
-.tile span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .tile[aria-pressed="true"]{border-color:var(--sel);background:color-mix(in srgb,var(--sel) 16%,var(--bg));box-shadow:inset 0 0 0 1px var(--sel)}
 .tile.drag{opacity:.4}
 .empty{color:var(--muted);font-size:.85rem;padding:12px 4px}
@@ -2517,14 +2517,8 @@ const SNAPN = {end:'extremo', mid:'punto medio', cen:'centro', qua:'cuadrante', 
 const TOOLN = {sel:'Mover', pan:'Mano', wall:'Muro', wallrect:'Habitación', line:'Línea', pline:'Polilínea', rect:'Rectángulo', circle:'Círculo', arc:'Arco', dim:'Cota', text:'Texto', area:'Superficie', measure:'Medir', free:'Boceto', erase:'Goma', place:'Símbolo'};
 const TOOLH = {sel:'Toca para elegir · arrastra para mover', pan:'Arrastra para desplazar', wall:'Toca punto a punto · doble toque termina', wallrect:'Dos esquinas', line:'Dos puntos (toca o arrastra)', pline:'Punto a punto · doble toque termina', rect:'Dos esquinas', circle:'Centro y radio', arc:'Inicio, final y curvatura', dim:'Dos puntos y separación', text:'Toca donde va el texto', area:'Contorno punto a punto', measure:'Dos puntos', free:'Dibuja a mano alzada', erase:'Toca o pasa por encima', place:'Toca para colocar'};
 function updHud(){
-  const h = $('#hud');
-  const st = stepNow(), stTxt = st ? (st >= 10 ? fmtNum(st / 10, 1) + ' cm' : fmtNum(st, 2) + ' mm') : 'libre';
-  let t = (tool === 'place' && SYMI[placeSym] ? SYMI[placeSym].n : TOOLN[tool]) + ' · paso ' + stTxt + (prefs.fine ? ' · fino ×0,1' : '');
-  if (lastSnap && lastSnap.k && hover) t += '\n◆ ' + SNAPN[lastSnap.k];
-  else if (draft && draft.pl && draft.pl.snapK === 'wall') t += '\n◆ ' + SNAPN.wall;
-  else if (!draft) t += '\n' + TOOLH[tool];
-  if (h.textContent !== t) h.textContent = t;
-  h.hidden = false;
+  /* El recuadro de ayuda sobre el plano (herramienta, paso, consejo) no se muestra: el usuario no lo quiere ver. */
+  $('#hud').hidden = true;
   const z = $('#st-zoom'), zp = view.s * doc.sheet.scale / 3.7795 * 100;
   const zs = '1:' + doc.sheet.scale + ' · ' + (zp >= 10 ? fmtNum(zp, 0) : fmtNum(zp, 1)) + '%'; if (z.textContent !== zs) z.textContent = zs;
 }
