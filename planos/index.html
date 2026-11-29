@@ -55,7 +55,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .bar-m::-webkit-scrollbar{display:none}
 .tb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:46px;min-height:50px;padding:4px 4px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-family:var(--f-display);font-weight:600;font-size:.72rem;line-height:1.05;white-space:nowrap;flex:none}
 .tb[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
-.tb:disabled{opacity:.35;cursor:default}
+.tb:disabled{opacity:.5;cursor:default}
 .tb.home{flex-direction:row;gap:5px;font-size:.92rem;padding:4px 8px;background:var(--sunk);border:1px solid var(--line)}
 .tb.exp{flex-direction:row;gap:6px;font-size:.98rem;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:4px 12px}
 .sep{width:1px;align-self:stretch;margin:6px 2px;background:var(--line);flex:none}
@@ -276,7 +276,6 @@ table.tk tfoot td{font-weight:700;border-bottom:0}
       <button class="tb" data-tool="area" type="button" data-ico="area" title="Superficie en m² (S)">Superficie</button>
       <button class="tb" data-tool="measure" type="button" data-ico="ruler" title="Medir distancia (M)">Medir</button>
       <button class="tb" data-tool="free" type="button" data-ico="pen" title="Boceto a mano alzada (B)">Boceto</button>
-      <button class="tb" data-tool="erase" type="button" data-ico="erase" title="Goma: toca o pasa por encima (E)">Goma</button>
       <span class="sep"></span>
       <button class="tb" id="b-layers" type="button" data-ico="layers" title="Capas">Capas</button>
       <button class="tb" id="b-sheet" type="button" data-ico="sheet" title="Lámina, escala y cajetín">Cajetín</button>
@@ -284,6 +283,7 @@ table.tk tfoot td{font-weight:700;border-bottom:0}
       <button class="tb" id="b-props" type="button" data-ico="props" aria-pressed="true" title="Mostrar u ocultar propiedades">Propied.</button>
     </div>
     <div class="bar-r">
+      <button class="tb" data-tool="erase" type="button" data-ico="erase" title="Goma: toca o pasa por encima (E)">Goma</button>
       <button class="tb" id="b-undo" type="button" data-ico="undo" title="Deshacer (⌘Z) · toque con dos dedos">Deshacer</button>
       <button class="tb" id="b-redo" type="button" data-ico="redo" title="Rehacer (⇧⌘Z) · toque con tres dedos">Rehacer</button>
       <button class="tb exp" id="b-export" type="button" data-ico="share">Exportar</button>
@@ -2112,6 +2112,8 @@ function applyGrip(e, o, g, w, ev){
       else if (/^c\d$/.test(g.k)) { const i = +g.k[1], P = imgCorners(o), opp = P[(i + 2) % 4], r = (o.rot || 0) * D2R; const d = V.rot(V.sub(w, opp), [0, 0], -r); let k = Math.max(Math.abs(d[0]) / o.w, Math.abs(d[1]) / o.h); if (k < 0.01) k = 0.01; e.w = o.w * k; e.h = o.h * k; const loc = [[0, 0], [e.w, 0], [e.w, e.h], [0, e.h]], lo = loc[(i + 2) % 4]; e.p = V.sub(opp, V.rot(lo, [0, 0], r)); }
   }
 }
+/* Tras «Mover todo el plano»: arrastrar desde cualquier punto dentro del plano (aunque sea un hueco) lo mueve entero */
+let moveAllSel = null;
 TOOLS.sel = {
   down(ev){
     const w = toWorld(ev.s[0], ev.s[1]);
@@ -2139,6 +2141,13 @@ TOOLS.sel = {
       for (const q of D.pts) if (sel.has(q.id)) { const d = V.dist(q.p, w); if (d < best) { best = d; ref = q.p; } }
       gesture = {kind:'move', id:ev.id, s0:ev.s, w0:w, ref, orig:selEnts().map(clone), moved:false, hit, was};
       return;
+    }
+    if (moveAllSel === sel && sel.size && !ev.shift && !ev.meta && sel.size >= doc.ents.filter(x => visible(x) && !locked(x)).length) {
+      const bb = selBB(), m = 30 / view.s;
+      if (bb && w[0] >= bb[0] - m && w[0] <= bb[2] + m && w[1] >= bb[1] - m && w[1] <= bb[3] + m) {
+        gesture = {kind:'move', id:ev.id, s0:ev.s, w0:w, ref:w, orig:selEnts().map(clone), moved:false, hit:null, was:true};
+        return;
+      }
     }
     gesture = {kind:'box', id:ev.id, s0:ev.s, s1:ev.s, w0:w, moved:false};
   },
@@ -2660,13 +2669,17 @@ function renderProps(){
     } else {
       h += `<div class="ph"><h3>Para dibujar</h3></div>`;
       h += `<div class="pg">${SEL('Capa', 'dcur', doc.cur, doc.layers.map(l => [l.id, l.n]), {full:1})}`;
+      /* Unidades a la vista, justo debajo de la capa: milímetros o metros (centímetros solo si el plano ya los usa) */
+      const UOPT = [['mm', 'Milímetros']].concat(doc.units === 'cm' ? [['cm', 'Centímetros']] : [], [['m', 'Metros']]);
+      h += `<div class="fld" style="grid-column:1/-1"><span>Unidades</span><div class="seg" role="group" aria-label="Unidades">${UOPT.map(([v, t]) => `<button type="button" data-unit="${v}" aria-pressed="${doc.units === v}">${t}</button>`).join('')}</div></div>`;
       h += F('Grueso de muro', 'dwth', nv(doc.wallTh), uS()) + F('Altura de muro', 'dwh', nv(doc.wallH), uS());
       h += F('Altura de texto', 'dth', fmtNum(doc.textH, 2), 'mm') + F('Texto de cotas', 'ddh', fmtNum(doc.dimH, 2), 'mm');
-      h += SEL('Remate de cota', 'dds', doc.dimStyle, [['tick', 'Oblicuo'], ['arrow', 'Flecha'], ['dot', 'Punto']]) + SEL('Unidades', 'dun', doc.units, [['mm', 'Milímetros'], ['cm', 'Centímetros'], ['m', 'Metros']]);
+      h += SEL('Remate de cota', 'dds', doc.dimStyle, [['tick', 'Oblicuo'], ['arrow', 'Flecha'], ['dot', 'Punto']], {full:1});
       h += `</div>`;
       h += `<p class="hint">Las alturas de texto y cota son en el papel: a escala 1:${doc.sheet.scale} un texto de ${fmtNum(doc.textH, 1)} mm mide ${fmtNum(doc.textH * doc.sheet.scale, 0)} mm reales.</p>`;
       const n = doc.ents.length, walls = doc.ents.filter(e => e.t === 'wall'), syms = doc.ents.filter(e => e.t === 'sym').length;
       h += `<dl class="info"><dt>Objetos</dt><dd>${n}</dd><dt>Muros</dt><dd>${fmtNum(walls.reduce((s, w) => s + V.dist(w.a, w.b), 0) / 1000, 2)} m</dd><dt>Símbolos</dt><dd>${syms}</dd></dl>`;
+      h += `<div class="row">${BTN('Mover todo el plano', 'moveall', 'sel', 'dark')}</div>`;
       h += `<div class="row">${BTN('Imagen de fondo', 'bgimg', 'image')}${BTN('Seleccionar todo', 'selall')}</div>`;
       h += `<p class="hint">Pencil: dibuja. Dedo: ${prefs.touch === 'nav' ? 'mueve y amplía; toca para elegir' : 'dibuja; con dos dedos mueves y amplías'}. Toque con dos dedos: deshacer; con tres: rehacer.${isMac ? ' En el Mac: rueda o pellizco para ampliar, espacio + arrastrar para desplazar, escribe números para la longitud.' : ''}</p>`;
     }
@@ -2773,6 +2786,7 @@ $('#props-body').addEventListener('change', e => {
 $('#props-body').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); e.target.blur(); } });
 $('#props-body').addEventListener('click', e => {
   const sw = e.target.closest('[data-col]'); if (sw) { const list = selEnts(); if (!list.length) return; mark(); list.forEach(x => { if (sw.dataset.col) x.col = sw.dataset.col; else delete x.col; }); changed(); return; }
+  const un = e.target.closest('[data-unit]'); if (un) { if (doc.units !== un.dataset.unit) { mark(); doc.units = un.dataset.unit; changed(); } return; }
   const ns = e.target.closest('[data-ns]'); if (ns) { nudgeStep = +ns.dataset.ns; renderProps(); return; }
   const nd = e.target.closest('[data-nd]'); if (nd) { const [dx, dy] = nd.dataset.nd.split(',').map(Number); nudge(dx * nudgeStep, dy * nudgeStep); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -2787,6 +2801,11 @@ async function doAct(a){
     case 'pmir': placeMir = !placeMir; requestRender(); break;
     case 'pend': setTool('sel'); break;
     case 'selall': sel = new Set(doc.ents.filter(x => visible(x) && !locked(x)).map(x => x.id)); renderProps(); requestRender(); break;
+    case 'moveall':
+      /* Elige todo el plano con la herramienta Mover: al arrastrar cualquier parte se mueve entero */
+      setTool('sel'); sel = new Set(doc.ents.filter(x => visible(x) && !locked(x)).map(x => x.id)); moveAllSel = sel; renderProps(); requestRender();
+      if (sel.size) toast('Todo el plano elegido: arrastra cualquier parte para moverlo entero', 3500); else toast('El plano está vacío', 2000);
+      break;
     case 'bgimg': $('#img-in').click(); break;
     case 'dup': { if (!list.length) return; mark(); const st = Math.max(stepNow() * 10, 10 / view.s * 2); const ids = []; list.forEach(x => { const n = clone(x); n.id = uid(); moveEnt(n, [st, st]); doc.ents.push(n); ids.push(n.id); }); sel = new Set(ids); changed(); break; }
     case 'rot90': mark(); list.forEach(x => rotEnt(x, list.length === 1 && x.p ? x.p : c, -90)); changed(); break;
