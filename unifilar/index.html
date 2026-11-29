@@ -2392,9 +2392,18 @@ function svgOf(prims){
 /* ---------- PDF vectorial (Helvetica estándar, sin librerías) ---------- */
 function pdfOf(pagesPrims, W, H, meta){
   const K = 72 / 25.4, PW = W * K, PH = H * K;
-  const n = v => { const r = Math.round(v * 100) / 100; return Object.is(r, -0) ? '0' : String(r); };
+  const n = v => { const r = Math.round(v * 100) / 100; return !isFinite(r) || Object.is(r, -0) ? '0' : String(r); };
   const X = x => n(x * K), Y = y => n(PH - y * K);
-  const rgb = hex => { const h = String(hex || '#000').replace('#', ''); const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h; return [0, 2, 4].map(i => n(parseInt(full.slice(i, i + 2), 16) / 255)).join(' '); };
+  /* Color del PDF: #rgb, #rrggbb o rgb(r, g, b); cualquier otro valor sale en negro, nunca rompe el archivo. */
+  const NAMED = {black:'000000', white:'ffffff', red:'ff0000', green:'008000', blue:'0000ff', gray:'808080', grey:'808080'};
+  const rgb = c => {
+    const s = String(c || '#000').trim().toLowerCase();
+    let m = /^#?([0-9a-f]{6})$/.exec(s) || /^#?([0-9a-f]{3})$/.exec(s), h = m ? m[1] : NAMED[s] || null;
+    if (!h) { const q = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(s); if (q) return [q[1], q[2], q[3]].map(v => n(Math.min(255, +v) / 255)).join(' '); h = '000000'; }
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    return [0, 2, 4].map(i => n(parseInt(h.slice(i, i + 2), 16) / 255)).join(' ');
+  };
+  const noPaint = c => !c || /^(none|transparent)$/i.test(String(c).trim());
   const esc = codes => { let s = ''; for (const c of codes) { if (c === 40 || c === 41 || c === 92) s += '\\' + String.fromCharCode(c); else if (c < 32 || c > 126) s += '\\' + c.toString(8).padStart(3, '0'); else s += String.fromCharCode(c); } return s; };
   const bez = (x, y, rx, ry) => { const k = 0.5523; return `${X(x + rx)} ${Y(y)} m ${X(x + rx)} ${Y(y + ry * k)} ${X(x + rx * k)} ${Y(y + ry)} ${X(x)} ${Y(y + ry)} c ${X(x - rx * k)} ${Y(y + ry)} ${X(x - rx)} ${Y(y + ry * k)} ${X(x - rx)} ${Y(y)} c ${X(x - rx)} ${Y(y - ry * k)} ${X(x - rx * k)} ${Y(y - ry)} ${X(x)} ${Y(y - ry)} c ${X(x + rx * k)} ${Y(y - ry)} ${X(x + rx)} ${Y(y - ry * k)} ${X(x + rx)} ${Y(y)} c h`; };
   const arc = (x, y, r, a0, a1) => {
@@ -2427,7 +2436,8 @@ function pdfOf(pagesPrims, W, H, meta){
         ops.push(s + ' ET');
         continue;
       }
-      const stroke = p.w > 0, fill = !!p.fill;
+      const stroke = p.w > 0 && !(p.c && noPaint(p.c)), fill = !noPaint(p.fill);
+      if (!stroke && !fill) continue;
       let g = '';
       if (stroke) g += `${n(p.w * K)} w ${rgb(p.c)} RG ${p.dash ? '[' + p.dash.map(v => n(v * K)).join(' ') + '] 0 d' : '[] 0 d'} `;
       if (fill) g += `${rgb(p.fill)} rg `;
@@ -4604,6 +4614,8 @@ function rebtCheck(){
   const out = [];
   const add = (lvl, msg, ref, ids) => out.push({lvl, msg, ref:ref || '', ids:ids || []});
   const syms = doc.els.filter(e => e.type === 'sym' && SYM[e.k]), wires = doc.els.filter(e => e.type === 'wire');
+  /* Un cuadro en 2D es un dibujo de cómo se ve el cuadro: no tiene circuitos que revisar. */
+  if (syms.length && syms.every(s => SYM[s.k].d2)) { add('info', 'Este esquema es un cuadro en 2D: los aparatos 2D son dibujos de cómo se ve el cuadro y no se revisan. Abre su unifilar en Mis esquemas y revísalo allí.'); return out; }
   const par = {};
   const find = x => { if (par[x] === undefined) par[x] = x; while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
   const uni = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) par[ra] = rb; };
