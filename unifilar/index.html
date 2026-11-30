@@ -450,7 +450,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       <div class="two">
         <div class="f"><span class="fl">Dibujo</span><div class="chips" id="g-dib"></div></div>
         <div class="f" id="g-vista-f"><span class="fl">Cuadro en 2D</span><div class="chips" id="g-vista"></div></div>
-        <div class="f" id="g-cab-f"><span class="fl">Cableado del cuadro en 2D</span><div class="chips" id="g-cab"></div><p class="hint" style="margin:4px 0 0">Marrón fase, azul neutro y amarillo-verde tierra, con bornas de salida y pletina. Con tapa no se ve.</p></div>
+        <div class="f" id="g-cab-f"><span class="fl">Cableado del cuadro en 2D</span><div class="chips" id="g-cab"></div><p class="hint" style="margin:4px 0 0">Como se monta de verdad: marrón fase, azul neutro y amarillo-verde tierra; cada circuito sale por abajo de su magnetotérmico, con su tierra desde la pletina. Con tapa no se ve.</p></div>
       </div>
       <div class="f"><span class="fl">Suministro</span><div class="chips" id="g-sum"></div></div>
       <div class="two">
@@ -1894,12 +1894,15 @@ S2.d2peine = {n:'Peine de conexión', cat:'d2mon', pre:'', props:[P_POL('1P+N', 
       g.c(x, -1.6, 0.9, {fill:cols[pole] || K2.brown, w:0});
     }
   }};
-S2.d2pletina = {n:'Pletina de tierra (barra equipotencial)', cat:'d2mon', pre:'', layer:-1, props:[P2_L(120, ['60', '80', '120', '160', '200', '300']), {k:'n', l:'Tornillos', d:'8', chips:['4', '6', '8', '10', '12']}], bbf:p => [0, -9, clamp2(+(p.L || 120) || 120, 30, 1000), 9],
+S2.d2pletina = {n:'Pletina de tierra (barra equipotencial)', cat:'d2mon', pre:'', layer:-1, props:[P2_L(120, ['60', '80', '120', '160', '200', '300']), {k:'n', l:'Tornillos', d:'8', chips:['4', '6', '8', '10', '12']}, {k:'tor', l:'Tornillos en (mm desde la izquierda)', d:'', ph:'Repartidos'}], bbf:p => [0, -9, clamp2(+(p.L || 120) || 120, 30, 1000), 9],
   draw(g, p){
     const L = clamp2(+(p.L || 120) || 120, 30, 1000), n = clamp2(+(p.n || 8) || 8, 2, 40);
     [0, L - 12].forEach(x => { B2(g, x, -9, 12, 18, '#C9302C', '#7A1715', 1, 0.16); F2(g, x + 1, -8, 2, 16, '#E06560', 0.5); });
     B2(g, 10, -5, L - 20, 10, K2.copper, '#7A4A1E', 0.5, 0.16); F2(g, 11, -4.4, L - 22, 1.6, K2.copperL, 0.4);
-    for (let i = 0; i < n; i++) { const x = 14 + (L - 28) * (n > 1 ? i / (n - 1) : 0.5); screw2(g, x, 0.4, 2.6, false); t2(x, 0.4, 'n'); }
+    /* Los tornillos van repartidos, o donde diga «tor» (así el generador pone uno encima de cada salida de circuito). */
+    const tor = String(p.tor || '').split(/[;\s]+|,(?=\s)|,(?!\d)/).map(v => parseFloat(v.replace(',', '.'))).filter(v => isFinite(v) && v >= 12 && v <= L - 12).slice(0, 60);
+    const xs = tor.length ? tor : Array.from({length:n}, (_, i) => 14 + (L - 28) * (n > 1 ? i / (n - 1) : 0.5));
+    xs.forEach(x => { screw2(g, x, 0.4, 2.6, false); t2(x, 0.4, 'n'); });
     earth2(g, 6, 0.2, 4.2, K2.white);
   }};
 S2.d2canal = {n:'Canaleta ranurada', cat:'d2mon', pre:'', layer:-1, props:[P2_L(300, ['100', '200', '300', '400', '500', '600', '1000']), {k:'a', l:'Ancho', u:'mm', d:'40', chips:['25', '40', '60', '80', '100']}], bbf:p => { const a = clamp2(+(p.a || 40) || 40, 15, 200); return [0, -a / 2, clamp2(+(p.L || 300) || 300, 30, 3000), a / 2]; },
@@ -3963,6 +3966,12 @@ function selectInside(el){
     if (e.type === 'wire') { if (e.pts.some(inB)) ids.add(e.id); return; }
     const q = elBox(e); if (q[0] >= b[0] - m && q[1] >= b[1] - m && q[2] <= b[2] + m && q[3] <= b[3] + m) ids.add(e.id);
   });
+  /* Y los nombres de las salidas que hay justo debajo (la leyenda queda aparte: está más abajo o a un lado). */
+  const k = symScale(el);
+  const below = doc.els.filter(e => e.type === 'text' && !ids.has(e.id)).map(e => [e, elBox(e)])
+    .filter(([, q]) => q[1] >= b[3] - m && q[0] >= b[0] - 20 && q[2] <= b[2] + 20).sort((p, q) => p[1][1] - q[1][1]);
+  let edge = b[3] + 14 * k + 3;
+  for (const [e, q] of below) { if (q[1] > edge + 4) break; ids.add(e.id); edge = Math.max(edge, q[3]); }
   sel = ids;
 }
 /* Cambia el tamaño de un símbolo. Los cables que llegaban a sus bornes se vuelven a enganchar en el sitio nuevo. */
@@ -5452,18 +5461,17 @@ $('#g-go').addEventListener('click', () => {
   delete d2.warn;
 });
 /* ---------- Generador del cuadro de vivienda en 2D (vista frontal con los aparatos 2D) ----------
-   Por dentro y con cableado, se añade abajo una fila de bornas de salida (fase, neutro y tierra de cada circuito) con
-   la pletina de tierra, y se cablea todo con sus colores: la derivación individual al IGA, el IGA a la protección de
-   sobretensiones y a los diferenciales, cada diferencial a su peine, cada magnetotérmico a sus bornas y las tierras a
-   la pletina. Los cables van por los huecos entre filas y por los lados del cuadro; para subir de la salida de un
-   aparato a la entrada del siguiente pasan por la junta entre los dos. */
+   Por dentro y con cableado, el cuadro sale como se monta de verdad en un CGMP de vivienda (ITC-BT-17 e ITC-BT-25):
+   la derivación individual entra por arriba al IGA (fase y neutro) y su tierra baja a la pletina; el IGA alimenta la
+   protección contra sobretensiones y los diferenciales; cada diferencial alimenta su peine de magnetotérmicos; y cada
+   circuito sale por abajo con su fase y su neutro desde su magnetotérmico y su tierra desde la pletina, con su nombre
+   y su sección. Colores de la ITC-BT-19: marrón, negro y gris fases, azul neutro, amarillo-verde tierra. */
 const PHCOL = ['marron', 'negro', 'gris'];
 function generate2d(cfg){
   const name = cfg.name || 'Vivienda';
   const d = newDoc(name + ' · cuadro 2D');
   d.info.titulo = name + ' · cuadro en 2D';
   const tri = !!cfg.tri, tapa = /^con tapa/i.test(cfg.vista || ''), vista = tapa ? 'Frontal (con tapa)' : 'Completa';
-  let wiring = !tapa && cfg.cab !== 'no';
   const groups = cfg.grupos.length ? cfg.grupos : [{In:'40', sens:'30', clase:'AC', circ:[]}];
   /* Aparatos en orden, en bloques: cabecera (IGA y sobretensiones) y cada diferencial con sus circuitos. */
   const head = [{k:'d2iga', p:{ref:'IGA', In:cfg.iga || '40', polos:tri ? '4P' : '2P', curva:'C', pdc:'6'}, role:'iga'}];
@@ -5473,7 +5481,7 @@ function generate2d(cfg){
     const b = [{k:'d2dif', p:{ref:'ID' + (i + 1), In:g.In || '40', sens:g.sens || '30', clase:g.clase || 'AC', polos:tri ? '4P' : '2P'}, grp:i, role:'id'}];
     g.circ.forEach(c => {
       const it = {k:'d2pia', p:{ref:String(c.c || '').trim().slice(0, 8), In:c.In || '16', curva:'C', polos:'1P+N', pdc:'6'}, grp:i, pia:true, role:'pia'};
-      b.push(it); circs.push({it, name:String(c.c || '').trim().slice(0, 6) || '—', sec:bornaSec(c.cable), grp:i});
+      b.push(it); circs.push({it, name:String(c.c || '').trim().slice(0, 6) || '—', sec:secTxt(c.cable), grp:i});
     });
     blocks.push(b);
   });
@@ -5487,19 +5495,13 @@ function generate2d(cfg){
     });
     return rows;
   };
-  /* Fila de bornas: tope, fase-neutro-tierra de cada circuito, tope y la pletina de tierra. */
-  const BWc = c => BW[c.sec] || 5.2, nPE = circs.length + 1 + (cfg.sob ? 1 : 0);
-  const pletL = Math.max(60, 28 + (nPE - 1) * 9);
-  const bornasW = 9 + circs.reduce((n, c) => n + 3 * BWc(c) + 1.5, 0) + 9 + 10 + pletL;
   const total = blocks.flat().reduce((n, it) => n + it.m, 0), biggest = Math.max(...blocks.map(b => b.reduce((n, it) => n + it.m, 0)));
   let mods = total <= 12 ? 12 : biggest <= 18 ? 18 : biggest <= 24 ? 24 : 36;
-  if (wiring && circs.length) while (bornasW > mods * MOD && mods < 36) mods = mods === 12 ? 18 : mods === 18 ? 24 : 36;
   let rows = pack(mods);
   while (rows.length > 4 && mods < 36) { mods = mods === 12 ? 18 : mods === 18 ? 24 : 36; rows = pack(mods); }
-  let bornas = wiring && circs.length > 0 && bornasW <= mods * MOD && rows.length < 8;
-  const R = rows.length, F = Math.min(8, R + (bornas ? 1 : 0)), bRow = bornas ? R : -1;
+  const R = rows.length, F = Math.min(8, R);
   if (R > 8) d.warn = 'Son muchos aparatos: no caben en un cuadro de 8 filas. Los que sobran quedan debajo; repártelos en otro cuadro.';
-  if (wiring && circs.length && !bornas) wiring = R <= 8;
+  const wiring = !tapa && cfg.cab !== 'no' && R <= 8;
   /* Posición de cada aparato dentro del cuadro (mm reales desde el borde izquierdo del cuadro). */
   rows.forEach((row, r) => { let x = 30; row.forEach(it => { it.row = r; it.lx = x; x += it.w; }); });
   const runs = [];
@@ -5510,65 +5512,59 @@ function generate2d(cfg){
       else run = null;
     });
   });
-  const bItems = [];
-  if (bornas) {
-    let x = 30;
-    const add = (k, p, w) => { const it = {k, p:Object.assign(defaults(k), p), row:bRow, lx:x}; bItems.push(it); x += w; return it; };
-    add('d2tope', {}, 9);
-    circs.forEach(c => {
-      c.bL = add('d2borne', {num:c.name, sec:c.sec}, BWc(c));
-      c.bN = add('d2bornen', {num:c.name, sec:c.sec}, BWc(c));
-      c.bE = add('d2bornet', {num:c.name, sec:c.sec}, BWc(c));
-      x += 1.5;
-    });
-    add('d2tope', {}, 9); x += 10;
-    bItems.pletina = add('d2pletina', {L:String(pletL), n:String(nPE)}, pletL);
-  }
   const cpBase = Object.assign(defaults('d2cuadro'), {filas:String(F), mods:String(mods), vista:tapa ? 'Con tapa' : 'Interior (sin tapa)', nombre:'CGMP'});
+  /* Pletina de tierra abajo, a lo ancho del carril, con un tornillo encima de cada salida. */
+  const pletina = {k:'d2pletina', lx:30, L:mods * MOD, p:null};
   /* Cableado: se planea dos veces, la primera para saber cuánto sitio hace falta entre filas. */
   let plan2 = wiring ? planWires(125) : null, paso = 125;
   if (plan2) { paso = clamp(Math.ceil(plan2.need / 25) * 25, 125, 250); if (paso !== 125) plan2 = planWires(paso); }
   const cp = Object.assign({}, cpBase, {paso:String(paso)});
   const geo = cuadroGeom(cp);
+  pletina.p = Object.assign(defaults('d2pletina'), {L:String(pletina.L), n:'8'}, plan2 ? {tor:plan2.tor} : {L:'120'});
 
   function planWires(pitch){
     const geo = cuadroGeom(Object.assign({}, cpBase, {paso:String(pitch)}));
-    const AX = r => geo.axes[Math.min(r, geo.axes.length - 1)];
-    const ext = r => r === bRow ? [29, 29] : [45, 47.5];
-    const yTop = c => c === 0 ? -geo.H / 2 + 26 : AX(c - 1) + ext(c - 1)[1] + 2;
-    const yBot = c => c >= F ? geo.H / 2 - 14 : AX(c) - ext(c)[0] - 2;
+    const AX = r => geo.axes[Math.min(r, geo.axes.length - 1)], last = R - 1;
+    const pletY = geo.H / 2 - 16, exitY = geo.H / 2 + 14;
+    const yTop = c => c === 0 ? -geo.H / 2 + 26 : AX(c - 1) + 47.5 + 2;
+    const yBot = c => c >= F ? pletY - 9 - 2 : AX(c) - 45 - 2;
     const T = it => SYM[it.k].tf(it.p).map(t => ({x:it.lx + t[0], y:AX(it.row) + t[1]}));
     const tops = it => T(it).filter(t => t.y < AX(it.row)).sort((a, b) => a.x - b.x);
     const bots = it => T(it).filter(t => t.y > AX(it.row)).sort((a, b) => a.x - b.x);
-    const chans = {}, margins = {L:[], R:[]}, routes = [];
+    const chans = {}, margins = {L:[], R:[]}, routes = [], exits = [];
     const req = (c, g, key) => { const o = {key, y:0}; ((chans[c] = chans[c] || {topU:[], botU:[], Z:[]})[g]).push(o); return o; };
     const mreq = (side, key) => { const o = {key, x:0}; margins[side].push(o); return o; };
     const zkey = (x1, x2) => x2 < x1 ? x1 : 2e5 - x1;
-    const mL = 15, mR = 30 + mods * MOD + 15;
-    /* Conexiones: de la salida (abajo) de un aparato a la entrada (arriba) de otro. */
-    const conns = [];
-    const con = (a, ra, b, rb, col, src) => { if (a && b) conns.push({a, ra, b, rb, col, src}); };
+    const mL = 15, mR = 30 + mods * MOD + 15, sideOf = x => x < (mL + mR) / 2 ? 'L' : 'R';
     const items = rows.flat(), iga = items.find(it => it.role === 'iga'), spd = items.find(it => it.role === 'spd');
     const ids = items.filter(it => it.role === 'id');
-    const igaB = bots(iga), igaT = tops(iga);
     const poleCol = i => tri ? (i < 3 ? PHCOL[i] : 'azul') : (i === 0 ? 'marron' : 'azul');
-    if (spd) { const t = tops(spd); igaB.forEach((a, i) => con(a, iga.row, t[i], spd.row, poleCol(i), iga)); }
-    ids.forEach(id => { const t = tops(id); igaB.forEach((a, i) => con(a, iga.row, t[i], id.row, poleCol(i), iga)); });
+    /* Tornillos de la pletina: encima de cada salida de la última fila y, los demás, en huecos libres. */
+    const busy = [], screws = [];
+    rows[last].forEach(it => { if (it.pia) { const b = bots(it); b.forEach(t => busy.push(t.x)); busy.push(it.lx + it.w / 2); } });
+    if (spd && spd.row === last) { const pe = bots(spd).slice(-1)[0]; if (pe) busy.push(pe.x); }
+    const pl0 = pletina.lx + 14, pl1 = pletina.lx + pletina.L - 14;
+    /* Hueco libre más cercano a «want»: lejos de las salidas que bajan por delante y de otros tornillos. */
+    const freeAt = want => {
+      for (let dx = 0; dx <= pletina.L; dx += 1) for (const x of [want - dx, want + dx]) {
+        if (x < pl0 || x > pl1) continue;
+        if (busy.some(b => Math.abs(b - x) < 4.5) || screws.some(s => Math.abs(s - x) < 7)) continue;
+        return x;
+      }
+      return null;
+    };
+    const screw = (want, exact) => { const x = exact ? want : freeAt(want); if (x == null) return null; screws.push(x); return {x, y:pletY + 0.4}; };
+    /* Conexiones de la salida (abajo) de un aparato a la entrada (arriba) de otro. */
+    const conns = [];
+    const con = (a, ra, b, rb, col, src) => { if (a && b) conns.push({a, ra, b, rb, col, src}); };
+    if (spd) { const t = tops(spd); bots(iga).forEach((a, i) => con(a, iga.row, t[i], spd.row, poleCol(i), iga)); }
+    ids.forEach(id => { const t = tops(id); bots(iga).forEach((a, i) => con(a, iga.row, t[i], id.row, poleCol(i), iga)); });
     runs.forEach(run => {
       const id = ids.find(x => x.grp === run.grp); if (!id) return;
       const ob = bots(id), ph = tri ? run.grp % 3 : 0, t = tops(run.first);
       con(ob[ph], id.row, t[0], run.row, tri ? PHCOL[ph] : 'marron', id);
       con(ob[ob.length - 1], id.row, t[t.length - 1], run.row, 'azul', id);
     });
-    const plet = bornas ? T(bItems.pletina).sort((a, b) => a.x - b.x) : [];
-    if (bornas) {
-      circs.forEach(c => {
-        const pb = bots(c.it), ph = tri ? c.grp % 3 : 0;
-        con(pb[0], c.it.row, tops(c.bL)[0], bRow, tri ? PHCOL[ph] : 'marron', c.it);
-        con(pb[pb.length - 1], c.it.row, tops(c.bN)[0], bRow, 'azul', c.it);
-      });
-      if (spd) { const pe = bots(spd); con(pe[pe.length - 1], spd.row, plet[circs.length + 1], bRow, 'pe', spd); }
-    }
     /* Los puentes entre aparatos de la misma fila suben por la junta que hay a la derecha del aparato de salida. */
     const bySrc = new Map();
     conns.filter(c => c.ra === c.rb).forEach(c => { if (!bySrc.has(c.src)) bySrc.set(c.src, []); bySrc.get(c.src).push(c); });
@@ -5586,29 +5582,54 @@ function generate2d(cfg){
         const L = req(c.rb, 'Z', zkey(a.x, b.x));
         routes.push({col:c.col, f:() => [[a.x, a.y], [a.x, L.y], [b.x, L.y], [b.x, b.y]]});
       } else if (c.rb > c.ra) {
-        const side = (a.x + b.x) / 2 < (mL + mR) / 2 ? 'L' : 'R', mx = side === 'L' ? mL : mR;
-        const L1 = req(c.ra + 1, 'Z', zkey(a.x, mx)), M = mreq(side, side === 'L' ? -b.x : b.x), L2 = req(c.rb, 'Z', zkey(mx, b.x));
+        const side = sideOf((a.x + b.x) / 2), mx = side === 'L' ? mL : mR;
+        const L1 = req(c.ra + 1, 'Z', zkey(a.x, mx)), M = mreq(side, (side === 'L' ? -b.x : b.x) - 5e5), L2 = req(c.rb, 'Z', zkey(mx, b.x));
         routes.push({col:c.col, f:() => [[a.x, a.y], [a.x, L1.y], [M.x, L1.y], [M.x, L2.y], [b.x, L2.y], [b.x, b.y]]});
       }
     });
     /* Derivación individual: fase y neutro bajan derechos al IGA; la tierra baja por el lado hasta la pletina. */
     const yIn = -geo.H / 2 - 16;
-    igaT.forEach((t, i) => routes.push({col:poleCol(i), f:() => [[t.x, yIn], [t.x, t.y]]}));
-    if (bornas) {
-      const s = plet[circs.length], M = mreq('L', -1e6), L = req(bRow, 'Z', zkey(mL, s.x));
-      routes.push({col:'pe', f:() => [[M.x, yIn], [M.x, L.y], [s.x, L.y], [s.x, s.y]]});
-      /* Tierra de cada circuito: de su borna a la pletina (la primera borna, al tornillo más lejano: no se cruzan). */
-      circs.forEach((c, i) => {
-        const a = tops(c.bE)[0], s2 = plet[circs.length - 1 - i], L2 = req(bRow, 'botU', Math.abs(s2.x - a.x));
-        routes.push({col:'pe', f:() => [[a.x, a.y], [a.x, L2.y], [s2.x, L2.y], [s2.x, s2.y]]});
-      });
+    tops(iga).forEach((t, i) => routes.push({col:poleCol(i), f:() => [[t.x, yIn], [t.x, t.y]]}));
+    const sDI = screw(pletina.lx + 20);
+    if (sDI) { const M = mreq('L', -9e5), L = req(F, 'Z', zkey(mL, sDI.x)); routes.push({col:'pe', f:() => [[M.x, yIn], [M.x, L.y], [sDI.x, L.y], [sDI.x, sDI.y]]}); }
+    /* Tierra de la protección contra sobretensiones. */
+    if (spd) {
+      const pe = bots(spd).slice(-1)[0];
+      if (pe && spd.row === last) { const s = screw(pe.x, true); routes.push({col:'pe', f:() => [[pe.x, pe.y], [s.x, s.y]]}); }
+      else if (pe) {
+        const side = sideOf(pe.x), mx = side === 'L' ? mL : mR, s = screw(side === 'L' ? pl0 : pl1);
+        if (s) { const L1 = req(spd.row + 1, 'Z', zkey(pe.x, mx)), M = mreq(side, (side === 'L' ? -pe.x : pe.x) - 4e5), L2 = req(F, 'Z', zkey(mx, s.x)); routes.push({col:'pe', f:() => [[pe.x, pe.y], [pe.x, L1.y], [M.x, L1.y], [M.x, L2.y], [s.x, L2.y], [s.x, s.y]]}); }
+      }
     }
+    /* Salida de cada circuito por abajo: fase y neutro desde su magnetotérmico y tierra desde la pletina. */
+    circs.forEach(c => {
+      const it = c.it, b = bots(it), ph = tri ? c.grp % 3 : 0, colL = tri ? PHCOL[ph] : 'marron';
+      if (b.length < 2) return;
+      const [tl, tn] = [b[0], b[b.length - 1]];
+      if (it.row === last) {
+        const s = screw(it.lx + it.w / 2, true);
+        routes.push({col:colL, f:() => [[tl.x, tl.y], [tl.x, exitY]]});
+        routes.push({col:'azul', f:() => [[tn.x, tn.y], [tn.x, exitY]]});
+        routes.push({col:'pe', f:() => [[s.x, s.y], [s.x, exitY]]});
+        exits.push({name:c.name, sec:c.sec, x:s.x});
+      } else {
+        const side = sideOf(it.lx + it.w / 2), mx = side === 'L' ? mL : mR;
+        const key = (R - it.row) * 1e4 + (side === 'L' ? -it.lx : it.lx);
+        const ML = mreq(side, key + 0.1), MN = mreq(side, key + 0.2), MP = mreq(side, key + 0.3);
+        const L1 = req(it.row + 1, 'Z', zkey(tl.x, mx)), L2 = req(it.row + 1, 'Z', zkey(tn.x, mx));
+        const s = screw(side === 'L' ? pl0 : pl1), L3 = s ? req(F, 'botU', Math.abs(s.x - mx)) : null;
+        routes.push({col:colL, f:() => [[tl.x, tl.y], [tl.x, L1.y], [ML.x, L1.y], [ML.x, exitY]]});
+        routes.push({col:'azul', f:() => [[tn.x, tn.y], [tn.x, L2.y], [MN.x, L2.y], [MN.x, exitY]]});
+        if (s) routes.push({col:'pe', f:() => [[s.x, s.y], [s.x, L3.y], [MP.x, L3.y], [MP.x, exitY]]});
+        exits.push({name:c.name, sec:c.sec, side, M:[ML, MN, MP]});
+      }
+    });
     /* Carriles de cada hueco: los puentes pegados a su fila y los demás en medio. */
     let need = 0, minS = 2.6;
     Object.keys(chans).forEach(cs => {
       const c = +cs, ch = chans[c], y0 = yTop(c), y1 = yBot(c), H = y1 - y0;
       const n = ch.topU.length + ch.botU.length + ch.Z.length;
-      if (c > 0 && c < F) need = Math.max(need, (n + 1) * 2.6 + (pitch - H));
+      if (c > 0) need = Math.max(need, (n + 1) * 2.6 + (pitch - H));
       const s = Math.max(0.6, Math.min(2.6, H / (n + 1)));
       ch.topU.sort((p, q) => p.key - q.key).forEach((o, k) => { o.y = y0 + (k + 0.8) * s; });
       ch.botU.sort((p, q) => p.key - q.key).forEach((o, k) => { o.y = y1 - (k + 0.8) * s; });
@@ -5622,7 +5643,9 @@ function generate2d(cfg){
       list.forEach((o, k) => { o.x = side === 'L' ? 26 - k * sm : 30 + mods * MOD + 4 + k * sm; });
       if (list.length) minS = Math.min(minS, sm);
     });
-    return {need, minS, wires:routes.map(r => ({col:r.col, pts:r.f()}))};
+    exits.forEach(e => { if (e.M) e.x = (e.M[0].x + e.M[2].x) / 2; });
+    const tor = screws.map(x => Math.round((x - pletina.lx) * 100) / 100).sort((a, b) => a - b).join('; ');
+    return {need, minS, tor, exitY, exits, wires:routes.map(r => ({col:r.col, pts:r.f()}))};
   }
 
   /* Leyenda con lo que hay en el cuadro. */
@@ -5634,19 +5657,33 @@ function generate2d(cfg){
   });
   if (plan2) {
     legend.push('');
-    legend.push('Cables  ·  ' + (tri ? 'marrón L1, negro L2, gris L3' : 'marrón fase') + ', azul neutro, amarillo-verde tierra');
-    if (bornas) legend.push('Bornas de salida  ·  fase, neutro y tierra de cada circuito');
+    legend.push('Cables (ITC-BT-19)  ·  ' + (tri ? 'marrón L1, negro L2, gris L3' : 'marrón fase') + ', azul neutro, amarillo-verde tierra');
+    legend.push('Cada circuito sale por abajo: fase y neutro de su PIA, tierra de la pletina');
   }
   const LS = 2.4, lw = Math.max(textW('Cuadro general de mando y protección', 3.2, true), ...legend.map(t => textW(t, LS, false))) + 2, lh = 3.2 * 1.25 + 2 + legend.length * LS * 1.25;
-  /* Se busca la hoja y la escala en las que el cuadro y la leyenda caben sin pisar el cajetín. */
-  /* Escalas con tres decimales como mucho (1:3 = 0,333): así, al guardar y volver a abrir, los cables siguen en sus bornes. */
+  /* Se busca la hoja y la escala en las que el cuadro y la leyenda caben sin pisar el cajetín.
+     Escalas con tres decimales como mucho (1:3 = 0,333): así, al guardar y volver a abrir, los cables siguen en sus bornes. */
   const cands = [['a4', 'l', 0.5], ['a4', 'p', 0.5], ['a4', 'l', 0.4], ['a4', 'p', 0.4], ['a3', 'l', 0.5], ['a3', 'p', 0.5], ['a3', 'l', 0.4], ['a3', 'p', 0.4], ['a3', 'l', 0.333], ['a3', 'p', 0.333], ['a3', 'l', 0.25], ['a3', 'p', 0.25], ['a3', 'l', 0.2]];
   const hit = (a, b) => a[0] < b[2] + 3 && a[2] > b[0] - 3 && a[1] < b[3] + 3 && a[3] > b[1] - 3;
   const inTop = plan2 ? 18 : 0;
+  /* Etiquetas de las salidas a una escala dada: cada una en la primera altura donde no pisa a otra. */
+  const exitLabels = sc => {
+    const fs = clamp(Math.round(4.4 * sc * 100) / 100, 1.2, 3.2), fs2 = clamp(Math.round(3.4 * sc * 100) / 100, 1, 2.6), lev = [], out = [];
+    if (!plan2) return {fs, fs2, out, ext:0};
+    plan2.exits.slice().sort((a, b) => a.x - b.x).forEach(e => {
+      const cx = e.x * sc, t1 = e.name, t2 = e.sec, w1 = textW(t1, fs, true), w2 = t2 ? textW(t2, fs2, false) : 0, hw = Math.max(w1, w2) / 2;
+      let k = lev.findIndex(r => cx - hw > r + 0.8); if (k < 0) { lev.push(0); k = lev.length - 1; }
+      lev[k] = cx + hw;
+      out.push({cx, t1, t2, w1, w2, k});
+    });
+    const lh = (fs + fs2) * 1.35;
+    return {fs, fs2, out, lh, ext:(plan2.exitY - geoH2()) * sc + 1 + Math.max(1, lev.length) * lh};
+  };
+  const geoH2 = () => geo.H / 2;
   let plan = null;
   for (const [fmt, orient, sc] of cands) {
     const [W, H] = pageSize({fmt, orient}), cw = geo.W * sc, ch = geo.H * sc, X0 = 20, Y0 = 20 + inTop * sc;
-    const cb = [W - 10 - Math.min(170, W - 20), H - 36, W - 10, H - 10], qb = [X0, Y0, X0 + cw, Y0 + ch];
+    const cb = [W - 10 - Math.min(170, W - 20), H - 36, W - 10, H - 10], qb = [X0, Y0, X0 + cw, Y0 + ch + exitLabels(sc).ext];
     if (qb[2] > W - 12 || qb[3] > H - 12 || hit(qb, cb)) continue;
     const right = [qb[2] + 10, 20, qb[2] + 10 + lw, 20 + lh], below = [X0, qb[3] + 8, X0 + lw, qb[3] + 8 + lh];
     const ok = L => L[2] <= W - 12 && L[3] <= H - 12 && !hit(L, cb);
@@ -5662,6 +5699,7 @@ function generate2d(cfg){
   const r2 = v => Math.round(v * 100) / 100;
   const put = (k, x, y, p) => { const e = {type:'sym', id:uid(), k, x:r2(x), y:r2(y), r:0, p}; if (sc !== 1) e.sc = sc; els.push(e); return e; };
   const cq = put('d2cuadro', plan.X0, plan.Y0 + geo.H * sc / 2, cp);
+  const lf = exitLabels(sc), labs = lf.out.map(l => Object.assign(l, {cx:cq.x + l.cx, y:cq.y + ((plan2 ? plan2.exitY : 0) * sc) + 1 + l.k * (lf.lh || 0)}));
   const SX = lx => cq.x + lx * sc, SY = ly => cq.y + ly * sc, AXs = r => SY(geo.axes[Math.min(r, geo.axes.length - 1)] + (r >= geo.axes.length ? (r - geo.axes.length + 1) * geo.paso : 0));
   rows.forEach((row, i) => {
     const ay = AXs(i);
@@ -5670,17 +5708,21 @@ function generate2d(cfg){
     if (tapa && used < mods) put('d2tapa', SX(x), ay, Object.assign(defaults('d2tapa'), {mods:String(mods - used)}));
   });
   if (!tapa) runs.forEach(run => put('d2peine', SX(run.lx), AXs(run.row) - 33 * sc, Object.assign(defaults('d2peine'), {polos:'1P+N', mods:String(run.m)})));
-  if (bornas) bItems.forEach(it => put(it.k, SX(it.lx), AXs(bRow), it.p));
-  else if (!tapa) put('d2pletina', SX(geo.x0), cq.y + (geo.H / 2 - 30) * sc, Object.assign(defaults('d2pletina'), {L:'120', n:'8'}));
+  if (!tapa) put('d2pletina', SX(plan2 ? pletina.lx : geo.x0), cq.y + (geo.H / 2 - (plan2 ? 16 : 30)) * sc, pletina.p);
   if (plan2) {
     /* Cada extremo de cable queda justo en el tornillo de su borne. */
     const TS = els.filter(e => e.type === 'sym').flatMap(e => symTerms(e));
-    const cw = r2(clamp(0.75 * plan2.minS, 0.6, 2.2) * sc * 1000 / 1000);
+    const cw = Math.max(0.15, r2(clamp(0.75 * plan2.minS, 0.6, 2.2) * sc));
     plan2.wires.forEach(w => {
       let pts = w.pts.map(q => [Math.round(SX(q[0]) * 1000) / 1000, Math.round(SY(q[1]) * 1000) / 1000]);
       [0, pts.length - 1].forEach(i => { const q = pts[i], t = TS.find(t => Math.abs(t.x - q[0]) < 0.05 && Math.abs(t.y - q[1]) < 0.05); if (t) pts[i] = [t.x, t.y]; });
       pts = simplify(pts);
-      if (pts.length >= 2) els.push({type:'wire', id:uid(), pts, k:'cable', n:'', txt:'', col:w.col, cw:Math.max(0.15, cw)});
+      if (pts.length >= 2) els.push({type:'wire', id:uid(), pts, k:'cable', n:'', txt:'', col:w.col, cw});
+    });
+    /* Nombre y sección de cada salida, debajo del cuadro; si están muy juntas, en varias alturas sin pisarse. */
+    labs.forEach(l => {
+      els.push({type:'text', id:uid(), x:r2(l.cx - l.w1 / 2), y:r2(l.y), s:l.t1, size:lf.fs, b:true});
+      if (l.t2) els.push({type:'text', id:uid(), x:r2(l.cx - l.w2 / 2), y:r2(l.y + lf.fs * 1.2), s:l.t2, size:lf.fs2, b:false});
     });
   }
   const lb = plan.lb;
@@ -5688,10 +5730,10 @@ function generate2d(cfg){
   els.push({type:'text', id:uid(), x:lb[0], y:lb[1] + 3.2 * 1.25 + 2, s:legend.join('\n'), size:LS, b:false});
   return d;
 }
-/* Sección de la borna de salida a partir del cable del circuito («2×2,5+T mm²» → 2,5): nunca menos de 2,5 mm². */
-function bornaSec(cable){
-  const m = /[x×]\s*([\d]+(?:[.,]\d+)?)/i.exec(String(cable || '')), v = m ? parseFloat(m[1].replace(',', '.')) : 2.5;
-  return !(v > 2.5) ? '2,5' : v <= 4 ? '4' : v <= 6 ? '6' : v <= 10 ? '10' : v <= 16 ? '16' : '35';
+/* Sección de la salida a partir del cable del circuito («2×2,5+T mm²» → «2,5 mm²»). */
+function secTxt(cable){
+  const m = /[x×]\s*([\d]+(?:[.,]\d+)?)/i.exec(String(cable || ''));
+  return m ? m[1].replace('.', ',') + ' mm²' : '';
 }
 function generate(cfg){
   const d = newDoc(cfg.name || 'Vivienda');
