@@ -450,6 +450,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       <div class="two">
         <div class="f"><span class="fl">Dibujo</span><div class="chips" id="g-dib"></div></div>
         <div class="f" id="g-vista-f"><span class="fl">Cuadro en 2D</span><div class="chips" id="g-vista"></div></div>
+        <div class="f" id="g-cab-f"><span class="fl">Cableado del cuadro en 2D</span><div class="chips" id="g-cab"></div><p class="hint" style="margin:4px 0 0">Marrón fase, azul neutro y amarillo-verde tierra, con bornas de salida y pletina. Con tapa no se ve.</p></div>
       </div>
       <div class="f"><span class="fl">Suministro</span><div class="chips" id="g-sum"></div></div>
       <div class="two">
@@ -976,7 +977,8 @@ const CATS = [
    Dibujos vectoriales con medidas reales en mm: un módulo DIN mide 18 mm de ancho, los aparatos modulares
    90 mm de alto y su frontal 45 mm. Origen: borde izquierdo del aparato, a la altura del eje del carril DIN
    (o del centro del aparato si no va en carril). Se colocan a escala 1:2 y se puede cambiar.
-   No tienen bornes del esquema: no cuentan en la simulación ni en la revisión REBT. */
+   Sus bornes (los tornillos) sirven para cablearlos con la herramienta Cable, pero no cuentan en la simulación
+   ni en la revisión REBT: son dibujos de cómo se ve el cuadro. */
 const MOD = 18;
 const clamp2 = (v, a, b) => Math.max(a, Math.min(b, v));
 const K2 = {body:'#ECECE7', bodyD:'#D3D3CC', bodyL:'#FAFAF7', face:'#F6F6F2', faceL:'#FFFFFF', line:'#2F3033', mid:'#6E7074', soft:'#A9ABAE',
@@ -1015,11 +1017,16 @@ function screw2(g, x, y, r, flat){
     [45, 135, 225, 315].forEach(a => { const p = polar(x, y, r * 0.42, a), q = polar(x, y, r * 0.6, a); g.l(p[0], p[1], q[0], q[1], {c:'#6B6E72', w:0.06}); });
   }
 }
+/* Bornes de un aparato 2D: al dibujarlo «en vacío» se apunta dónde queda cada tornillo (arriba entra el cable por
+   arriba, abajo por abajo). Así cada aparato tiene sus bornes justo en sus tornillos, también al cambiar sus datos. */
+let T2REC = null;
+const t2 = (x, y, dir) => { if (T2REC) T2REC.push([Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000, dir || (y < 0 ? 'n' : 's')]); };
 /* Hueco del borne (visto de frente) con su tornillo. */
 function bay2(g, cx, cy, w, h){
   B2(g, cx - w / 2, cy - h / 2, w, h, K2.recess, K2.line, Math.min(w, h) * 0.16, 0.14);
   F2(g, cx - w / 2 + 0.45, cy - h / 2 + 0.45, w - 0.9, Math.min(1.5, h * 0.18), K2.recessD, 0.4);
   screw2(g, cx, cy + h * 0.04, Math.min(w, h) * 0.34);
+  t2(cx, cy + h * 0.04);
 }
 function led2(g, x, y, r, col, on){
   g.c(x, y, r * 1.45, {fill:'#C9CBCC', c:K2.mid, w:0.08});
@@ -1305,7 +1312,7 @@ S2.d2nh = {n:'Base y fusible NH (cuchillas)', cat:'d2prot', pre:'F', props:[P_RE
     [-1, 1].forEach(s => {
       const y = s * 48;
       B2(g, 5, y - 9, 24, 18, '#3B3F44', K2.line, 1, 0.14);
-      screw2(g, 17, y + s * 3, 4.4, true);
+      screw2(g, 17, y + s * 3, 4.4, true); t2(17, y + s * 3);
       B2(g, 8, y - s * 13 - 4, 18, 8, K2.steelD, K2.line, 0.6, 0.14); F2(g, 9, y - s * 13 - 3, 16, 1.4, K2.steelL, 0.4);
     });
     B2(g, 3.5, -30, 27, 60, '#E7E2D4', K2.line, 1.2, 0.22);
@@ -1843,7 +1850,7 @@ function drawBorne(g, p){
   [-1, 1].forEach(s => {
     F2(g, w * 0.18, s * 27.2 - 1.2, w * 0.64, 2.4, K2.recessD, 0.3);
     B2(g, w * 0.12, s * 18.5 - w * 0.4, w * 0.76, w * 0.8, K2.recess, K2.line, 0.3, 0.08);
-    screw2(g, w / 2, s * 18.5, w * 0.31, true);
+    screw2(g, w / 2, s * 18.5, w * 0.31, true); t2(w / 2, s * 18.5);
     F2(g, w * 0.32, s * 8.4 - 0.9, w * 0.36, 1.8, K2.recessD, 0.5);
   });
   B2(g, w * 0.1, -4.2, w * 0.8, 8.4, K2.white, K2.mid, 0.3, 0.08);
@@ -1892,7 +1899,7 @@ S2.d2pletina = {n:'Pletina de tierra (barra equipotencial)', cat:'d2mon', pre:''
     const L = clamp2(+(p.L || 120) || 120, 30, 1000), n = clamp2(+(p.n || 8) || 8, 2, 40);
     [0, L - 12].forEach(x => { B2(g, x, -9, 12, 18, '#C9302C', '#7A1715', 1, 0.16); F2(g, x + 1, -8, 2, 16, '#E06560', 0.5); });
     B2(g, 10, -5, L - 20, 10, K2.copper, '#7A4A1E', 0.5, 0.16); F2(g, 11, -4.4, L - 22, 1.6, K2.copperL, 0.4);
-    for (let i = 0; i < n; i++) { const x = 14 + (L - 28) * (n > 1 ? i / (n - 1) : 0.5); screw2(g, x, 0.4, 2.6, false); }
+    for (let i = 0; i < n; i++) { const x = 14 + (L - 28) * (n > 1 ? i / (n - 1) : 0.5); screw2(g, x, 0.4, 2.6, false); t2(x, 0.4, 'n'); }
     earth2(g, 6, 0.2, 4.2, K2.white);
   }};
 S2.d2canal = {n:'Canaleta ranurada', cat:'d2mon', pre:'', layer:-1, props:[P2_L(300, ['100', '200', '300', '400', '500', '600', '1000']), {k:'a', l:'Ancho', u:'mm', d:'40', chips:['25', '40', '60', '80', '100']}], bbf:p => { const a = clamp2(+(p.a || 40) || 40, 15, 200); return [0, -a / 2, clamp2(+(p.L || 300) || 300, 30, 3000), a / 2]; },
@@ -1911,14 +1918,16 @@ S2.d2tapa = {n:'Tapa ciega (cubrehuecos)', cat:'d2mon', pre:'', props:[P2_MODS('
     F2(g, 0.4, -22, L - 0.8, 1, K2.white, 0.3); F2(g, 0.4, 20.8, L - 0.8, 1.2, '#DCDCD6', 0.3);
     for (let m = 1; m < n; m++) L2(g, m * MOD, -21, m * MOD, 21, '#C8C8C2', 0.12);
   }};
+/* Medidas del cuadro: 30 mm a cada lado del carril y, entre carriles, la separación elegida (125 mm, o más si
+   hace falta sitio para los cables). */
 function cuadroGeom(p){
-  const filas = clamp2(+(p.filas || 2) || 2, 1, 8), mods = clamp2(+(p.mods || 18) || 18, 4, 72);
-  const W = mods * MOD + 60, H = filas * 125 + 70;
-  const axes = []; for (let i = 0; i < filas; i++) axes.push(-H / 2 + 35 + 62.5 + i * 125);
-  return {filas, mods, W, H, axes, x0:30};
+  const filas = clamp2(+(p.filas || 2) || 2, 1, 8), mods = clamp2(+(p.mods || 18) || 18, 4, 72), paso = clamp2(+(p.paso || 125) || 125, 100, 300);
+  const W = mods * MOD + 60, H = filas * paso + 70;
+  const axes = []; for (let i = 0; i < filas; i++) axes.push(-H / 2 + 35 + 62.5 + i * paso);
+  return {filas, mods, W, H, axes, x0:30, paso};
 }
 S2.d2cuadro = {n:'Cuadro de distribución (envolvente)', cat:'d2mon', pre:'', layer:-2, sc0:0.5,
-  props:[{k:'filas', l:'Filas', d:'2', chips:['1', '2', '3', '4', '5']}, {k:'mods', l:'Módulos por fila', d:'18', chips:['8', '12', '14', '18', '24', '36']}, {k:'vista', l:'Vista', d:'Interior (sin tapa)', chips:['Interior (sin tapa)', 'Con tapa']}, {k:'puerta', l:'Puerta', d:'Sin puerta', chips:['Sin puerta', 'Transparente']}, {k:'nombre', l:'Rótulo', d:'CGMP', chips:['CGMP', 'Cuadro general', 'Subcuadro']}],
+  props:[{k:'filas', l:'Filas', d:'2', chips:['1', '2', '3', '4', '5']}, {k:'mods', l:'Módulos por fila', d:'18', chips:['8', '12', '14', '18', '24', '36']}, {k:'paso', l:'Separación entre filas', u:'mm', d:'125', chips:['125', '150', '175', '200']}, {k:'vista', l:'Vista', d:'Interior (sin tapa)', chips:['Interior (sin tapa)', 'Con tapa']}, {k:'puerta', l:'Puerta', d:'Sin puerta', chips:['Sin puerta', 'Transparente']}, {k:'nombre', l:'Rótulo', d:'CGMP', chips:['CGMP', 'Cuadro general', 'Subcuadro']}],
   bbf:p => { const c = cuadroGeom(p); return [0, -c.H / 2, c.W, c.H / 2]; },
   snaps:p => { const c = cuadroGeom(p); const o = []; c.axes.forEach(y => { o.push([c.x0, y]); o.push([c.x0 + c.mods * MOD, y]); }); return o; },
   draw(g, p){
@@ -2042,6 +2051,373 @@ S2.d2cetac = {n:'Base de enchufe industrial (CETAC)', cat:'d2mec', pre:'', props
     TX2(g, 42.5, 37, '6h  ·  IP44', 2, {c:K2.mid});
   }};
 
+/* ---------- Más aparatos (noviembre de 2026) ---------- */
+/* Protección */
+S2.d2pia1m = {n:'Magnetotérmico 1P+N compacto (1 módulo)', cat:'d2prot', pre:'Q', props:[P_REF('Q1'), P_IN('16', ['6', '10', '16', '20', '25', '32']), P_CUR, P2_EST], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    const on = p.estado !== 'OFF';
+    dinBody(g, 1, {top:[['1', 'N']], bot:[['2', 'N']], noComb:true}); tag2(g, 0, MOD, p.ref);
+    lever2(g, 6.6, 5.4, on);
+    ind2(g, 12.4, -14.4, on);
+    TX2(g, 15.2, -2.2, 'N', 1.6, {bold:true, c:K2.blue});
+    const rating = (p.curva || '') + (String(p.In || '').trim() || '');
+    TX2(g, MOD / 2, 7.6, rating, rating.length > 3 ? 3.4 : 4.2, {bold:true});
+    printBreaker(g, 4.4, 11.6, 5); L2(g, 12.6, 11.6, 12.6, 16.6, K2.mid, 0.1);
+    TX2(g, MOD / 2, 19.4, '1P+N  4,5 kA', 1.2, {c:K2.mid});
+  }};
+S2.d2bobdisp = {n:'Bobina de disparo a emisión (adosable)', cat:'d2prot', pre:'', props:[P_REF(''), {k:'u', l:'Tensión', d:'230 V~', chips:['24 V', '48 V', '230 V~']}], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    dinBody(g, 1, {top:['C1'], bot:['C2'], noComb:true}); tag2(g, 0, MOD, p.ref);
+    B2(g, 3, -14.4, 12, 7, '#2C64B7', K2.line, 0.8, 0.12); TX2(g, 9, -10.9, 'MX', 2.8, {bold:true, c:K2.white});
+    B2(g, 5.4, -4, 7.2, 9, K2.white, K2.line, 0.3, 0.14); L2(g, 5.4, 5, 12.6, -4, K2.line, 0.12);
+    TX2(g, 9, 9.4, 'Disparo', 1.5, {bold:true}); TX2(g, 9, 12, 'a emisión', 1.3); TX2(g, 9, 16.4, p.u || '230 V~', 1.5, {bold:true});
+    led2(g, 9, 19.6, 0.7, K2.amber, false);
+  }};
+S2.d2auxpia = {n:'Contacto auxiliar / señal de defecto (adosable)', cat:'d2prot', pre:'', props:[P_REF(''), {k:'tipo', l:'Tipo', d:'OF', chips:['OF', 'SD'], cl:['Auxiliar (OF)', 'Defecto (SD)']}], bbf:() => [0, -45, MOD / 2, 47.5],
+  draw(g, p){
+    const W = MOD / 2;
+    if (FRONT) { B2(g, 0, -22.5, W, 45, K2.face, K2.line, 0.6, 0.2); }
+    else {
+      B2(g, W / 2 - 2.6, 42.5, 5.2, 5, '#D6D6D0', K2.mid, 0.7, 0.14);
+      B2(g, 0, -45, W, 90, K2.body, K2.line, 1, 0.22); F2(g, W - 0.9, -44, 0.6, 88, K2.bodyD, 0.3);
+      bay2(g, W / 2, -35.5, 6.6, 7); TX2(g, W / 2, -29.4, '11', 1.4, {bold:true});
+      bay2(g, W / 2, 30.4, 6.6, 7); TX2(g, W / 2, 24.6, '12', 1.4, {bold:true});
+      bay2(g, W / 2, 39.4, 6.6, 6.4);
+      B2(g, 0.5, -22.5, W - 1, 45, K2.face, K2.mid, 0.6, 0.14);
+    }
+    B2(g, 1.5, -15, W - 3, 9, K2.recessD, K2.line, 0.6, 0.12); F2(g, 2.2, -14.2, W - 4.4, 4, p.tipo === 'SD' ? K2.red : '#3B3E42', 0.4);
+    TX2(g, W / 2, -1, p.tipo === 'SD' ? 'SD' : 'OF', 2.2, {bold:true});
+    TX2(g, W / 2, 4, '14', 1.3, {bold:true}); TX2(g, W / 2, 7.4, '1 NA/NC', 1.1, {c:K2.mid}); TX2(g, W / 2, 16, '6 A', 1.4, {bold:true});
+  }};
+S2.d2reldif = {n:'Relé diferencial (con toroidal)', cat:'d2prot', pre:'', props:[P_REF('RD1'), {k:'idn', l:'Sensibilidad', u:'A', d:'0,03', chips:['0,03', '0,1', '0,3', '1', '3']}, {k:'t', l:'Retardo', u:'s', d:'0', chips:['0', '0,1', '0,3', '1']}], bbf:() => [0, -45, 2 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 2, {top:[['A1', 'A2'], ['T1', 'T2']], bot:[['11', '12'], ['14', '']], noComb:true}); tag2(g, 0, W, p.ref);
+    B2(g, 3, -15.4, W - 6, 6.6, K2.dark, K2.line, 0.6, 0.12);
+    for (let i = 0; i < 10; i++) F2(g, 4.4 + i * 2.8, -13.8, 2, 3.4, i < 3 ? K2.green : '#5C6064', 0.2);
+    TX2(g, 5, -6.8, 'IΔ %', 1.2, {bold:true, anchor:'start'});
+    knob2(g, 10, 0.8, 3, 40, ['', '', '', ''], null); TX2(g, 10, 7.6, 'IΔn ' + un(p.idn || '0,03', 'A'), 1.3, {bold:true});
+    knob2(g, 26, 0.8, 3, -60, ['', '', ''], null); TX2(g, 26, 7.6, 't ' + un(p.t || '0', 's'), 1.3, {bold:true});
+    rbtn2(g, 8, 13.4, 2, '#E8CF3A', 'T', K2.line); rbtn2(g, 16, 13.4, 2, '#4F8FE8', 'R', K2.white);
+    led2(g, 26, 12.4, 0.8, K2.green); TX2(g, 26, 15.2, 'ON', 1.1, {bold:true}); led2(g, 31, 12.4, 0.8, K2.red, false); TX2(g, 31, 15.2, 'TRIP', 1.1, {bold:true});
+    TX2(g, W / 2, 19.6, 'Relé diferencial  ·  tipo A', 1.3, {c:K2.mid});
+  }};
+S2.d2toro = {n:'Transformador toroidal (diferencial)', cat:'d2prot', pre:'', props:[P_REF('TO1'), {k:'d', l:'Paso de cables', u:'mm', d:'35', chips:['20', '35', '70', '105']}], bbf:() => [0, -40, 80, 40],
+  draw(g, p){
+    const cx = 40, cy = 3;
+    g.c(cx, cy, 36, {fill:'#2B2E32', c:K2.black, w:0.3}); g.c(cx, cy, 33.5, {fill:'#3A3E43', w:0});
+    g.a(cx, cy, 31, 200, 300, {c:'#5D6268', w:1.2});
+    g.c(cx, cy, 19, {fill:'#E9E9E5', c:K2.black, w:0.3}); g.c(cx, cy, 17.8, {fill:'#F6F6F2', w:0});
+    TX2(g, cx, cy, 'Ø ' + (p.d || '35'), 3.4, {bold:true, c:'#9A9C98'});
+    B2(g, cx - 14, -40, 28, 13, K2.ral7035, K2.line, 1.2, 0.2);
+    bay2(g, cx - 7, -33.5, 7, 7); bay2(g, cx + 7, -33.5, 7, 7);
+    TX2(g, cx - 7, -28.8, 'S1', 1.4, {bold:true}); TX2(g, cx + 7, -28.8, 'S2', 1.4, {bold:true});
+    TX2(g, cx, 31, (p.ref || 'TO1') + '  ·  toroidal', 2.4, {bold:true, c:K2.white});
+  }};
+S2.d2vigil = {n:'Vigilante de aislamiento (red IT)', cat:'d2prot', pre:'', props:[P_REF(''), {k:'r', l:'Lectura', u:'kΩ', d:'250', chips:['50', '250', '999']}], bbf:() => [0, -45, 3 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 3, {top:['L1', 'L2', ['E', 'KE']], bot:[['11', '12'], ['14', ''], null], noComb:true}); tag2(g, 0, W, p.ref);
+    B2(g, 4, -15.6, W - 8, 11, K2.dark, K2.line, 0.8, 0.12); F2(g, 5, -14.6, W - 10, 9, '#1B1F1A', 0.4);
+    seg7(g, 9, -13.4, 6, String(p.r || '250').slice(0, 3), '#FF5A3C', '#3A1A14'); TX2(g, W - 8, -8.4, 'kΩ', 1.8, {bold:true, c:'#FF5A3C'});
+    led2(g, 8, 0.4, 0.9, K2.green); TX2(g, 8, 3.4, 'ON', 1.1, {bold:true});
+    led2(g, 16, 0.4, 0.9, K2.yellow, false); TX2(g, 16, 3.4, 'AL 1', 1.1, {bold:true});
+    led2(g, 24, 0.4, 0.9, K2.red, false); TX2(g, 24, 3.4, 'AL 2', 1.1, {bold:true});
+    rbtn2(g, 36, 1, 2, '#E8CF3A', 'T', K2.line); rbtn2(g, 44, 1, 2, '#4F8FE8', 'R', K2.white);
+    TX2(g, W / 2, 11, 'Vigilante de aislamiento', 1.6, {bold:true}); TX2(g, W / 2, 14.4, 'Redes IT  ·  AC 0-400 V', 1.3, {c:K2.mid});
+  }};
+
+/* Maniobra y automatismos */
+S2.d2minut = {n:'Minutero de escalera', cat:'d2man', pre:'', props:[P_REF(''), {k:'min', l:'Tiempo', u:'min', d:'3', chips:['1', '3', '5', '10', '20']}, {k:'modo', l:'Selector', d:'AUTO', chips:['AUTO', 'ON']}], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    dinBody(g, 1, {top:[['L', 'N']], bot:[['3', '4']], noComb:true}); tag2(g, 0, MOD, p.ref);
+    knob2(g, 9, -9.4, 3.4, -135 + 270 * Math.min(1, (parseFloat(String(p.min || '3').replace(',', '.')) || 3) / 20), ['½', '', '', '20'], null);
+    TX2(g, 9, -2.4, 'min', 1.2, {bold:true});
+    B2(g, 4.8, 1.6, 8.4, 4, K2.recessD, K2.line, 1.2, 0.1); B2(g, p.modo === 'ON' ? 9 : 5.4, 2.1, 3.6, 3, K2.white, K2.line, 1, 0.08);
+    TX2(g, 4.6, 7.6, 'AUTO', 1, {bold:true, anchor:'start'}); TX2(g, 13.4, 7.6, 'ON', 1, {bold:true, anchor:'end'});
+    led2(g, 9, 11.4, 0.8, K2.yellow); TX2(g, 9, 15.4, 'Minutero', 1.3, {bold:true}); TX2(g, 9, 18.6, '16 A', 1.3, {c:K2.mid});
+  }};
+S2.d2dimmer = {n:'Regulador de luz (dimmer) modular', cat:'d2man', pre:'', props:[P_REF(''), {k:'w', l:'Potencia', u:'W', d:'500', chips:['300', '500', '1000']}], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    dinBody(g, 1, {top:[['L', 'N']], bot:[['1', '2']], noComb:true}); tag2(g, 0, MOD, p.ref);
+    knob2(g, 9, -7.6, 4, 30, ['', '', '', '', ''], '#E7E7E3');
+    for (let i = 0; i < 5; i++) F2(g, 4.4 + i * 1.9, 0.6 - i * 0.5, 1.3, 1.6 + i * 0.5, i < 3 ? K2.amber : '#C9C9C3', 0.2);
+    TX2(g, 9, 7.6, 'Regulador', 1.4, {bold:true}); TX2(g, 9, 10.6, 'LED / incand.', 1.1, {c:K2.mid});
+    TX2(g, 9, 15, un(p.w || '500', 'W'), 2, {bold:true}); TX2(g, 9, 18.6, '230 V~', 1.2, {c:K2.mid});
+  }};
+S2.d2ssr = {n:'Relé de estado sólido (SSR)', cat:'d2man', pre:'K', props:[P_REF('K1'), P_IN('25', ['10', '25', '40']), {k:'ctrl', l:'Control', d:'4-32 V DC', chips:['4-32 V DC', '90-280 V AC']}], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    dinBody(g, 1, {top:[['A1', '1']], bot:[['A2', '2']], noComb:true}); tag2(g, 0, MOD, p.ref);
+    for (let i = 0; i < 6; i++) F2(g, 2.4, -15 + i * 1.6, 13.2, 0.8, '#C2C4C6', 0.2);
+    led2(g, 9, -2.4, 0.9, K2.green);
+    TX2(g, 9, 2.4, 'SSR', 2.6, {bold:true}); TX2(g, 9, 6.6, inA(p.In) + ' AC', 1.6, {bold:true});
+    TX2(g, 9, 9.8, p.ctrl || '4-32 V DC', 1.1, {c:K2.mid});
+    B2(g, 6, 12.6, 6, 4, K2.white, K2.mid, 0.3, 0.1); tri2(g, 8, 14.6, 1.4, 'r', K2.line); L2(g, 9, 13.4, 9, 15.8, K2.line, 0.12);
+  }};
+S2.d2fases = {n:'Relé de control de fases', cat:'d2man', pre:'', props:[P_REF(''), {k:'du', l:'Margen', u:'%', d:'10', chips:['5', '10', '15', '20']}], bbf:() => [0, -45, 2 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 2, {top:[['L1', 'L2'], ['L3', 'N']], bot:[['11', '12'], ['14', '']], noComb:true}); tag2(g, 0, W, p.ref);
+    ['L1', 'L2', 'L3'].forEach((s, i) => { led2(g, 6 + i * 6, -12.6, 0.9, K2.green); TX2(g, 6 + i * 6, -9.6, s, 1.1, {bold:true}); });
+    led2(g, 30, -12.6, 0.9, K2.yellow); TX2(g, 30, -9.6, 'R', 1.1, {bold:true});
+    knob2(g, 10, -1.4, 3, 10, ['5', '', '20'], null); TX2(g, 10, 5.6, 'ΔU %', 1.2, {bold:true});
+    knob2(g, 26, -1.4, 3, -40, ['0', '', '10'], null); TX2(g, 26, 5.6, 't (s)', 1.2, {bold:true});
+    TX2(g, W / 2, 11, 'Control de fases', 1.6, {bold:true}); TX2(g, W / 2, 14.4, 'Secuencia · falta · asimetría', 1.1, {c:K2.mid});
+    TX2(g, W / 2, 19.6, '3 × 400 V~', 1.3, {c:K2.mid});
+  }};
+S2.d2deslast = {n:'Gestor de carga / deslastrador (recarga VE)', cat:'d2man', pre:'', props:[P_REF(''), {k:'kw', l:'Pantalla', u:'kW', d:'4,6', chips:['3,4', '4,6', '5,75', '6,9', '9,2']}], bbf:() => [0, -45, 2 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 2, {top:[['L', 'N'], ['S1', 'S2']], bot:[['1', '2'], ['3', '4']], noComb:true}); tag2(g, 0, W, p.ref);
+    B2(g, 3, -15, W - 6, 10, K2.dark, K2.line, 0.8, 0.12); F2(g, 4, -14, W - 8, 8, K2.lcd, 0.4);
+    TX2(g, W / 2 - 2, -10, String(p.kw || '4,6'), 3.6, {bold:true, c:K2.lcdD}); TX2(g, W - 6, -9.2, 'kW', 1.6, {bold:true, c:K2.lcdD});
+    led2(g, 8, 0, 0.9, K2.green); TX2(g, 12, 0, 'C1', 1.2, {bold:true, anchor:'start'});
+    led2(g, 22, 0, 0.9, K2.amber, false); TX2(g, 26, 0, 'C2', 1.2, {bold:true, anchor:'start'});
+    TX2(g, W / 2, 7, 'Gestor de carga', 1.6, {bold:true}); TX2(g, W / 2, 10.4, 'Prioridad a la vivienda', 1.1, {c:K2.mid});
+    B2(g, W / 2 - 5, 13, 10, 4.4, '#D8D9D4', K2.mid, 1, 0.12); TX2(g, W / 2, 15.2, 'SET', 1.3, {bold:true});
+  }};
+
+/* Alimentación y control */
+S2.d2timbre = {n:'Timbre / zumbador modular', cat:'d2ali', pre:'', props:[P_REF(''), {k:'u', l:'Tensión', d:'230 V~', chips:['8-12 V~', '230 V~']}], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    dinBody(g, 1, {top:[['1', '2']], bot:[null], noComb:true}); tag2(g, 0, MOD, p.ref);
+    g.c(9, -6, 6.6, {fill:'#E2E2DD', c:K2.mid, w:0.15});
+    for (let r = 0; r < 3; r++) for (let i = 0; i < (r ? 6 * r : 1); i++) { const q = r ? polar(9, -6, r * 2, i * 360 / (6 * r)) : [9, -6]; g.c(q[0], q[1], 0.55, {fill:K2.recessD, w:0}); }
+    TX2(g, 9, 4.6, 'Timbre', 1.6, {bold:true}); TX2(g, 9, 8, '80 dB', 1.3, {c:K2.mid}); TX2(g, 9, 14, p.u || '230 V~', 1.4, {bold:true});
+  }};
+S2.d2knx = {n:'Actuador KNX (4 canales)', cat:'d2ali', pre:'', props:[P_REF('AC1'), {k:'dir', l:'Dirección', d:'1.1.10', chips:[]}], bbf:() => [0, -45, 4 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 4, {top:[['L', 'N'], null, null, ['+', '−']], bot:[['1', '2'], ['3', '4'], ['5', '6'], ['7', '8']], noComb:true}); tag2(g, 0, W, p.ref);
+    if (!FRONT) { F2(g, 3 * MOD + 3.2, -37.4, 4.2, 4.2, K2.red, 0.6); F2(g, 3 * MOD + 10.6, -37.4, 4.2, 4.2, K2.black, 0.6); }
+    TX2(g, 8, -14, 'KNX', 3, {bold:true, c:'#2E9E44', anchor:'start'}); TX2(g, W - 4, -14, p.dir || '1.1.10', 1.6, {bold:true, anchor:'end'});
+    for (let i = 0; i < 4; i++) { const x = i * MOD + MOD / 2; led2(g, x, -5.4, 0.9, i === 0 ? K2.amber : '#E0A21B', i === 0); B2(g, x - 3.6, -1.6, 7.2, 5, '#D8D9D4', K2.mid, 1, 0.12); TX2(g, x, 6.6, 'C' + (i + 1), 1.4, {bold:true}); }
+    rbtn2(g, 8, 13.4, 1.6, '#3A3D41', '', K2.white); led2(g, 13, 13.4, 0.7, K2.red, false); TX2(g, 17, 13.4, 'Prog.', 1.2, {anchor:'start'});
+    TX2(g, W - 5, 17.6, '4 × 16 A  ·  230 V~', 1.3, {c:K2.mid, anchor:'end'});
+  }};
+S2.d2domo = {n:'Módulo domótico wifi (relé inteligente)', cat:'d2ali', pre:'', props:[P_REF('')], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    dinBody(g, 1, {top:[['L', 'N']], bot:[['O', 'SW']], noComb:true}); tag2(g, 0, MOD, p.ref);
+    const cx = 9, cy = -6;
+    [3.6, 5.6, 7.6].forEach(r => g.a(cx, cy + 3, r, 225, 315, {c:K2.blue, w:0.5}));
+    g.c(cx, cy + 3, 0.7, {fill:K2.blue, w:0});
+    led2(g, 9, 3.4, 0.8, K2.blueL); B2(g, 6, 6.4, 6, 3.6, '#D8D9D4', K2.mid, 1, 0.1);
+    TX2(g, 9, 13.6, 'Wifi', 1.6, {bold:true}); TX2(g, 9, 16.8, '16 A', 1.3, {c:K2.mid});
+  }};
+S2.d2switch = {n:'Switch / router de red en carril', cat:'d2ali', pre:'', props:[P_REF(''), {k:'n', l:'Puertos', d:'5', chips:['4', '5', '8']}], bbf:() => [0, -45, 4 * MOD, 47.5],
+  draw(g, p){
+    const n = clamp2(+(p.n || 5) || 5, 2, 8), W = dinBody(g, 4, {top:[['+', '−'], null, null, null], bot:[null, null, null, null], noComb:true, body:'#E3E5E7', face:'#2E3236'}); tag2(g, 0, W, p.ref);
+    const pw = Math.min(7.6, (W - 6) / n - 0.8);
+    for (let i = 0; i < n; i++) {
+      const x = 3 + i * (pw + 0.8);
+      B2(g, x, -8, pw, 7, '#111214', '#000', 0.4, 0.12); F2(g, x + pw * 0.2, -8, pw * 0.6, 1.6, '#2B2D31', 0.2);
+      for (let k = 0; k < 4; k++) F2(g, x + 0.9 + k * (pw - 1.8) / 4, -2.6, (pw - 1.8) / 4 - 0.3, 1, '#C7A23A');
+      led2(g, x + 1.4, -10.4, 0.55, K2.green); led2(g, x + pw - 1.4, -10.4, 0.55, K2.amber, false);
+      TX2(g, x + pw / 2, 1.8, String(i + 1), 1.2, {bold:true, c:K2.white});
+    }
+    TX2(g, 4, 9, 'Switch Ethernet', 1.7, {bold:true, c:K2.white, anchor:'start'}); TX2(g, 4, 12.4, n + ' × 10/100/1000', 1.2, {c:'#B9BDC1', anchor:'start'});
+    led2(g, W - 6, 10, 0.8, K2.green); TX2(g, W - 10, 10, 'PWR', 1.1, {bold:true, c:K2.white, anchor:'end'});
+  }};
+
+/* Medida */
+S2.d2ti = {n:'Transformador de intensidad (de medida)', cat:'d2med', pre:'TI', props:[P_REF('TI1'), {k:'rel', l:'Relación', d:'100/5 A', chips:['50/5 A', '100/5 A', '200/5 A', '400/5 A']}], bbf:() => [0, -40, 60, 40],
+  draw(g, p){
+    B2(g, 2, -26, 56, 64, '#2D3034', K2.black, 4, 0.3); F2(g, 4, -24, 52, 2, '#4A4E53', 1);
+    B2(g, 14, -12, 32, 32, '#E9E9E5', K2.black, 3, 0.3);
+    B2(g, 10, -40, 40, 13, '#EDEDE8', K2.line, 1.4, 0.2);
+    bay2(g, 20, -33.5, 7, 7); bay2(g, 40, -33.5, 7, 7); TX2(g, 20, -28.8, 'S1', 1.4, {bold:true}); TX2(g, 40, -28.8, 'S2', 1.4, {bold:true});
+    TX2(g, 30, 4, 'P1', 2.2, {bold:true, c:'#A2A49F'});
+    TX2(g, 30, 27, p.rel || '100/5 A', 2.6, {bold:true, c:K2.white}); TX2(g, 30, 31.6, 'Cl. 0,5  ·  2,5 VA', 1.6, {c:'#C2C5C8'});
+  }};
+S2.d2horas = {n:'Contador de horas', cat:'d2med', pre:'', props:[P_REF(''), {k:'h', l:'Lectura', d:'01234', chips:[]}], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    dinBody(g, 1, {top:[['L', 'N']], bot:[null], noComb:true}); tag2(g, 0, MOD, p.ref);
+    const s = (String(p.h || '01234').replace(/\D/g, '') + '00000').slice(0, 5);
+    B2(g, 1.6, -11, 14.8, 6, K2.black, K2.line, 0.4, 0.12);
+    for (let i = 0; i < 5; i++) { F2(g, 2.2 + i * 2.8, -10.4, 2.4, 4.8, i === 4 ? '#B92D2D' : '#F2F2EE', 0.2); TX2(g, 3.4 + i * 2.8, -8, s[i], 2.2, {bold:true, c:i === 4 ? K2.white : K2.black}); }
+    TX2(g, 9, -1.6, 'h', 2.6, {bold:true}); g.c(9, 4.6, 2.2, {fill:'none', c:K2.mid, w:0.15}); L2(g, 9, 4.6, 9, 3, K2.mid, 0.12); L2(g, 9, 4.6, 10.2, 5.2, K2.mid, 0.12);
+    TX2(g, 9, 11.6, 'Horas', 1.5, {bold:true}); TX2(g, 9, 15, '230 V~', 1.3, {c:K2.mid});
+  }};
+
+/* Pulsadores y pilotos de panel */
+S2.d2baliza = {n:'Columna de señalización (baliza)', cat:'d2pan', pre:'H', props:[P_REF('H1'), {k:'on', l:'Encendida', d:'Verde', chips:['Ninguna', 'Roja', 'Ámbar', 'Verde']}], bbf:() => [0, -62, 30, 62],
+  draw(g, p){
+    B2(g, 9, -62, 12, 4, '#3A3D41', K2.black, 1.5, 0.15);
+    [['Roja', '#E53935', '#7E1F1D'], ['Ámbar', '#F5A623', '#8A5A10'], ['Verde', '#43A047', '#1F5A22']].forEach(([n, c, cd], i) => {
+      const y = -58 + i * 22, on = p.on === n;
+      B2(g, 3, y, 24, 21, on ? c : cd, K2.black, 2, 0.2);
+      F2(g, 5, y + 2, 4, 17, on ? '#FFFFFF' : '#9A9C98', 1.5);
+      F2(g, 3, y + 20.2, 24, 0.8, '#202225');
+    });
+    B2(g, 1, 8, 28, 30, '#2D3034', K2.black, 2, 0.25); F2(g, 3, 10, 2, 26, '#4A4E53', 1);
+    B2(g, 0, 38, 30, 8, '#3A3D41', K2.black, 2, 0.2);
+    TX2(g, 15, 23, p.ref || 'H1', 2.6, {bold:true, c:K2.white});
+  }};
+S2.d2potenc = {n:'Potenciómetro de panel (Ø22)', cat:'d2pan', pre:'R', props:[P_REF('R1'), {k:'v', l:'Posición', d:'5', chips:['0', '2', '5', '8', '10']}], bbf:() => [0, -20, 40, 20],
+  draw(g, p){
+    const v = clamp2(parseFloat(String(p.v || '5').replace(',', '.')) || 0, 0, 10);
+    plate2(g, 40);
+    knob2(g, 20, 0, 7.6, 135 + 270 * v / 10, ['0', '', '', '', '', '5', '', '', '', '', '10'], '#2B2D31');
+    TX2(g, 20, 17, p.ref || '', 2, {bold:true});
+  }};
+S2.d2zumbpan = {n:'Zumbador de panel (Ø22)', cat:'d2pan', pre:'H', props:[P_REF('H1')], bbf:() => [0, -20, 40, 20],
+  draw(g, p){
+    plate2(g, 40);
+    g.c(20, 0, 13, {fill:'#C9CCD0', c:K2.mid, w:0.2}); g.c(20, 0, 11, {fill:'#2B2D31', c:K2.black, w:0.2});
+    for (let r = 0; r < 3; r++) for (let i = 0; i < (r ? 6 * r : 1); i++) { const q = r ? polar(20, 0, r * 2.8, i * 360 / (6 * r) + 15) : [20, 0]; g.c(q[0], q[1], 0.7, {fill:'#111', w:0}); }
+    TX2(g, 20, 17, p.ref || '', 2, {bold:true});
+  }};
+
+/* Montaje y bornas */
+S2.d2bornesec = {n:'Borna seccionable (de cuchilla)', cat:'d2mon', pre:'', props:[{k:'num', l:'Número', d:'1', chips:[]}, {k:'abierta', l:'Cuchilla', d:'Cerrada', chips:['Cerrada', 'Abierta']}], bbf:() => [0, -29, 6.2, 29],
+  draw(g, p){
+    drawBorne(g, {num:p.num, col:'gris', sec:'4'});
+    const w = 6.2, open = p.abierta === 'Abierta';
+    B2(g, 0.6, -10, w - 1.2, 20, '#F08A24', '#9A520E', 0.6, 0.12);
+    F2(g, 1.2, open ? -9 : -3, w - 2.4, 6, '#B85F10', 0.4);
+    TX2(g, w / 2, 7, open ? 'O' : 'I', 1.6, {bold:true, c:K2.white});
+  }};
+S2.d2bornefus = {n:'Borna portafusibles (5×20)', cat:'d2mon', pre:'F', props:[{k:'num', l:'Número', d:'F1', chips:[]}, {k:'In', l:'Fusible', u:'A', d:'2', chips:['0,5', '1', '2', '4', '6,3']}], bbf:() => [0, -40, 8.2, 40],
+  draw(g, p){
+    const w = 8.2;
+    B2(g, 0, -40, w, 80, '#3A3C3F', K2.black, 0.6, 0.2); F2(g, 0.3, -39.5, 0.6, 79, '#55585D', 0.2);
+    [-1, 1].forEach(s => { B2(g, w * 0.12, s * 32 - w * 0.4, w * 0.76, w * 0.8, K2.recess, K2.line, 0.3, 0.08); screw2(g, w / 2, s * 32, w * 0.31, true); t2(w / 2, s * 32); });
+    B2(g, 0.6, -20, w - 1.2, 34, '#1F2124', K2.black, 1, 0.15); F2(g, 1.4, -18, w - 2.8, 3, '#55585D', 0.6);
+    B2(g, 2, -12, w - 4, 14, '#EEE9DA', K2.line, 0.5, 0.1); F2(g, 2.4, -11.6, w - 4.8, 2.4, K2.steel, 0.3); F2(g, 2.4, -0.4, w - 4.8, 2.4, K2.steel, 0.3);
+    led2(g, w / 2, 7, 0.9, K2.red, false);
+    B2(g, w * 0.1, 18, w * 0.8, 8, K2.white, K2.mid, 0.3, 0.08); TX2(g, w / 2, 22, String(p.num || ''), 2, {bold:true});
+    TX2(g, w / 2, -25, inA(p.In), 1.3, {bold:true, c:K2.white});
+  }};
+S2.d2embarrado = {n:'Embarrado de cobre (L1-L2-L3-N)', cat:'d2mon', pre:'', layer:-1, props:[P2_L(300, ['150', '200', '300', '400', '600']), {k:'n', l:'Barras', d:'4', chips:['2', '3', '4', '5']}], bbf:p => [0, -30, clamp2(+(p.L || 300) || 300, 60, 2000), 30],
+  draw(g, p){
+    const L = clamp2(+(p.L || 300) || 300, 60, 2000), n = clamp2(+(p.n || 4) || 4, 2, 5);
+    const names = n === 2 ? ['L', 'N'] : n === 3 ? ['L1', 'L2', 'L3'] : n === 4 ? ['L1', 'L2', 'L3', 'N'] : ['L1', 'L2', 'L3', 'N', 'PE'];
+    const cols = {L:K2.brown, L1:K2.brown, L2:'#2B2B2B', L3:'#8C9196', N:K2.blue, PE:K2.pe};
+    [0, L - 14].forEach(x => { B2(g, x, -30, 14, 60, '#C9302C', '#7A1715', 2, 0.2); F2(g, x + 1.5, -28, 2.4, 56, '#E06560', 1); });
+    const gap = 52 / n;
+    names.forEach((s, i) => {
+      const y = -26 + i * gap + gap / 2 - 3;
+      B2(g, 6, y, L - 12, 6, K2.copper, '#7A4A1E', 0.6, 0.18); F2(g, 7, y + 0.6, L - 14, 1.4, K2.copperL, 0.4);
+      F2(g, 16, y + 1, 6, 4, cols[s], 0.4); TX2(g, 19, y + 3, s, 1.8, {bold:true, c:K2.white});
+      for (let x = 34; x < L - 20; x += 25) { g.c(x, y + 3, 1.6, {fill:K2.recessD, c:'#7A4A1E', w:0.1}); t2(x, y + 3, 'n'); }
+    });
+  }};
+
+/* Enchufes e interruptores (mecanismos vistos de frente) */
+S2.d2schuko2 = {n:'Base doble Schuko (frontal)', cat:'d2mec', pre:'', props:[], bbf:() => [0, -40, 151, 40],
+  draw(g){
+    B2(g, 0, -40, 151, 80, '#F7F7F4', '#A0A29C', 8, 0.22); F2(g, 6, -38.8, 139, 2.4, K2.white, 1.2);
+    [0, 71].forEach(dx => {
+      const cx = dx + 40;
+      B2(g, dx + 11, -29, 58, 58, '#F1F1EE', '#C4C5C0', 4, 0.14);
+      g.c(cx, 0, 20, {fill:'#E1E1DC', c:'#9EA09A', w:0.2}); g.c(cx, 0, 17.6, {fill:'#C6C6C0', c:'#8C8E88', w:0.12});
+      g.c(cx - 9.5, 0, 2.6, {fill:K2.recessD, c:K2.line, w:0.12}); g.c(cx + 9.5, 0, 2.6, {fill:K2.recessD, c:K2.line, w:0.12});
+      B2(g, cx - 3.4, -17.8, 6.8, 3.2, K2.steelD, K2.line, 0.5, 0.12); B2(g, cx - 3.4, 14.6, 6.8, 3.2, K2.steelD, K2.line, 0.5, 0.12);
+    });
+    TX2(g, 75.5, 34, '2 × 16 A 250 V~', 1.8, {c:K2.mid});
+  }};
+S2.d2usb = {n:'Toma de carga USB (A + C)', cat:'d2mec', pre:'', props:[{k:'w', l:'Potencia', u:'W', d:'20', chips:['12', '20', '30', '65']}], bbf:() => [0, -40, 80, 40],
+  draw(g, p){
+    plate2(g, 80);
+    B2(g, 22, -9, 15, 7, '#1C1D1F', K2.black, 0.6, 0.15); F2(g, 24, -7, 11, 2.2, '#E8E8E4', 0.2); TX2(g, 29.5, 2.2, 'USB-A', 1.8, {bold:true, c:K2.mid});
+    B2(g, 45, -8.4, 13, 5, '#1C1D1F', K2.black, 2.5, 0.15); F2(g, 47, -6.6, 9, 1.4, '#C9CCD0', 0.6); TX2(g, 51.5, 2.2, 'USB-C', 1.8, {bold:true, c:K2.mid});
+    led2(g, 40, 10, 0.9, K2.blueL); TX2(g, 40, 17, un(p.w || '20', 'W') + '  ·  5 V', 1.8, {c:K2.mid});
+  }};
+S2.d2rj45 = {n:'Toma de datos RJ45 (doble)', cat:'d2mec', pre:'', props:[{k:'cat', l:'Categoría', d:'Cat. 6', chips:['Cat. 5e', 'Cat. 6', 'Cat. 6A']}], bbf:() => [0, -40, 80, 40],
+  draw(g, p){
+    plate2(g, 80);
+    [24, 56].forEach((cx, i) => {
+      B2(g, cx - 8, -9, 16, 15, '#1C1D1F', K2.black, 0.8, 0.15); B2(g, cx - 5.4, -6.4, 10.8, 9.4, '#0B0B0C', '#000', 0.3, 0.1);
+      F2(g, cx - 2, 3, 4, 2, '#0B0B0C', 0.2);
+      for (let k = 0; k < 8; k++) F2(g, cx - 4.2 + k * 1.14, -6, 0.6, 2.2, '#C7A23A');
+      TX2(g, cx, 11, String(i + 1), 2, {bold:true, c:K2.mid});
+    });
+    TX2(g, 40, 18, p.cat || 'Cat. 6', 2, {c:K2.mid});
+  }};
+S2.d2tvsat = {n:'Toma de TV y satélite (R-TV-SAT)', cat:'d2mec', pre:'', props:[], bbf:() => [0, -40, 80, 40],
+  draw(g){
+    plate2(g, 80);
+    [[24, 'TV'], [40, 'R'], [56, 'SAT']].forEach(([cx, s]) => {
+      g.c(cx, -3, 4.6, {fill:'#D6D7D2', c:K2.mid, w:0.15});
+      if (s === 'SAT') { g.c(cx, -3, 3, {fill:K2.steel, c:K2.line, w:0.12}); g.c(cx, -3, 0.6, {fill:K2.line, w:0}); }
+      else if (s === 'TV') { g.c(cx, -3, 3, {fill:K2.white, c:K2.line, w:0.12}); g.c(cx, -3, 1.1, {fill:K2.line, w:0}); }
+      else { g.c(cx, -3, 3, {fill:K2.recessD, c:K2.line, w:0.12}); g.c(cx, -3, 0.6, {fill:K2.steelL, w:0}); }
+      TX2(g, cx, 6, s, 2, {bold:true, c:K2.mid});
+    });
+  }};
+S2.d2pulstimbre = {n:'Pulsador de timbre (frontal)', cat:'d2mec', pre:'', props:[], bbf:() => [0, -40, 80, 40],
+  draw(g){
+    plate2(g, 80);
+    B2(g, 14, -26, 52, 52, '#FBFBF9', '#A9ABA5', 2, 0.18); F2(g, 15, -25, 50, 2, K2.white, 1);
+    const cx = 40, cy = -2;
+    g.p([[cx - 6, cy + 5], [cx - 5, cy - 2], [cx - 3.4, cy - 5.6], [cx, cy - 7], [cx + 3.4, cy - 5.6], [cx + 5, cy - 2], [cx + 6, cy + 5]], {close:true, fill:'none', c:K2.mid, w:0.5});
+    L2(g, cx - 7.4, cy + 5, cx + 7.4, cy + 5, K2.mid, 0.5); g.c(cx, cy + 7, 1.2, {fill:K2.mid, w:0}); L2(g, cx, cy - 7, cx, cy - 8.6, K2.mid, 0.5);
+    F2(g, cx - 2.6, -21, 5.2, 1.6, '#FF8A3D', 0.6);
+  }};
+S2.d2regul = {n:'Regulador de luz giratorio (frontal)', cat:'d2mec', pre:'', props:[], bbf:() => [0, -40, 80, 40],
+  draw(g){
+    plate2(g, 80);
+    g.c(40, 0, 16, {fill:'#EDEDEA', c:'#A9ABA5', w:0.2}); g.c(40, 0, 13, {fill:'#FBFBF9', c:'#C4C5C0', w:0.15});
+    for (let i = 0; i < 24; i++) { const a = i * 15, q = polar(40, 0, 12.4, a), r = polar(40, 0, 13, a); L2(g, q[0], q[1], r[0], r[1], '#C4C5C0', 0.15); }
+    const m = polar(40, 0, 9.4, -60); g.c(m[0], m[1], 1, {fill:'#FF8A3D', w:0});
+    TX2(g, 40, 26, 'LED 5-150 W', 1.8, {c:K2.mid});
+  }};
+
+/* Fotovoltaica y recarga */
+S2.d2seccdc = {n:'Seccionador fotovoltaico DC (1000 V)', cat:'d2fv', pre:'Q', props:[P_REF('Q1'), P_IN('32', ['16', '25', '32', '40', '63']), P2_EST], bbf:() => [0, -45, 2 * MOD, 47.5],
+  draw(g, p){
+    const on = p.estado !== 'OFF', W = dinBody(g, 2, {top:['+', '−'], bot:['+', '−'], noComb:true}); tag2(g, 0, W, p.ref);
+    g.c(W / 2, -4.6, 9.4, {fill:'#FFD200', c:K2.line, w:0.15}); g.c(W / 2, -4.6, 7.6, {fill:'#E3BA00', w:0});
+    const a = on ? 0 : -90;
+    g.p(rotP(W / 2, -4.6, 18, 4.6, a), {close:true, fill:K2.red, c:K2.redD, w:0.14}); g.c(W / 2, -4.6, 2.6, {fill:K2.redD, w:0});
+    TX2(g, W / 2 + 10.6, -4.6, 'I', 1.6, {bold:true}); TX2(g, W / 2, -15.2, 'O', 1.6, {bold:true});
+    TX2(g, W / 2, 9.4, 'PV  ' + inA(p.In), 2.2, {bold:true}); TX2(g, W / 2, 13.2, '1000 V DC', 1.6, {bold:true, c:K2.red});
+    TX2(g, W / 2, 18.6, 'DC-PV2', 1.3, {c:K2.mid});
+  }};
+S2.d2spddc = {n:'Protector de sobretensiones fotovoltaico DC', cat:'d2fv', pre:'', props:[P_REF('SPD'), {k:'u', l:'Ucpv', u:'V', d:'1000', chips:['600', '1000', '1500']}], bbf:() => [0, -45, 3 * MOD, 47.5],
+  draw(g, p){
+    const W = dinBody(g, 3, {top:['+', '−', null], bot:[null, null, 'PE']});
+    for (let i = 0; i < 3; i++) {
+      const x = i * MOD;
+      B2(g, x + 1.4, -22, MOD - 2.8, 43.4, '#F2F2EE', K2.mid, 0.8, 0.14);
+      B2(g, x + 4.4, -14.2, MOD - 8.8, 6, K2.recessD, K2.line, 0.6, 0.12); F2(g, x + 5, -13.6, MOD - 10, 4.8, K2.green, 0.4); TX2(g, x + MOD / 2, -11.2, 'OK', 1.6, {bold:true, c:K2.white});
+      TX2(g, x + MOD / 2, -3.6, ['+', '−', 'PE'][i], i < 2 ? 3 : 2.4, {bold:true, c:i < 2 ? K2.red : K2.line});
+      TX2(g, x + MOD / 2, 2.4, 'Tipo 2', 1.6, {bold:true, c:K2.red}); TX2(g, x + MOD / 2, 6.6, 'PV', 1.6, {bold:true});
+    }
+    TX2(g, W / 2, 13.6, 'Ucpv ' + un(p.u || '1000', 'V') + ' DC  ·  In 20 kA', 1.4, {c:K2.mid}); tag2(g, 0, W, p.ref);
+  }};
+S2.d2fusdc = {n:'Portafusibles fotovoltaico DC (10×38 gPV)', cat:'d2fv', pre:'F', props:[P_REF('F1'), {k:'In', l:'Fusible', u:'A', d:'15', chips:['10', '12', '15', '20', '25', '32']}, P2_EST], bbf:() => [0, -45, MOD, 47.5],
+  draw(g, p){
+    const on = p.estado !== 'OFF', dy = on ? 0 : 3;
+    dinBody(g, 1, {top:['+'], bot:['+'], noComb:true});
+    B2(g, 1.3, -22 + dy, MOD - 2.6, 43.4 - dy, '#2F3236', K2.black, 0.8, 0.16);
+    for (let k = 0; k < 5; k++) F2(g, 3.4, -20.5 + dy + k * 1.05, MOD - 6.8, 0.45, '#4A4E53');
+    B2(g, 4.2, -12.4 + dy, MOD - 8.4, 24, '#1C1D1F', K2.black, 0.8, 0.12);
+    F2(g, 5.4, -10.8 + dy, MOD - 10.8, 3.6, K2.steel, 0.5); F2(g, 5.4, 6.8 + dy, MOD - 10.8, 3.6, K2.steel, 0.5);
+    F2(g, 5.9, -7.2 + dy, MOD - 11.8, 14, '#F3EEE2', 0.3);
+    TX2(g, MOD / 2, -2.4 + dy, 'gPV', 1.6, {bold:true}); TX2(g, MOD / 2, 0.4 + dy, inA(p.In), 1.8, {bold:true}); TX2(g, MOD / 2, 3, '10×38', 1.2);
+    TX2(g, MOD / 2, 15.6 + dy, '1000 V DC', 1.2, {bold:true, c:'#FF6B5E'}); TX2(g, MOD / 2, 18.8 + dy, p.ref || '', 1.6, {bold:true, c:K2.white});
+  }};
+S2.d2wallbox = {n:'Cargador de vehículo eléctrico (wallbox)', cat:'d2fv', pre:'', sc0:0.25, props:[{k:'kw', l:'Potencia', u:'kW', d:'7,4', chips:['3,7', '7,4', '11', '22']}, {k:'estado', l:'Estado', d:'Cargando', chips:['Libre', 'Cargando', 'Fallo']}], bbf:() => [0, -150, 200, 150],
+  draw(g, p){
+    const st = p.estado || 'Cargando', ring = st === 'Fallo' ? K2.red : st === 'Libre' ? K2.green : K2.blueL;
+    B2(g, 0, -150, 200, 300, '#2A2D31', K2.black, 22, 0.5); F2(g, 6, -144, 188, 8, '#3B3F44', 4);
+    B2(g, 14, -132, 172, 220, '#1E2023', '#111', 14, 0.3);
+    g.c(100, -40, 46, {fill:'none', c:ring, w:4}); g.c(100, -40, 38, {fill:'#15171A', c:'#2B2E32', w:0.4});
+    TX2(g, 100, -50, un(p.kw || '7,4', 'kW'), 14, {bold:true, c:K2.white}); TX2(g, 100, -32, st, 8, {bold:true, c:ring});
+    B2(g, 60, 40, 80, 24, '#2B2E32', '#3F4348', 4, 0.3); TX2(g, 100, 52, 'Modo 3  ·  Tipo 2', 6, {bold:true, c:'#C9CCD0'});
+    B2(g, 64, 100, 72, 40, '#191B1E', K2.black, 18, 0.4); g.c(100, 120, 15, {fill:'#2B2E32', c:'#4A4E53', w:0.4});
+    [[-6, -6], [6, -6], [-9, 3], [0, 4], [9, 3], [-4, 11], [4, 11]].forEach(([dx, dy]) => g.c(100 + dx, 120 + dy, 2.2, {fill:'#0D0E10', c:'#4A4E53', w:0.2}));
+    TX2(g, 100, -118, 'Wallbox', 7, {bold:true, c:'#9EA3A8'});
+  }};
+S2.d2inversor = {n:'Inversor fotovoltaico', cat:'d2fv', pre:'', sc0:0.2, props:[{k:'kw', l:'Potencia', u:'kW', d:'5', chips:['3', '3,6', '5', '6', '8', '10']}, {k:'pv', l:'Producción', u:'kW', d:'3,2', chips:[]}], bbf:() => [0, -230, 360, 230],
+  draw(g, p){
+    B2(g, 0, -230, 360, 460, '#E7E9EB', '#7E8388', 20, 0.6); F2(g, 10, -222, 340, 12, K2.white, 6);
+    for (let i = 0; i < 12; i++) F2(g, 30 + i * 26, -200, 14, 70, '#CED2D6', 4);
+    B2(g, 90, -110, 180, 96, '#1E2023', K2.black, 8, 0.4); F2(g, 98, -102, 164, 80, '#22363F', 4);
+    TX2(g, 180, -78, un(p.pv || '3,2', 'kW'), 22, {bold:true, c:'#7FE3FF'}); TX2(g, 180, -46, 'Producción FV', 9, {c:'#9AC7D6'});
+    [['Red', K2.green], ['FV', K2.amber], ['Fallo', K2.red]].forEach(([s, c], i) => { led2(g, 120 + i * 60, 14, 4, c, i < 2); TX2(g, 120 + i * 60, 30, s, 8, {bold:true, c:K2.dark}); });
+    TX2(g, 180, 70, 'Inversor ' + un(p.kw || '5', 'kW'), 12, {bold:true, c:K2.dark});
+    B2(g, 280, 120, 54, 54, '#2B2E32', K2.black, 6, 0.4); g.p(rotP(307, 147, 40, 10, 0), {close:true, fill:K2.red, c:K2.redD, w:0.3}); TX2(g, 307, 186, 'DC', 9, {bold:true});
+    [40, 80, 120, 160].forEach((x, i) => { B2(g, x - 9, 196, 18, 30, i % 2 ? '#202225' : '#2E3134', K2.black, 4, 0.3); TX2(g, x, 192, i % 2 ? '−' : '+', 9, {bold:true}); });
+    B2(g, 200, 200, 44, 26, '#2E3134', K2.black, 6, 0.3); TX2(g, 222, 194, 'AC', 8, {bold:true});
+  }};
+
 const CATS2D = [
   {k:'d2prot', n:'Protección'},
   {k:'d2man', n:'Maniobra y automatismos'},
@@ -2049,7 +2425,8 @@ const CATS2D = [
   {k:'d2med', n:'Medida'},
   {k:'d2pan', n:'Pulsadores y pilotos de panel'},
   {k:'d2mon', n:'Montaje, bornas y cuadros'},
-  {k:'d2mec', n:'Enchufes e interruptores'}
+  {k:'d2mec', n:'Enchufes e interruptores'},
+  {k:'d2fv', n:'Fotovoltaica y recarga'}
 ];
 /* Se añaden a la biblioteca general marcados como 2D: no tienen bornes ni etiqueta aparte. */
 const P2_VISTA = {k:'vista', l:'Vista', d:'Completa', chips:['Completa', 'Frontal (con tapa)'], cl:['Completa', 'Solo frontal']};
@@ -2065,8 +2442,26 @@ Object.keys(S2).forEach(k => {
     d.draw = function(g, p){ FRONT = isFront(p); try { dr.call(this, g, p); } finally { FRONT = false; } };
   }
   d.bb = d.bbf((d.props || []).reduce((o, f) => (o[f.k] = f.d == null ? '' : f.d, o), {}));
+  d.tf = p => terms2d(k, d, p);
   SYM[k] = d;
 });
+/* Bornes de un aparato 2D con sus datos: se dibuja sin pintar nada y se guardan las posiciones de sus tornillos. */
+const T2PEN = {l(){}, p(){}, r(){}, c(){}, e(){}, a(){}, t(){}};
+const T2CACHE = new Map();
+function terms2d(k, d, p){
+  let key; try { key = k + '|' + JSON.stringify(p || {}); } catch (e) { key = k; }
+  let t = T2CACHE.get(key);
+  if (!t) {
+    const prev = T2REC; T2REC = [];
+    try { d.draw(T2PEN, p || {}); } catch (e) { T2REC = []; }
+    const seen = new Set();
+    t = T2REC.filter(q => { const s = q[0] + ',' + q[1]; if (seen.has(s)) return false; seen.add(s); return true; });
+    T2REC = prev;
+    if (T2CACHE.size > 800) T2CACHE.clear();
+    T2CACHE.set(key, t);
+  }
+  return t;
+}
 
 /* ===================== Dibujo: primitivas → SVG (pantalla) y PDF (vectorial) ===================== */
 /* Anchos de Helvetica (1/1000 em) para medir textos igual en pantalla y en el PDF. */
@@ -2105,7 +2500,8 @@ const r3 = v => Math.round(v * 1000) / 1000;
 function symTerms(el){
   const d = SYM[el.k]; if (!d) return [];
   const k = symScale(el);
-  return d.t.map(t => { const q = rotPt(t[0] * k, t[1] * k, el.r || 0); return {x:r3(el.x + q[0]), y:r3(el.y + q[1]), ax:rotDir(t[2], el.r || 0)}; });
+  const T = d.tf ? d.tf(el.p || {}) : d.t;
+  return T.map(t => { const q = rotPt(t[0] * k, t[1] * k, el.r || 0); return {x:r3(el.x + q[0]), y:r3(el.y + q[1]), ax:rotDir(t[2], el.r || 0)}; });
 }
 function symBox(el){
   const d = SYM[el.k], k = symScale(el); const b = (d ? (d.bbf ? d.bbf(el.p || {}) : d.bb) : [-5,-10,5,10]).map(v => v * k);
@@ -2133,11 +2529,12 @@ function simplify(pts){
 }
 
 /* ---------- Lápiz: pasa del sistema local del símbolo al de la hoja ---------- */
-function Pen(ox, oy, r, out, base, k){
-  base = base || {}; k = k > 0 ? k : 1;
-  /* k: tamaño del símbolo. Se agranda o se encoge el dibujo y sus letras; el grosor de línea es siempre el mismo. */
+function Pen(ox, oy, r, out, base, k, ws){
+  base = base || {}; k = k > 0 ? k : 1; ws = ws > 0 ? ws : 1;
+  /* k: tamaño del símbolo. Se agranda o se encoge el dibujo y sus letras; el grosor de línea es siempre el mismo,
+     salvo en los aparatos 2D (ws), que son dibujos a escala: al reducirlos, sus líneas se afinan con ellos. */
   const tf = (x, y) => { const q = rotPt(x * k, y * k, r); return [ox + q[0], oy + q[1]]; };
-  const st = o => ({w: o && o.w != null ? o.w : LW, c: (o && o.c) || base.c || '#000', fill: (o && o.fill) || null, dash: (o && o.dash) || null});
+  const st = o => ({w: (o && o.w != null ? o.w : LW) * ws, c: (o && o.c) || base.c || '#000', fill: (o && o.fill) || null, dash: (o && o.dash) || null});
   return {
     l(x1, y1, x2, y2, o){ const a = tf(x1, y1), b = tf(x2, y2); out.push({t:'p', pts:[a, b], ...st(o)}); },
     p(pts, o){ out.push({t:'p', pts:pts.map(q => tf(q[0], q[1])), close:!!(o && o.close), ...st(o)}); },
@@ -2201,7 +2598,8 @@ function symPrims(el, c, out){
   const d = SYM[el.k]; if (!d) return out;
   c = c || {};
   const hot = c.sim && c.live && d.kind !== 'earth' && (d.kind !== 'switch' || c.on);
-  d.draw(Pen(el.x, el.y, el.r || 0, out, hot ? {c:C_LIVE} : null, symScale(el)), el.p || {}, c);
+  const k = symScale(el);
+  d.draw(Pen(el.x, el.y, el.r || 0, out, hot ? {c:C_LIVE} : null, k, d.d2 && !el.icon ? Math.max(0.15, Math.min(2, k * 2)) : 1), el.p || {}, c);
   const lab = labelOf(el);
   if (lab) lab.items.forEach(it => out.push({t:'x', x:it.x, y:it.y, s:it.s, size:FS, anchor:it.anchor, bold:it.b, rot:it.rot, base:'mid', c:'#000'}));
   return out;
@@ -2222,19 +2620,30 @@ const WCOL = {
 };
 const wireColor = k => !k ? '#111111' : k[0] === '#' ? k : (WCOL[k] ? WCOL[k].c : '#111111');
 const wireColName = k => !k ? 'Negro' : k[0] === '#' ? 'Otro color' : (WCOL[k] ? WCOL[k].n + (WCOL[k].u ? ' (' + WCOL[k].u + ')' : '') : 'Negro');
+const wireCW = el => { const v = +el.cw; return isFinite(v) && v > 0 ? Math.max(0.15, Math.min(3, v)) : 1.1; };
 function wirePrims(el, c, out){
   c = c || {};
   const key = el.col || 'negro';
   const col = c.live ? C_LIVE : wireColor(key);
   const bus = el.k === 'barra';
+  const cab = el.k === 'cable';
+  if (cab) {
+    /* Cable de un cuadro en 2D: se ve como un conductor de verdad, con su color y su funda. Su grosor (cw)
+       va con la escala del cuadro: 1,1 mm en el papel a escala 1:2. */
+    const cw = wireCW(el);
+    out.push({t:'p', pts:el.pts, w:cw + Math.max(0.1, cw * 0.3), c:c.live ? '#7A1010' : key === 'blanco' ? '#555555' : '#1A1A1A'});
+    out.push({t:'p', pts:el.pts, w:cw, c:col});
+    if (!c.live && key === 'pe') out.push({t:'p', pts:el.pts, w:cw, c:'#F2C200', dash:[cw * 1.45, cw * 1.45]});
+  }
   const w = bus ? 0.9 : (c.live ? LW + 0.15 : (key === 'negro' ? LW : LW + 0.1));
   const dash = el.k === 'disc' ? [1.6, 1] : null;
-  if (!c.live && key === 'pe') { out.push({t:'p', pts:el.pts, w, c:'#2E9E44', dash}); if (!dash) out.push({t:'p', pts:el.pts, w, c:'#F2C200', dash:[1.3, 1.3]}); }
+  if (cab) {}
+  else if (!c.live && key === 'pe') { out.push({t:'p', pts:el.pts, w, c:'#2E9E44', dash}); if (!dash) out.push({t:'p', pts:el.pts, w, c:'#F2C200', dash:[1.3, 1.3]}); }
   else if (!c.live && key === 'blanco') { out.push({t:'p', pts:el.pts, w:w + 0.3, c:'#111111', dash}); out.push({t:'p', pts:el.pts, w:Math.max(0.15, w - 0.12), c:'#FFFFFF', dash}); }
   else out.push({t:'p', pts:el.pts, w, c:col, dash});
   const mark = c.live ? C_LIVE : key === 'blanco' ? '#111111' : key === 'pe' ? '#2E9E44' : col;
   const m = wireMid(el.pts);
-  const n = parseInt(el.n, 10) || 0;
+  const n = cab ? 0 : parseInt(el.n, 10) || 0;
   if (n > 0 && m.len > 6) {
     const k = Math.min(n, 4);
     for (let i = 0; i < k; i++) {
@@ -2490,6 +2899,8 @@ const hesc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g
 const clone = o => JSON.parse(JSON.stringify(o));
 const today = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); };
 const MM = 96 / 25.4;
+/* Lo más pequeño que puede quedar un símbolo: 1:20 (los aparatos 2D se pueden reducir mucho). */
+const SCMIN = 0.05;
 
 const svg = $('#cv'), gSheet = $('#g-sheet'), gEls = $('#g-els'), gDots = $('#g-dots'), gOvl = $('#g-ovl'), gGuide = $('#g-guide');
 const pageRect = $('#page'), pgrid = $('#pgrid'), stage = $('#stage');
@@ -2621,10 +3032,11 @@ function normDoc(d){
     if (e.type === 'sym' && typeof e.k === 'string' && SYM[e.k] && isNum(x) && isNum(y)) {
       n = {type:'sym', id, k:e.k, x, y, r:(((parseInt(e.r, 10) || 0) % 4) + 4) % 4, p:Object.assign(defaults(e.k), cleanP(e.p))};
       if (e.ls === 1 || e.ls === -1 || e.ls === 0) n.ls = e.ls;
-      const sc = +e.sc; if (isNum(sc) && Math.abs(sc - 1) > 1e-6) n.sc = clamp(Math.round(sc * 1000) / 1000, 0.25, 5);
+      const sc = +e.sc; if (isNum(sc) && Math.abs(sc - 1) > 1e-6) n.sc = clamp(Math.round(sc * 1000) / 1000, SCMIN, 5);
     } else if (e.type === 'wire' && Array.isArray(e.pts)) {
       const pts = simplify(e.pts.filter(q => Array.isArray(q) && isNum(+q[0]) && isNum(+q[1])).map(q => [+q[0], +q[1]]));
-      if (pts.length >= 2) n = {type:'wire', id, pts, k:['linea', 'barra', 'disc'].indexOf(e.k) >= 0 ? e.k : 'linea', n:String(e.n == null ? '' : e.n).replace(/[^0-9]/g, '').slice(0, 2), txt:String(e.txt == null ? '' : e.txt).slice(0, 300), col:typeof e.col === 'string' && (WCOL[e.col] || /^#[0-9a-f]{6}$/i.test(e.col)) ? e.col : 'negro'};
+      if (pts.length >= 2) n = {type:'wire', id, pts, k:['linea', 'barra', 'disc', 'cable'].indexOf(e.k) >= 0 ? e.k : 'linea', n:String(e.n == null ? '' : e.n).replace(/[^0-9]/g, '').slice(0, 2), txt:String(e.txt == null ? '' : e.txt).slice(0, 300), col:typeof e.col === 'string' && (WCOL[e.col] || /^#[0-9a-f]{6}$/i.test(e.col)) ? e.col : 'negro'};
+      if (n && n.k === 'cable' && isNum(+e.cw) && +e.cw > 0) n.cw = clamp(Math.round(+e.cw * 1000) / 1000, 0.15, 3);
     } else if (e.type === 'text' && isNum(x) && isNum(y)) {
       n = {type:'text', id, x, y, s:e.s == null || typeof e.s === 'object' ? 'Texto' : String(e.s).slice(0, 2000), size:clamp(+e.size || 3.5, 1, 40), b:!!e.b, rot:e.rot === -90 ? -90 : 0};
     } else if (e.type === 'frame' && isNum(x) && isNum(y) && isNum(+e.w) && isNum(+e.h)) {
@@ -2873,7 +3285,8 @@ function simulate(depth){
 /* ---------- Dibujo en pantalla ---------- */
 const ORDER = {frame:0, wire:1, sym:2, text:3};
 /* Capa de cada elemento. Los aparatos 2D de fondo (cuadro, carril, canaleta…) van detrás de todo. */
-const layerOf = e => e.type === 'sym' && SYM[e.k] && SYM[e.k].layer != null ? SYM[e.k].layer : ORDER[e.type];
+/* Los cables de los cuadros en 2D van por delante de los aparatos (en el unifilar, los cables van detrás de los símbolos). */
+const layerOf = e => e.type === 'sym' && SYM[e.k] && SYM[e.k].layer != null ? SYM[e.k].layer : e.type === 'wire' && e.k === 'cable' ? 2.5 : ORDER[e.type];
 const sorted = els => els.map((e, i) => [e, i]).sort((a, b) => (layerOf(a[0]) - layerOf(b[0])) || (a[1] - b[1])).map(x => x[0]);
 function elPrims(el, si, out){
   if (el.type === 'sym') return symPrims(el, si ? {sim:true, on:si.closed.has(el.id) ? si.closed.get(el.id) : true, live:si.liveSyms.has(el.id)} : {}, out);
@@ -2974,15 +3387,24 @@ const wstep = () => +prefs.wstep === 5 ? 5 : 1;
 /* Guías de alineación: al mover o colocar, si un borne (o el centro de un símbolo) queda en línea con otro,
    se ve una línea y, si está a menos de medio milímetro, se alinea exacto. Nunca impide moverlo 1 mm. */
 function alignTargets(excl){
-  const xs = [], ys = [];
+  const xs = [], ys = [], sxs = [], sys = [];
   doc.els.forEach(e => {
     if (excl && excl.has(e.id)) return;
-    if (e.type === 'sym') { xs.push(e.x); ys.push(e.y); symTerms(e).forEach(t => { xs.push(t.x); ys.push(t.y); }); if (SYM[e.k] && SYM[e.k].d2) edges2d(e).forEach(q => { xs.push(q[0]); ys.push(q[1]); }); }
+    if (e.type === 'sym') {
+      xs.push(e.x); ys.push(e.y); symTerms(e).forEach(t => { xs.push(t.x); ys.push(t.y); });
+      if (SYM[e.k] && SYM[e.k].d2) { edges2d(e).forEach(q => { xs.push(q[0]); ys.push(q[1]); }); snaps2d(e).forEach(q => { sxs.push(q[0]); sys.push(q[1]); }); }
+    }
     else if (e.type === 'wire') e.pts.forEach(p => { xs.push(p[0]); ys.push(p[1]); });
     else if (e.type === 'text' || e.type === 'frame') { xs.push(e.x); ys.push(e.y); }
   });
   const u = a => Float64Array.from(new Set(a.filter(v => isFinite(v)).map(v => Math.round(v * 100) / 100))).sort();
-  return {xs:u(xs), ys:u(ys)};
+  return {xs:u(xs), ys:u(ys), sxs:u(sxs), sys:u(sys)};
+}
+/* Puntos de enganche de un aparato 2D (los carriles del cuadro): tienen preferencia al alinear. */
+function snaps2d(e){
+  const d = SYM[e.k]; if (!d || !d.snaps) return [];
+  const k = symScale(e);
+  return d.snaps(e.p || {}).map(q => { const r = rotPt(q[0] * k, q[1] * k, e.r || 0); return [e.x + r[0], e.y + r[1]]; });
 }
 /* Bordes de un aparato 2D y puntos de enganche que ofrece (los carriles del cuadro). */
 function edges2d(e){
@@ -2998,15 +3420,17 @@ function nearestIn(arr, v){
 }
 function alignMove(refs, T, rdx, rdy, step){
   const tol = Math.min(4 / view.s, 0.6);
-  const one = (i, rd, arr) => {
+  const one = (i, rd, arr, sarr) => {
     const d0 = Math.round(rd / step) * step;
     let best = null, bd = tol;
     for (const r of refs) { const v = r[i] + rd, t = nearestIn(arr, v); if (t != null && Math.abs(t - v) < bd) { bd = Math.abs(t - v); best = {d:Math.round((t - r[i]) * 100) / 100, at:t}; } }
+    /* Un carril del cuadro gana a otras alineaciones casi igual de cerca: los aparatos caen en su sitio. */
+    if (sarr && sarr.length) for (const r of refs) { const v = r[i] + rd, t = nearestIn(sarr, v); if (t != null && Math.abs(t - v) < tol && Math.abs(t - v) * 0.25 < bd) { bd = Math.abs(t - v) * 0.25; best = {d:Math.round((t - r[i]) * 100) / 100, at:t}; } }
     if (best) return best;
     for (const r of refs) { const v = r[i] + d0, t = nearestIn(arr, v); if (t != null && Math.abs(t - v) < 0.01) return {d:d0, at:t}; }
     return {d:d0, at:null};
   };
-  const ax = one(0, rdx, T.xs), ay = one(1, rdy, T.ys);
+  const ax = one(0, rdx, T.xs, T.sxs), ay = one(1, rdy, T.ys, T.sys);
   return {dx:ax.d, dy:ay.d, gx:ax.at, gy:ay.at};
 }
 let guideKey = '';
@@ -3489,11 +3913,63 @@ function endDrag(){
 }
 /* Un cable que se ha quedado sin largo (sus dos puntas en el mismo sitio) se quita también de la pantalla. */
 function dropEl(e){ const g = gEls.querySelector(`[data-id="${e.id}"]`); if (g) g.remove(); }
+/* Escala de un aparato 2D al arrastrar su esquina: 1:1, 1:1,5, 1:2, 1:2,5… y de 1:5 en adelante, 1:6, 1:7… hasta 1:20. */
+function scale2d(v){
+  v = clamp(+v || 0.5, SCMIN, 2);
+  let n = 1 / v; n = n < 5 ? Math.round(n * 2) / 2 : Math.round(n); n = clamp(n, 0.5, 1 / SCMIN);
+  return Math.round(1000 / n) / 1000;
+}
+const escTxt = sc => '1:' + fmtN(Math.round(10 / (+sc || 1)) / 10);
+/* Encoge o agranda todo lo seleccionado junto, desde su esquina de arriba a la izquierda: posiciones, tamaños, cables
+   y letras. Así un cuadro entero se reduce sin que se separen sus aparatos. Los cables que no están seleccionados y
+   llegaban a sus bornes se vuelven a enganchar. Devuelve false si algo quedaría demasiado pequeño o grande. */
+function scaleGroup(f){
+  const S = doc.els.filter(e => sel.has(e.id)); if (!S.length || !(f > 0)) return false;
+  const nsc = e => (+e.sc > 0 ? +e.sc : 1) * f;
+  if (S.some(e => e.type === 'sym' && (nsc(e) < SCMIN - 1e-9 || nsc(e) > 5))) return false;
+  if (S.some(e => e.type === 'text' && ((+e.size || 3.5) * f < 0.8 || (+e.size || 3.5) * f > 40))) return false;
+  if (S.some(e => e.type === 'frame' && (e.w * f < 2 || e.h * f > 2000 || e.w * f > 2000))) return false;
+  const bx = S.map(e => elBox(e)), ax = Math.min(...bx.map(b => b[0])), ay = Math.min(...bx.map(b => b[1]));
+  if (!isFinite(ax) || !isFinite(ay)) return false;
+  const P = v => Math.round(v * 1000) / 1000, X = x => P(ax + (x - ax) * f), Y = y => P(ay + (y - ay) * f);
+  const syms = S.filter(e => e.type === 'sym'), t0 = syms.map(e => symTerms(e));
+  S.forEach(e => {
+    if (e.type === 'sym') { e.x = X(e.x); e.y = Y(e.y); const k = P(nsc(e)); if (Math.abs(k - 1) < 1e-6) delete e.sc; else e.sc = k; }
+    else if (e.type === 'wire') { e.pts = e.pts.map(q => [X(q[0]), Y(q[1])]); if (e.k === 'cable') e.cw = clamp(P(wireCW(e) * f), 0.15, 3); }
+    else if (e.type === 'text') { e.x = X(e.x); e.y = Y(e.y); e.size = P(clamp((+e.size || 3.5) * f, 0.8, 40)); }
+    else if (e.type === 'frame') { e.x = X(e.x); e.y = Y(e.y); e.w = P(e.w * f); e.h = P(e.h * f); }
+  });
+  const t1 = syms.map(e => symTerms(e)), T1 = t1.flat();
+  /* Los extremos de los cables seleccionados quedan justo en los bornes (sin décimas de diferencia). */
+  S.forEach(w => { if (w.type !== 'wire') return; [0, w.pts.length - 1].forEach(i => { const q = w.pts[i], t = T1.find(t => Math.abs(t.x - q[0]) < 0.05 && Math.abs(t.y - q[1]) < 0.05); if (t) w.pts[i] = [t.x, t.y]; }); });
+  /* Los que no están seleccionados siguen a los bornes. */
+  doc.els.forEach(w => {
+    if (w.type !== 'wire' || sel.has(w.id)) return;
+    t0.forEach((ts, i) => ts.forEach((t, j) => {
+      const nt = t1[i][j]; if (!nt) return;
+      if (eqp(w.pts[0], [t.x, t.y])) w.pts = simplify(fixEnd(w.pts, 0, [nt.x, nt.y]));
+      else if (eqp(w.pts[w.pts.length - 1], [t.x, t.y])) w.pts = simplify(fixEnd(w.pts, 1, [nt.x, nt.y]));
+    }));
+  });
+  return true;
+}
+/* Selecciona un cuadro 2D con todo lo que tiene dentro (aparatos, cables y textos), para moverlo o reducirlo junto. */
+function selectInside(el){
+  const b = symBox(el), m = 0.5, ids = new Set([el.id]);
+  const inB = q => q[0] >= b[0] - m && q[1] >= b[1] - m && q[0] <= b[2] + m && q[1] <= b[3] + m;
+  doc.els.forEach(e => {
+    if (e === el) return;
+    /* Los cables entran si tocan el cuadro (la derivación individual llega desde fuera). */
+    if (e.type === 'wire') { if (e.pts.some(inB)) ids.add(e.id); return; }
+    const q = elBox(e); if (q[0] >= b[0] - m && q[1] >= b[1] - m && q[2] <= b[2] + m && q[3] <= b[3] + m) ids.add(e.id);
+  });
+  sel = ids;
+}
 /* Cambia el tamaño de un símbolo. Los cables que llegaban a sus bornes se vuelven a enganchar en el sitio nuevo. */
 function applyScale(el, sc, t0, att){
   t0 = t0 || symTerms(el);
   if (att) att.forEach(a => { a.w.pts = a.orig.map(p => [p[0], p[1]]); });
-  sc = clamp(Math.round((+sc || 1) * 1000) / 1000, 0.25, 5);
+  sc = clamp(Math.round((+sc || 1) * 1000) / 1000, SCMIN, 5);
   if (Math.abs(sc - 1) < 1e-6) delete el.sc; else el.sc = sc;
   reattach(t0, symTerms(el));
 }
@@ -3710,8 +4186,9 @@ function onMove(e){
       /* Se mide cuánto se ha alejado el dedo del punto de anclaje en la dirección de la esquina. */
       const v = act.v0, L = v[0] * v[0] + v[1] * v[1] || 1, f = ((w[0] - act.el.x) * v[0] + (w[1] - act.el.y) * v[1]) / L / act.f0;
       if (act.type === 'scale') {
-        const sc = clamp(Math.round(act.sc0 * f * 4) / 4, 0.5, 4);
-        if (sc !== symScale(act.el)) { applyScale(act.el, sc, act.t0, act.att); rerenderEl(act.el); act.att.forEach(a => rerenderEl(a.w)); gDots.style.opacity = '0'; renderOverlay(); showSize(Math.round(sc * 100) + ' %'); }
+        const d2 = SYM[act.el.k] && SYM[act.el.k].d2;
+        const sc = d2 ? scale2d(act.sc0 * f) : clamp(Math.round(act.sc0 * f * 4) / 4, 0.25, 4);
+        if (sc !== symScale(act.el)) { applyScale(act.el, sc, act.t0, act.att); rerenderEl(act.el); act.att.forEach(a => rerenderEl(a.w)); gDots.style.opacity = '0'; renderOverlay(); showSize(d2 ? 'Escala ' + escTxt(sc) : Math.round(sc * 100) + ' %'); }
       } else {
         const z = clamp(Math.round(act.z0 * f * 2) / 2, 1, 40);
         if (z !== act.el.size) { act.el.size = z; rerenderEl(act.el); renderOverlay(); showSize(fmtN(z) + ' mm'); }
@@ -4033,7 +4510,7 @@ function updateBanner(){
   } else if (tool === 'wire') {
     const dot = `<span class="dot" style="${swStyle(prefs.wireCol || 'negro')}"></span>`;
     if (wireDraft) h = `<span class="mtag">Cable: toca para hacer esquinas</span><button class="bb pri" data-b="wfinish" type="button">Terminar</button><button class="bb" data-b="wcancel" type="button">Cancelar</button>`;
-    else h = `<button class="bb${wireKind === 'linea' ? ' on' : ''}" data-b="wk-linea" type="button">Línea</button><button class="bb${wireKind === 'barra' ? ' on' : ''}" data-b="wk-barra" type="button">Barra</button><button class="bb${wirePal ? ' on' : ''}" data-b="wcol" type="button" aria-label="Color del cable">${dot}Color</button>${stepBtns}`
+    else h = `<button class="bb${wireKind === 'linea' ? ' on' : ''}" data-b="wk-linea" type="button">Línea</button><button class="bb${wireKind === 'barra' ? ' on' : ''}" data-b="wk-barra" type="button">Barra</button><button class="bb${wireKind === 'cable' ? ' on' : ''}" data-b="wk-cable" type="button" title="Cable grueso con su color, para cablear aparatos 2D">Cable 2D</button><button class="bb${wirePal ? ' on' : ''}" data-b="wcol" type="button" aria-label="Color del cable">${dot}Color</button>${stepBtns}`
       + (wirePal ? `<div class="bpal">${Object.keys(WCOL).map(k => `<button type="button" class="sw${(prefs.wireCol || 'negro') === k ? ' on' : ''}" data-b="wc-${k}" style="${swStyle(k)}" title="${hesc(wireColName(k))}" aria-label="${hesc(wireColName(k))}"></button>`).join('')}<label class="sw sw-any" title="Otro color"><input type="color" id="wc-any" value="${/^#/.test(prefs.wireCol || '') ? prefs.wireCol : '#ff00aa'}" aria-label="Otro color"></label><span class="bpal-n">${hesc(wireColName(prefs.wireCol || 'negro'))}</span></div>` : '');
   } else if (tool === 'place' && SYM[placeKind]) {
     h = `<span class="mtag">${ICONS[placeKind] ? `<span class="micon">${ICONS[placeKind]}</span>` : ''}${hesc(SYM[placeKind].n)}</span><button class="bb" data-b="prot" type="button">Girar ↻${placeRot ? ' ' + placeRot * 90 + '°' : ''}</button>${stepBtns}`;
@@ -4054,7 +4531,7 @@ $('#banner').addEventListener('click', e => {
   else if (k === 'simreset') { simReset(); renderEls(); }
   else if (k === 'wfinish') finishDraft();
   else if (k === 'wcancel') { wireDraft = null; hoverPt = null; hideSize(); renderOverlay(); updateBanner(); }
-  else if (k === 'wk-linea' || k === 'wk-barra') { wireKind = k.slice(3); updateBanner(); }
+  else if (k === 'wk-linea' || k === 'wk-barra' || k === 'wk-cable') { wireKind = k.slice(3); updateBanner(); }
   else if (k === 'wcol') { wirePal = !wirePal; updateBanner(); }
   else if (k.startsWith('wc-')) { prefs.wireCol = k.slice(3); savePrefs(); wirePal = false; updateBanner(); }
   else if (k === 'prot') { placeRot = (placeRot + 1) % 4; if (placePt) placePt = null; setGuides(); renderOverlay(); updateBanner(); }
@@ -4073,7 +4550,7 @@ $('#b-multi').addEventListener('click', () => { multi = !multi; $('#b-multi').se
 
 /* ---------- Biblioteca de símbolos ---------- */
 function iconSVG(k){
-  const d = SYM[k], el = {type:'sym', k, x:0, y:0, r:0, p:defaults(k), ls:0};
+  const d = SYM[k], el = {type:'sym', k, x:0, y:0, r:0, p:defaults(k), ls:0, icon:true};
   const prims = symPrims(el, {}, []);
   const b = d.bbf ? d.bbf(el.p) : d.bb, pad = d.d2 ? Math.max(1, (b[3] - b[1]) * 0.03) : 2.2;
   if (d.d2) {
@@ -4208,7 +4685,7 @@ function ddShow(mode){
   dd.hidden = false; ddBtn().setAttribute('aria-expanded', 'true');
   dd.setAttribute('aria-label', ddMode === '2d' ? 'Aparatos 2D' : 'Símbolos');
   ddQ.placeholder = ddMode === '2d' ? 'Buscar aparato 2D' : 'Buscar símbolo';
-  $('#dd-tip').textContent = ddMode === '2d' ? 'Aparatos vistos de frente, a escala 1:2. Toca uno y luego el plano donde lo quieras, o arrástralo. Se alinean solos con el carril y con los de al lado.' : 'Toca un símbolo y luego el plano donde lo quieras (puedes poner varios), o arrástralo hasta su sitio.';
+  $('#dd-tip').textContent = ddMode === '2d' ? 'Aparatos vistos de frente, a escala 1:2 (luego puedes hacerlos más pequeños). Toca uno y luego el plano donde lo quieras, o arrástralo. Se alinean solos con el carril y con los de al lado, y sus tornillos son bornes para cablearlos.' : 'Toca un símbolo y luego el plano donde lo quieras (puedes poner varios), o arrástralo hasta su sitio.';
   ddBuild(); ddPlace(); ddList.scrollTop = 0;
   /* Con ratón o trackpad se puede escribir enseguida para buscar; en el iPad no se abre el teclado sin pedirlo. */
   if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) { try { ddQ.focus({preventScroll:true}); } catch (er) {} }
@@ -4378,10 +4855,12 @@ function renderProps(){
       title.textContent = d.n;
       const sc = symScale(el), scs = ['0.5', '0.75', '1', '1.5', '2'];
       if (d.d2) {
-        const ess = ['1', '0.5', '0.4', '0.25', '0.2'], esl = ['1:1', '1:2', '1:2,5', '1:4', '1:5'];
+        const ess = ['1', '0.5', '0.4', '0.25', '0.2', '0.1'], esl = ['1:1', '1:2', '1:2,5', '1:4', '1:5', '1:10'];
         h = d.props.map(f => fieldHTML('p', f.k, f.l, el.p[f.k] == null ? '' : el.p[f.k], {u:f.u, chips:f.chips, cl:f.cl, ph:f.ph})).join('')
-          + segHTML('Escala del dibujo' + (ess.includes(String(sc)) ? '' : ' · 1:' + fmtN(Math.round(10 / sc) / 10)), 'el', 'sc', String(sc), ess, esl)
-          + '<p class="hint" style="margin-top:-4px">Medidas reales: un módulo DIN mide 18 mm. Se alinea solo con el carril del cuadro y con los aparatos de al lado.</p>'
+          + segHTML('Escala del dibujo' + (ess.includes(String(sc)) ? '' : ' · ' + escTxt(sc)), 'el', 'sc', String(sc), ess, esl)
+          + fieldHTML('el', 'esc', 'Otra escala: 1 a', String(Math.round(10 / sc) / 10), {num:true, ph:'Ej.: 3'})
+          + '<p class="hint" style="margin-top:-4px">Más pequeño: elige 1:4, 1:5, 1:10 o escribe otra (hasta 1:20), o arrastra el círculo de su esquina. Medidas reales: un módulo DIN mide 18 mm. Se alinea solo con el carril del cuadro y con los aparatos de al lado.</p>'
+          + (el.k === 'd2cuadro' ? '<div class="row"><button class="btn grow1" type="button" data-act="selin">Seleccionar el cuadro con todo lo de dentro</button></div><p class="hint" style="margin-top:-4px">Para moverlo o hacerlo más pequeño entero, con sus aparatos y sus cables.</p>' : '')
           + ACTS(true);
       } else
       h = d.props.map(f => fieldHTML('p', f.k, f.l, el.p[f.k] == null ? '' : el.p[f.k], {u:f.u, chips:f.chips, cl:f.cl, ph:f.ph})).join('')
@@ -4392,7 +4871,7 @@ function renderProps(){
     } else if (el.type === 'wire') {
       title.textContent = el.k === 'barra' ? 'Barra' : 'Cable';
       h = paletteHTML('el', el.col)
-        + segHTML('Tipo de línea', 'el', 'k', el.k || 'linea', ['linea', 'barra', 'disc'], ['Línea', 'Barra', 'Discontinua'])
+        + segHTML('Tipo de línea', 'el', 'k', el.k || 'linea', ['linea', 'barra', 'disc', 'cable'], ['Línea', 'Barra', 'Discontinua', 'Cable 2D'])
         + segHTML('Marcas de conductores', 'el', 'n', String(el.n || ''), ['', '2', '3', '4', '5'], ['No', '2', '3', '4', '5'])
         + fieldHTML('el', 'txt', 'Texto junto al cable', el.txt || '', {chips:CABLES, ph:'2×2,5+T mm²'})
         + fieldHTML('el', 'len', el.pts.length > 2 ? 'Largo total' : 'Largo', String(wlen(el.pts)), {u:'mm', num:true})
@@ -4420,7 +4899,8 @@ function renderProps(){
     const ns = doc.els.filter(e => sel.has(e.id) && e.type === 'sym');
     const scs = ns.length ? String(symScale(ns[0])) : '';
     h = '<p class="hint">Arrastra cualquiera de ellos para moverlos juntos.</p>' + (nw.length ? paletteHTML('wires', nw.every(w => (w.col || 'negro') === (nw[0].col || 'negro')) ? nw[0].col : '').replace('Color del cable', 'Color de los ' + nw.length + ' cables') : '')
-      + (ns.length ? segHTML('Tamaño de los ' + ns.length + ' símbolos', 'syms', 'sc', ns.every(e => String(symScale(e)) === scs) ? scs : '', ['0.5', '0.75', '1', '1.5', '2'], ['50 %', '75 %', '100 %', '150 %', '200 %']) : '')
+      + '<div class="f"><span class="fl">Tamaño del conjunto</span><div class="row"><button class="btn grow1" type="button" data-act="gsc-dn">− Más pequeño</button><button class="btn grow1" type="button" data-act="gsc-up">+ Más grande</button></div><p class="hint" style="margin:0">Encoge o agranda todo junto, sin que se separen los aparatos ni se suelten los cables: un 20 % cada toque.</p></div>'
+      + (ns.length && !ns.some(e => SYM[e.k] && SYM[e.k].d2) ? segHTML('Tamaño de los ' + ns.length + ' símbolos', 'syms', 'sc', ns.every(e => String(symScale(e)) === scs) ? scs : '', ['0.5', '0.75', '1', '1.5', '2'], ['50 %', '75 %', '100 %', '150 %', '200 %']) : '')
       + ACTS(true);
   }
   body.innerHTML = h;
@@ -4430,6 +4910,7 @@ function setVal(scope, k, v, el){
   if (scope === 'p') el.p[k] = v;
   else if (scope === 'el') {
     if (k === 'sc') { if (el.type === 'sym') applyScale(el, parseFloat(v) || 1); }
+    else if (k === 'esc') { const n = parseFloat(String(v).replace(',', '.')); if (el.type === 'sym' && isFinite(n) && n >= 0.5 && n <= 1 / SCMIN) applyScale(el, 1 / n); }
     else if (k === 'len') { const n = parseFloat(String(v).replace(',', '.')); if (el.type === 'wire' && n > 0 && n <= 5000) setWireLen(el, n); }
     else if (k === 'ls' || k === 'rot') el[k] = +v;
     else if (k === 'size' || k === 'w' || k === 'h') { const n = parseFloat(String(v).replace(',', '.')); if (!isNaN(n) && n > 0) el[k] = k === 'size' ? clamp(n, 1, 40) : Math.min(2000, Math.max(5, n)); }
@@ -4447,7 +4928,7 @@ $('#props-body').addEventListener('input', e => {
   const t = e.target; if (!t.dataset || !t.dataset.scope) return;
   const el = sel.size === 1 ? byId([...sel][0]) : null;
   setVal(t.dataset.scope, t.dataset.k, t.value, el);
-  if (el) { rerenderEl(el); renderOverlay(); if (t.dataset.k === 'txt' || t.dataset.k === 'len' || el.type === 'sym') renderDots(); }
+  if (el) { if (t.dataset.k === 'esc') renderEls(); else rerenderEl(el); renderOverlay(); if (t.dataset.k === 'txt' || t.dataset.k === 'len' || el.type === 'sym') renderDots(); }
   else if (t.dataset.scope === 'wires') { renderEls(); renderOverlay(); }
   else renderSheet();
   if (t.type === 'color') { const lab = t.closest('.sw'); if (lab) { lab.style.background = t.value; lab.parentNode.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === lab)); } }
@@ -4471,6 +4952,12 @@ $('#props-body').addEventListener('click', e => {
   /* Los botones de mover van por pulsación (para poder mantenerlos); aquí solo llega el teclado (Intro/espacio). */
   if (a.startsWith('nu-')) { if (!e.detail) nudgeDir(a); return; }
   if (a === 'onlycaj') { onlyCajetin(); return; }
+  if (a === 'gsc-dn' || a === 'gsc-up') {
+    if (scaleGroup(a === 'gsc-dn' ? 0.8 : 1.25)) { commit(); renderEls(); renderOverlay(); renderProps(); }
+    else toast(a === 'gsc-dn' ? 'No se puede hacer más pequeño: algo quedaría por debajo de 1:20.' : 'No se puede hacer más grande.');
+    return;
+  }
+  if (a === 'selin') { const c = byId([...sel][0]); if (c && c.type === 'sym') { selectInside(c); renderOverlay(); renderProps(); toast(sel.size + ' elementos seleccionados'); } return; }
   if (a === 'wcdef') { const w = byId([...sel][0]); if (w) { prefs.wireCol = w.col || 'negro'; savePrefs(); toast('Los cables nuevos serán ' + wireColName(prefs.wireCol).toLowerCase()); } return; }
   if (a === 'del') deleteSel();
   else if (a === 'dup') duplicateSel();
@@ -4864,7 +5351,7 @@ let G = null;
 function genReset(p){
   const P = PRESETS[p || 'basica'];
   G = {preset:p || 'basica', name:G && G.name ? G.name : 'Vivienda', di:G && G.di ? G.di : 'DI 2×10+T mm²', tri:G ? G.tri : false, iga:P.iga, sob:G ? G.sob : true, grupos:clone(P.grupos),
-    dib:G && G.dib ? G.dib : 'uni', vista:G && G.vista ? G.vista : 'Interior (sin tapa)'};
+    dib:G && G.dib ? G.dib : 'uni', vista:G && G.vista ? G.vista : 'Interior (sin tapa)', cab:G && G.cab ? G.cab : 'si'};
 }
 /* Al rehacer la lista, el campo que tenía el foco desaparece; se suelta antes para que el navegador no dispare
    otro «change» a mitad del cambio (y nunca se rehace dos veces a la vez). */
@@ -4888,6 +5375,8 @@ function genRender0(){
   $('#g-dib').innerHTML = [['uni', 'Unifilar'], ['2d', 'Cuadro en 2D'], ['ambos', 'Los dos']].map(([v, t]) => `<button class="chip" type="button" data-gd="${v}" aria-pressed="${dib === v}">${t}</button>`).join('');
   $('#g-vista').innerHTML = [['Interior (sin tapa)', 'Interior (sin tapa)'], ['Con tapa', 'Con tapa (solo frontales)']].map(([v, t]) => `<button class="chip" type="button" data-gv="${v}" aria-pressed="${G.vista === v}">${t}</button>`).join('');
   $('#g-vista-f').hidden = dib === 'uni';
+  $('#g-cab').innerHTML = [['si', 'Con cables de colores'], ['no', 'Sin cables']].map(([v, t]) => `<button class="chip" type="button" data-gc="${v}" aria-pressed="${(G.cab || 'si') === v}">${t}</button>`).join('');
+  $('#g-cab-f').hidden = dib === 'uni' || /^con tapa/i.test(G.vista || '');
   $('#g-go').textContent = dib === '2d' ? 'Crear cuadro en 2D' : dib === 'ambos' ? 'Crear unifilar y cuadro en 2D' : 'Crear esquema';
   const opts = (vals, v, labs) => vals.map((x, i) => `<option value="${hesc(x)}"${String(x) === String(v) ? ' selected' : ''}>${x === '' ? '—' : hesc(labs ? labs[i] : x)}</option>`).join('');
   /* Si el valor guardado no está en la lista (por ejemplo, de un archivo), se añade para no perderlo. */
@@ -4912,6 +5401,7 @@ $('#m-gen').addEventListener('click', e => {
   const gb = t.closest('[data-gb]'); if (gb) { G.sob = gb.dataset.gb === '1'; genRender(); return; }
   const gd = t.closest('[data-gd]'); if (gd) { G.dib = gd.dataset.gd; genRender(); return; }
   const gv = t.closest('[data-gv]'); if (gv) { G.vista = gv.dataset.gv; genRender(); return; }
+  const gc = t.closest('[data-gc]'); if (gc) { G.cab = gc.dataset.gc === 'no' ? 'no' : 'si'; genRender(); return; }
   const grp = t.closest('[data-g]'); const g = grp ? G.grupos[+grp.dataset.g] : null;
   if (t.closest('[data-grm]') && g) { G.grupos.splice(+grp.dataset.g, 1); genRender(); return; }
   if (t.closest('[data-crm]') && g) { g.circ.splice(+t.closest('[data-c]').dataset.c, 1); genRender(); return; }
@@ -4961,23 +5451,33 @@ $('#g-go').addEventListener('click', () => {
   if (d2.warn) setTimeout(() => toast(d2.warn, 7000), 2600);
   delete d2.warn;
 });
-/* ---------- Generador del cuadro de vivienda en 2D (vista frontal con los aparatos 2D) ---------- */
+/* ---------- Generador del cuadro de vivienda en 2D (vista frontal con los aparatos 2D) ----------
+   Por dentro y con cableado, se añade abajo una fila de bornas de salida (fase, neutro y tierra de cada circuito) con
+   la pletina de tierra, y se cablea todo con sus colores: la derivación individual al IGA, el IGA a la protección de
+   sobretensiones y a los diferenciales, cada diferencial a su peine, cada magnetotérmico a sus bornas y las tierras a
+   la pletina. Los cables van por los huecos entre filas y por los lados del cuadro; para subir de la salida de un
+   aparato a la entrada del siguiente pasan por la junta entre los dos. */
+const PHCOL = ['marron', 'negro', 'gris'];
 function generate2d(cfg){
   const name = cfg.name || 'Vivienda';
   const d = newDoc(name + ' · cuadro 2D');
   d.info.titulo = name + ' · cuadro en 2D';
   const tri = !!cfg.tri, tapa = /^con tapa/i.test(cfg.vista || ''), vista = tapa ? 'Frontal (con tapa)' : 'Completa';
+  let wiring = !tapa && cfg.cab !== 'no';
   const groups = cfg.grupos.length ? cfg.grupos : [{In:'40', sens:'30', clase:'AC', circ:[]}];
   /* Aparatos en orden, en bloques: cabecera (IGA y sobretensiones) y cada diferencial con sus circuitos. */
-  const head = [{k:'d2iga', p:{ref:'IGA', In:cfg.iga || '40', polos:tri ? '4P' : '2P', curva:'C', pdc:'6'}}];
-  if (cfg.sob) head.push({k:'d2sobret', p:{ref:'SPD', polos:tri ? '3P+N' : '1P+N'}});
-  const blocks = [head];
+  const head = [{k:'d2iga', p:{ref:'IGA', In:cfg.iga || '40', polos:tri ? '4P' : '2P', curva:'C', pdc:'6'}, role:'iga'}];
+  if (cfg.sob) head.push({k:'d2sobret', p:{ref:'SPD', polos:tri ? '3P+N' : '1P+N'}, role:'spd'});
+  const blocks = [head], circs = [];
   groups.forEach((g, i) => {
-    const b = [{k:'d2dif', p:{ref:'ID' + (i + 1), In:g.In || '40', sens:g.sens || '30', clase:g.clase || 'AC', polos:tri ? '4P' : '2P'}, grp:i}];
-    g.circ.forEach(c => b.push({k:'d2pia', p:{ref:String(c.c || '').trim().slice(0, 8), In:c.In || '16', curva:'C', polos:'1P+N', pdc:'6'}, grp:i, pia:true}));
+    const b = [{k:'d2dif', p:{ref:'ID' + (i + 1), In:g.In || '40', sens:g.sens || '30', clase:g.clase || 'AC', polos:tri ? '4P' : '2P'}, grp:i, role:'id'}];
+    g.circ.forEach(c => {
+      const it = {k:'d2pia', p:{ref:String(c.c || '').trim().slice(0, 8), In:c.In || '16', curva:'C', polos:'1P+N', pdc:'6'}, grp:i, pia:true, role:'pia'};
+      b.push(it); circs.push({it, name:String(c.c || '').trim().slice(0, 6) || '—', sec:bornaSec(c.cable), grp:i});
+    });
     blocks.push(b);
   });
-  blocks.forEach(b => b.forEach(it => { it.p = Object.assign(defaults(it.k), it.p, {vista}); const bb = SYM[it.k].bbf(it.p); it.m = Math.max(1, Math.round((bb[2] - bb[0]) / MOD)); }));
+  blocks.forEach(b => b.forEach(it => { it.p = Object.assign(defaults(it.k), it.p, {vista}); const bb = SYM[it.k].bbf(it.p); it.m = Math.max(1, Math.round((bb[2] - bb[0]) / MOD)); it.w = it.m * MOD; }));
   const pack = mods => {
     const rows = [[]]; let used = 0;
     blocks.forEach(b => {
@@ -4987,58 +5487,211 @@ function generate2d(cfg){
     });
     return rows;
   };
+  /* Fila de bornas: tope, fase-neutro-tierra de cada circuito, tope y la pletina de tierra. */
+  const BWc = c => BW[c.sec] || 5.2, nPE = circs.length + 1 + (cfg.sob ? 1 : 0);
+  const pletL = Math.max(60, 28 + (nPE - 1) * 9);
+  const bornasW = 9 + circs.reduce((n, c) => n + 3 * BWc(c) + 1.5, 0) + 9 + 10 + pletL;
   const total = blocks.flat().reduce((n, it) => n + it.m, 0), biggest = Math.max(...blocks.map(b => b.reduce((n, it) => n + it.m, 0)));
-  let mods = total <= 12 ? 12 : biggest <= 18 ? 18 : biggest <= 24 ? 24 : 36, rows = pack(mods);
+  let mods = total <= 12 ? 12 : biggest <= 18 ? 18 : biggest <= 24 ? 24 : 36;
+  if (wiring && circs.length) while (bornasW > mods * MOD && mods < 36) mods = mods === 12 ? 18 : mods === 18 ? 24 : 36;
+  let rows = pack(mods);
   while (rows.length > 4 && mods < 36) { mods = mods === 12 ? 18 : mods === 18 ? 24 : 36; rows = pack(mods); }
-  if (rows.length > 8) d.warn = 'Son muchos aparatos: no caben en un cuadro de 8 filas. Los que sobran quedan debajo; repártelos en otro cuadro.';
-  const cp = Object.assign(defaults('d2cuadro'), {filas:String(Math.min(8, rows.length)), mods:String(mods), vista:tapa ? 'Con tapa' : 'Interior (sin tapa)', nombre:'CGMP'});
+  let bornas = wiring && circs.length > 0 && bornasW <= mods * MOD && rows.length < 8;
+  const R = rows.length, F = Math.min(8, R + (bornas ? 1 : 0)), bRow = bornas ? R : -1;
+  if (R > 8) d.warn = 'Son muchos aparatos: no caben en un cuadro de 8 filas. Los que sobran quedan debajo; repártelos en otro cuadro.';
+  if (wiring && circs.length && !bornas) wiring = R <= 8;
+  /* Posición de cada aparato dentro del cuadro (mm reales desde el borde izquierdo del cuadro). */
+  rows.forEach((row, r) => { let x = 30; row.forEach(it => { it.row = r; it.lx = x; x += it.w; }); });
+  const runs = [];
+  rows.forEach((row, r) => {
+    let run = null;
+    row.forEach(it => {
+      if (it.pia) { if (!run || run.grp !== it.grp) { run = {lx:it.lx, m:0, grp:it.grp, row:r, first:it}; runs.push(run); } run.m += it.m; }
+      else run = null;
+    });
+  });
+  const bItems = [];
+  if (bornas) {
+    let x = 30;
+    const add = (k, p, w) => { const it = {k, p:Object.assign(defaults(k), p), row:bRow, lx:x}; bItems.push(it); x += w; return it; };
+    add('d2tope', {}, 9);
+    circs.forEach(c => {
+      c.bL = add('d2borne', {num:c.name, sec:c.sec}, BWc(c));
+      c.bN = add('d2bornen', {num:c.name, sec:c.sec}, BWc(c));
+      c.bE = add('d2bornet', {num:c.name, sec:c.sec}, BWc(c));
+      x += 1.5;
+    });
+    add('d2tope', {}, 9); x += 10;
+    bItems.pletina = add('d2pletina', {L:String(pletL), n:String(nPE)}, pletL);
+  }
+  const cpBase = Object.assign(defaults('d2cuadro'), {filas:String(F), mods:String(mods), vista:tapa ? 'Con tapa' : 'Interior (sin tapa)', nombre:'CGMP'});
+  /* Cableado: se planea dos veces, la primera para saber cuánto sitio hace falta entre filas. */
+  let plan2 = wiring ? planWires(125) : null, paso = 125;
+  if (plan2) { paso = clamp(Math.ceil(plan2.need / 25) * 25, 125, 250); if (paso !== 125) plan2 = planWires(paso); }
+  const cp = Object.assign({}, cpBase, {paso:String(paso)});
   const geo = cuadroGeom(cp);
+
+  function planWires(pitch){
+    const geo = cuadroGeom(Object.assign({}, cpBase, {paso:String(pitch)}));
+    const AX = r => geo.axes[Math.min(r, geo.axes.length - 1)];
+    const ext = r => r === bRow ? [29, 29] : [45, 47.5];
+    const yTop = c => c === 0 ? -geo.H / 2 + 26 : AX(c - 1) + ext(c - 1)[1] + 2;
+    const yBot = c => c >= F ? geo.H / 2 - 14 : AX(c) - ext(c)[0] - 2;
+    const T = it => SYM[it.k].tf(it.p).map(t => ({x:it.lx + t[0], y:AX(it.row) + t[1]}));
+    const tops = it => T(it).filter(t => t.y < AX(it.row)).sort((a, b) => a.x - b.x);
+    const bots = it => T(it).filter(t => t.y > AX(it.row)).sort((a, b) => a.x - b.x);
+    const chans = {}, margins = {L:[], R:[]}, routes = [];
+    const req = (c, g, key) => { const o = {key, y:0}; ((chans[c] = chans[c] || {topU:[], botU:[], Z:[]})[g]).push(o); return o; };
+    const mreq = (side, key) => { const o = {key, x:0}; margins[side].push(o); return o; };
+    const zkey = (x1, x2) => x2 < x1 ? x1 : 2e5 - x1;
+    const mL = 15, mR = 30 + mods * MOD + 15;
+    /* Conexiones: de la salida (abajo) de un aparato a la entrada (arriba) de otro. */
+    const conns = [];
+    const con = (a, ra, b, rb, col, src) => { if (a && b) conns.push({a, ra, b, rb, col, src}); };
+    const items = rows.flat(), iga = items.find(it => it.role === 'iga'), spd = items.find(it => it.role === 'spd');
+    const ids = items.filter(it => it.role === 'id');
+    const igaB = bots(iga), igaT = tops(iga);
+    const poleCol = i => tri ? (i < 3 ? PHCOL[i] : 'azul') : (i === 0 ? 'marron' : 'azul');
+    if (spd) { const t = tops(spd); igaB.forEach((a, i) => con(a, iga.row, t[i], spd.row, poleCol(i), iga)); }
+    ids.forEach(id => { const t = tops(id); igaB.forEach((a, i) => con(a, iga.row, t[i], id.row, poleCol(i), iga)); });
+    runs.forEach(run => {
+      const id = ids.find(x => x.grp === run.grp); if (!id) return;
+      const ob = bots(id), ph = tri ? run.grp % 3 : 0, t = tops(run.first);
+      con(ob[ph], id.row, t[0], run.row, tri ? PHCOL[ph] : 'marron', id);
+      con(ob[ob.length - 1], id.row, t[t.length - 1], run.row, 'azul', id);
+    });
+    const plet = bornas ? T(bItems.pletina).sort((a, b) => a.x - b.x) : [];
+    if (bornas) {
+      circs.forEach(c => {
+        const pb = bots(c.it), ph = tri ? c.grp % 3 : 0;
+        con(pb[0], c.it.row, tops(c.bL)[0], bRow, tri ? PHCOL[ph] : 'marron', c.it);
+        con(pb[pb.length - 1], c.it.row, tops(c.bN)[0], bRow, 'azul', c.it);
+      });
+      if (spd) { const pe = bots(spd); con(pe[pe.length - 1], spd.row, plet[circs.length + 1], bRow, 'pe', spd); }
+    }
+    /* Los puentes entre aparatos de la misma fila suben por la junta que hay a la derecha del aparato de salida. */
+    const bySrc = new Map();
+    conns.filter(c => c.ra === c.rb).forEach(c => { if (!bySrc.has(c.src)) bySrc.set(c.src, []); bySrc.get(c.src).push(c); });
+    bySrc.forEach((list, src) => {
+      list.sort((p, q) => (p.a.x - q.a.x) || (p.b.x - q.b.x));
+      const k = list.length, seam = src.lx + src.w;
+      list.forEach((c, j) => { c.rx = seam + ((k - 1) / 2 - j) * 2.3; });
+    });
+    conns.forEach(c => {
+      const {a, b} = c;
+      if (c.rb === c.ra) {
+        const L1 = req(c.ra + 1, 'topU', Math.abs(c.rx - a.x)), L2 = req(c.ra, 'botU', Math.abs(b.x - c.rx));
+        routes.push({col:c.col, f:() => [[a.x, a.y], [a.x, L1.y], [c.rx, L1.y], [c.rx, L2.y], [b.x, L2.y], [b.x, b.y]]});
+      } else if (c.rb === c.ra + 1) {
+        const L = req(c.rb, 'Z', zkey(a.x, b.x));
+        routes.push({col:c.col, f:() => [[a.x, a.y], [a.x, L.y], [b.x, L.y], [b.x, b.y]]});
+      } else if (c.rb > c.ra) {
+        const side = (a.x + b.x) / 2 < (mL + mR) / 2 ? 'L' : 'R', mx = side === 'L' ? mL : mR;
+        const L1 = req(c.ra + 1, 'Z', zkey(a.x, mx)), M = mreq(side, side === 'L' ? -b.x : b.x), L2 = req(c.rb, 'Z', zkey(mx, b.x));
+        routes.push({col:c.col, f:() => [[a.x, a.y], [a.x, L1.y], [M.x, L1.y], [M.x, L2.y], [b.x, L2.y], [b.x, b.y]]});
+      }
+    });
+    /* Derivación individual: fase y neutro bajan derechos al IGA; la tierra baja por el lado hasta la pletina. */
+    const yIn = -geo.H / 2 - 16;
+    igaT.forEach((t, i) => routes.push({col:poleCol(i), f:() => [[t.x, yIn], [t.x, t.y]]}));
+    if (bornas) {
+      const s = plet[circs.length], M = mreq('L', -1e6), L = req(bRow, 'Z', zkey(mL, s.x));
+      routes.push({col:'pe', f:() => [[M.x, yIn], [M.x, L.y], [s.x, L.y], [s.x, s.y]]});
+      /* Tierra de cada circuito: de su borna a la pletina (la primera borna, al tornillo más lejano: no se cruzan). */
+      circs.forEach((c, i) => {
+        const a = tops(c.bE)[0], s2 = plet[circs.length - 1 - i], L2 = req(bRow, 'botU', Math.abs(s2.x - a.x));
+        routes.push({col:'pe', f:() => [[a.x, a.y], [a.x, L2.y], [s2.x, L2.y], [s2.x, s2.y]]});
+      });
+    }
+    /* Carriles de cada hueco: los puentes pegados a su fila y los demás en medio. */
+    let need = 0, minS = 2.6;
+    Object.keys(chans).forEach(cs => {
+      const c = +cs, ch = chans[c], y0 = yTop(c), y1 = yBot(c), H = y1 - y0;
+      const n = ch.topU.length + ch.botU.length + ch.Z.length;
+      if (c > 0 && c < F) need = Math.max(need, (n + 1) * 2.6 + (pitch - H));
+      const s = Math.max(0.6, Math.min(2.6, H / (n + 1)));
+      ch.topU.sort((p, q) => p.key - q.key).forEach((o, k) => { o.y = y0 + (k + 0.8) * s; });
+      ch.botU.sort((p, q) => p.key - q.key).forEach((o, k) => { o.y = y1 - (k + 0.8) * s; });
+      const z0 = y0 + (ch.topU.length + 0.8) * s, z1 = y1 - (ch.botU.length + 0.8) * s, nz = ch.Z.length;
+      const zs = nz > 1 ? Math.min(s * 1.25, (z1 - z0) / (nz - 1)) : 0, st = (z0 + z1) / 2 - zs * (nz - 1) / 2;
+      ch.Z.sort((p, q) => p.key - q.key).forEach((o, k) => { o.y = st + k * zs; });
+      minS = Math.min(minS, s, nz > 1 ? zs : 9);
+    });
+    ['L', 'R'].forEach(side => {
+      const list = margins[side].sort((p, q) => p.key - q.key), sm = Math.max(0.6, Math.min(2.6, 12 / Math.max(1, list.length)));
+      list.forEach((o, k) => { o.x = side === 'L' ? 26 - k * sm : 30 + mods * MOD + 4 + k * sm; });
+      if (list.length) minS = Math.min(minS, sm);
+    });
+    return {need, minS, wires:routes.map(r => ({col:r.col, pts:r.f()}))};
+  }
+
   /* Leyenda con lo que hay en el cuadro. */
   const legend = ['IGA  ·  Interruptor general automático ' + (cfg.iga || '40') + ' A, ' + (tri ? '4P' : '2P')];
   if (cfg.sob) legend.push('SPD  ·  Protección contra sobretensiones');
   groups.forEach((g, i) => {
-    legend.push('ID' + (i + 1) + '  ·  Diferencial ' + (g.In || '40') + ' A, ' + sensTxt(g.sens || '30') + ', tipo ' + (g.clase || 'AC'));
+    legend.push('ID' + (i + 1) + '  ·  Diferencial ' + (g.In || '40') + ' A, ' + sensTxt(g.sens || '30') + ', tipo ' + (g.clase || 'AC') + (tri ? '  ·  peine en L' + (i % 3 + 1) : ''));
     g.circ.forEach(c => legend.push('      ' + [String(c.c || '').trim() || '—', c.d, c.In ? 'PIA ' + c.In + ' A' : '', c.cable].filter(Boolean).join('  ·  ')));
   });
+  if (plan2) {
+    legend.push('');
+    legend.push('Cables  ·  ' + (tri ? 'marrón L1, negro L2, gris L3' : 'marrón fase') + ', azul neutro, amarillo-verde tierra');
+    if (bornas) legend.push('Bornas de salida  ·  fase, neutro y tierra de cada circuito');
+  }
   const LS = 2.4, lw = Math.max(textW('Cuadro general de mando y protección', 3.2, true), ...legend.map(t => textW(t, LS, false))) + 2, lh = 3.2 * 1.25 + 2 + legend.length * LS * 1.25;
   /* Se busca la hoja y la escala en las que el cuadro y la leyenda caben sin pisar el cajetín. */
-  const cands = [['a4', 'l', 0.5], ['a4', 'p', 0.5], ['a4', 'l', 0.4], ['a4', 'p', 0.4], ['a3', 'l', 0.5], ['a3', 'p', 0.5], ['a3', 'l', 0.4], ['a3', 'p', 0.4], ['a3', 'l', 1 / 3], ['a3', 'p', 1 / 3], ['a3', 'l', 0.25], ['a3', 'l', 0.2]];
+  /* Escalas con tres decimales como mucho (1:3 = 0,333): así, al guardar y volver a abrir, los cables siguen en sus bornes. */
+  const cands = [['a4', 'l', 0.5], ['a4', 'p', 0.5], ['a4', 'l', 0.4], ['a4', 'p', 0.4], ['a3', 'l', 0.5], ['a3', 'p', 0.5], ['a3', 'l', 0.4], ['a3', 'p', 0.4], ['a3', 'l', 0.333], ['a3', 'p', 0.333], ['a3', 'l', 0.25], ['a3', 'p', 0.25], ['a3', 'l', 0.2]];
   const hit = (a, b) => a[0] < b[2] + 3 && a[2] > b[0] - 3 && a[1] < b[3] + 3 && a[3] > b[1] - 3;
+  const inTop = plan2 ? 18 : 0;
   let plan = null;
   for (const [fmt, orient, sc] of cands) {
-    const [W, H] = pageSize({fmt, orient}), cw = geo.W * sc, ch = geo.H * sc, X0 = 20, Y0 = 20;
+    const [W, H] = pageSize({fmt, orient}), cw = geo.W * sc, ch = geo.H * sc, X0 = 20, Y0 = 20 + inTop * sc;
     const cb = [W - 10 - Math.min(170, W - 20), H - 36, W - 10, H - 10], qb = [X0, Y0, X0 + cw, Y0 + ch];
     if (qb[2] > W - 12 || qb[3] > H - 12 || hit(qb, cb)) continue;
-    const right = [qb[2] + 10, Y0, qb[2] + 10 + lw, Y0 + lh], below = [X0, qb[3] + 8, X0 + lw, qb[3] + 8 + lh];
+    const right = [qb[2] + 10, 20, qb[2] + 10 + lw, 20 + lh], below = [X0, qb[3] + 8, X0 + lw, qb[3] + 8 + lh];
     const ok = L => L[2] <= W - 12 && L[3] <= H - 12 && !hit(L, cb);
     const lb = ok(right) ? right : ok(below) ? below : null;
     if (!lb) continue;
     plan = {fmt, orient, sc, X0, Y0, lb}; break;
   }
-  if (!plan) { plan = {fmt:'a3', orient:'l', sc:0.2, X0:20, Y0:20, lb:[20 + geo.W * 0.2 + 10, 20, 0, 0]}; d.warn = d.warn || 'El cuadro es muy grande: revisa que la leyenda no pise el cajetín.'; }
+  if (!plan) { plan = {fmt:'a3', orient:'l', sc:0.2, X0:20, Y0:20 + inTop * 0.2, lb:[20 + geo.W * 0.2 + 10, 20, 0, 0]}; d.warn = d.warn || 'El cuadro es muy grande: revisa que la leyenda no pise el cajetín.'; }
   const sc = plan.sc;
   d.page.fmt = plan.fmt; d.page.orient = plan.orient;
   d.info.escala = '1:' + String(Math.round(10 / sc) / 10).replace('.', ',');
   const els = d.els;
-  const put = (k, x, y, p) => { const e = {type:'sym', id:uid(), k, x:Math.round(x * 100) / 100, y:Math.round(y * 100) / 100, r:0, p}; if (sc !== 1) e.sc = sc; els.push(e); return e; };
+  const r2 = v => Math.round(v * 100) / 100;
+  const put = (k, x, y, p) => { const e = {type:'sym', id:uid(), k, x:r2(x), y:r2(y), r:0, p}; if (sc !== 1) e.sc = sc; els.push(e); return e; };
   const cq = put('d2cuadro', plan.X0, plan.Y0 + geo.H * sc / 2, cp);
+  const SX = lx => cq.x + lx * sc, SY = ly => cq.y + ly * sc, AXs = r => SY(geo.axes[Math.min(r, geo.axes.length - 1)] + (r >= geo.axes.length ? (r - geo.axes.length + 1) * geo.paso : 0));
   rows.forEach((row, i) => {
-    const ay = cq.y + (i < geo.axes.length ? geo.axes[i] : geo.axes[geo.axes.length - 1] + (i - geo.axes.length + 1) * 125) * sc;
-    let x = cq.x + geo.x0 * sc, used = 0, run = null;
-    const flushRun = () => { if (run && run.m > 0 && !tapa) put('d2peine', run.x, ay - 33 * sc, Object.assign(defaults('d2peine'), {polos:'1P+N', mods:String(run.m)})); run = null; };
-    row.forEach(it => {
-      put(it.k, x, ay, it.p);
-      if (it.pia) { if (!run || run.grp !== it.grp) { flushRun(); run = {x, m:0, grp:it.grp}; } run.m += it.m; } else flushRun();
-      x += it.m * MOD * sc; used += it.m;
-    });
-    flushRun();
-    if (tapa && used < mods) put('d2tapa', x, ay, Object.assign(defaults('d2tapa'), {mods:String(mods - used)}));
+    const ay = AXs(i);
+    let x = 0, used = 0;
+    row.forEach(it => { put(it.k, SX(it.lx), ay, it.p); x = it.lx + it.w; used += it.m; });
+    if (tapa && used < mods) put('d2tapa', SX(x), ay, Object.assign(defaults('d2tapa'), {mods:String(mods - used)}));
   });
-  if (!tapa) put('d2pletina', cq.x + geo.x0 * sc, cq.y + (geo.H / 2 - 30) * sc, Object.assign(defaults('d2pletina'), {L:'120', n:'8'}));
+  if (!tapa) runs.forEach(run => put('d2peine', SX(run.lx), AXs(run.row) - 33 * sc, Object.assign(defaults('d2peine'), {polos:'1P+N', mods:String(run.m)})));
+  if (bornas) bItems.forEach(it => put(it.k, SX(it.lx), AXs(bRow), it.p));
+  else if (!tapa) put('d2pletina', SX(geo.x0), cq.y + (geo.H / 2 - 30) * sc, Object.assign(defaults('d2pletina'), {L:'120', n:'8'}));
+  if (plan2) {
+    /* Cada extremo de cable queda justo en el tornillo de su borne. */
+    const TS = els.filter(e => e.type === 'sym').flatMap(e => symTerms(e));
+    const cw = r2(clamp(0.75 * plan2.minS, 0.6, 2.2) * sc * 1000 / 1000);
+    plan2.wires.forEach(w => {
+      let pts = w.pts.map(q => [Math.round(SX(q[0]) * 1000) / 1000, Math.round(SY(q[1]) * 1000) / 1000]);
+      [0, pts.length - 1].forEach(i => { const q = pts[i], t = TS.find(t => Math.abs(t.x - q[0]) < 0.05 && Math.abs(t.y - q[1]) < 0.05); if (t) pts[i] = [t.x, t.y]; });
+      pts = simplify(pts);
+      if (pts.length >= 2) els.push({type:'wire', id:uid(), pts, k:'cable', n:'', txt:'', col:w.col, cw:Math.max(0.15, cw)});
+    });
+  }
   const lb = plan.lb;
   els.push({type:'text', id:uid(), x:lb[0], y:lb[1], s:'Cuadro general de mando y protección', size:3.2, b:true});
   els.push({type:'text', id:uid(), x:lb[0], y:lb[1] + 3.2 * 1.25 + 2, s:legend.join('\n'), size:LS, b:false});
   return d;
+}
+/* Sección de la borna de salida a partir del cable del circuito («2×2,5+T mm²» → 2,5): nunca menos de 2,5 mm². */
+function bornaSec(cable){
+  const m = /[x×]\s*([\d]+(?:[.,]\d+)?)/i.exec(String(cable || '')), v = m ? parseFloat(m[1].replace(',', '.')) : 2.5;
+  return !(v > 2.5) ? '2,5' : v <= 4 ? '4' : v <= 6 ? '6' : v <= 10 ? '10' : v <= 16 ? '16' : '35';
 }
 function generate(cfg){
   const d = newDoc(cfg.name || 'Vivienda');
@@ -5106,7 +5759,7 @@ else {
   else { doc = newDoc('Esquema 1'); lastSnap = snapOf(); renderAll(); renderProps(); showHome(); }
 }
 window.__unifilar = {get doc(){ return doc; }, get sel(){ return [...sel]; }, toScreen(x, y){ const r = stage.getBoundingClientRect(); return [r.left + (x - view.x) * view.s, r.top + (y - view.y) * view.s]; }, generate, generate2d, normDoc, Store, simulate, junctions, exportPDF, docSVG, pdfOf, docPrims, pageSize,
-  get view(){ return Object.assign({}, view); }, get editing(){ return ed ? Object.assign({}, ed) : null; }, edOpen, edClose, insertSym, onlyCajetin, ddShow, ddClose, cajetinFields, symScale, symTerms, redraw(){ commit(); renderAll(); renderProps(); }};
+  get view(){ return Object.assign({}, view); }, get editing(){ return ed ? Object.assign({}, ed) : null; }, edOpen, edClose, insertSym, onlyCajetin, ddShow, ddClose, cajetinFields, symScale, symTerms, elBox, select(ids){ sel = new Set((ids || []).filter(id => byId(id))); renderOverlay(); renderProps(); }, redraw(){ commit(); renderAll(); renderProps(); }};
 })();
 
 </script>
