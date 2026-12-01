@@ -283,6 +283,11 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
 .dd-it:focus-visible{box-shadow:0 0 0 2px var(--sel) inset}
 .dd-it svg{width:40px;height:40px;flex:none;background:#fff;border:1px solid var(--line);border-radius:7px;pointer-events:none}
 .dd-it span{display:flex;flex-direction:column;pointer-events:none}
+.dd-mis{min-height:40px;color:var(--sel);font-weight:600;padding-left:56px}
+.misrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.misrow svg{width:44px;height:44px;flex:none;background:#fff;border:1px solid var(--line);border-radius:7px}
+.misrow input{flex:1;min-width:0;min-height:44px;border:1px solid var(--line-strong);border-radius:9px;background:var(--bg);color:var(--ink);padding:8px 10px;font-size:16px}
+#mis-list{max-height:min(60vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .dd-it small{color:var(--muted);font-size:.74rem}
 .i2d{display:inline-flex;align-items:center;justify-content:center;width:auto!important;min-width:24px;height:24px;padding:0 2px;font:800 15px/1 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;border:2px solid currentColor;border-radius:5px;stroke:none;fill:none}
 .dd-it.d2{min-height:64px}.dd-it.d2 svg{width:58px;height:58px}
@@ -409,12 +414,12 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       <div class="acts">
         <button class="btn pri" type="button" id="h-gen">Generar cuadro de vivienda</button>
         <button class="btn dark" type="button" id="h-new">Esquema en blanco</button>
-        <button class="btn" type="button" id="h-import">Abrir archivo</button>
+        <button class="btn" type="button" id="h-import">Abrir archivo o plano</button>
         <button class="btn" type="button" id="h-backup">Copia de seguridad</button>
         <button class="btn" type="button" id="h-back" hidden>Volver al esquema</button>
       </div>
       <div class="docs" id="docs"></div>
-      <p class="note">Los esquemas se guardan solos en este iPad. Para pasarlos a otro iPad, ábrelo y pulsa «Exportar» → «Archivo del esquema» y mándalo por AirDrop; en el otro iPad pulsa «Abrir archivo». Haz de vez en cuando una «Copia de seguridad»: si borras el icono de la app, se borran sus esquemas.</p>
+      <p class="note">Los esquemas se guardan solos en este iPad. Para pasarlos a otro iPad, ábrelo y pulsa «Exportar» → «Archivo del esquema» y mándalo por AirDrop; en el otro iPad pulsa «Abrir archivo o plano». Con ese mismo botón abres planos de otros programas (PDF, DXF de AutoCAD, SVG o QElectroTech) y se convierten en un esquema editable: cables, símbolos y textos. Haz de vez en cuando una «Copia de seguridad»: si borras el icono de la app, se borran sus esquemas.</p>
     </div>
   </section>
 
@@ -426,6 +431,15 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       <button class="opt" type="button" id="x-png"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg><div><b>Imagen PNG</b><span>Para WhatsApp o para pegarla en un documento.</span></div></button>
       <button class="opt" type="button" id="x-json"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M5 19h14"/></svg><div><b>Archivo del esquema</b><span>Para abrirlo en otro iPad y seguir editándolo.</span></div></button>
       <p class="hint" id="x-msg" hidden></p>
+    </div>
+  </div>
+
+  <!-- Mis símbolos -->
+  <div class="modal" id="m-mis" hidden>
+    <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mm-t">
+      <div class="mhead"><h2 id="mm-t">Mis símbolos</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <p class="hint" style="margin-top:0">Escribe para cambiar el nombre. Están en el menú «Símbolos», arriba del todo, para ponerlos en cualquier esquema.</p>
+      <div id="mis-list"></div>
     </div>
   </div>
 
@@ -2545,7 +2559,7 @@ function Pen(ox, oy, r, out, base, k, ws){
     c(x, y, rad, o){ const a = tf(x, y); out.push({t:'c', x:a[0], y:a[1], r:rad * k, ...st(o)}); },
     e(x, y, rx, ry, o){ const a = tf(x, y); const sw = r % 2; out.push({t:'e', x:a[0], y:a[1], rx:(sw ? ry : rx) * k, ry:(sw ? rx : ry) * k, ...st(o)}); },
     a(x, y, rad, a0, a1, o){ const a = tf(x, y); out.push({t:'a', x:a[0], y:a[1], r:rad * k, a0:a0 + r * 90, a1:a1 + r * 90, ...st(o)}); },
-    t(x, y, s, o){ const a = tf(x, y); out.push({t:'x', x:a[0], y:a[1], s:String(s), size:((o && o.size) || FS) * k, anchor:(o && o.anchor) || 'middle', bold:!!(o && o.bold), rot:0, base:(o && o.base) || 'mid', c:(o && o.c) || base.c || '#000'}); }
+    t(x, y, s, o){ const a = tf(x, y); out.push({t:'x', x:a[0], y:a[1], s:String(s), size:((o && o.size) || FS) * k, anchor:(o && o.anchor) || 'middle', bold:!!(o && o.bold), rot:(o && +o.rot) || 0, base:(o && o.base) || 'mid', c:(o && o.c) || base.c || '#000'}); }
   };
 }
 
@@ -2869,8 +2883,11 @@ function pdfOf(pagesPrims, W, H, meta){
   const obj = (k, body) => { offs[k] = len; push(`${k} 0 obj\n${body}\nendobj\n`); };
   const str = s => { let o = ''; for (const ch of String(s || '')) { const c = ch.codePointAt(0); if (c === 40 || c === 41 || c === 92) o += '\\' + ch; else if (c >= 32 && c < 127) o += ch; else if (c >= 160 && c <= 255) o += '\\' + c.toString(8).padStart(3, '0'); else o += '?'; } return '(' + o + ')'; };
   push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-  const np = contents.length, first = 6;
-  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  const np = contents.length, first = 6, info = first + np * 2;
+  /* El esquema de la app va dentro del PDF (sin que se vea): al abrir ese PDF en la app sale editable tal cual. */
+  let bin = '';
+  if (meta && meta.data) { try { const u8 = new TextEncoder().encode(meta.data); for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); } catch (e) { bin = ''; } }
+  obj(1, `<< /Type /Catalog /Pages 2 0 R${bin ? ` /UnifilarData ${info + 1} 0 R` : ''} >>`);
   obj(2, `<< /Type /Pages /Kids [${contents.map((_, i) => `${first + i * 2} 0 R`).join(' ')}] /Count ${np} >>`);
   obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
   obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
@@ -2879,15 +2896,2222 @@ function pdfOf(pagesPrims, W, H, meta){
     obj(first + i * 2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(PW)} ${n(PH)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${first + i * 2 + 1} 0 R >>`);
     obj(first + i * 2 + 1, `<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
   });
-  const info = first + np * 2;
   const d = new Date(), p2 = v => String(v).padStart(2, '0');
   obj(info, `<< /Producer (Esquemas unifilares) /Title ${str(meta && meta.title)} /CreationDate (D:${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}) >>`);
+  const last = bin ? info + 1 : info;
+  if (bin) obj(info + 1, `<< /Type /UnifilarData /Length ${bin.length} >>\nstream\n${bin}\nendstream`);
   const xref = len;
-  let x = `xref\n0 ${info + 1}\n0000000000 65535 f \n`;
-  for (let k = 1; k <= info; k++) x += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
-  push(x + `trailer\n<< /Size ${info + 1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  let x = `xref\n0 ${last + 1}\n0000000000 65535 f \n`;
+  for (let k = 1; k <= last; k++) x += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
+  push(x + `trailer\n<< /Size ${last + 1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
   return new Blob(parts, {type:'application/pdf'});
 }
+
+/* ===================== Abrir planos de otros programas: lector de PDF =====================
+   Lee el PDF aquí mismo, sin internet ni librerías: saca sus líneas, círculos, arcos, rellenos y textos
+   en mm (y hacia abajo, como la hoja de la app). Luego imp_conv.js los convierte en un esquema editable.
+   Si algo del archivo está roto, se salta esa parte y se sigue con lo demás. */
+const IMP = {};
+(function(){
+"use strict";
+const MMPT = 25.4 / 72;
+
+/* ---------- Descompresión «Flate» (zlib), por si el PDF va comprimido (casi todos) ---------- */
+const inflate = (() => {
+  const LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const CO = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  const table = (len, n) => {
+    const cnt = new Uint16Array(16), off = new Uint16Array(16), sym = new Uint16Array(n);
+    for (let i = 0; i < n; i++) cnt[len[i]]++;
+    cnt[0] = 0;
+    for (let i = 1; i < 16; i++) off[i] = off[i - 1] + cnt[i - 1];
+    for (let i = 0; i < n; i++) if (len[i]) sym[off[len[i]]++] = i;
+    return {cnt, sym};
+  };
+  let FL = null, FD = null;
+  const LIMIT = 1 << 27;
+  return function(src, start){
+    let pos = start || 0, bb = 0, bc = 0, op = 0;
+    let out = new Uint8Array(Math.min(Math.max(4096, (src.length - pos) * 4), 1 << 24));
+    const grow = n => {
+      if (op + n <= out.length) return;
+      if (op + n > LIMIT) throw 0;
+      let L = out.length * 2; while (L < op + n) L *= 2;
+      const o = new Uint8Array(Math.min(L, LIMIT)); o.set(out.subarray(0, op)); out = o;
+    };
+    const bits = n => { while (bc < n) { if (pos >= src.length) throw 0; bb |= src[pos++] << bc; bc += 8; } const v = bb & ((1 << n) - 1); bb >>>= n; bc -= n; return v; };
+    const dec = t => { let code = 0, first = 0, idx = 0; for (let l = 1; l < 16; l++) { code |= bits(1); const c = t.cnt[l]; if (code - c < first) return t.sym[idx + code - first]; idx += c; first = (first + c) << 1; code <<= 1; } throw 0; };
+    try {
+      let last;
+      do {
+        last = bits(1); const type = bits(2);
+        if (type === 0) {
+          bb = 0; bc = 0;
+          if (pos + 4 > src.length) throw 0;
+          const len = src[pos] | (src[pos + 1] << 8); pos += 4;
+          const m = Math.min(len, src.length - pos);
+          grow(m); out.set(src.subarray(pos, pos + m), op); op += m; pos += m;
+          if (m < len) throw 0;
+        } else if (type === 1 || type === 2) {
+          let lt, dt;
+          if (type === 1) {
+            if (!FL) { const l = new Uint8Array(288); l.fill(8, 0, 144); l.fill(9, 144, 256); l.fill(7, 256, 280); l.fill(8, 280, 288); FL = table(l, 288); FD = table(new Uint8Array(30).fill(5), 30); }
+            lt = FL; dt = FD;
+          } else {
+            const hl = bits(5) + 257, hd = bits(5) + 1, hc = bits(4) + 4;
+            const cl = new Uint8Array(19); for (let i = 0; i < hc; i++) cl[CO[i]] = bits(3);
+            const ct = table(cl, 19), ll = new Uint8Array(hl + hd);
+            for (let i = 0; i < hl + hd;) {
+              const s = dec(ct);
+              if (s < 16) { ll[i++] = s; continue; }
+              let rep, v = 0;
+              if (s === 16) { if (!i) throw 0; v = ll[i - 1]; rep = 3 + bits(2); }
+              else if (s === 17) rep = 3 + bits(3); else rep = 11 + bits(7);
+              if (i + rep > hl + hd) throw 0;
+              while (rep--) ll[i++] = v;
+            }
+            lt = table(ll.subarray(0, hl), hl); dt = table(ll.subarray(hl), hd);
+          }
+          for (;;) {
+            const s = dec(lt);
+            if (s < 256) { grow(1); out[op++] = s; }
+            else if (s === 256) break;
+            else {
+              const i = s - 257; if (i >= 29) throw 0;
+              const len = LB[i] + bits(LE[i]);
+              const di = dec(dt); if (di >= 30) throw 0;
+              const dist = DB[di] + bits(DE[di]);
+              if (dist > op) throw 0;
+              grow(len);
+              for (let k = 0; k < len; k++) { out[op] = out[op - dist]; op++; }
+            }
+          }
+        } else throw 0;
+      } while (!last);
+    } catch (e) { /* Si el final está roto, nos quedamos con lo que se pudo leer. */ }
+    return out.subarray(0, op);
+  };
+})();
+const unzlib = b => inflate(b, b.length > 2 && (b[0] & 15) === 8 && ((b[0] << 8) | b[1]) % 31 === 0 ? 2 : 0);
+IMP.inflate = unzlib;
+
+function unpredict(d, parms){
+  const P = +parms.Predictor || 1; if (P < 10) return d;
+  const colors = +parms.Colors || 1, bpc = +parms.BitsPerComponent || 8, cols = +parms.Columns || 1;
+  const bpp = Math.max(1, Math.ceil(colors * bpc / 8)), rb = Math.ceil(colors * bpc * cols / 8);
+  const rows = Math.floor(d.length / (rb + 1)), out = new Uint8Array(rows * rb);
+  let prev = new Uint8Array(rb);
+  for (let r = 0; r < rows; r++) {
+    const ft = d[r * (rb + 1)], row = out.subarray(r * rb, (r + 1) * rb), src = d.subarray(r * (rb + 1) + 1, (r + 1) * (rb + 1));
+    for (let i = 0; i < rb; i++) {
+      const a = i >= bpp ? row[i - bpp] : 0, b = prev[i], c = i >= bpp ? prev[i - bpp] : 0;
+      let v = src[i];
+      if (ft === 1) v += a; else if (ft === 2) v += b; else if (ft === 3) v += (a + b) >> 1;
+      else if (ft === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      row[i] = v & 255;
+    }
+    prev = row;
+  }
+  return out;
+}
+function unlzw(d, early){
+  const res = []; let dict, cw, prev, bp = 0;
+  const reset = () => { dict = []; for (let i = 0; i < 256; i++) dict.push([i]); dict.push(null, null); cw = 9; prev = null; };
+  reset();
+  const total = d.length * 8;
+  while (bp + cw <= total) {
+    let c = 0; for (let i = 0; i < cw; i++, bp++) c = (c << 1) | ((d[bp >> 3] >> (7 - (bp & 7))) & 1);
+    if (c === 256) { reset(); continue; }
+    if (c === 257) break;
+    let e;
+    if (c < dict.length && dict[c]) e = dict[c]; else if (c === dict.length && prev) e = prev.concat([prev[0]]); else break;
+    for (const x of e) res.push(x);
+    if (prev && dict.length < 4096) dict.push(prev.concat([e[0]]));
+    prev = e;
+    const n = dict.length + early;
+    cw = n >= 2048 ? 12 : n >= 1024 ? 11 : n >= 512 ? 10 : 9;
+    if (res.length > LIM_BYTES) break;
+  }
+  return Uint8Array.from(res);
+}
+const LIM_BYTES = 1 << 26;
+function un85(d){
+  const out = []; let n = 0, c = 0;
+  for (let i = 0; i < d.length; i++) {
+    const ch = d[i];
+    if (ch === 126) break;
+    if (ch <= 32) continue;
+    if (ch === 122 && c === 0) { out.push(0, 0, 0, 0); continue; }
+    if (ch < 33 || ch > 117) continue;
+    n = n * 85 + (ch - 33); c++;
+    if (c === 5) { out.push((n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255); n = 0; c = 0; }
+  }
+  if (c > 1) { for (let k = c; k < 5; k++) n = n * 85 + 84; const b = [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]; for (let k = 0; k < c - 1; k++) out.push(b[k]); }
+  return Uint8Array.from(out);
+}
+const hexv = ch => ch >= 48 && ch <= 57 ? ch - 48 : ch >= 65 && ch <= 70 ? ch - 55 : ch >= 97 && ch <= 102 ? ch - 87 : -1;
+function unhex(d){ const out = []; let hi = -1; for (const ch of d) { if (ch === 62) break; const v = hexv(ch); if (v < 0) continue; if (hi < 0) hi = v; else { out.push(hi * 16 + v); hi = -1; } } if (hi >= 0) out.push(hi * 16); return Uint8Array.from(out); }
+function unrl(d){ const out = []; for (let i = 0; i < d.length;) { const l = d[i++]; if (l === 128) break; if (l < 128) { for (let k = 0; k <= l && i < d.length; k++) out.push(d[i++]); } else { const b = d[i++]; for (let k = 0; k < 257 - l; k++) out.push(b); } } return Uint8Array.from(out); }
+
+/* ---------- Trocear el PDF en piezas (números, nombres, textos, listas, diccionarios…) ---------- */
+const WS = new Uint8Array(256); [0, 9, 10, 12, 13, 32].forEach(c => { WS[c] = 1; });
+const DL = new Uint8Array(256); '()<>[]{}/%'.split('').forEach(c => { DL[c.charCodeAt(0)] = 1; });
+function skipWS(L){
+  const b = L.b; let p = L.p;
+  for (;;) {
+    while (p < b.length && WS[b[p]]) p++;
+    if (p < b.length && b[p] === 37) { while (p < b.length && b[p] !== 10 && b[p] !== 13) p++; } else break;
+  }
+  L.p = p;
+}
+/* Tipos: 0 fin, 1 número, 2 nombre, 3 texto (bytes), 4 [, 5 ], 6 <<, 7 >>, 8 palabra, 9 {, 10 } */
+function next(L){
+  for (;;) {
+    skipWS(L);
+    const b = L.b; let p = L.p;
+    if (p >= b.length) return 0;
+    const c = b[p];
+    if (c === 47) {
+      p++; let s = '';
+      while (p < b.length && !WS[b[p]] && !DL[b[p]]) {
+        if (b[p] === 35 && p + 2 < b.length) { const h1 = hexv(b[p + 1]), h2 = hexv(b[p + 2]); if (h1 >= 0 && h2 >= 0) { s += String.fromCharCode(h1 * 16 + h2); p += 3; continue; } }
+        s += String.fromCharCode(b[p++]);
+      }
+      L.p = p; L.v = s; return 2;
+    }
+    if (c === 40) {
+      p++; let depth = 1; const out = [];
+      while (p < b.length) {
+        let ch = b[p++];
+        if (ch === 92) {
+          ch = b[p++];
+          if (ch === 110) out.push(10); else if (ch === 114) out.push(13); else if (ch === 116) out.push(9); else if (ch === 98) out.push(8); else if (ch === 102) out.push(12);
+          else if (ch === 13) { if (b[p] === 10) p++; }
+          else if (ch === 10) {}
+          else if (ch >= 48 && ch <= 55) { let v = ch - 48; for (let k = 0; k < 2 && b[p] >= 48 && b[p] <= 55; k++) v = v * 8 + b[p++] - 48; out.push(v & 255); }
+          else if (ch !== undefined) out.push(ch);
+          continue;
+        }
+        if (ch === 40) depth++;
+        else if (ch === 41 && !--depth) break;
+        out.push(ch);
+      }
+      L.p = p; L.v = out; return 3;
+    }
+    if (c === 60) {
+      if (b[p + 1] === 60) { L.p = p + 2; return 6; }
+      p++; const out = []; let hi = -1;
+      while (p < b.length && b[p] !== 62) { const v = hexv(b[p++]); if (v < 0) continue; if (hi < 0) hi = v; else { out.push(hi * 16 + v); hi = -1; } }
+      if (hi >= 0) out.push(hi * 16);
+      L.p = p + 1; L.v = out; return 3;
+    }
+    if (c === 62) { if (b[p + 1] === 62) { L.p = p + 2; return 7; } L.p = p + 1; continue; }
+    if (c === 91) { L.p = p + 1; return 4; }
+    if (c === 93) { L.p = p + 1; return 5; }
+    if (c === 123) { L.p = p + 1; return 9; }
+    if (c === 125) { L.p = p + 1; return 10; }
+    if (c === 41) { L.p = p + 1; continue; }
+    const s0 = p;
+    while (p < b.length && !WS[b[p]] && !DL[b[p]]) p++;
+    if (p === s0) { L.p = p + 1; continue; }
+    L.p = p;
+    if ((c >= 48 && c <= 57) || c === 43 || c === 45 || c === 46) {
+      let s = ''; for (let i = s0; i < p; i++) s += String.fromCharCode(b[i]);
+      const v = parseFloat(s.replace(/^([+-])[+-]+/, '$1'));
+      if (!isNaN(v)) { L.v = v; return 1; }
+      L.v = s; return 8;
+    }
+    let s = ''; for (let i = s0; i < p && i - s0 < 64; i++) s += String.fromCharCode(b[i]);
+    L.v = s; return 8;
+  }
+}
+function val(L, t, depth, noRef){
+  if (depth > 60) throw 0;
+  switch (t) {
+    case 1: {
+      const v = L.v;
+      if (noRef || !Number.isInteger(v) || v < 0) return v;
+      const save = L.p;
+      if (next(L) === 1 && Number.isInteger(L.v)) { const g = L.v; if (next(L) === 8 && L.v === 'R') return {r:v, g}; }
+      L.p = save; return v;
+    }
+    case 2: return L.v;
+    case 3: return {s:L.v};
+    case 4: { const a = []; for (let n = 0; n < 1e6; n++) { const t2 = next(L); if (t2 === 5 || t2 === 0) break; a.push(val(L, t2, depth + 1, noRef)); } return a; }
+    case 6: {
+      const d = Object.create(null);
+      for (let n = 0; n < 1e5; n++) {
+        const t2 = next(L); if (t2 === 7 || t2 === 0) break;
+        if (t2 !== 2) continue;
+        const k = L.v, t3 = next(L); if (t3 === 7) break;
+        d[k] = val(L, t3, depth + 1, noRef);
+      }
+      return d;
+    }
+    case 8: { const w = L.v; if (w === 'true') return true; if (w === 'false') return false; if (w === 'null') return null; return {w}; }
+    default: return null;
+  }
+}
+const parseObj = L => val(L, next(L), 0, false);
+const bstr = a => { let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return s; };
+IMP.bstr = bstr;
+
+/* ---------- El archivo: objetos, páginas y flujos ---------- */
+function openPDF(bytes){
+  const str = new TextDecoder('latin1').decode(bytes);
+  const objs = new Map();
+  const re = /(\d{1,10})[ \t\r\n\f\0]+(\d{1,5})[ \t\r\n\f\0]+obj\b/g;
+  let m;
+  while ((m = re.exec(str))) {
+    const num = +m[1], pos = m.index;
+    const L = {b:bytes, p:re.lastIndex};
+    let v, end, st = null;
+    try {
+      v = parseObj(L);
+      const save = L.p;
+      if (next(L) === 8 && L.v === 'stream') {
+        let a = L.p; if (bytes[a] === 13) a++; if (bytes[a] === 10) a++;
+        const len = v && typeof v.Length === 'number' ? v.Length : -1;
+        let b = -1;
+        if (len >= 0 && a + len <= bytes.length && /^[\s\0]*endstream/.test(str.substr(a + len, 40))) b = a + len;
+        if (b < 0) { const e = str.indexOf('endstream', a); b = e < 0 ? bytes.length : e; if (b > a && bytes[b - 1] === 10) b--; if (b > a && bytes[b - 1] === 13) b--; }
+        st = {a, b};
+        const e2 = str.indexOf('endstream', b); end = e2 < 0 ? bytes.length : e2 + 9;
+      } else end = save;
+    } catch (e) { continue; }
+    re.lastIndex = Math.max(end, re.lastIndex);
+    const old = objs.get(num);
+    if (!old || old.pos <= pos) objs.set(num, {pos, v, st});
+  }
+  const R = (v, n) => { n = n || 0; while (v && typeof v === 'object' && v.r !== undefined && n++ < 20) { const o = objs.get(v.r); v = o ? o.v : null; } return v; };
+  const REC = v => v && typeof v === 'object' && v.r !== undefined ? objs.get(v.r) || null : null;
+  const data = rec => {
+    if (!rec || !rec.st) return null;
+    let d = bytes.subarray(rec.st.a, rec.st.b);
+    let f = R(rec.v.Filter), p = R(rec.v.DecodeParms || rec.v.DP);
+    if (!f) return d;
+    if (!Array.isArray(f)) { f = [f]; p = [p]; }
+    if (!Array.isArray(p)) p = [p];
+    for (let i = 0; i < f.length; i++) {
+      const name = R(f[i]), parms = R(p[i]) || {};
+      if (name === 'FlateDecode' || name === 'Fl') d = unpredict(unzlib(d), parms);
+      else if (name === 'LZWDecode' || name === 'LZW') d = unpredict(unlzw(d, parms.EarlyChange === 0 ? 0 : 1), parms);
+      else if (name === 'ASCII85Decode' || name === 'A85') d = un85(d);
+      else if (name === 'ASCIIHexDecode' || name === 'AHx') d = unhex(d);
+      else if (name === 'RunLengthDecode' || name === 'RL') d = unrl(d);
+      else if (name === 'Crypt') {}
+      else return null;
+    }
+    return d;
+  };
+  /* Objetos guardados dentro de otros (PDF 1.5 y posteriores) */
+  for (const [, o] of [...objs]) {
+    if (!o.v || o.v.Type !== 'ObjStm' || !o.st) continue;
+    let d; try { d = data(o); } catch (e) { d = null; }
+    if (!d) continue;
+    const n = Math.min(+o.v.N || 0, 1e5), first = +o.v.First || 0, L = {b:d, p:0}, pairs = [];
+    for (let i = 0; i < n; i++) { if (next(L) !== 1) break; const on = L.v; if (next(L) !== 1) break; pairs.push([on, L.v]); }
+    pairs.forEach(q => {
+      const old = objs.get(q[0]); if (old && old.pos > o.pos) return;
+      try { const v = parseObj({b:d, p:first + q[1]}); objs.set(q[0], {pos:o.pos + 0.5, v, st:null}); } catch (e) {}
+    });
+  }
+  /* La raíz del documento: el último «trailer» (o la última tabla en flujo) que la tenga. */
+  let root = null, rootPos = -1, enc = false;
+  const tre = /trailer[\s\0]*<</g;
+  while ((m = tre.exec(str))) {
+    try { const d = parseObj({b:bytes, p:m.index + m[0].length - 2}); if (d && d.Root && m.index > rootPos) { root = d.Root; rootPos = m.index; enc = !!d.Encrypt; } } catch (e) {}
+  }
+  for (const o of objs.values()) if (o.v && o.v.Type === 'XRef' && o.v.Root && o.pos > rootPos) { root = o.v.Root; rootPos = o.pos; enc = !!o.v.Encrypt; }
+  let cat = R(root);
+  if (!cat || cat.Type !== 'Catalog') { cat = null; let best = -1; for (const o of objs.values()) if (o.v && o.v.Type === 'Catalog' && o.pos > best) { best = o.pos; cat = o.v; } }
+  const pages = [];
+  const seen = new Set();
+  const walk = (ref, inh, depth) => {
+    if (depth > 40 || pages.length > 500) return;
+    if (ref && ref.r !== undefined) { if (seen.has(ref.r)) return; seen.add(ref.r); }
+    const node = R(ref); if (!node || typeof node !== 'object') return;
+    const h = {Resources:node.Resources || inh.Resources, MediaBox:node.MediaBox || inh.MediaBox, CropBox:node.CropBox || inh.CropBox, Rotate:node.Rotate != null ? node.Rotate : inh.Rotate};
+    const kids = R(node.Kids);
+    if (node.Type !== 'Page' && Array.isArray(kids)) kids.forEach(k => walk(k, h, depth + 1));
+    else if (node.Type === 'Page' || node.Contents) pages.push(Object.assign({node}, h));
+  };
+  if (cat) walk(cat.Pages, {}, 0);
+  if (!pages.length) [...objs.values()].filter(o => o.v && o.v.Type === 'Page').sort((a, b) => a.pos - b.pos).forEach(o => pages.push({node:o.v, Resources:o.v.Resources, MediaBox:o.v.MediaBox, CropBox:o.v.CropBox, Rotate:o.v.Rotate}));
+  return {objs, R, REC, data, cat, pages, enc, bytes};
+}
+
+/* ---------- Letras: de los códigos del PDF a texto normal ---------- */
+const WIN = (() => { const t = [], dec = new TextDecoder('windows-1252'); for (let i = 0; i < 256; i++) t.push(i >= 32 ? dec.decode(new Uint8Array([i])) : ''); return t; })();
+const MACR = 'ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»… ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ';
+IMP.MACR = MACR;
+const MAC = (() => { const t = WIN.slice(0, 128); for (let i = 0; i < 128; i++) t.push(MACR[i] || ''); return t; })();
+const STD = (() => { const t = WIN.slice(); t[39] = '’'; t[96] = '‘'; for (let i = 128; i < 256; i++) t[i] = ''; return t; })();
+/* Fuente «Symbol» (la que usa esta app para Ω, Δ, μ…): sus códigos son otras letras. */
+const SYMT = (() => { const t = WIN.slice(0, 128); for (let i = 128; i < 256; i++) t.push(''); const G = 'ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ'; for (let i = 0; i < 26; i++) t[65 + i] = G[i]; const g = 'αβχδεφγηιϕκλμνοπθρστυϖωξψζ'; for (let i = 0; i < 26; i++) t[97 + i] = g[i]; if (typeof SYMF === 'object') Object.keys(SYMF).forEach(k => { const c = SYMF[k][0]; if (c >= 128 || !t[c] || /[A-Za-z]/.test(WIN[c])) t[c] = k; }); return t; })();
+const GL = {space:' ', exclam:'!', quotedbl:'"', numbersign:'#', dollar:'$', percent:'%', ampersand:'&', quotesingle:"'", quoteright:'’', quoteleft:'‘',
+  parenleft:'(', parenright:')', asterisk:'*', plus:'+', comma:',', hyphen:'-', minus:'−', period:'.', slash:'/', zero:'0', one:'1', two:'2', three:'3',
+  four:'4', five:'5', six:'6', seven:'7', eight:'8', nine:'9', colon:':', semicolon:';', less:'<', equal:'=', greater:'>', question:'?', at:'@',
+  bracketleft:'[', backslash:'\\', bracketright:']', asciicircum:'^', underscore:'_', grave:'`', braceleft:'{', bar:'|', braceright:'}', asciitilde:'~',
+  degree:'°', plusminus:'±', mu:'µ', mu1:'µ', multiply:'×', divide:'÷', ordfeminine:'ª', ordmasculine:'º', questiondown:'¿', exclamdown:'¡', endash:'–', emdash:'—',
+  quotedblleft:'“', quotedblright:'”', quotesinglbase:'‚', quotedblbase:'„', bullet:'•', ellipsis:'…', Omega:'Ω', Delta:'Δ', twosuperior:'²',
+  threesuperior:'³', onesuperior:'¹', periodcentered:'·', section:'§', paragraph:'¶', copyright:'©', registered:'®', trademark:'™', Euro:'€',
+  germandbls:'ß', AE:'Æ', ae:'æ', OE:'Œ', oe:'œ', Oslash:'Ø', oslash:'ø', dotlessi:'ı', fi:'fi', fl:'fl', nbspace:' ', sterling:'£', yen:'¥',
+  cent:'¢', currency:'¤', brokenbar:'¦', dieresis:'¨', macron:'¯', acute:'´', cedilla:'¸', guillemotleft:'«', guillemotright:'»', logicalnot:'¬',
+  onehalf:'½', onequarter:'¼', threequarters:'¾', arrowright:'→', arrowleft:'←', arrowup:'↑', arrowdown:'↓', lessequal:'≤', greaterequal:'≥',
+  notequal:'≠', approxequal:'≈', infinity:'∞', radical:'√', phi:'φ', Phi:'Φ', alpha:'α', beta:'β', pi:'π', dagger:'†', daggerdbl:'‡', perthousand:'‰',
+  florin:'ƒ', circumflex:'ˆ', tilde:'˜', Eth:'Ð', eth:'ð', Thorn:'Þ', thorn:'þ', Lslash:'Ł', lslash:'ł', Ydieresis:'Ÿ', guilsinglleft:'‹', guilsinglright:'›'};
+const ACC = {acute:'́', grave:'̀', circumflex:'̂', dieresis:'̈', tilde:'̃', cedilla:'̧', ring:'̊', caron:'̌'};
+function glyphUni(name){
+  name = String(name || '');
+  if (GL[name] != null) return GL[name];
+  let m = /^uni([0-9A-Fa-f]{4})/.exec(name); if (m) return String.fromCharCode(parseInt(m[1], 16));
+  m = /^u([0-9A-Fa-f]{4,6})$/.exec(name); if (m) { const c = parseInt(m[1], 16); return c < 0x110000 ? String.fromCodePoint(c) : ''; }
+  if (/^[A-Za-z]$/.test(name)) return name;
+  m = /^([A-Za-z])(acute|grave|circumflex|dieresis|tilde|cedilla|ring|caron)$/.exec(name); if (m) return (m[1] + ACC[m[2]]).normalize('NFC');
+  const dot = name.indexOf('.'); if (dot > 0) return glyphUni(name.slice(0, dot));
+  const us = name.indexOf('_'); if (us > 0) return name.split('_').map(glyphUni).join('');
+  return '';
+}
+IMP.glyphUni = glyphUni;
+/* Mapa «ToUnicode» o de codificación (CMap): qué letra es cada código y cuántos bytes ocupa. */
+function parseCMap(d){
+  const L = {b:d, p:0}, uni = new Map(), cs = [], cid = new Map(), stack = [];
+  const num = a => { let v = 0; for (let i = 0; i < a.length; i++) v = v * 256 + a[i]; return v; };
+  const u16 = a => { let s = ''; for (let i = 0; i + 1 < a.length; i += 2) s += String.fromCharCode(a[i] * 256 + a[i + 1]); if (a.length % 2) s += String.fromCharCode(a[a.length - 1]); return s; };
+  for (let n = 0; n < 2e6; n++) {
+    const t = next(L); if (!t) break;
+    if (t !== 8) { stack.push(t === 4 ? val(L, t, 0, true) : t === 3 ? L.v : t === 1 ? L.v : null); if (stack.length > 8) stack.shift(); continue; }
+    const w = L.v; stack.length = 0;
+    if (w === 'begincodespacerange') {
+      for (;;) { const a = next(L); if (a !== 3) break; const lo = L.v; if (next(L) !== 3) break; const hi = L.v; cs.push([lo.length, num(lo), num(hi)]); }
+    } else if (w === 'beginbfchar') {
+      for (;;) { const a = next(L); if (a !== 3) break; const src = L.v; const b2 = next(L); if (b2 === 3) uni.set(num(src) + ':' + src.length, u16(L.v)); else if (b2 === 2) uni.set(num(src) + ':' + src.length, glyphUni(L.v)); else break; }
+    } else if (w === 'beginbfrange') {
+      for (;;) {
+        const a = next(L); if (a !== 3) break; const lo = L.v; if (next(L) !== 3) break; const hi = L.v;
+        const t3 = next(L), n0 = num(lo), n1 = Math.min(num(hi), n0 + 65535);
+        if (t3 === 3) { const base = L.v.slice(); for (let c = n0; c <= n1; c++) { uni.set(c + ':' + lo.length, u16(base)); base[base.length - 1]++; if (base[base.length - 1] > 255 && base.length > 1) { base[base.length - 1] = 0; base[base.length - 2]++; } } }
+        else if (t3 === 4) { const arr = val(L, 4, 0, true); for (let c = n0; c <= n1 && c - n0 < arr.length; c++) if (arr[c - n0] && arr[c - n0].s) uni.set(c + ':' + lo.length, u16(arr[c - n0].s)); }
+        else break;
+      }
+    } else if (w === 'begincidrange') {
+      for (;;) { const a = next(L); if (a !== 3) break; const lo = L.v; if (next(L) !== 3) break; const hi = L.v; if (next(L) !== 1) break; const c0 = L.v; const n0 = num(lo), n1 = Math.min(num(hi), n0 + 65535); for (let c = n0; c <= n1; c++) cid.set(c, c0 + c - n0); if (!cs.length) cs.push([lo.length, 0, Math.pow(256, lo.length) - 1]); }
+    } else if (w === 'begincidchar') {
+      for (;;) { const a = next(L); if (a !== 3) break; const src = L.v; if (next(L) !== 1) break; cid.set(num(src), L.v); }
+    }
+  }
+  return {uni, cs, cid};
+}
+
+/* ---------- Colores ---------- */
+const hex2 = v => { v = Math.round(Math.max(0, Math.min(1, v)) * 255); return (v < 16 ? '0' : '') + v.toString(16); };
+const rgbHex = c => '#' + hex2(c[0]) + hex2(c[1]) + hex2(c[2]);
+IMP.rgbHex = rgbHex;
+function cmyk(c, m, y, k){ return [(1 - c) * (1 - k), (1 - m) * (1 - k), (1 - y) * (1 - k)]; }
+
+/* ---------- Una página: se recorren sus órdenes de dibujo y se apunta cada pieza en mm ---------- */
+function mul(A, B){ return [A[0] * B[0] + A[1] * B[2], A[0] * B[1] + A[1] * B[3], A[2] * B[0] + A[3] * B[2], A[2] * B[1] + A[3] * B[3], A[4] * B[0] + A[5] * B[2] + B[4], A[4] * B[1] + A[5] * B[3] + B[5]]; }
+const ap = (M, x, y) => [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]];
+function numArr(a, n){ if (!Array.isArray(a) || a.length < n) return null; const o = a.slice(0, n).map(Number); return o.every(isFinite) ? o : null; }
+
+/* Un trazo del PDF pasa a pieza: círculo, elipse o arco si lo es de verdad; si no, línea (las curvas, en tramitos). */
+function shapeOf(sp){
+  const s = sp.s, ops = sp.ops;
+  const hasC = ops.some(o => o.length > 3);
+  if (!hasC) {
+    const pts = [s]; ops.forEach(o => pts.push([o[1], o[2]]));
+    return {t:'p', pts, close:!!sp.closed};
+  }
+  const samp = [s]; let prev = s;
+  ops.forEach(o => {
+    if (o.length <= 3) { samp.push([o[1], o[2]]); prev = [o[1], o[2]]; return; }
+    for (let k = 1; k <= 4; k++) { const t = k / 4, u = 1 - t; samp.push([u * u * u * prev[0] + 3 * u * u * t * o[1] + 3 * u * t * t * o[3] + t * t * t * o[5], u * u * u * prev[1] + 3 * u * u * t * o[2] + 3 * u * t * t * o[4] + t * t * t * o[6]]); }
+    prev = [o[5], o[6]];
+  });
+  const end = samp[samp.length - 1], closedG = sp.closed || Math.hypot(end[0] - s[0], end[1] - s[1]) < 0.05;
+  let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+  samp.forEach(q => { bx0 = Math.min(bx0, q[0]); by0 = Math.min(by0, q[1]); bx1 = Math.max(bx1, q[0]); by1 = Math.max(by1, q[1]); });
+  const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2, rx = (bx1 - bx0) / 2, ry = (by1 - by0) / 2;
+  if (closedG && rx > 0.05 && ry > 0.05 && samp.every(q => Math.abs(Math.hypot((q[0] - cx) / rx, (q[1] - cy) / ry) - 1) < 0.04)) {
+    if (Math.abs(rx - ry) / Math.max(rx, ry) < 0.04) return {t:'c', x:cx, y:cy, r:(rx + ry) / 2};
+    return {t:'e', x:cx, y:cy, rx, ry};
+  }
+  if (!closedG && samp.length >= 5) {
+    const A = samp[0], B = samp[Math.floor(samp.length / 2)], C = end;
+    const d = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1]));
+    if (Math.abs(d) > 1e-6) {
+      const a2 = A[0] * A[0] + A[1] * A[1], b2 = B[0] * B[0] + B[1] * B[1], c2 = C[0] * C[0] + C[1] * C[1];
+      const ux = (a2 * (B[1] - C[1]) + b2 * (C[1] - A[1]) + c2 * (A[1] - B[1])) / d, uy = (a2 * (C[0] - B[0]) + b2 * (A[0] - C[0]) + c2 * (B[0] - A[0])) / d;
+      const r = Math.hypot(A[0] - ux, A[1] - uy);
+      if (r > 0.1 && r < 500 && samp.every(q => Math.abs(Math.hypot(q[0] - ux, q[1] - uy) - r) < Math.max(0.02, r * 0.03))) {
+        let sweep = 0; for (let i = 1; i < samp.length; i++) { let da = Math.atan2(samp[i][1] - uy, samp[i][0] - ux) - Math.atan2(samp[i - 1][1] - uy, samp[i - 1][0] - ux); while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; sweep += da; }
+        let a0 = Math.atan2(A[1] - uy, A[0] - ux) * 180 / Math.PI, sw = sweep * 180 / Math.PI;
+        if (sw < 0) { a0 = a0 + sw; sw = -sw; }
+        if (sw > 1 && sw < 359) return {t:'a', x:ux, y:uy, r, a0, a1:a0 + sw};
+      }
+    }
+  }
+  /* Curva cualquiera: se pasa a tramos rectos cortos. */
+  const pts = [s]; prev = s;
+  ops.forEach(o => {
+    if (o.length <= 3) { pts.push([o[1], o[2]]); prev = [o[1], o[2]]; return; }
+    const len = Math.hypot(o[1] - prev[0], o[2] - prev[1]) + Math.hypot(o[3] - o[1], o[4] - o[2]) + Math.hypot(o[5] - o[3], o[6] - o[4]);
+    const n = Math.max(3, Math.min(24, Math.ceil(len / 0.6)));
+    for (let k = 1; k <= n; k++) { const t = k / n, u = 1 - t; pts.push([u * u * u * prev[0] + 3 * u * u * t * o[1] + 3 * u * t * t * o[3] + t * t * t * o[5], u * u * u * prev[1] + 3 * u * u * t * o[2] + 3 * u * t * t * o[4] + t * t * t * o[6]]); }
+    prev = [o[5], o[6]];
+  });
+  return {t:'p', pts, close:!!sp.closed, curve:true};
+}
+
+IMP.shape = shapeOf;
+
+function readPage(P, pg, opt){
+  const R = P.R;
+  let box = numArr(R(pg.CropBox), 4) || numArr(R(pg.MediaBox), 4) || [0, 0, 612, 792];
+  const mb = numArr(R(pg.MediaBox), 4);
+  if (mb && numArr(R(pg.CropBox), 4)) box = [Math.max(Math.min(box[0], box[2]), Math.min(mb[0], mb[2])), Math.max(Math.min(box[1], box[3]), Math.min(mb[1], mb[3])), Math.min(Math.max(box[0], box[2]), Math.max(mb[0], mb[2])), Math.min(Math.max(box[1], box[3]), Math.max(mb[1], mb[3]))];
+  const x0 = Math.min(box[0], box[2]), y0 = Math.min(box[1], box[3]), pw = Math.abs(box[2] - box[0]) || 612, ph = Math.abs(box[3] - box[1]) || 792;
+  const rot = ((Math.round((+R(pg.Rotate) || 0) / 90) % 4) + 4) % 4;
+  let PM, W, H;
+  if (rot === 1) { PM = [0, 1, 1, 0, -y0, -x0]; W = ph; H = pw; }
+  else if (rot === 2) { PM = [-1, 0, 0, 1, pw + x0, -y0]; W = pw; H = ph; }
+  else if (rot === 3) { PM = [0, -1, -1, 0, ph + y0, pw + x0]; W = ph; H = pw; }
+  else { PM = [1, 0, 0, -1, -x0, ph + y0]; W = pw; H = ph; }
+  PM = PM.map(v => v * MMPT); W *= MMPT; H *= MMPT;
+  const items = [], texts = [];
+  const notes = {img:0, cut:false, ops:0};
+  const fonts = new Map();
+  /* Capas ocultas del PDF (las que el programa de origen dejó apagadas) no se traen. */
+  const off = new Set();
+  try { const oc = R(P.cat && P.cat.OCProperties), dd = oc && R(oc.D), arr = dd && R(dd.OFF); if (Array.isArray(arr)) arr.forEach(r => { if (r && r.r !== undefined) off.add(r.r); }); } catch (e) {}
+
+  function loadFont(ref){
+    const key = ref && ref.r !== undefined ? 'r' + ref.r : null;
+    if (key && fonts.has(key)) return fonts.get(key);
+    const F = R(ref) || {};
+    const f = {two:false, cs:null, cid:null, uni:null, enc:null, w:new Map(), dw:500, bold:false, fm:[0.001, 0, 0, 0.001], t3:false, mono:false};
+    const base = String(R(F.BaseFont) || '');
+    f.bold = /bold|black|heavy|semibold|demi/i.test(base);
+    f.mono = /courier|mono/i.test(base);
+    const sub = R(F.Subtype);
+    try {
+      const tu = P.REC(F.ToUnicode); if (tu) { const d = P.data(tu); if (d) f.uni = parseCMap(d).uni; }
+    } catch (e) {}
+    if (sub === 'Type0') {
+      f.two = true;
+      const encR = F.Encoding, encN = R(encR);
+      if (encN && typeof encN === 'object' && P.REC(encR) && P.REC(encR).st) { try { const cm = parseCMap(P.data(P.REC(encR))); if (cm.cs.length) f.cs = cm.cs; if (cm.cid.size) f.cid = cm.cid; } catch (e) {} }
+      else if (typeof encN === 'string' && /UCS2|UTF16/i.test(encN)) f.ucs = true;
+      const df = R((R(F.DescendantFonts) || [])[0]) || {};
+      f.dw = +R(df.DW) || 1000;
+      const Wa = R(df.W);
+      if (Array.isArray(Wa)) {
+        for (let i = 0; i < Wa.length && i < 200000;) {
+          const c = +R(Wa[i]), n2 = R(Wa[i + 1]);
+          if (Array.isArray(n2)) { n2.forEach((w, j) => f.w.set(c + j, +R(w) || 0)); i += 2; }
+          else { const c2 = +n2, w = +R(Wa[i + 2]) || 0; for (let k = c; k <= c2 && k - c < 65536; k++) f.w.set(k, w); i += 3; }
+        }
+      }
+      const fd = R(df.FontDescriptor); if (fd && ((+R(fd.FontWeight) || 0) >= 600 || ((+R(fd.Flags) || 0) & 262144))) f.bold = true;
+      if (/bold|black|heavy/i.test(String(R(df.BaseFont) || ''))) f.bold = true;
+    } else {
+      if (sub === 'Type3') { f.t3 = true; const fm = numArr(R(F.FontMatrix), 4); if (fm) f.fm = fm; }
+      const encR = R(F.Encoding);
+      let table = WIN;
+      const fd = R(F.FontDescriptor);
+      const symbolic = fd && ((+R(fd.Flags) || 0) & 4) && !((+R(fd.Flags) || 0) & 32);
+      if (fd && ((+R(fd.FontWeight) || 0) >= 600 || ((+R(fd.Flags) || 0) & 262144))) f.bold = true;
+      const baseName = typeof encR === 'string' ? encR : encR && R(encR.BaseEncoding);
+      if (baseName === 'MacRomanEncoding') table = MAC; else if (baseName === 'StandardEncoding') table = STD; else if (!baseName && /Symbol/i.test(base)) table = SYMT; else if (!baseName && /Dingbat/i.test(base)) table = null;
+      else if (!baseName && symbolic && !f.uni) table = WIN;
+      f.enc = table ? table.slice() : WIN.slice();
+      if (encR && typeof encR === 'object' && Array.isArray(R(encR.Differences))) {
+        let c = 0; R(encR.Differences).forEach(x => { x = R(x); if (typeof x === 'number') c = x; else if (typeof x === 'string') { if (c >= 0 && c < 256) f.enc[c] = glyphUni(x); c++; } });
+      }
+      const fc = +R(F.FirstChar) || 0, Wa = R(F.Widths);
+      if (Array.isArray(Wa)) Wa.forEach((w, i) => f.w.set(fc + i, +R(w) || 0));
+      else if (!f.t3) { f.std = true; }
+      f.dw = f.t3 ? 0 : (f.mono ? 600 : 500);
+    }
+    if (key) fonts.set(key, f);
+    return f;
+  }
+  /* Ancho de cada letra (en milésimas del tamaño) cuando el PDF no lo dice: el de Helvetica. */
+  const stdW = (f, u) => { if (f.mono) return 600; const c = u ? u.charCodeAt(0) : 32; const T = f.bold ? HBW : HW; return c >= 32 && c - 32 < T.length ? T[c - 32] : 556; };
+  function glyphs(f, bytes){
+    const out = [];
+    for (let i = 0; i < bytes.length;) {
+      let code, len = 1;
+      if (f.two) {
+        len = 2;
+        if (f.cs) { len = 0; for (let l = 1; l <= 4 && !len; l++) { let v = 0; for (let k = 0; k < l && i + k < bytes.length; k++) v = v * 256 + bytes[i + k]; if (f.cs.some(r => r[0] === l && v >= r[1] && v <= r[2])) len = l; } if (!len) len = Math.min(2, bytes.length - i); }
+        code = 0; for (let k = 0; k < len && i + k < bytes.length; k++) code = code * 256 + bytes[i + k];
+      } else code = bytes[i];
+      i += len;
+      let u = f.uni ? f.uni.get(code + ':' + len) : undefined;
+      if (u === undefined && f.uni && f.two) u = f.uni.get(code + ':2');
+      if (u === undefined) u = f.two ? (f.ucs ? String.fromCharCode(code) : '') : (f.enc ? f.enc[code] || '' : String.fromCharCode(code));
+      const cidv = f.two && f.cid ? (f.cid.get(code) != null ? f.cid.get(code) : code) : code;
+      let w = f.w.get(cidv);
+      if (w === undefined) w = f.std ? stdW(f, u) : f.dw;
+      if (f.t3) w = w * f.fm[0] * 1000;
+      out.push({u:u.replace(/[\u0000-\u001F]/g, ''), w:w / 1000, sp:!f.two && code === 32});
+    }
+    return out;
+  }
+
+  const csInfo = (name, res) => {
+    if (name === 'DeviceGray' || name === 'G' || name === 'CalGray') return {t:'g', n:1};
+    if (name === 'DeviceRGB' || name === 'RGB' || name === 'CalRGB') return {t:'rgb', n:3};
+    if (name === 'DeviceCMYK' || name === 'CMYK') return {t:'cmyk', n:4};
+    if (name === 'Pattern') return {t:'pat', n:0};
+    let c = typeof name === 'string' ? R((R(res && res.ColorSpace) || {})[name]) : R(name);
+    if (typeof c === 'string') return csInfo(c, null);
+    if (!Array.isArray(c)) return {t:'g', n:1};
+    const k = R(c[0]);
+    if (k === 'ICCBased') { const s = R(c[1]); const n = s ? +R(s.N) : 3; return n === 1 ? {t:'g', n:1} : n === 4 ? {t:'cmyk', n:4} : {t:'rgb', n:3}; }
+    if (k === 'CalRGB' || k === 'Lab') return {t:'rgb', n:3};
+    if (k === 'CalGray') return {t:'g', n:1};
+    if (k === 'Separation') return {t:'sep', n:1};
+    if (k === 'DeviceN') { const nm = R(c[1]); return {t:'sep', n:Array.isArray(nm) ? nm.length : 1}; }
+    if (k === 'Indexed') {
+      const b = csInfo(R(c[1]), res); let lk = R(c[3]); let bytesL = null;
+      if (lk && lk.s) bytesL = lk.s; else { const rr = P.REC(c[3]); if (rr) { const d = P.data(rr); if (d) bytesL = d; } }
+      return {t:'idx', n:1, base:b, lk:bytesL};
+    }
+    if (k === 'Pattern') return {t:'pat', n:0};
+    return {t:'g', n:1};
+  };
+  const toRGB = (cs, v) => {
+    const g = i => +v[i] || 0;
+    switch (cs.t) {
+      case 'g': return [g(0), g(0), g(0)];
+      case 'rgb': return [g(0), g(1), g(2)];
+      case 'cmyk': return cmyk(g(0), g(1), g(2), g(3));
+      case 'sep': { let t = 0; for (let i = 0; i < cs.n; i++) t = Math.max(t, g(i)); return [1 - t, 1 - t, 1 - t]; }
+      case 'idx': { const i = Math.round(g(0)), b = cs.base, lk = cs.lk; if (!lk) return [0, 0, 0]; const q = []; for (let k = 0; k < b.n; k++) q.push((lk[i * b.n + k] || 0) / 255); return toRGB(b, q); }
+      default: return [0.55, 0.55, 0.55];
+    }
+  };
+
+  /* Color inicial al cambiar de espacio de color: negro (o la tinta entera). */
+  const initCol = cs => cs.t === 'cmyk' ? [0, 0, 0] : cs.t === 'sep' ? [0, 0, 0] : cs.t === 'idx' ? toRGB(cs, [0]) : cs.t === 'pat' ? [0.55, 0.55, 0.55] : [0, 0, 0];
+  let gs = {m:[1, 0, 0, 1, 0, 0], lw:1, dash:null, sc:[0, 0, 0], fc:[0, 0, 0], scs:{t:'g', n:1}, fcs:{t:'g', n:1}, font:null, fs:0, tc:0, tw:0, th:1, tl:0, ts:0, tr:0, CA:1, ca:1};
+  const stack = [];
+  const dev = (x, y) => { const u = ap(gs.m, x, y); return ap(PM, u[0], u[1]); };
+  const scaleOf = M => Math.sqrt(Math.abs(M[0] * M[3] - M[1] * M[2])) || 1;
+  let path = [], cur = null, curU = null, startU = null;
+  const MAXI = opt && opt.maxItems || 150000;
+
+  function emitPath(stroke, fill){
+    if (!path.length) return;
+    if (items.length > MAXI) { notes.cut = true; path = []; return; }
+    const w = gs.lw > 0 ? gs.lw * scaleOf(gs.m) * MMPT : 0;
+    const sc = stroke && gs.CA > 0.05 ? rgbHex(gs.sc) : null, fc = fill && gs.ca > 0.05 ? (gs.fcs.t === 'pat' ? '#bbbbbb' : rgbHex(gs.fc)) : null;
+    if (!sc && !fc) { path = []; return; }
+    const dash = sc && gs.dash && gs.dash.length && gs.dash.some(v => v > 0) ? gs.dash.map(v => Math.max(0.05, v * scaleOf(gs.m) * MMPT)) : null;
+    path.forEach(sp => {
+      if (!sp.ops.length && !sp.closed) return;
+      items.push(Object.assign(shapeOf(sp), {w:sc ? (w > 0 ? w : 0.18) : 0, c:sc, f:fc, d:dash}));
+    });
+    path = [];
+  }
+  function showText(bytes, tjAdjust){
+    const f = gs.font; if (!f || !gs.fs) return;
+    if (gs.tr === 3 || gs.tr === 7) { advanceOnly(f, bytes); return; }
+    const gl = glyphs(f, bytes);
+    if (!gl.length) return;
+    let run = null;
+    const startRun = () => {
+      const Trm = mul([gs.fs * gs.th, 0, 0, gs.fs, 0, gs.ts], mul(gs.tm, gs.m));
+      const o = ap(PM, ...ap(Trm, 0, 0)), ax = ap(PM, ...ap(Trm, 1, 0)), ay = ap(PM, ...ap(Trm, 0, 1));
+      const vx = [ax[0] - o[0], ax[1] - o[1]], vy = [ay[0] - o[0], ay[1] - o[1]];
+      const size = Math.hypot(vy[0], vy[1]) * (f.t3 ? Math.abs(f.fm[3]) * 1000 : 1);
+      run = {s:'', x:o[0], y:o[1], size, rot:Math.atan2(vx[1], vx[0]) * 180 / Math.PI, bold:f.bold || gs.tr === 2, c:rgbHex(gs.tr === 1 ? gs.sc : gs.fc), flip:(vx[0] * vy[1] - vx[1] * vy[0]) > 0};
+    };
+    for (const g of gl) {
+      if (!run) startRun();
+      run.s += g.u;
+      const tx = (g.w * gs.fs + gs.tc + (g.sp ? gs.tw : 0)) * gs.th;
+      gs.tm = mul([1, 0, 0, 1, tx, 0], gs.tm);
+    }
+    if (run) {
+      const Trm = mul([gs.fs * gs.th, 0, 0, gs.fs, 0, gs.ts], mul(gs.tm, gs.m));
+      const e = ap(PM, ...ap(Trm, 0, 0)); run.ex = e[0]; run.ey = e[1];
+      if (run.s.trim() && run.size > 0.2 && run.size < 200) texts.push(run);
+    }
+  }
+  function advanceOnly(f, bytes){ glyphs(f, bytes).forEach(g => { gs.tm = mul([1, 0, 0, 1, (g.w * gs.fs + gs.tc + (g.sp ? gs.tw : 0)) * gs.th, 0], gs.tm); }); }
+
+  function run(d, res, depth){
+    if (!d || depth > 12) return;
+    const L = {b:d, p:0};
+    const st = [];
+    let hidden = 0; const mc = [];
+    for (;;) {
+      if (++notes.ops > 4e6) { notes.cut = true; return; }
+      const t = next(L);
+      if (!t) break;
+      if (t !== 8) { st.push(val(L, t, 0, true)); if (st.length > 64) st.shift(); continue; }
+      const op = L.v, a = st; const n = i => +a[a.length - i] || 0;
+      try {
+        switch (op) {
+          case 'q': stack.push(gs); gs = Object.assign({}, gs); if (stack.length > 300) stack.shift(); break;
+          case 'Q': if (stack.length) gs = stack.pop(); break;
+          case 'cm': if (a.length >= 6) gs.m = mul([n(6), n(5), n(4), n(3), n(2), n(1)], gs.m); break;
+          case 'w': gs.lw = Math.abs(n(1)); break;
+          case 'd': { const arr = a[a.length - 2]; gs.dash = Array.isArray(arr) ? arr.map(Number).filter(isFinite) : null; break; }
+          case 'gs': {
+            const g = R((R(res && res.ExtGState) || {})[a[a.length - 1]]);
+            if (g) { if (g.LW != null) gs.lw = Math.abs(+R(g.LW)) || 0; if (g.CA != null) gs.CA = +R(g.CA); if (g.ca != null) gs.ca = +R(g.ca); const D = R(g.D); if (Array.isArray(D) && Array.isArray(R(D[0]))) gs.dash = R(D[0]).map(v => +R(v)).filter(isFinite); }
+            break;
+          }
+          case 'm': { const x = n(2), y = n(1); curU = [x, y]; startU = [x, y]; path.push({s:dev(x, y), ops:[], closed:false}); break; }
+          case 'l': { if (!path.length) { path.push({s:dev(n(2), n(1)), ops:[], closed:false}); startU = [n(2), n(1)]; } else path[path.length - 1].ops.push([0, ...dev(n(2), n(1))]); curU = [n(2), n(1)]; break; }
+          case 'c': { if (!path.length) break; const p1 = dev(n(6), n(5)), p2 = dev(n(4), n(3)), p3 = dev(n(2), n(1)); path[path.length - 1].ops.push([1, ...p1, ...p2, ...p3]); curU = [n(2), n(1)]; break; }
+          case 'v': { if (!path.length || !curU) break; const p1 = dev(curU[0], curU[1]), p2 = dev(n(4), n(3)), p3 = dev(n(2), n(1)); path[path.length - 1].ops.push([1, ...p1, ...p2, ...p3]); curU = [n(2), n(1)]; break; }
+          case 'y': { if (!path.length) break; const p1 = dev(n(4), n(3)), p3 = dev(n(2), n(1)); path[path.length - 1].ops.push([1, ...p1, ...p3, ...p3]); curU = [n(2), n(1)]; break; }
+          case 'h': if (path.length) { path[path.length - 1].closed = true; if (startU) curU = startU.slice(); } break;
+          case 're': {
+            const x = n(4), y = n(3), w = n(2), h = n(1);
+            path.push({s:dev(x, y), ops:[[0, ...dev(x + w, y)], [0, ...dev(x + w, y + h)], [0, ...dev(x, y + h)]], closed:true});
+            curU = [x, y]; startU = [x, y]; break;
+          }
+          case 'S': if (!hidden) emitPath(true, false); path = []; break;
+          case 's': if (path.length) path[path.length - 1].closed = true; if (!hidden) emitPath(true, false); path = []; break;
+          case 'f': case 'F': case 'f*': if (!hidden) emitPath(false, true); path = []; break;
+          case 'B': case 'B*': if (!hidden) emitPath(true, true); path = []; break;
+          case 'b': case 'b*': path.forEach(sp => { sp.closed = true; }); if (!hidden) emitPath(true, true); path = []; break;
+          case 'n': path = []; break;
+          case 'W': case 'W*': break;
+          case 'G': gs.scs = {t:'g', n:1}; gs.sc = toRGB(gs.scs, [n(1)]); break;
+          case 'g': gs.fcs = {t:'g', n:1}; gs.fc = toRGB(gs.fcs, [n(1)]); break;
+          case 'RG': gs.scs = {t:'rgb', n:3}; gs.sc = [n(3), n(2), n(1)]; break;
+          case 'rg': gs.fcs = {t:'rgb', n:3}; gs.fc = [n(3), n(2), n(1)]; break;
+          case 'K': gs.scs = {t:'cmyk', n:4}; gs.sc = cmyk(n(4), n(3), n(2), n(1)); break;
+          case 'k': gs.fcs = {t:'cmyk', n:4}; gs.fc = cmyk(n(4), n(3), n(2), n(1)); break;
+          case 'CS': gs.scs = csInfo(a[a.length - 1], res); gs.sc = initCol(gs.scs); break;
+          case 'cs': gs.fcs = csInfo(a[a.length - 1], res); gs.fc = initCol(gs.fcs); break;
+          case 'SC': case 'SCN': { const nums = a.filter(v => typeof v === 'number'); if (gs.scs.t === 'pat' && !nums.length) gs.sc = [0.55, 0.55, 0.55]; else gs.sc = toRGB(gs.scs, nums.slice(-Math.max(1, gs.scs.n))); break; }
+          case 'sc': case 'scn': { const nums = a.filter(v => typeof v === 'number'); if (gs.fcs.t !== 'pat') gs.fc = toRGB(gs.fcs, nums.slice(-Math.max(1, gs.fcs.n))); break; }
+          case 'BT': gs.tm = [1, 0, 0, 1, 0, 0]; gs.tlm = [1, 0, 0, 1, 0, 0]; break;
+          case 'ET': break;
+          case 'Tf': { const fr = (R(res && res.Font) || {})[a[a.length - 2]]; gs.font = fr ? loadFont(fr) : null; gs.fs = n(1); break; }
+          case 'Tc': gs.tc = n(1); break;
+          case 'Tw': gs.tw = n(1); break;
+          case 'Tz': gs.th = n(1) / 100; break;
+          case 'TL': gs.tl = n(1); break;
+          case 'Ts': gs.ts = n(1); break;
+          case 'Tr': gs.tr = n(1); break;
+          case 'Td': gs.tlm = mul([1, 0, 0, 1, n(2), n(1)], gs.tlm || [1, 0, 0, 1, 0, 0]); gs.tm = gs.tlm.slice(); break;
+          case 'TD': gs.tl = -n(1); gs.tlm = mul([1, 0, 0, 1, n(2), n(1)], gs.tlm || [1, 0, 0, 1, 0, 0]); gs.tm = gs.tlm.slice(); break;
+          case 'Tm': if (a.length >= 6) { gs.tlm = [n(6), n(5), n(4), n(3), n(2), n(1)]; gs.tm = gs.tlm.slice(); } break;
+          case 'T*': gs.tlm = mul([1, 0, 0, 1, 0, -gs.tl], gs.tlm || [1, 0, 0, 1, 0, 0]); gs.tm = gs.tlm.slice(); break;
+          case 'Tj': { if (!gs.tm) gs.tm = [1, 0, 0, 1, 0, 0]; const s = a[a.length - 1]; if (s && s.s && !hidden) showText(s.s); else if (s && s.s && gs.font) advanceOnly(gs.font, s.s); break; }
+          case "'": case '"': {
+            if (op === '"') { gs.tw = n(3); gs.tc = n(2); }
+            gs.tlm = mul([1, 0, 0, 1, 0, -gs.tl], gs.tlm || [1, 0, 0, 1, 0, 0]); gs.tm = gs.tlm.slice();
+            const s = a[a.length - 1]; if (s && s.s) { if (!hidden) showText(s.s); else if (gs.font) advanceOnly(gs.font, s.s); }
+            break;
+          }
+          case 'TJ': {
+            if (!gs.tm) gs.tm = [1, 0, 0, 1, 0, 0];
+            const arr = a[a.length - 1]; if (!Array.isArray(arr)) break;
+            /* Un TJ es una sola palabra o frase: sus trozos van juntos; los huecos grandes son espacios. */
+            let buf = [];
+            const flush = () => { if (buf.length) { if (!hidden) showText(buf); else if (gs.font) advanceOnly(gs.font, buf); buf = []; } };
+            for (const x of arr) {
+              if (x && x.s) { buf = buf.concat(x.s); continue; }
+              const v = +x; if (!isFinite(v) || !v) continue;
+              flush();
+              gs.tm = mul([1, 0, 0, 1, -v / 1000 * gs.fs * gs.th, 0], gs.tm);
+            }
+            flush();
+            break;
+          }
+          case 'Do': {
+            const nm = a[a.length - 1], xr = (R(res && res.XObject) || {})[nm], rec = P.REC(xr), xo = rec ? rec.v : R(xr);
+            if (!xo) break;
+            if (xo.OC && xo.OC.r !== undefined && off.has(xo.OC.r)) break;
+            if (R(xo.Subtype) === 'Form' && rec) {
+              if (hidden) break;
+              const d2 = P.data(rec); if (!d2) break;
+              stack.push(gs); gs = Object.assign({}, gs);
+              const M = numArr(R(xo.Matrix), 6); if (M) gs.m = mul(M, gs.m);
+              const savePath = path; path = [];
+              run(d2, R(xo.Resources) || res, depth + 1);
+              path = savePath;
+              gs = stack.pop() || gs;
+            } else if (R(xo.Subtype) === 'Image') notes.img++;
+            break;
+          }
+          case 'BI': {
+            /* Imagen metida en el propio dibujo: se salta. */
+            const b = L.b; let p = L.p;
+            const id = /\bID[\s]/; let s = ''; const lim = Math.min(b.length, p + 4096);
+            for (let i = p; i < lim; i++) s += String.fromCharCode(b[i]);
+            const mm = id.exec(s); if (!mm) break;
+            p += mm.index + 3;
+            for (; p < b.length - 1; p++) if (b[p] === 69 && b[p + 1] === 73 && WS[b[p - 1]] && (p + 2 >= b.length || WS[b[p + 2]])) break;
+            L.p = p + 2; notes.img++;
+            break;
+          }
+          case 'BDC': case 'BMC': {
+            let hid = false;
+            if (op === 'BDC' && a[a.length - 2] === 'OC') { let pr = a[a.length - 1]; if (typeof pr === 'string') pr = (R(res && res.Properties) || {})[pr]; if (pr && pr.r !== undefined && off.has(pr.r)) hid = true; }
+            mc.push(hid); if (hid) hidden++; break;
+          }
+          case 'EMC': if (mc.length && mc.pop()) hidden--; break;
+          default: break;
+        }
+      } catch (e) {}
+      st.length = 0;
+    }
+  }
+  const node = pg.node;
+  let cont = R(node.Contents);
+  const parts = [];
+  const list = Array.isArray(cont) ? cont : [node.Contents];
+  list.forEach(r => { const rec = P.REC(r); if (rec) { try { const d = P.data(rec); if (d) parts.push(d); } catch (e) {} } });
+  let total = 0; parts.forEach(p => { total += p.length + 1; });
+  const all = new Uint8Array(total); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; all[o++] = 10; });
+  run(all, R(pg.Resources) || {}, 0);
+  return {W, H, items, texts, notes};
+}
+
+/* ---------- Entrada: un PDF entero ---------- */
+IMP.pdf = function(bytes, opt){
+  const P = openPDF(bytes);
+  /* Un PDF hecho con esta misma app lleva dentro el esquema original: se abre tal cual, sin perder nada. */
+  try {
+    const u = P.cat && P.REC(P.cat.UnifilarData);
+    if (u) { const d = P.data(u); if (d) { const js = JSON.parse(new TextDecoder('utf-8').decode(d)); if (js && (js.doc || js.docs)) return {native:js}; } }
+  } catch (e) {}
+  if (P.enc) return {error:'enc'};
+  if (!P.pages.length) return {error:'vacio'};
+  const pages = [];
+  const max = Math.min(P.pages.length, (opt && opt.maxPages) || 30);
+  for (let i = 0; i < max; i++) {
+    try { pages.push(readPage(P, P.pages[i], opt)); } catch (e) { pages.push(null); }
+  }
+  return {pages, total:P.pages.length};
+};
+IMP._open = openPDF;
+})();
+
+/* ===================== Abrir planos de otros programas: DXF (AutoCAD y casi todos los CAD), SVG y QElectroTech =====================
+   Cada lector devuelve el dibujo en mm (y hacia abajo): {items, texts, blocks, merged:true, notes}.
+   Los bloques del DXF, los <use> del SVG y los elementos de QElectroTech ya son símbolos: se respetan tal cual. */
+(function(){
+"use strict";
+const mul = (A, B) => [A[0] * B[0] + A[1] * B[2], A[0] * B[1] + A[1] * B[3], A[2] * B[0] + A[3] * B[2], A[2] * B[1] + A[3] * B[3], A[4] * B[0] + A[5] * B[2] + B[4], A[4] * B[1] + A[5] * B[3] + B[5]];
+const ap = (M, x, y) => [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]];
+const lin = (M, x, y) => [M[0] * x + M[2] * y, M[1] * x + M[3] * y];
+const det = M => M[0] * M[3] - M[1] * M[2];
+const sc = M => Math.sqrt(Math.abs(det(M))) || 1;
+const similar = M => Math.abs(Math.hypot(M[0], M[1]) - Math.hypot(M[2], M[3])) < 1e-6 * Math.max(1, Math.hypot(M[0], M[1])) && Math.abs(M[0] * M[2] + M[1] * M[3]) < 1e-6 * Math.max(1, M[0] * M[0] + M[1] * M[1]);
+const D2R = Math.PI / 180;
+const fnum = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+/* Arco ya pasado a la hoja: ángulos de inicio y fin (en el sentido de la hoja) a partir de tres puntos. */
+function arcOut(c, r, ps, pm, pe){
+  const ang = p => Math.atan2(p[1] - c[1], p[0] - c[0]) / D2R;
+  const as = ang(ps), am = ang(pm), ae = ang(pe), m360 = v => ((v % 360) + 360) % 360;
+  const d1 = m360(am - as), d2 = m360(ae - as) || 360;
+  if (d1 <= d2) return {t:'a', x:c[0], y:c[1], r, a0:as, a1:as + d2};
+  const sw = m360(as - ae) || 360;
+  return {t:'a', x:c[0], y:c[1], r, a0:ae, a1:ae + sw};
+}
+function bulgePts(a, b, bulge, out){
+  /* Tramo curvo de una polilínea del DXF: «bulge» = tan(ángulo/4). Se pasa a tramitos. */
+  const th = 4 * Math.atan(bulge), ch = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (!ch || !isFinite(th)) { out.push(b); return; }
+  const r = ch / (2 * Math.sin(th / 2)), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  const d = r * Math.cos(th / 2), ux = -(b[1] - a[1]) / ch, uy = (b[0] - a[0]) / ch;
+  const cx = mx + ux * d, cy = my + uy * d, a0 = Math.atan2(a[1] - cy, a[0] - cx);
+  const n = Math.max(2, Math.min(48, Math.ceil(Math.abs(th) / (Math.PI / 16))));
+  for (let i = 1; i <= n; i++) { const t = a0 + th * i / n; out.push([cx + Math.abs(r) * Math.cos(t), cy + Math.abs(r) * Math.sin(t)]); }
+  out[out.length - 1] = b;
+}
+
+/* ======================= DXF ======================= */
+const ACI = (() => {
+  const t = ['#000000', '#ff0000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff', '#000000', '#808080', '#c0c0c0'];
+  const hsv = (h, s, v) => { const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return '#' + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
+  for (let i = 10; i < 250; i++) { const h = Math.floor((i - 10) / 10) * 15, v = (i - 10) % 10, lv = [1, 0.8, 0.6, 0.5, 0.3][v >> 1]; t[i] = hsv(h, v & 1 ? 0.5 : 1, lv); }
+  [0.2, 0.31, 0.41, 0.51, 0.75, 0.9].forEach((g, i) => { const x = Math.round(g * 255).toString(16).padStart(2, '0'); t[250 + i] = '#' + x + x + x; });
+  return t;
+})();
+function mtextClean(s){
+  let bold = false;
+  s = String(s || '');
+  s = s.replace(/\\U\+([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+  s = s.replace(/\\f[^;]*\|b1[^;]*;/gi, () => { bold = true; return ''; });
+  s = s.replace(/\\[fFHWQTACp][^;\\]*;/g, '');
+  s = s.replace(/\\S([^;^#\/]*)[\^#\/]([^;]*);/g, '$1/$2');
+  s = s.replace(/\\[LlOoKk]/g, '').replace(/\\~/g, ' ').replace(/\\P/g, '\n').replace(/\\N/g, '\n').replace(/\\X/g, '\n');
+  s = s.replace(/\\\\/g, '\u0001').replace(/\\\{/g, '\u0002').replace(/\\\}/g, '\u0003').replace(/[{}]/g, '').replace(/\u0001/g, '\\').replace(/\u0002/g, '{').replace(/\u0003/g, '}');
+  return {s:pct(s), bold};
+}
+const pct = s => String(s || '').replace(/%%[cC]/g, 'Ø').replace(/%%[dD]/g, '°').replace(/%%[pP]/g, '±').replace(/%%%/g, '%').replace(/%%[uUoOkK]/g, '').replace(/\\U\+([0-9A-Fa-f]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+
+IMP.dxf = function(txt){
+  if (/^AutoCAD Binary DXF/.test(txt)) return {error:'dxfbin'};
+  const L = txt.split(/\r\n|\r|\n/);
+  const codes = [], vals = [];
+  for (let i = 0; i + 1 < L.length; i += 2) { const c = parseInt(L[i], 10); if (!isFinite(c)) { i--; continue; } codes.push(c); vals.push(L[i + 1]); }
+  const N = codes.length;
+  const H = {}, layers = {}, ltypes = {}, blocks = {};
+  let ents = [], i = 0;
+  /* Lee una entidad: sus pares (código, valor) hasta el siguiente 0. */
+  const readEnt = () => { const e = {type:vals[i].trim(), g:[]}; i++; while (i < N && codes[i] !== 0) { e.g.push([codes[i], vals[i]]); i++; } return e; };
+  while (i < N) {
+    if (codes[i] === 0 && vals[i].trim() === 'SECTION') {
+      i++; const name = i < N && codes[i] === 2 ? vals[i].trim() : ''; i++;
+      if (name === 'HEADER') {
+        let v = null;
+        while (i < N && !(codes[i] === 0 && vals[i].trim() === 'ENDSEC')) { if (codes[i] === 9) { v = vals[i].trim(); H[v] = {}; } else if (v) H[v][codes[i]] = vals[i].trim(); i++; }
+      } else if (name === 'TABLES') {
+        while (i < N && !(codes[i] === 0 && vals[i].trim() === 'ENDSEC')) {
+          if (codes[i] === 0 && (vals[i].trim() === 'LAYER' || vals[i].trim() === 'LTYPE')) {
+            const e = readEnt(), get = c => { const q = e.g.find(x => x[0] === c); return q ? q[1].trim() : null; };
+            const nm = get(2); if (!nm) continue;
+            if (e.type === 'LAYER') layers[nm.toUpperCase()] = {col:parseInt(get(62) || '7', 10), flags:parseInt(get(70) || '0', 10), lt:(get(6) || 'CONTINUOUS').toUpperCase(), lw:parseInt(get(370) || '-3', 10), tc:get(420)};
+            else ltypes[nm.toUpperCase()] = e.g.filter(x => x[0] === 49).map(x => Math.abs(fnum(x[1])));
+          } else i++;
+        }
+      } else if (name === 'BLOCKS') {
+        let cur = null;
+        while (i < N && !(codes[i] === 0 && vals[i].trim() === 'ENDSEC')) {
+          if (codes[i] !== 0) { i++; continue; }
+          const e = readEnt();
+          if (e.type === 'BLOCK') { const get = c => { const q = e.g.find(x => x[0] === c); return q ? q[1].trim() : null; }; cur = {name:get(2) || '', base:[fnum(get(10)), fnum(get(20))], ents:[], flags:parseInt(get(70) || '0', 10)}; blocks[cur.name.toUpperCase()] = cur; }
+          else if (e.type === 'ENDBLK') cur = null;
+          else if (cur) cur.ents.push(e);
+        }
+      } else if (name === 'ENTITIES') {
+        while (i < N && !(codes[i] === 0 && vals[i].trim() === 'ENDSEC')) { if (codes[i] === 0) ents.push(readEnt()); else i++; }
+      } else {
+        while (i < N && !(codes[i] === 0 && vals[i].trim() === 'ENDSEC')) i++;
+      }
+    }
+    i++;
+  }
+  const unitsF = {0:1, 1:25.4, 2:304.8, 4:1, 5:10, 6:1000, 14:100, 8:0.0000254, 9:0.0254, 10:914.4};
+  const U = unitsF[parseInt((H.$INSUNITS || {})[70] || '0', 10)] || 1;
+  const LTS = fnum((H.$LTSCALE || {})[40]) || 1;
+  /* Espacio modelo; si está vacío, el espacio papel */
+  const ms = ents.filter(e => !e.g.some(x => x[0] === 67 && x[1].trim() === '1'));
+  if (ms.length) ents = ms;
+  const items = [], texts = [], outBlocks = [], notes = {img:0, cut:false};
+  const OUT = [U, 0, 0, -U, 0, 0];
+  const layerOf = n => layers[String(n || '0').toUpperCase()] || {col:7, flags:0, lt:'CONTINUOUS', lw:-3};
+  const tcHex = v => { const n = parseInt(v, 10); return isFinite(n) ? '#' + (n & 0xffffff).toString(16).padStart(6, '0') : null; };
+  /* Color, grosor y tipo de línea de cada entidad (con «por capa» y «por bloque») */
+  function styleOf(e, par){
+    const get = c => { const q = e.g.find(x => x[0] === c); return q ? q[1].trim() : null; };
+    const lyName = get(8) || '0', ly = layerOf(lyName);
+    let col = get(62) != null ? parseInt(get(62), 10) : 256, hex = tcHex(get(420));
+    if (!hex) {
+      if (col === 0 && par) hex = par.c;
+      else if (col === 256 || col == null || isNaN(col)) hex = lyName === '0' && par ? par.c : (tcHex(ly.tc) || ACI[Math.abs(ly.col) % 256] || '#000000');
+      else hex = ACI[Math.abs(col) % 256] || '#000000';
+    }
+    let lw = get(370) != null ? parseInt(get(370), 10) : -1;
+    if (lw === -1) lw = lyName === '0' && par ? par.lw100 : ly.lw;
+    if (lw === -2) lw = par ? par.lw100 : -3;
+    let lt = (get(6) || 'BYLAYER').toUpperCase();
+    if (lt === 'BYLAYER') lt = lyName === '0' && par ? par.lt : ly.lt;
+    if (lt === 'BYBLOCK') lt = par ? par.lt : 'CONTINUOUS';
+    const pat = ltypes[lt], ls = (fnum(get(48)) || 1) * LTS;
+    const dash = pat && pat.length >= 2 && pat.some(v => v > 0) ? pat.map(v => Math.max(0.2, v * ls * U)) : (lt !== 'CONTINUOUS' && /DASH|HIDDEN|CENTER|PHANTOM|DOT|BORDER|DIVIDE/.test(lt) ? [1.6, 1] : null);
+    const off = ly.col < 0 || (ly.flags & 1);
+    return {c:hex, lw100:lw, w:lw > 0 ? lw / 100 : 0.25, d:dash, lt, off};
+  }
+  let budget = 0;
+  function emitEnt(e, M, par, sink, depth){
+    if (++budget > 400000) { notes.cut = true; return; }
+    const get = c => { const q = e.g.find(x => x[0] === c); return q ? q[1] : null; };
+    const num = (c, d) => { const v = get(c); return v == null ? (d || 0) : fnum(v); };
+    const st = styleOf(e, par);
+    if (st.off && depth === 0) return;
+    const P = (x, y) => ap(M, x, y);
+    const base = {c:st.c, w:st.w, d:st.d};
+    const S = sc(M);
+    const pushP = (pts, close, fill) => { if (pts.length >= 2) sink.items.push(Object.assign({t:'p', pts:pts.map(q => P(q[0], q[1])), close:!!close}, base, fill ? {f:st.c, c:null, w:0} : {})); };
+    switch (e.type) {
+      case 'LINE': pushP([[num(10), num(20)], [num(11), num(21)]]); break;
+      case 'LWPOLYLINE': {
+        const v = []; let cur = null;
+        e.g.forEach(([c, x]) => { if (c === 10) { cur = {x:fnum(x), y:0, b:0}; v.push(cur); } else if (c === 20 && cur) cur.y = fnum(x); else if (c === 42 && cur) cur.b = fnum(x); });
+        if (!v.length) break;
+        const closed = (parseInt(get(70) || '0', 10) & 1) === 1, pts = [];
+        v.forEach((p, k) => { if (!k) pts.push([p.x, p.y]); else { const a = v[k - 1]; if (a.b) bulgePts([a.x, a.y], [p.x, p.y], a.b, pts); else pts.push([p.x, p.y]); } });
+        if (closed && v.length > 1 && v[v.length - 1].b) bulgePts([v[v.length - 1].x, v[v.length - 1].y], [v[0].x, v[0].y], v[v.length - 1].b, pts);
+        const cw = num(43); if (cw > 0) base.w = cw * U * S;
+        pushP(pts, closed && !v[v.length - 1].b, false); break;
+      }
+      case 'POLYLINE': {
+        const fl = parseInt(get(70) || '0', 10); if (fl & 80) break;
+        const v = (e.verts || []).map(q => ({x:q.x, y:q.y, b:q.b})), pts = [];
+        v.forEach((p, k) => { if (!k) pts.push([p.x, p.y]); else { const a = v[k - 1]; if (a.b) bulgePts([a.x, a.y], [p.x, p.y], a.b, pts); else pts.push([p.x, p.y]); } });
+        if ((fl & 1) && v.length > 1 && v[v.length - 1].b) bulgePts([v[v.length - 1].x, v[v.length - 1].y], [v[0].x, v[0].y], v[v.length - 1].b, pts);
+        pushP(pts, (fl & 1) && !(v.length && v[v.length - 1].b), false); break;
+      }
+      case 'CIRCLE': {
+        const c = [num(10), num(20)], r = num(40); if (!(r > 0)) break;
+        if (similar(M)) { const q = P(c[0], c[1]); sink.items.push(Object.assign({t:'c', x:q[0], y:q[1], r:r * S}, base)); }
+        else { const pts = []; for (let k = 0; k <= 48; k++) { const t = k / 48 * 2 * Math.PI; pts.push([c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)]); } pushP(pts, true); }
+        break;
+      }
+      case 'ARC': {
+        const c = [num(10), num(20)], r = num(40); if (!(r > 0)) break;
+        let a0 = num(50), a1 = num(51); if (!isFinite(a0) || !isFinite(a1) || Math.abs(a0) > 1e6 || Math.abs(a1) > 1e6) break; a1 = a0 + ((((a1 - a0) % 360) + 360) % 360 || 360);
+        const pt = a => [c[0] + r * Math.cos(a * D2R), c[1] + r * Math.sin(a * D2R)];
+        if (similar(M)) { const cc = P(c[0], c[1]); sink.items.push(Object.assign(arcOut(cc, r * S, P(...pt(a0)), P(...pt((a0 + a1) / 2)), P(...pt(a1))), base)); }
+        else { const pts = []; const n = Math.max(4, Math.ceil((a1 - a0) / 7.5)); for (let k = 0; k <= n; k++) pts.push(pt(a0 + (a1 - a0) * k / n)); pushP(pts, false); }
+        break;
+      }
+      case 'ELLIPSE': {
+        const c = [num(10), num(20)], mx = num(11), my = num(21), ra = num(40) || 1;
+        let t0 = num(41), t1 = get(42) == null ? 2 * Math.PI : num(42); if (Math.abs(t0) > 1e6 || Math.abs(t1) > 1e6) break; t1 = t0 + ((((t1 - t0) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) || 2 * Math.PI);
+        const pts = [], n = Math.max(8, Math.ceil((t1 - t0) / (Math.PI / 24)));
+        for (let k = 0; k <= n; k++) { const t = t0 + (t1 - t0) * k / n, ct = Math.cos(t), stt = Math.sin(t); pts.push([c[0] + mx * ct - my * ra * stt, c[1] + my * ct + mx * ra * stt]); }
+        const full = Math.abs(t1 - t0 - 2 * Math.PI) < 1e-3;
+        const it = IMP.shape({s:P(pts[0][0], pts[0][1]), ops:pts.slice(1).map(q => [0, ...P(q[0], q[1])]), closed:full});
+        sink.items.push(Object.assign(it, base)); break;
+      }
+      case 'SPLINE': {
+        const deg = parseInt(get(71) || '3', 10), knots = e.g.filter(x => x[0] === 40).map(x => fnum(x[1]));
+        const cp = [], fp = []; let curC = null, curF = null;
+        e.g.forEach(([c, x]) => { if (c === 10) { curC = [fnum(x), 0]; cp.push(curC); } else if (c === 20 && curC) curC[1] = fnum(x); else if (c === 11) { curF = [fnum(x), 0]; fp.push(curF); } else if (c === 21 && curF) curF[1] = fnum(x); });
+        let pts = [];
+        if (cp.length > deg && knots.length === cp.length + deg + 1) {
+          const lo = knots[deg], hi = knots[cp.length], n = Math.min(400, cp.length * 8);
+          for (let k = 0; k <= n; k++) {
+            const t = Math.min(hi - 1e-9, lo + (hi - lo) * k / n);
+            let s = deg; while (s < cp.length - 1 && t >= knots[s + 1]) s++;
+            const d = []; for (let j = 0; j <= deg; j++) d.push(cp[s - deg + j].slice());
+            for (let r = 1; r <= deg; r++) for (let j = deg; j >= r; j--) { const ii = s - deg + j, den = knots[ii + deg - r + 1] - knots[ii], al = den ? (t - knots[ii]) / den : 0; d[j] = [(1 - al) * d[j - 1][0] + al * d[j][0], (1 - al) * d[j - 1][1] + al * d[j][1]]; }
+            pts.push(d[deg]);
+          }
+        } else pts = fp.length ? fp : cp;
+        pushP(pts, (parseInt(get(70) || '0', 10) & 1) === 1); break;
+      }
+      case 'SOLID': case 'TRACE': case '3DFACE': {
+        const q = [[num(10), num(20)], [num(11), num(21)], [num(13), num(23)], [num(12), num(22)]];
+        pushP(q, true, e.type !== '3DFACE'); break;
+      }
+      case 'LEADER': { const pts = []; let cur = null; e.g.forEach(([c, x]) => { if (c === 10) { cur = [fnum(x), 0]; pts.push(cur); } else if (c === 20 && cur) cur[1] = fnum(x); }); pushP(pts, false); break; }
+      case 'HATCH': {
+        if (get(70) == null || parseInt(get(70), 10) !== 1) break;
+        const g = e.g; let k = g.findIndex(x => x[0] === 91); if (k < 0) break;
+        const np = Math.min(parseInt(g[k][1], 10) || 0, 1000); k++;
+        for (let pth = 0; pth < np && k < g.length; pth++) {
+          while (k < g.length && g[k][0] !== 92) k++;
+          if (k >= g.length) break;
+          const flags = parseInt(g[k][1], 10); k++;
+          const pts = [];
+          if (flags & 2) {
+            let hasB = false, nv = 0;
+            while (k < g.length && g[k][0] !== 93) { if (g[k][0] === 72) hasB = g[k][1].trim() === '1'; k++; }
+            nv = Math.min(parseInt((g[k] || [0, '0'])[1], 10) || 0, g.length); k++;
+            const v = [];
+            for (let j = 0; j < nv && k < g.length; j++) { const p = {x:0, y:0, b:0}; if (g[k][0] === 10) { p.x = fnum(g[k][1]); k++; } if (k < g.length && g[k][0] === 20) { p.y = fnum(g[k][1]); k++; } if (hasB && k < g.length && g[k][0] === 42) { p.b = fnum(g[k][1]); k++; } v.push(p); }
+            v.forEach((p, j) => { if (!j) pts.push([p.x, p.y]); else { const a = v[j - 1]; if (a.b) bulgePts([a.x, a.y], [p.x, p.y], a.b, pts); else pts.push([p.x, p.y]); } });
+          } else {
+            while (k < g.length && g[k][0] !== 93) k++;
+            const ne = Math.min(parseInt((g[k] || [0, '0'])[1], 10) || 0, g.length); k++;
+            for (let j = 0; j < ne && k < g.length; j++) {
+              while (k < g.length && g[k][0] !== 72) k++;
+              const et = parseInt((g[k] || [0, '0'])[1], 10); k++;
+              const rd = c => { while (k < g.length && g[k][0] !== c && g[k][0] !== 72 && g[k][0] !== 97) k++; if (k < g.length && g[k][0] === c) return fnum(g[k++][1]); return 0; };
+              if (et === 1) { const x1 = rd(10), y1 = rd(20), x2 = rd(11), y2 = rd(21); if (!pts.length) pts.push([x1, y1]); pts.push([x2, y2]); }
+              else if (et === 2) { const cx = rd(10), cy = rd(20), r = rd(40); const a0 = rd(50); let a1 = rd(51); const sg = rd(73) ? 1 : -1; if (Math.abs(a0) > 1e6 || Math.abs(a1) > 1e6) break; a1 = a0 + ((((a1 - a0) % 360) + 360) % 360 || 360); const n = Math.max(4, Math.ceil((a1 - a0) / 10)); for (let m = 0; m <= n; m++) { const a = sg * (a0 + (a1 - a0) * m / n) * D2R; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } }
+              else break;
+            }
+          }
+          if (pts.length > 2) pushP(pts, true, true);
+        }
+        break;
+      }
+      case 'TEXT': case 'ATTRIB': {
+        if (e.type === 'ATTRIB' && (parseInt(get(70) || '0', 10) & 1)) break;
+        const s = pct(get(1)); if (!s.trim()) break;
+        const h = num(40) || 2.5, rot = num(50), xs = num(41) || 1, ha = parseInt(get(72) || '0', 10), va = parseInt(get(74) || get(73) || '0', 10);
+        const size = h * 1.38;
+        const p1 = [num(10), num(20)], p2 = get(11) != null ? [num(11), num(21)] : p1;
+        const u = [Math.cos(rot * D2R), Math.sin(rot * D2R)], up = [-u[1], u[0]];
+        const w = textW(s, size, false) * xs;
+        let base0 = (ha || va) ? p2 : p1;
+        let dx = 0, dy = 0;
+        if (ha === 1 || ha === 4) dx = -w / 2; else if (ha === 2) dx = -w;
+        if (ha === 3 || ha === 5) { base0 = p1; dx = 0; }
+        if (ha === 4 || va === 2) dy = -h / 2; else if (va === 3) dy = -h; else if (va === 1) dy = h * 0.2;
+        const bp = [base0[0] + u[0] * dx + up[0] * dy, base0[1] + u[1] * dx + up[1] * dy];
+        pushText(sink, s, bp, u, up, size, w, false, st.c, M, e.type === 'ATTRIB');
+        break;
+      }
+      case 'MTEXT': {
+        let raw = e.g.filter(x => x[0] === 3).map(x => x[1]).join('') + (get(1) || '');
+        const cl = mtextClean(raw); if (!cl.s.trim()) break;
+        const h = num(40) || 2.5, size = h * 1.38, att = parseInt(get(71) || '1', 10), lsf = num(44) || 1;
+        let u = get(11) != null ? [num(11), num(21)] : [Math.cos(num(50)), Math.sin(num(50))];
+        const ul = Math.hypot(u[0], u[1]) || 1; u = [u[0] / ul, u[1] / ul];
+        const up = [-u[1], u[0]], ins = [num(10), num(20)];
+        const lines = cl.s.split('\n'), n = lines.length, ls = h * 5 / 3 * lsf, blockH = h + (n - 1) * ls;
+        const row = Math.floor((att - 1) / 3), col = (att - 1) % 3;
+        lines.forEach((ln, k) => {
+          if (!ln.trim()) return;
+          const w = textW(ln, size, cl.bold);
+          const dx = col === 1 ? -w / 2 : col === 2 ? -w : 0;
+          let dy = -h - k * ls; if (row === 1) dy += blockH / 2; else if (row === 2) dy += blockH;
+          pushText(sink, ln, [ins[0] + u[0] * dx + up[0] * dy, ins[1] + u[1] * dx + up[1] * dy], u, up, size, w, cl.bold, st.c, M, false);
+        });
+        break;
+      }
+      case 'INSERT': {
+        const bn = (get(2) || '').trim(), bl = blocks[bn.toUpperCase()];
+        if (!bl || depth > 8) break;
+        const ins = [num(10), num(20)], sx = get(41) == null ? 1 : num(41), sy = get(42) == null ? 1 : num(42), r = num(50) * D2R;
+        const cols = Math.max(1, Math.min(50, parseInt(get(70) || '1', 10) || 1)), rows = Math.max(1, Math.min(50, parseInt(get(71) || '1', 10) || 1)), cs = num(44), rs = num(45);
+        const parSt = {c:st.c, lw100:st.lw100, lt:st.lt};
+        for (let ci = 0; ci < cols; ci++) for (let ri = 0; ri < rows; ri++) {
+          const off = [ci * cs, ri * rs];
+          let Mb = [1, 0, 0, 1, -bl.base[0], -bl.base[1]];
+          Mb = mul(Mb, [sx, 0, 0, sy, 0, 0]);
+          Mb = mul(Mb, [1, 0, 0, 1, off[0], off[1]]);
+          Mb = mul(Mb, [Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), 0, 0]);
+          Mb = mul(Mb, [1, 0, 0, 1, ins[0], ins[1]]);
+          const M2 = mul(Mb, M);
+          const tgt = depth === 0 && !/^\*[DdTtXx]/.test(bn) ? {name:bn, items:[], texts:[], attrs:[]} : sink;
+          bl.ents.forEach(be => { if (be.type === 'ATTDEF') return; try { emitEnt(be, M2, parSt, tgt, depth + 1); } catch (er) {} });
+          (e.attribs || []).forEach(a => { try { emitEnt(a, M, parSt, tgt === sink ? sink : {items:tgt.items, texts:tgt.attrs, blocks:null}, depth + 1); } catch (er) {} });
+          if (tgt !== sink) { if (tgt.items.length || tgt.texts.length || tgt.attrs.length) outBlocks.push(tgt); }
+        }
+        break;
+      }
+      case 'DIMENSION': {
+        const bn = (get(2) || '').trim(), bl = blocks[bn.toUpperCase()];
+        if (bl && depth < 8) bl.ents.forEach(be => { try { emitEnt(be, M, {c:st.c, lw100:st.lw100, lt:st.lt}, sink, depth + 1); } catch (er) {} });
+        break;
+      }
+      case 'IMAGE': notes.img++; break;
+      default: break;
+    }
+  }
+  function pushText(sink, s, bp, u, up, size, w, bold, c, M, attr){
+    const p = ap(M, bp[0], bp[1]), vu = lin(M, u[0], u[1]), vup = lin(M, up[0], up[1]);
+    const ku = Math.hypot(vu[0], vu[1]) || 1, kup = Math.hypot(vup[0], vup[1]) || 1;
+    sink.texts.push({s:s.replace(/\s+$/, ''), x:p[0], y:p[1], size:size * kup, rot:Math.atan2(vu[1], vu[0]) / D2R, bold, c:c === '#000000' || !c ? '#000000' : c, w:w * ku});
+  }
+  /* POLYLINE con sus VERTEX, e INSERT con sus ATTRIB, se juntan antes de dibujar */
+  const group = list => {
+    const out = [];
+    for (let k = 0; k < list.length; k++) {
+      const e = list[k];
+      if (e.type === 'POLYLINE') {
+        e.verts = [];
+        while (k + 1 < list.length && list[k + 1].type === 'VERTEX') { k++; const v = list[k], gv = c => { const q = v.g.find(x => x[0] === c); return q ? fnum(q[1]) : 0; }; if (!(parseInt((v.g.find(x => x[0] === 70) || [0, '0'])[1], 10) & 16)) e.verts.push({x:gv(10), y:gv(20), b:gv(42)}); }
+        if (k + 1 < list.length && list[k + 1].type === 'SEQEND') k++;
+      } else if (e.type === 'INSERT') {
+        e.attribs = [];
+        while (k + 1 < list.length && list[k + 1].type === 'ATTRIB') { k++; e.attribs.push(list[k]); }
+        if (k + 1 < list.length && list[k + 1].type === 'SEQEND') k++;
+      }
+      out.push(e);
+    }
+    return out;
+  };
+  Object.keys(blocks).forEach(k => { blocks[k].ents = group(blocks[k].ents); });
+  ents = group(ents);
+  const sink = {items, texts};
+  let n = 0;
+  for (const e of ents) { if (++n > 300000 || items.length > 200000) { notes.cut = true; break; } try { emitEnt(e, OUT, null, sink, 0); } catch (er) {} }
+  return {items, texts, blocks:outBlocks, merged:true, notes};
+};
+
+/* ======================= SVG ======================= */
+const NAMED = {black:'#000000', white:'#ffffff', red:'#ff0000', green:'#008000', blue:'#0000ff', yellow:'#ffff00', gray:'#808080', grey:'#808080', orange:'#ffa500', purple:'#800080', brown:'#a52a2a', cyan:'#00ffff', magenta:'#ff00ff', lime:'#00ff00', navy:'#000080', maroon:'#800000', olive:'#808000', teal:'#008080', silver:'#c0c0c0', darkgray:'#a9a9a9', darkgrey:'#a9a9a9', lightgray:'#d3d3d3', lightgrey:'#d3d3d3', darkgreen:'#006400', darkblue:'#00008b', darkred:'#8b0000', pink:'#ffc0cb', gold:'#ffd700', violet:'#ee82ee', dimgray:'#696969', dimgrey:'#696969', orangered:'#ff4500', royalblue:'#4169e1', steelblue:'#4682b4', forestgreen:'#228b22', crimson:'#dc143c', chocolate:'#d2691e', sienna:'#a0522d', saddlebrown:'#8b4513', skyblue:'#87ceeb', yellowgreen:'#9acd32'};
+function cssColor(v, cur){
+  v = String(v == null ? '' : v).trim().toLowerCase();
+  if (!v || v === 'none' || v === 'transparent') return null;
+  if (v === 'currentcolor') return cur || '#000000';
+  if (v.startsWith('url(')) return '#bbbbbb';
+  if (NAMED[v]) return NAMED[v];
+  let m = /^#([0-9a-f]{3})$/.exec(v); if (m) return '#' + m[1].split('').map(c => c + c).join('');
+  m = /^#([0-9a-f]{6})/.exec(v); if (m) return '#' + m[1];
+  m = /^rgba?\(\s*([\d.]+%?)[\s,]+([\d.]+%?)[\s,]+([\d.]+%?)(?:[\s,/]+([\d.]+%?))?/.exec(v);
+  if (m) { if (m[4] != null && parseFloat(m[4]) === 0) return null; return '#' + [m[1], m[2], m[3]].map(x => Math.round(Math.max(0, Math.min(255, x.endsWith('%') ? parseFloat(x) * 2.55 : parseFloat(x)))).toString(16).padStart(2, '0')).join(''); }
+  return '#000000';
+}
+function svgLen(v, ref){
+  const m = /^\s*([-+]?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?)\s*(mm|cm|in|pt|pc|px|em|ex|%)?\s*$/i.exec(String(v == null ? '' : v));
+  if (!m) return null;
+  const n = parseFloat(m[1]), u = (m[2] || 'px').toLowerCase();
+  return {mm:1, cm:10, in:25.4, pt:25.4 / 72, pc:25.4 / 6, px:25.4 / 96, em:25.4 / 96 * 16, ex:25.4 / 96 * 8, '%':(ref || 0) / 100}[u] * n;
+}
+function parseTransform(s){
+  let M = [1, 0, 0, 1, 0, 0];
+  const re = /(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g; let m;
+  while ((m = re.exec(String(s || '')))) {
+    const a = (m[2].match(/[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g) || []).map(Number);
+    let T = [1, 0, 0, 1, 0, 0];
+    if (m[1] === 'matrix' && a.length >= 6) T = a.slice(0, 6);
+    else if (m[1] === 'translate') T = [1, 0, 0, 1, a[0] || 0, a[1] || 0];
+    else if (m[1] === 'scale') T = [a[0] == null ? 1 : a[0], 0, 0, a[1] == null ? (a[0] == null ? 1 : a[0]) : a[1], 0, 0];
+    else if (m[1] === 'rotate') { const r = (a[0] || 0) * D2R, c = Math.cos(r), s2 = Math.sin(r); T = [c, s2, -s2, c, 0, 0]; if (a.length >= 3) T = mul(mul([1, 0, 0, 1, -a[1], -a[2]], T), [1, 0, 0, 1, a[1], a[2]]); }
+    else if (m[1] === 'skewX') T = [1, 0, Math.tan((a[0] || 0) * D2R), 1, 0, 0];
+    else if (m[1] === 'skewY') T = [1, Math.tan((a[0] || 0) * D2R), 0, 1, 0, 0];
+    /* «A B» se aplica primero B y luego A */
+    M = mul(T, M);
+  }
+  return M;
+}
+/* Trazo «d» de un path → subtrazos con tramos rectos y curvas (cúbicas). */
+function parsePath(d){
+  const s = String(d || ''); let p = 0;
+  const subs = []; let cur = null, x = 0, y = 0, sx = 0, sy = 0, lc = null, lq = null, cmd = '';
+  const ws = () => { while (p < s.length && /[\s,]/.test(s[p])) p++; };
+  const numR = /[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/y;
+  const num = () => { ws(); numR.lastIndex = p; const m = numR.exec(s); if (!m) throw 0; p = numR.lastIndex; return parseFloat(m[0]); };
+  const flag = () => { ws(); const c = s[p]; if (c !== '0' && c !== '1') throw 0; p++; return c === '1'; };
+  const start = (nx, ny) => { cur = {s:[nx, ny], ops:[], closed:false}; subs.push(cur); x = sx = nx; y = sy = ny; };
+  const line = (nx, ny) => { if (!cur) start(x, y); cur.ops.push([0, nx, ny]); x = nx; y = ny; };
+  const cubic = (x1, y1, x2, y2, nx, ny) => { if (!cur) start(x, y); cur.ops.push([1, x1, y1, x2, y2, nx, ny]); x = nx; y = ny; };
+  let guard = 0;
+  try {
+    while (p < s.length && guard++ < 1e6) {
+      ws(); if (p >= s.length) break;
+      if (/[a-zA-Z]/.test(s[p])) { cmd = s[p++]; if (cmd === 'Z' || cmd === 'z') { if (cur) { cur.closed = true; x = sx; y = sy; } cur = null; lc = lq = null; continue; } }
+      else if (!cmd) throw 0;
+      const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase(), bx = rel ? x : 0, by = rel ? y : 0;
+      if (C === 'M') { start(bx + num(), by + num()); cmd = rel ? 'l' : 'L'; lc = lq = null; }
+      else if (C === 'L') { line(bx + num(), by + num()); lc = lq = null; }
+      else if (C === 'H') { line(bx + num(), y); lc = lq = null; }
+      else if (C === 'V') { const ny = (rel ? y : 0) + num(); line(x, ny); lc = lq = null; }
+      else if (C === 'C') { const a = [bx + num(), by + num(), bx + num(), by + num(), bx + num(), by + num()]; cubic(...a); lc = [a[2], a[3]]; lq = null; }
+      else if (C === 'S') { const r1 = lc ? [2 * x - lc[0], 2 * y - lc[1]] : [x, y]; const a = [bx + num(), by + num(), bx + num(), by + num()]; cubic(r1[0], r1[1], ...a); lc = [a[0], a[1]]; lq = null; }
+      else if (C === 'Q' || C === 'T') {
+        let qx, qy; if (C === 'Q') { qx = bx + num(); qy = by + num(); } else { qx = lq ? 2 * x - lq[0] : x; qy = lq ? 2 * y - lq[1] : y; }
+        const nx = bx + num(), ny = by + num();
+        cubic(x + 2 / 3 * (qx - x), y + 2 / 3 * (qy - y), nx + 2 / 3 * (qx - nx), ny + 2 / 3 * (qy - ny), nx, ny); lq = [qx, qy]; lc = null;
+      } else if (C === 'A') {
+        let rx = Math.abs(num()), ry = Math.abs(num()); const phi = num() * D2R, fa = flag(), fs = flag(), nx = bx + num(), ny = by + num();
+        if (!rx || !ry) { line(nx, ny); continue; }
+        const cp = Math.cos(phi), sp = Math.sin(phi), dx = (x - nx) / 2, dy = (y - ny) / 2, x1 = cp * dx + sp * dy, y1 = -sp * dx + cp * dy;
+        const lam = x1 * x1 / (rx * rx) + y1 * y1 / (ry * ry); if (lam > 1) { rx *= Math.sqrt(lam); ry *= Math.sqrt(lam); }
+        let k = Math.sqrt(Math.max(0, (rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1) / (rx * rx * y1 * y1 + ry * ry * x1 * x1))); if (fa === fs) k = -k;
+        const cxp = k * rx * y1 / ry, cyp = -k * ry * x1 / rx, cx = cp * cxp - sp * cyp + (x + nx) / 2, cy = sp * cxp + cp * cyp + (y + ny) / 2;
+        const ang = (ux, uy, vx, vy) => { const a = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy); return a; };
+        const t1 = ang(1, 0, (x1 - cxp) / rx, (y1 - cyp) / ry); let dt = ang((x1 - cxp) / rx, (y1 - cyp) / ry, (-x1 - cxp) / rx, (-y1 - cyp) / ry);
+        if (!fs && dt > 0) dt -= 2 * Math.PI; else if (fs && dt < 0) dt += 2 * Math.PI;
+        const segs = Math.max(1, Math.ceil(Math.abs(dt) / (Math.PI / 2))), dd = dt / segs, kk = 4 / 3 * Math.tan(dd / 4);
+        let a = t1;
+        const E = (t) => [cx + rx * Math.cos(t) * cp - ry * Math.sin(t) * sp, cy + rx * Math.cos(t) * sp + ry * Math.sin(t) * cp];
+        const Ed = (t) => [-rx * Math.sin(t) * cp - ry * Math.cos(t) * sp, -rx * Math.sin(t) * sp + ry * Math.cos(t) * cp];
+        for (let i = 0; i < segs; i++) { const b = a + dd, p0 = E(a), p3 = E(b), d0 = Ed(a), d3 = Ed(b); cubic(p0[0] + kk * d0[0], p0[1] + kk * d0[1], p3[0] - kk * d3[0], p3[1] - kk * d3[1], p3[0], p3[1]); a = b; }
+        x = nx; y = ny; lc = lq = null;
+      } else throw 0;
+    }
+  } catch (e) {}
+  return subs;
+}
+IMP.svg = function(txt){
+  let xml;
+  try { xml = new DOMParser().parseFromString(txt, 'image/svg+xml'); } catch (e) { return {error:'svg'}; }
+  const root = xml && xml.documentElement;
+  if (!root || root.getElementsByTagName('parsererror').length || String(root.nodeName).toLowerCase() !== 'svg') return {error:'svg'};
+  const vb = String(root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  const hasVB = vb.length === 4 && vb.every(isFinite) && vb[2] > 0 && vb[3] > 0;
+  const wmm = svgLen(root.getAttribute('width')), hmm = svgLen(root.getAttribute('height'));
+  let k = 25.4 / 96, kx = k, ky = k;
+  if (hasVB && wmm > 0) { kx = wmm / vb[2]; ky = hmm > 0 ? hmm / vb[3] : kx; } else if (hasVB && hmm > 0) { kx = ky = hmm / vb[3]; }
+  const BASE = [kx, 0, 0, ky, hasVB ? -vb[0] * kx : 0, hasVB ? -vb[1] * ky : 0];
+  /* Estilos de <style> sencillos: .clase, #id, etiqueta */
+  const rules = [];
+  Array.from(root.getElementsByTagName('style')).forEach(st => {
+    String(st.textContent || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/([^{}]+)\{([^}]*)\}/g, (m, sel, body) => { sel.split(',').forEach(x => { x = x.trim(); if (x && /^[\w.#-]+$/.test(x)) rules.push([x, body]); }); return ''; });
+  });
+  const ids = {};
+  Array.from(root.getElementsByTagName('*')).forEach(el => { const id = el.getAttribute('id'); if (id) ids[id] = el; });
+  const PROPS = ['stroke', 'fill', 'stroke-width', 'stroke-dasharray', 'display', 'visibility', 'font-size', 'font-weight', 'text-anchor', 'color', 'stroke-opacity', 'fill-opacity', 'opacity'];
+  const styleFor = (el, par) => {
+    const o = Object.assign({}, par);
+    delete o.display; delete o.opacity;
+    const tag = el.nodeName.toLowerCase(), cls = String(el.getAttribute('class') || '').split(/\s+/).filter(Boolean), id = el.getAttribute('id');
+    const apply = body => String(body || '').split(';').forEach(d => { const i = d.indexOf(':'); if (i < 0) return; const kk = d.slice(0, i).trim().toLowerCase(), v = d.slice(i + 1).trim().replace(/\s*!important$/, ''); if (PROPS.includes(kk)) o[kk] = v; });
+    rules.forEach(([sel, body]) => { const m = /^(\w*)(?:\.([\w-]+))?(?:#([\w-]+))?$/.exec(sel); if (!m) return; if (m[1] && m[1] !== tag) return; if (m[2] && !cls.includes(m[2])) return; if (m[3] && m[3] !== id) return; if (sel.startsWith('#') && sel.slice(1) !== id) return; apply(body); });
+    PROPS.forEach(p => { const v = el.getAttribute(p); if (v != null) o[p] = v; });
+    apply(el.getAttribute('style'));
+    return o;
+  };
+  const items = [], texts = [], blocks = [], notes = {img:0, cut:false};
+  let count = 0, visits = 0;
+  const strokeOf = (st, M) => {
+    const c = parseFloat(st['stroke-opacity']) === 0 ? null : cssColor(st.stroke, cssColor(st.color));
+    const f = parseFloat(st['fill-opacity']) === 0 ? null : cssColor(st.fill == null ? 'black' : st.fill, cssColor(st.color));
+    const w = (parseFloat(st['stroke-width']) >= 0 ? parseFloat(st['stroke-width']) : 1) * sc(M);
+    let d = null; const da = String(st['stroke-dasharray'] || '').trim(); if (da && da !== 'none') { const a = da.split(/[\s,]+/).map(Number).filter(v => isFinite(v) && v >= 0); if (a.some(v => v > 0)) d = (a.length % 2 ? a.concat(a) : a).map(v => v * sc(M)); }
+    return {c, f, w:c ? w : 0, d};
+  };
+  const addSubs = (subs, M, st, sink) => {
+    const S = strokeOf(st, M);
+    if (!S.c && !S.f) return;
+    subs.forEach(sp => {
+      if (!sp.ops.length) return;
+      const T = q => ap(M, q[0], q[1]);
+      const sp2 = {s:T(sp.s), ops:sp.ops.map(o => o[0] === 0 ? [0, ...T([o[1], o[2]])] : [1, ...T([o[1], o[2]]), ...T([o[3], o[4]]), ...T([o[5], o[6]])]), closed:sp.closed};
+      const it = IMP.shape(sp2);
+      sink.items.push(Object.assign(it, {c:S.c, w:S.w, f:S.f && (sp.closed || it.t === 'c' || it.t === 'e') ? S.f : null, d:S.d}));
+      count++;
+    });
+  };
+  const fa = (el, n, d) => { const v = parseFloat(el.getAttribute(n)); return isFinite(v) ? v : (d || 0); };
+  const circ = (cx, cy, rx, ry) => { const K = 0.5523; return [{s:[cx + rx, cy], ops:[[1, cx + rx, cy + ry * K, cx + rx * K, cy + ry, cx, cy + ry], [1, cx - rx * K, cy + ry, cx - rx, cy + ry * K, cx - rx, cy], [1, cx - rx, cy - ry * K, cx - rx * K, cy - ry, cx, cy - ry], [1, cx + rx * K, cy - ry, cx + rx, cy - ry * K, cx + rx, cy]], closed:true}]; };
+  const ptsOf = s => { const a = (String(s || '').match(/[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g) || []).map(Number); const o = []; for (let i = 0; i + 1 < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
+  function walk(el, M, par, sink, depth){
+    if (depth > 40 || count > 200000 || ++visits > 400000) { if (count > 200000 || visits > 400000) notes.cut = true; return; }
+    const tag = String(el.nodeName || '').toLowerCase().replace(/^svg:/, '');
+    if (['defs', 'clippath', 'mask', 'marker', 'pattern', 'symbol', 'lineargradient', 'radialgradient', 'title', 'desc', 'metadata', 'style', 'script', 'foreignobject', 'filter'].includes(tag)) return;
+    const st = styleFor(el, par);
+    if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) return;
+    let Me = el.getAttribute && el.getAttribute('transform') ? mul(parseTransform(el.getAttribute('transform')), M) : M;
+    switch (tag) {
+      case 'svg': if (depth) { const x = fa(el, 'x'), y = fa(el, 'y'); Me = mul([1, 0, 0, 1, x, y], Me); }
+      /* falls through */
+      case 'g': case 'a': case 'switch': Array.from(el.children || []).forEach(ch => walk(ch, Me, st, sink, depth + 1)); break;
+      case 'path': addSubs(parsePath(el.getAttribute('d')), Me, st, sink); break;
+      case 'line': addSubs([{s:[fa(el, 'x1'), fa(el, 'y1')], ops:[[0, fa(el, 'x2'), fa(el, 'y2')]], closed:false}], Me, Object.assign({}, st, {fill:'none'}), sink); break;
+      case 'polyline': case 'polygon': { const p = ptsOf(el.getAttribute('points')); if (p.length >= 2) addSubs([{s:p[0], ops:p.slice(1).map(q => [0, q[0], q[1]]), closed:tag === 'polygon'}], Me, tag === 'polyline' && st.fill == null ? Object.assign({}, st, {fill:'none'}) : st, sink); break; }
+      case 'rect': { const x = fa(el, 'x'), y = fa(el, 'y'), w = fa(el, 'width'), h = fa(el, 'height'); if (w > 0 && h > 0) addSubs([{s:[x, y], ops:[[0, x + w, y], [0, x + w, y + h], [0, x, y + h]], closed:true}], Me, st, sink); break; }
+      case 'circle': { const r = fa(el, 'r'); if (r > 0) addSubs(circ(fa(el, 'cx'), fa(el, 'cy'), r, r), Me, st, sink); break; }
+      case 'ellipse': { const rx = fa(el, 'rx'), ry = fa(el, 'ry'); if (rx > 0 && ry > 0) addSubs(circ(fa(el, 'cx'), fa(el, 'cy'), rx, ry), Me, st, sink); break; }
+      case 'image': notes.img++; break;
+      case 'use': {
+        const href = el.getAttribute('href') || el.getAttribute('xlink:href') || (el.getAttributeNS && el.getAttributeNS('http://www.w3.org/1999/xlink', 'href')) || '';
+        const ref = href[0] === '#' ? ids[href.slice(1)] : null; if (!ref || depth > 20) break;
+        const Mu = mul([1, 0, 0, 1, fa(el, 'x'), fa(el, 'y')], Me);
+        const rtag = String(ref.nodeName).toLowerCase();
+        const tgt = sink === top && (rtag === 'symbol' || rtag === 'g') ? {name:ref.getAttribute('id') || 'bloque', items:[], texts:[]} : sink;
+        if (rtag === 'symbol') { let Ms = Mu; const v = String(ref.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number); if (v.length === 4 && v.every(isFinite) && v[2] > 0) { const w = fa(el, 'width', v[2]), h = fa(el, 'height', v[3]); Ms = mul([w / v[2], 0, 0, h / v[3], -v[0] * w / v[2], -v[1] * h / v[3]], Mu); } const st2 = styleFor(ref, st); Array.from(ref.children || []).forEach(ch => walk(ch, Ms, st2, tgt, depth + 1)); }
+        else walk(ref, Mu, st, tgt, depth + 1);
+        if (tgt !== sink && (tgt.items.length || tgt.texts.length)) blocks.push(tgt);
+        break;
+      }
+      case 'text': {
+        const fs0 = svgLen(st['font-size']) || 25.4 / 96 * 16;
+        let x = fa(el, 'x'), y = fa(el, 'y');
+        const runs = [];
+        const take = (node, stt) => {
+          Array.from(node.childNodes || []).forEach(n => {
+            if (n.nodeType === 3) { const s = n.nodeValue.replace(/\s+/g, ' '); if (s.trim()) runs.push({s, x, y, st:stt}); }
+            else if (n.nodeType === 1 && /tspan|textpath|a/i.test(n.nodeName)) {
+              const s2 = styleFor(n, stt);
+              if (n.getAttribute('x') != null) x = fa(n, 'x'); if (n.getAttribute('y') != null) y = fa(n, 'y');
+              if (n.getAttribute('dx') != null) x += fa(n, 'dx'); if (n.getAttribute('dy') != null) y += fa(n, 'dy');
+              take(n, s2);
+            }
+          });
+        };
+        take(el, st);
+        runs.forEach(r => {
+          const s = r.s.trim(); if (!s) return;
+          const fsz = (svgLen(r.st['font-size']) || fs0) / (25.4 / 96);
+          const bold = /bold|[6-9]00/.test(String(r.st['font-weight'] || ''));
+          const p = ap(Me, r.x, r.y), vu = lin(Me, 1, 0), vup = lin(Me, 0, -1);
+          const size = fsz * Math.hypot(vup[0], vup[1]), rot = Math.atan2(vu[1], vu[0]) / D2R;
+          const w = textW(s, size, bold), an = String(r.st['text-anchor'] || 'start'), u = [Math.cos(rot * D2R), Math.sin(rot * D2R)];
+          const dx = an === 'middle' ? -w / 2 : an === 'end' ? -w : 0;
+          const f = cssColor(r.st.fill == null ? 'black' : r.st.fill, cssColor(r.st.color)) || '#000000';
+          sink.texts.push({s, x:p[0] + u[0] * dx, y:p[1] + u[1] * dx, size, rot, bold, c:f, w});
+          x += w / Math.max(1e-9, Math.hypot(vu[0], vu[1]));
+        });
+        break;
+      }
+      default: break;
+    }
+  }
+  const top = {items, texts};
+  walk(root, BASE, {}, top, 0);
+  /* Sin ancho ni alto en mm, cm, pulgadas o px, no se sabe el tamaño real: se saca por el tamaño de sus textos. */
+  const unit = s => /^\s*[\d.]+\s*(mm|cm|in|pt|pc|px)\s*$/i.test(String(s || ''));
+  return {items, texts, blocks, merged:true, notes, unitless:!unit(root.getAttribute('width')) && !unit(root.getAttribute('height'))};
+};
+
+/* ======================= QElectroTech (.qet) ======================= */
+IMP.qet = function(txt){
+  let xml;
+  try { xml = new DOMParser().parseFromString(txt, 'application/xml'); } catch (e) { return {error:'qet'}; }
+  const root = xml && xml.documentElement;
+  if (!root || root.getElementsByTagName('parsererror').length) return {error:'qet'};
+  const K = 0.25;
+  const QCOL = {black:'#000000', white:'#ffffff', red:'#ff0000', green:'#00a000', blue:'#0000ff', gray:'#808080', grey:'#808080', brown:'#8b4513', yellow:'#e8c800', cyan:'#00b0b0', magenta:'#c000c0', lightgray:'#c0c0c0', orange:'#ff8c00', purple:'#800080', none:null};
+  const kids = (el, tag) => Array.from(el.children || []).filter(c => c.nodeName === tag);
+  const fa = (el, n, d) => { const v = parseFloat(el.getAttribute(n)); return isFinite(v) ? v : (d || 0); };
+  /* Biblioteca de elementos guardada dentro del proyecto */
+  const defs = {};
+  const walkCol = (el, path) => {
+    Array.from(el.children || []).forEach(ch => {
+      if (ch.nodeName === 'category') walkCol(ch, path.concat(ch.getAttribute('name') || ''));
+      else if (ch.nodeName === 'element') { const d = kids(ch, 'definition')[0]; if (d) { const nm = ch.getAttribute('name') || ''; defs[path.concat(nm).join('/')] = d; defs['@' + nm] = d; } }
+    });
+  };
+  Array.from(root.getElementsByTagName('collection')).forEach(c => walkCol(c, []));
+  const defOf = type => { type = String(type || ''); const t = type.replace(/^embed:\/\//, ''); return defs[t] || defs['@' + t.split('/').pop()] || null; };
+  const nameOf = d => { const ns = Array.from(d.getElementsByTagName('name')); const by = l => ns.find(n => n.getAttribute('lang') === l); const n = by('es') || by('en') || by('fr') || ns[0]; return n ? n.textContent.trim() : ''; };
+  const parseStyle = s => { const o = {}; String(s || '').split(';').forEach(d => { const i = d.indexOf(':'); if (i > 0) o[d.slice(0, i).trim()] = d.slice(i + 1).trim(); }); return o; };
+  const diagrams = Array.from(root.getElementsByTagName('diagram'));
+  const pages = [];
+  diagrams.forEach((dg, di) => {
+    const items = [], texts = [], blocks = [];
+    const els = Array.from(dg.getElementsByTagName('elements')[0] ? dg.getElementsByTagName('elements')[0].children : []).filter(e => e.nodeName === 'element');
+    els.forEach(e => {
+      try {
+        const def = defOf(e.getAttribute('type')); if (!def) return;
+        const ex = fa(e, 'x'), ey = fa(e, 'y'), o = ((parseInt(e.getAttribute('orientation') || '0', 10) % 4) + 4) % 4;
+        const R = (x, y) => { let q = [x, y]; for (let k = 0; k < o; k++) q = [-q[1], q[0]]; return [(ex + q[0]) * K, (ey + q[1]) * K]; };
+        const blk = {name:nameOf(def) || 'Elemento', items:[], texts:[], attrs:[], terms:[]};
+        const info = {};
+        Array.from(e.getElementsByTagName('elementInformation')).forEach(n => { info[n.getAttribute('name')] = n.textContent; });
+        const desc = def.getElementsByTagName('description')[0]; if (!desc) return;
+        Array.from(desc.children).forEach(p => {
+          const st = parseStyle(p.getAttribute('style'));
+          const c = QCOL[st.color || 'black'] === undefined ? '#000000' : QCOL[st.color || 'black'];
+          const lw = {none:0, thin:0.13, normal:0.25, hight:0.5, eleve:1}[st['line-weight'] || 'normal'] || 0.25;
+          const fill = st.filling && QCOL[st.filling] !== undefined ? QCOL[st.filling] : null;
+          const d = /dash|dot/.test(st['line-style'] || '') ? [1.2, 0.8] : null;
+          const base = {c:lw > 0 ? c : null, w:lw, f:fill, d};
+          const tag = p.nodeName;
+          if (tag === 'line') blk.items.push(Object.assign({t:'p', pts:[R(fa(p, 'x1'), fa(p, 'y1')), R(fa(p, 'x2'), fa(p, 'y2'))]}, base, {f:null}));
+          else if (tag === 'rect') { const x = fa(p, 'x'), y = fa(p, 'y'), w = fa(p, 'width'), h = fa(p, 'height'); blk.items.push(Object.assign({t:'p', pts:[R(x, y), R(x + w, y), R(x + w, y + h), R(x, y + h)], close:true}, base)); }
+          else if (tag === 'circle') { const dd = fa(p, 'diameter'), q = R(fa(p, 'x') + dd / 2, fa(p, 'y') + dd / 2); blk.items.push(Object.assign({t:'c', x:q[0], y:q[1], r:dd / 2 * K}, base)); }
+          else if (tag === 'ellipse' || tag === 'arc') {
+            const x = fa(p, 'x'), y = fa(p, 'y'), w = fa(p, 'width'), h = fa(p, 'height'), cx = x + w / 2, cy = y + h / 2;
+            const a0 = tag === 'arc' ? fa(p, 'start') : 0, sw = tag === 'arc' ? fa(p, 'angle') : 360;
+            const n = Math.max(6, Math.ceil(Math.abs(sw) / 7.5)), pts = [];
+            for (let k = 0; k <= n; k++) { const a = -(a0 + sw * k / n) * D2R; pts.push(R(cx + w / 2 * Math.cos(a), cy + h / 2 * Math.sin(a))); }
+            const it = IMP.shape({s:pts[0], ops:pts.slice(1).map(q => [0, q[0], q[1]]), closed:tag === 'ellipse'});
+            blk.items.push(Object.assign(it, base, tag === 'arc' ? {f:null} : {}));
+          } else if (tag === 'polygon') {
+            const pts = []; for (let k = 1; k < 500 && p.getAttribute('x' + k) != null; k++) pts.push(R(fa(p, 'x' + k), fa(p, 'y' + k)));
+            const closed = p.getAttribute('closed') !== 'false';
+            if (pts.length >= 2) blk.items.push(Object.assign({t:'p', pts, close:closed}, base, closed ? {} : {f:null}));
+          } else if (tag === 'text') {
+            const s = p.getAttribute('text') || ''; if (!s.trim()) return;
+            const q = R(fa(p, 'x'), fa(p, 'y')), size = (fa(p, 'size', 9) || 9) * K * 1.1;
+            blk.texts.push({s, x:q[0], y:q[1], size, rot:fa(p, 'rotation') + o * 90, bold:false, c:'#000000'});
+          } else if (tag === 'terminal') {
+            const q = R(fa(p, 'x'), fa(p, 'y')); const dirs = 'nesw'; let di2 = dirs.indexOf(p.getAttribute('orientation') || 's'); if (di2 < 0) di2 = 2;
+            blk.terms.push([q[0], q[1], dirs[(di2 + o) % 4]]);
+          } else if (tag === 'input' || tag === 'dynamic_text') {
+            /* Los textos variables (etiqueta Q1, etc.) se toman del propio elemento del esquema más abajo. */
+          }
+        });
+        /* Textos del elemento en el esquema: etiqueta y demás información */
+        const dyn = Array.from(e.getElementsByTagName('dynamic_elementtextitem'));
+        dyn.forEach(t => {
+          const from = t.getAttribute('text_from') || 'UserText';
+          const tn = t.getElementsByTagName('text')[0], inf = t.getElementsByTagName('info_name')[0];
+          let s = from === 'ElementInfo' && inf ? (info[inf.textContent] || '') : (tn ? tn.textContent : '');
+          if (!s || !s.trim()) return;
+          const q = R(fa(t, 'x'), fa(t, 'y') + 10), size = (fa(t, 'font_size', 9) || 9) * K * 1.1;
+          blk.attrs.push({s, x:q[0], y:q[1], size, rot:fa(t, 'rotation'), bold:false, c:'#000000'});
+        });
+        Array.from(e.getElementsByTagName('input')).forEach(t => { const s = t.getAttribute('text') || ''; if (!s.trim()) return; const q = R(fa(t, 'x'), fa(t, 'y')); blk.attrs.push({s, x:q[0], y:q[1], size:9 * K * 1.1, rot:0, bold:false, c:'#000000'}); });
+        if (!dyn.length && info.label && !blk.attrs.length) { const b = blk.items.reduce((a, it) => { const q = it.pts ? it.pts : [[it.x, it.y]]; q.forEach(z => { a[0] = Math.max(a[0], z[0]); a[1] = Math.min(a[1], z[1]); }); return a; }, [-Infinity, Infinity]); if (isFinite(b[0])) blk.attrs.push({s:info.label, x:b[0] + 1.5, y:b[1] + 3, size:2.5, rot:0, bold:false, c:'#000000'}); }
+        blocks.push(blk);
+      } catch (er) {}
+    });
+    Array.from(dg.getElementsByTagName('conductor')).forEach(cd => {
+      try {
+        let x = fa(cd, 'x'), y = fa(cd, 'y'); const pts = [[x * K, y * K]];
+        kids(cd, 'segment').forEach(sg => { const L = fa(sg, 'length'); if ((sg.getAttribute('orientation') || '') === 'horizontal') x += L; else y += L; pts.push([x * K, y * K]); });
+        if (pts.length < 2) return;
+        const col = /^#[0-9a-f]{6}$/i.test(cd.getAttribute('color') || '') ? cd.getAttribute('color').toLowerCase() : '#000000';
+        items.push({t:'p', pts, close:false, c:col, w:0.25, f:null, d:/dash/i.test(cd.getAttribute('style') || '') ? [1.2, 0.8] : null});
+        const num = cd.getAttribute('num');
+        if (num && num.trim()) { let bi = 0, bl = 0; for (let k = 0; k + 1 < pts.length; k++) { const l = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); if (l > bl) { bl = l; bi = k; } } const m = [(pts[bi][0] + pts[bi + 1][0]) / 2, (pts[bi][1] + pts[bi + 1][1]) / 2]; texts.push({s:num.trim(), x:m[0] + 1, y:m[1] - 1, size:2.2, rot:0, bold:false, c:'#000000'}); }
+      } catch (er) {}
+    });
+    Array.from(dg.getElementsByTagName('shape')).forEach(sh => {
+      const t = sh.getAttribute('type') || '', x1 = fa(sh, 'x1') * K, y1 = fa(sh, 'y1') * K, x2 = fa(sh, 'x2') * K, y2 = fa(sh, 'y2') * K;
+      if (/line/i.test(t)) items.push({t:'p', pts:[[x1, y1], [x2, y2]], c:'#000000', w:0.25});
+      else if (/rect/i.test(t)) items.push({t:'p', pts:[[x1, y1], [x2, y1], [x2, y2], [x1, y2]], close:true, c:'#000000', w:0.25});
+    });
+    const ins = dg.getElementsByTagName('inputs')[0];
+    if (ins && ins.parentNode === dg) Array.from(ins.children).forEach(t => { const s = t.getAttribute('text') || ''; if (s.trim()) texts.push({s, x:fa(t, 'x') * K, y:fa(t, 'y') * K, size:9 * K * 1.1, rot:0, bold:false, c:'#000000'}); });
+    if (items.length || blocks.length || texts.length) pages.push({items, texts, blocks, merged:true, notes:{img:0}, title:dg.getAttribute('title') || ('Folio ' + (di + 1))});
+  });
+  if (!pages.length) return {error:'vacio'};
+  return {pages};
+};
+})();
+
+/* ===================== Abrir planos de otros programas: del dibujo al esquema editable =====================
+   Recibe las piezas sueltas (líneas, curvas, textos) de un PDF, DXF, SVG o QElectroTech y las ordena:
+   · los cables pasan a cables de la app (se alargan, se mueven, cambian de color…);
+   · cada símbolo pasa a un símbolo de la app con sus bornes donde le llegan los cables, y sus textos
+     (Q1, 16 A, 30 mA…) se cambian desde el panel;
+   · los textos sueltos pasan a textos normales; los recuadros grandes, a recuadros;
+   · el marco y el cajetín del original quedan juntos en una pieza que se puede borrar de una vez.
+   Los símbolos importados se guardan dentro del propio esquema (doc.lib), así el archivo se abre igual en
+   cualquier iPad o Mac. Los que el usuario guarda con nombre van a «Mis símbolos». */
+(function(){
+"use strict";
+const r2 = v => Math.round(v * 100) / 100;
+const BB = () => [Infinity, Infinity, -Infinity, -Infinity];
+const bbAdd = (b, x, y) => { if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; };
+const bbJoin = (b, c) => { if (c[0] < b[0]) b[0] = c[0]; if (c[1] < b[1]) b[1] = c[1]; if (c[2] > b[2]) b[2] = c[2]; if (c[3] > b[3]) b[3] = c[3]; return b; };
+const inter = (a, b, g) => a[0] - g <= b[2] && b[0] - g <= a[2] && a[1] - g <= b[3] && b[1] - g <= a[3];
+const inside = (p, b, g) => p[0] >= b[0] - g && p[0] <= b[2] + g && p[1] >= b[1] - g && p[1] <= b[3] + g;
+const rdist = (a, b) => Math.hypot(Math.max(0, a[0] - b[2], b[0] - a[2]), Math.max(0, a[1] - b[3], b[1] - a[3]));
+function segD(p, a, b){
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+  let t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t));
+  return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]);
+}
+function arcBB(it){
+  const b = BB(), add = a => { const r = a * Math.PI / 180; bbAdd(b, it.x + it.r * Math.cos(r), it.y + it.r * Math.sin(r)); };
+  add(it.a0); add(it.a1);
+  if (Math.abs(it.a0) < 1e6 && Math.abs(it.a1) < 1e6) for (let k = Math.ceil(it.a0 / 90) * 90, n = 0; k < it.a1 && n < 8; k += 90, n++) add(k);
+  return b;
+}
+function itemBB(it){
+  if (it.t === 'p') { const b = BB(); it.pts.forEach(q => bbAdd(b, q[0], q[1])); return b; }
+  if (it.t === 'c') return [it.x - it.r, it.y - it.r, it.x + it.r, it.y + it.r];
+  if (it.t === 'e') return [it.x - it.rx, it.y - it.ry, it.x + it.rx, it.y + it.ry];
+  if (it.t === 'a') return arcBB(it);
+  return [0, 0, 0, 0];
+}
+/* Recuadro de un texto: desde su línea base, con su giro. */
+function textBB(t){
+  const r = (t.rot || 0) * Math.PI / 180, u = [Math.cos(r), Math.sin(r)], up = [Math.sin(r), -Math.cos(r)];
+  const w = t.w != null ? t.w : textW(t.s, t.size, t.bold), A = t.size * 0.75, D = t.size * 0.22, b = BB();
+  [[0, A], [w, A], [w, -D], [0, -D]].forEach(q => bbAdd(b, t.x + u[0] * q[0] + up[0] * q[1], t.y + u[1] * q[0] + up[1] * q[1]));
+  return b;
+}
+function hash(s){
+  let h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0x5bd1e995;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 2246822519); }
+  return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+}
+function UF(n){
+  const p = new Int32Array(n); for (let i = 0; i < n; i++) p[i] = i;
+  const f = i => { while (p[i] !== i) { p[i] = p[p[i]]; i = p[i]; } return i; };
+  return {f, u(a, b){ a = f(a); b = f(b); if (a !== b) p[a] = b; }};
+}
+/* Rejilla para buscar rápido lo que hay cerca (miles de piezas en un plano grande). */
+function Grid(cs){
+  const m = new Map(), big = [];
+  const key = (x, y) => x * 73856093 ^ y * 19349663;
+  return {
+    add(bb, v){
+      const x0 = Math.floor(bb[0] / cs), y0 = Math.floor(bb[1] / cs), x1 = Math.floor(bb[2] / cs), y1 = Math.floor(bb[3] / cs);
+      if (!(Math.abs(x0) < 1e7 && Math.abs(y0) < 1e7 && Math.abs(x1) < 1e7 && Math.abs(y1) < 1e7) || (x1 - x0 + 1) * (y1 - y0 + 1) > 600) { big.push(v); return; }
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const k = key(x, y); let a = m.get(k); if (!a) m.set(k, a = []); a.push(v); }
+    },
+    near(bb, cb){
+      const seen = new Set();
+      const x0 = Math.floor(bb[0] / cs), y0 = Math.floor(bb[1] / cs), x1 = Math.floor(bb[2] / cs), y1 = Math.floor(bb[3] / cs);
+      if (Math.abs(x0) < 1e7 && Math.abs(y0) < 1e7 && Math.abs(x1) < 1e7 && Math.abs(y1) < 1e7 && (x1 - x0 + 1) * (y1 - y0 + 1) <= 2500) {
+        for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const a = m.get(key(x, y)); if (a) for (const v of a) if (!seen.has(v)) { seen.add(v); cb(v); } }
+      } else for (const a of m.values()) for (const v of a) if (!seen.has(v)) { seen.add(v); cb(v); }
+      for (const v of big) if (!seen.has(v)) { seen.add(v); cb(v); }
+    },
+    cells(){ return m.values(); }
+  };
+}
+/* Color de un cable del original → color de la paleta de la app (o el mismo color si no se parece a ninguno). */
+function wireKey(hex){
+  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return 'negro';
+  const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  if (Math.max(...v) < 80) return 'negro';
+  let best = 'negro', bd = 1e9;
+  Object.keys(WCOL).forEach(k => { if (k === 'pe' || k === 'blanco') return; const c = WCOL[k].c, q = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); const d = Math.hypot(v[0] - q[0], v[1] - q[1], v[2] - q[2]); if (d < bd) { bd = d; best = k; } });
+  return bd < 70 ? best : hex.toLowerCase();
+}
+
+/* ======================= Símbolos importados: definición, comprobación y registro ======================= */
+/* Formato guardado (JSON pequeño):
+   {n:nombre, g:[piezas], t:[[x,y,'n'|'s'|'e'|'w'], ...], s:[{x,y,z,r,b,c,l,d}, ...], bb:[x0,y0,x1,y1], bg:1 si va detrás}
+   pieza: ['p', [x,y,x,y…], cerrada, grosor, color, relleno, discontinua] · ['c', x, y, r, grosor, color, relleno, disc]
+          ['e', x, y, rx, ry, grosor, color, relleno, disc] · ['a', x, y, r, a0, a1, grosor, color, disc] */
+const ULIB = Object.create(null);
+const fin = v => typeof v === 'number' && isFinite(v) && Math.abs(v) < 1e5;
+const colOk = c => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c) ? c : '';
+const dashOk = d => Array.isArray(d) && d.length && d.length <= 8 && d.every(v => fin(v) && v >= 0) && d.some(v => v > 0) ? d.map(r2) : 0;
+function cleanPrim(q){
+  if (!Array.isArray(q)) return null;
+  const t = q[0];
+  if (t === 'p') {
+    const f = q[1]; if (!Array.isArray(f) || f.length < 4 || f.length > 20000) return null;
+    const pts = []; for (let i = 0; i + 1 < f.length; i += 2) { if (!fin(f[i]) || !fin(f[i + 1])) return null; pts.push(r2(f[i]), r2(f[i + 1])); }
+    return ['p', pts, q[2] ? 1 : 0, fin(q[3]) ? Math.max(0, Math.min(3, q[3])) : 0.35, colOk(q[4]), colOk(q[5]), dashOk(q[6])];
+  }
+  if (t === 'c') return fin(q[1]) && fin(q[2]) && fin(q[3]) && q[3] > 0 ? ['c', r2(q[1]), r2(q[2]), r2(q[3]), fin(q[4]) ? Math.max(0, Math.min(3, q[4])) : 0.35, colOk(q[5]), colOk(q[6]), dashOk(q[7])] : null;
+  if (t === 'e') return fin(q[1]) && fin(q[2]) && fin(q[3]) && fin(q[4]) && q[3] > 0 && q[4] > 0 ? ['e', r2(q[1]), r2(q[2]), r2(q[3]), r2(q[4]), fin(q[5]) ? Math.max(0, Math.min(3, q[5])) : 0.35, colOk(q[6]), colOk(q[7]), dashOk(q[8])] : null;
+  if (t === 'a') return fin(q[1]) && fin(q[2]) && fin(q[3]) && fin(q[4]) && fin(q[5]) && q[3] > 0 && q[5] > q[4] ? ['a', r2(q[1]), r2(q[2]), r2(q[3]), r2(q[4]), r2(Math.min(q[5], q[4] + 360)), fin(q[6]) ? Math.max(0, Math.min(3, q[6])) : 0.35, colOk(q[7]), dashOk(q[8])] : null;
+  return null;
+}
+function cleanDef(d){
+  if (!d || typeof d !== 'object' || !Array.isArray(d.g)) return null;
+  const g = d.g.slice(0, 30000).map(cleanPrim).filter(Boolean);
+  const s = (Array.isArray(d.s) ? d.s : []).slice(0, 120).filter(x => x && fin(x.x) && fin(x.y) && fin(x.z) && x.z > 0).map(x => ({x:r2(x.x), y:r2(x.y), z:Math.max(0.5, Math.min(60, r2(x.z))), r:fin(x.r) ? r2(x.r) : 0, b:x.b ? 1 : 0, c:colOk(x.c), l:String(x.l == null ? '' : x.l).slice(0, 40), d:String(x.d == null ? '' : x.d).slice(0, 300)}));
+  if (!g.length && !s.length) return null;
+  const t = (Array.isArray(d.t) ? d.t : []).slice(0, 200).filter(q => Array.isArray(q) && fin(q[0]) && fin(q[1])).map(q => [r2(q[0]), r2(q[1]), 'nsew'.indexOf(q[2]) >= 0 && q[2] ? q[2] : 's']);
+  let bb = Array.isArray(d.bb) && d.bb.length === 4 && d.bb.every(fin) && d.bb[2] >= d.bb[0] && d.bb[3] >= d.bb[1] ? d.bb.map(r2) : null;
+  if (!bb) bb = defBB(g, s, t);
+  return {n:String(d.n || 'Símbolo importado').trim().slice(0, 60) || 'Símbolo importado', g, t, s, bb, bg:d.bg ? 1 : 0};
+}
+function defBB(g, s, t){
+  const b = BB();
+  g.forEach(q => {
+    if (q[0] === 'p') for (let i = 0; i + 1 < q[1].length; i += 2) bbAdd(b, q[1][i], q[1][i + 1]);
+    else if (q[0] === 'c') { bbAdd(b, q[1] - q[3], q[2] - q[3]); bbAdd(b, q[1] + q[3], q[2] + q[3]); }
+    else if (q[0] === 'e') { bbAdd(b, q[1] - q[3], q[2] - q[4]); bbAdd(b, q[1] + q[3], q[2] + q[4]); }
+    else if (q[0] === 'a') bbJoin(b, arcBB({x:q[1], y:q[2], r:q[3], a0:q[4], a1:q[5]}));
+  });
+  (s || []).forEach(x => bbJoin(b, textBB({x:x.x, y:x.y, size:x.z, rot:x.r, s:x.d || 'XX', bold:!!x.b})));
+  (t || []).forEach(q => bbAdd(b, q[0], q[1]));
+  if (!isFinite(b[0])) return [-2, -2, 2, 2];
+  return [r2(b[0] - 0.3), r2(b[1] - 0.3), r2(b[2] + 0.3), r2(b[3] + 0.3)];
+}
+/* La clave depende solo del dibujo: el mismo símbolo, venga de donde venga, es el mismo. */
+function defKey(d){
+  const q = v => typeof v === 'number' ? Math.round(v * 8) / 8 : v;
+  const g = d.g.map(p => p.map(v => Array.isArray(v) ? v.map(q) : q(v)));
+  return 'u:' + hash(JSON.stringify([g, d.s.map(x => [q(x.x), q(x.y), q(x.z), q(x.r), x.b])]));
+}
+let MIS = Object.create(null);
+function register(k, d){
+  if (typeof k !== 'string' || k.slice(0, 2) !== 'u:' || !d) return false;
+  ULIB[k] = d;
+  const n = MIS[k] ? MIS[k].n : d.n;
+  const labs = d.s.map((x, i) => x.l || 'Texto ' + (i + 1));
+  SYM[k] = {
+    n, cat:MIS[k] ? 'mis' : 'imp', kind:'imp', u:true, pre:'', t:d.t.map(q => q.slice()), bb:d.bb.slice(), layer:d.bg ? -0.5 : undefined,
+    props:d.s.map((x, i) => ({k:'t' + i, l:labs[i], d:x.d || ''})),
+    draw(g, p){
+      for (const q of d.g) {
+        if (q[0] === 'p') { const pts = []; for (let i = 0; i + 1 < q[1].length; i += 2) pts.push([q[1][i], q[1][i + 1]]); g.p(pts, {close:!!q[2], w:q[4] ? q[3] : 0, c:q[4] || '#000000', fill:q[5] || null, dash:q[6] || null}); }
+        else if (q[0] === 'c') g.c(q[1], q[2], q[3], {w:q[5] ? q[4] : 0, c:q[5] || '#000000', fill:q[6] || null, dash:q[7] || null});
+        else if (q[0] === 'e') g.e(q[1], q[2], q[3], q[4], {w:q[6] ? q[5] : 0, c:q[6] || '#000000', fill:q[7] || null, dash:q[8] || null});
+        else if (q[0] === 'a') g.a(q[1], q[2], q[3], q[4], q[5], {w:q[6], c:q[7] || '#000000', dash:q[8] || null});
+      }
+      d.s.forEach((x, i) => { const v = p && p['t' + i] != null ? String(p['t' + i]) : x.d; if (v && v.trim()) g.t(x.x, x.y, v, {size:x.z, anchor:'start', base:'alpha', bold:!!x.b, c:x.c || '#000000', rot:x.r}); });
+    }
+  };
+  if (SYM[k].layer === undefined) delete SYM[k].layer;
+  return true;
+}
+const K_MIS = 'unifilar:mis';
+function loadMis(){
+  MIS = Object.create(null);
+  try { const o = JSON.parse(localStorage.getItem(K_MIS) || '{}'); if (o && typeof o === 'object') Object.keys(o).forEach(k => { const d = cleanDef(o[k]); if (d && k.slice(0, 2) === 'u:') MIS[k] = d; }); } catch (e) {}
+  Object.keys(MIS).forEach(k => register(k, ULIB[k] ? Object.assign({}, ULIB[k], {n:MIS[k].n}) : MIS[k]));
+}
+function saveMis(){ try { localStorage.setItem(K_MIS, JSON.stringify(MIS)); return true; } catch (e) { return false; } }
+IMP.lib = {
+  ULIB, get MIS(){ return MIS; }, clean:cleanDef, key:defKey, register, loadMis, saveMis, bb:defBB,
+  /* Lee la biblioteca guardada en un esquema y registra sus símbolos. Devuelve la versión limpia. */
+  fromDoc(lib){
+    const out = {};
+    if (!lib || typeof lib !== 'object') return out;
+    Object.keys(lib).slice(0, 3000).forEach(k => { if (typeof k !== 'string' || k.slice(0, 2) !== 'u:') return; const d = cleanDef(lib[k]); if (d && register(k, d)) out[k] = d; });
+    return out;
+  },
+  /* Lo que el esquema necesita guardar: solo los símbolos importados que usa. */
+  forDoc(els){ const o = {}; (els || []).forEach(e => { if (e && e.type === 'sym' && typeof e.k === 'string' && e.k.slice(0, 2) === 'u:' && ULIB[e.k]) o[e.k] = Object.assign({}, ULIB[e.k], {n:SYM[e.k] ? SYM[e.k].n : ULIB[e.k].n}); }); return o; },
+  addMis(k, name){ const d = ULIB[k]; if (!d) return false; MIS[k] = Object.assign({}, d, {n:String(name).trim().slice(0, 60) || d.n}); if (!saveMis()) { delete MIS[k]; return false; } register(k, Object.assign({}, d, {n:MIS[k].n})); return true; },
+  rename(k, name){ name = String(name || '').trim().slice(0, 60); if (!name || !ULIB[k]) return false; ULIB[k] = Object.assign({}, ULIB[k], {n:name}); if (MIS[k]) { MIS[k] = Object.assign({}, MIS[k], {n:name}); saveMis(); } register(k, ULIB[k]); return true; },
+  delMis(k){ if (!MIS[k]) return; delete MIS[k]; saveMis(); if (ULIB[k]) register(k, ULIB[k]); },
+  /* Un símbolo nuevo a partir de piezas ya en coordenadas locales. */
+  make(n, g, s, t, bg){ const d = cleanDef({n, g, s, t, bg}); if (!d) return null; const k = defKey(d); if (ULIB[k]) { const old = ULIB[k]; const tt = old.t.slice(); d.t.forEach(q => { if (!tt.some(o => Math.abs(o[0] - q[0]) < 0.05 && Math.abs(o[1] - q[1]) < 0.05)) tt.push(q); }); if (tt.length !== old.t.length) { register(k, Object.assign({}, old, {t:tt, bb:defBB(old.g, old.s, tt)})); } return k; } register(k, d); return k; }
+};
+
+/* Piezas de la app (las que salen de symPrims, wirePrims…) → formato guardado, relativas a (ox, oy). */
+function primToDef(p, ox, oy){
+  const c = p.w > 0 ? (colOk(p.c) || (p.c === '#000' ? '#000000' : '#000000')) : '';
+  if (p.t === 'p') { const f = []; p.pts.forEach(q => f.push(q[0] - ox, q[1] - oy)); return ['p', f, p.close ? 1 : 0, p.w || 0, c, colOk(p.fill), p.dash || 0]; }
+  if (p.t === 'c') return ['c', p.x - ox, p.y - oy, p.r, p.w || 0, c, colOk(p.fill), p.dash || 0];
+  if (p.t === 'e') return ['e', p.x - ox, p.y - oy, p.rx, p.ry, p.w || 0, c, colOk(p.fill), p.dash || 0];
+  if (p.t === 'a') return ['a', p.x - ox, p.y - oy, p.r, p.a0, p.a1, p.w || 0.35, c || '#000000', p.dash || 0];
+  return null;
+}
+IMP.primToDef = primToDef;
+/* Pieza leída de un archivo → formato guardado. */
+function itemToDef(it, ox, oy){
+  const c = it.c && it.w > 0 ? it.c : '', f = it.f || '';
+  if (it.t === 'p') { const fl = []; it.pts.forEach(q => fl.push(q[0] - ox, q[1] - oy)); return ['p', fl, it.close ? 1 : 0, c ? it.w : 0, c, f, it.d || 0]; }
+  if (it.t === 'c') return ['c', it.x - ox, it.y - oy, it.r, c ? it.w : 0, c, f, it.d || 0];
+  if (it.t === 'e') return ['e', it.x - ox, it.y - oy, it.rx, it.ry, c ? it.w : 0, c, f, it.d || 0];
+  if (it.t === 'a') return ['a', it.x - ox, it.y - oy, it.r, it.a0, it.a1, it.w || 0.25, it.c || '#000000', it.d || 0];
+  return null;
+}
+
+/* ======================= Del dibujo al esquema ======================= */
+const DESIG = /^[-=+]?[A-Z]{1,4}\d{1,4}(\.\d+)?[A-Z]?$/;
+function slotLabel(s, used){
+  s = String(s || '').trim();
+  let l = DESIG.test(s) ? 'Referencia' : /\bm?A\b/.test(s) && /mA/.test(s) ? 'Sensibilidad' : /^\d+([.,]\d+)?\s*A$/.test(s) ? 'Intensidad'
+    : /\b(kW|W|kVA|VA|CV)\b/.test(s) ? 'Potencia' : /mm[²2]/.test(s) ? 'Sección' : /^\d+([.,]\d+)?\s*kA$/.test(s) ? 'Poder de corte' : /^[BCDK]\d{1,3}$/.test(s) ? 'Curva e intensidad' : 'Texto';
+  let L = l, n = 2; if (l === 'Texto') { L = 'Texto 1'; n = 2; while (used.has(L)) L = 'Texto ' + n++; } else while (used.has(L)) L = l + ' ' + n++;
+  used.add(L); return L;
+}
+function extents(items, texts, blocks){
+  const b = BB();
+  items.forEach(it => bbJoin(b, itemBB(it)));
+  texts.forEach(t => bbJoin(b, textBB(t)));
+  (blocks || []).forEach(k => { k.items.forEach(it => bbJoin(b, itemBB(it))); (k.texts || []).forEach(t => bbJoin(b, textBB(t))); });
+  return b;
+}
+function tfItem(it, T, s){
+  const o = Object.assign({}, it);
+  if (it.t === 'p') o.pts = it.pts.map(q => T(q[0], q[1]));
+  else { const p = T(it.x, it.y); o.x = p[0]; o.y = p[1]; if (it.t === 'c' || it.t === 'a') o.r = it.r * s; if (it.t === 'e') { o.rx = it.rx * s; o.ry = it.ry * s; } }
+  if (it.d) o.d = it.d.map(v => Math.max(0.2, v * s));
+  if (it.w) o.w = Math.max(0.13, Math.min(1.6, it.w * Math.max(0.5, Math.min(1, s * 1.4))));
+  return o;
+}
+function tfText(t, T, s){ const p = T(t.x, t.y), o = Object.assign({}, t, {x:p[0], y:p[1], size:t.size * s}); if (t.ex != null) { const e = T(t.ex, t.ey); o.ex = e[0]; o.ey = e[1]; } if (t.w != null) o.w = t.w * s; return o; }
+
+/* Une los trozos de texto que el PDF escribe por separado (letra a letra o palabra a palabra) en frases. */
+function mergeTexts(runs){
+  const out = [];
+  runs.forEach(t => { const r = (t.rot || 0) * Math.PI / 180; t._u = [Math.cos(r), Math.sin(r)]; if (t.ex != null) t.w = Math.max(0, (t.ex - t.x) * t._u[0] + (t.ey - t.y) * t._u[1]); else if (t.w == null) t.w = textW(t.s, t.size, t.bold); t._rb = Math.round(t.rot || 0); });
+  const groups = new Map();
+  runs.forEach(t => { const k = Math.round(t._rb / 3); let a = groups.get(k); if (!a) groups.set(k, a = []); a.push(t); });
+  for (const a of groups.values()) {
+    const u = a[0]._u, v = [-u[1], u[0]];
+    a.forEach(t => { t._al = t.x * u[0] + t.y * u[1]; t._pp = t.x * v[0] + t.y * v[1]; });
+    a.sort((p, q) => p._pp - q._pp);
+    const lines = []; let cur = null;
+    a.forEach(t => { if (cur && Math.abs(t._pp - cur.pp) < Math.max(0.12, 0.18 * t.size)) cur.ts.push(t); else { cur = {pp:t._pp, ts:[t]}; lines.push(cur); } });
+    lines.forEach(ln => {
+      ln.ts.sort((p, q) => p._al - q._al);
+      let m = null;
+      ln.ts.forEach(t => {
+        if (m) {
+          const gap = t._al - (m._al + m.w), sz = Math.max(m.size, t.size);
+          if (Math.abs(t.size - m.size) < 0.3 * sz && gap > -0.6 * sz && gap < 0.55 * sz) {
+            /* Mismo texto escrito dos veces encima (negrita falsa): se queda uno. */
+            if (gap < -0.3 * sz && t.s === m.s.slice(-t.s.length)) { m.bold = true; return; }
+            const sp = gap > 0.12 * sz && !/\s$/.test(m.s) && !/^\s/.test(t.s);
+            m.s += (sp ? ' ' : '') + t.s; m.w = t._al + t.w - m._al;
+            return;
+          }
+          out.push(m);
+        }
+        m = Object.assign({}, t);
+      });
+      if (m) out.push(m);
+    });
+  }
+  /* Textos repetidos exactamente en el mismo sitio */
+  const seen = new Map();
+  return out.filter(t => { t.s = t.s.replace(/\s+/g, ' ').trim(); if (!t.s) return false; const k = t.s + '|' + Math.round(t.x * 3) + '|' + Math.round(t.y * 3); if (seen.has(k)) { seen.get(k).bold = true; return false; } seen.set(k, t); return true; });
+}
+
+/* Texto suelto del original → texto de la app (horizontal o vertical hacia arriba, que es lo que tiene la app). */
+function nativeText(t){
+  let rot = ((Math.round(t.rot || 0) % 360) + 360) % 360, x = t.x, y = t.y, size = Math.max(1, Math.min(40, t.size));
+  const w = t.w != null ? t.w : textW(t.s, size, t.bold);
+  const q = Math.round(rot / 90) % 4;
+  if (q === 0) return {type:'text', x:r2(x), y:r2(y - 0.98 * size), s:t.s, size:r2(size), b:!!t.bold, rot:0};
+  if (q === 3) return {type:'text', x:r2(x - 0.78 * size), y:r2(y), s:t.s, size:r2(size), b:!!t.bold, rot:-90};
+  if (q === 2) return {type:'text', x:r2(x - w), y:r2(y + 0.7 * size - 0.98 * size), s:t.s, size:r2(size), b:!!t.bold, rot:0};
+  return {type:'text', x:r2(x + 0.7 * size - 0.78 * size), y:r2(y + w), s:t.s, size:r2(size), b:!!t.bold, rot:-90};
+}
+
+IMP.convert = function(dr, docName){
+  const stats = {sym:0, wire:0, text:0, frame:0, defs:0, img:(dr.notes && dr.notes.img) || 0, cut:!!(dr.notes && dr.notes.cut), cajetin:false};
+  const okN = v => typeof v === 'number' && isFinite(v) && Math.abs(v) < 1e6;
+  const okIt = it => it && (it.t === 'p' ? Array.isArray(it.pts) && it.pts.length <= 100000 && it.pts.every(q => okN(q[0]) && okN(q[1])) : okN(it.x) && okN(it.y) && (it.t === 'c' || it.t === 'a' ? okN(it.r) && it.r > 0 : true) && (it.t === 'e' ? okN(it.rx) && okN(it.ry) && it.rx > 0 && it.ry > 0 : true) && (it.t === 'a' ? okN(it.a0) && okN(it.a1) && it.a1 > it.a0 : true)) && (it.w == null || okN(it.w)) && (!it.d || (Array.isArray(it.d) && it.d.every(okN)));
+  const okTx = t => t && t.s && okN(t.x) && okN(t.y) && okN(t.size) && t.size > 0 && t.size < 1e4 && (t.rot == null || okN(t.rot)) && (t.ex == null || (okN(t.ex) && okN(t.ey))) && (t.w == null || okN(t.w));
+  let items = (dr.items || []).filter(okIt), texts = (dr.texts || []).filter(okTx), blocks = (dr.blocks || []).filter(b => b && Array.isArray(b.items)).map(b => ({name:String(b.name || ''), items:b.items.filter(okIt), texts:(b.texts || []).filter(okTx), attrs:(b.attrs || []).filter(okTx), terms:(b.terms || []).filter(q => Array.isArray(q) && okN(q[0]) && okN(q[1]))})).filter(b => b.items.length || b.texts.length || b.attrs.length);
+  if (dr.unitless && texts.length) {
+    const a = texts.map(t => t.size).sort((p, q) => p - q), m = a[Math.floor(a.length / 2)];
+    const f = m > 0 ? Math.max(0.05, Math.min(20, 2.5 / m)) : 1;
+    if (Math.abs(f - 1) > 0.15) { const T0 = (x, y) => [x * f, y * f]; items = items.map(it => tfItem(it, T0, f)); texts = texts.map(t => tfText(t, T0, f)); blocks = blocks.map(b => Object.assign({}, b, {items:b.items.map(it => tfItem(it, T0, f)), texts:(b.texts || []).map(t => tfText(t, T0, f)), attrs:(b.attrs || []).map(t => tfText(t, T0, f)), terms:(b.terms || []).map(q => T0(q[0], q[1]).concat([q[2]]))})); }
+  }
+  /* ---- 1. Tamaño de hoja y escala ---- */
+  let W0 = dr.W, H0 = dr.H, ex0 = 0, ey0 = 0;
+  const page = !!(W0 > 0 && H0 > 0);
+  if (!page) {
+    const b = extents(items, texts, blocks);
+    if (!isFinite(b[0])) return null;
+    ex0 = b[0]; ey0 = b[1]; W0 = Math.max(1, b[2] - b[0]); H0 = Math.max(1, b[3] - b[1]);
+  }
+  const orient = W0 >= H0 ? 'l' : 'p';
+  const dims = f => { const s = f === 'a3' ? [420, 297] : [297, 210]; return orient === 'l' ? s : [s[1], s[0]]; };
+  let fmt, s;
+  if (page) {
+    const A4 = dims('a4');
+    fmt = W0 <= A4[0] * 1.03 && H0 <= A4[1] * 1.03 ? 'a4' : 'a3';
+    const P = dims(fmt); s = Math.min(1, P[0] / W0, P[1] / H0);
+    const A3 = dims('a3'); if (fmt === 'a3' && (W0 > A3[0] * 1.03 || H0 > A3[1] * 1.03)) s = Math.min(A3[0] / W0, A3[1] / H0);
+  } else {
+    const same = f => { const P = dims(f); return Math.abs(W0 - P[0]) <= 0.04 * P[0] && Math.abs(H0 - P[1]) <= 0.04 * P[1]; };
+    const inner = f => { const P = dims(f); return [P[0] - 20, P[1] - 20]; };
+    if (same('a4')) { fmt = 'a4'; s = Math.min(dims('a4')[0] / W0, dims('a4')[1] / H0); }
+    else if (same('a3')) { fmt = 'a3'; s = Math.min(dims('a3')[0] / W0, dims('a3')[1] / H0); }
+    else if (W0 <= inner('a4')[0] && H0 <= inner('a4')[1]) { fmt = 'a4'; s = 1; if (W0 < 60 && H0 < 60) s = Math.min(inner('a4')[0] / W0, inner('a4')[1] / H0, 20); }
+    else if (W0 <= inner('a3')[0] && H0 <= inner('a3')[1]) { fmt = 'a3'; s = 1; }
+    else { fmt = 'a3'; const asp = Math.max(W0, H0) / Math.min(W0, H0); s = Math.abs(asp - Math.SQRT2) < 0.05 ? Math.min(dims('a3')[0] / W0, dims('a3')[1] / H0) : Math.min(inner('a3')[0] / W0, inner('a3')[1] / H0); }
+  }
+  const [PW, PH] = dims(fmt);
+  const ox = (PW - W0 * s) / 2 - ex0 * s, oy = (PH - H0 * s) / 2 - ey0 * s;
+  const T = (x, y) => [x * s + ox, y * s + oy];
+  items = items.map(it => tfItem(it, T, s));
+  texts = texts.map(t => tfText(t, T, s));
+  blocks = blocks.map(b => ({name:b.name, items:b.items.filter(okIt).map(it => tfItem(it, T, s)), texts:(b.texts || []).map(t => tfText(t, T, s)), attrs:(b.attrs || []).map(t => tfText(t, T, s)), terms:(b.terms || []).map(q => T(q[0], q[1]).concat([q[2]]))}));
+  if (!dr.merged) texts = mergeTexts(texts); else texts.forEach(t => { if (t.w == null) t.w = textW(t.s, t.size, t.bold); });
+  /* ---- 2. Limpieza: fondos blancos, piezas fuera de la hoja, trozos vacíos ---- */
+  const pageBB = [-2, -2, PW + 2, PH + 2], area = PW * PH;
+  const light = c => { if (!c) return false; const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return Math.min(...v) > 238; };
+  items = items.filter(it => {
+    if (it.t === 'p') { if (it.pts.length < 2) return false; let L = 0; for (let i = 1; i < it.pts.length; i++) L += Math.abs(it.pts[i][0] - it.pts[i - 1][0]) + Math.abs(it.pts[i][1] - it.pts[i - 1][1]); if (L < 0.05 && !it.f) return false; }
+    const b = itemBB(it); it._bb = b;
+    if (!inter(b, pageBB, 0)) return false;
+    if (it.c && light(it.c) && !it.f) return false;
+    if (it.f && light(it.f) && !it.c) return false;
+    if (it.f && !it.c && (b[2] - b[0]) * (b[3] - b[1]) > area * 0.2) return false;
+    if (it.f && light(it.f)) it.f = null;
+    if (it.c && light(it.c)) { it.c = null; it.w = 0; }
+    /* Trazo convertido en relleno (algunos programas «imprimen» las líneas como rectángulos finos rellenos,
+       sobre todo las discontinuas): vuelve a ser una línea con su grosor. */
+    if (it.t === 'p' && it.f && it.close && (!it.c || it.c === it.f)) {
+      const w = b[2] - b[0], h = b[3] - b[1], th = Math.min(w, h), L = Math.max(w, h);
+      if (th > 0.01 && th <= 1.2 && L >= 2 * th) {
+        const round = !!it.curve, e = round ? th / 2 : 0, cy = (b[1] + b[3]) / 2, cx = (b[0] + b[2]) / 2;
+        const pts = w >= h ? [[b[0] + e, cy], [b[2] - e, cy]] : [[cx, b[1] + e], [cx, b[3] - e]];
+        if (Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) > 0.05) { it.pts = pts; it.close = false; it.curve = false; it.c = it.f; it.f = null; it.w = th; it._bb = itemBB(it); }
+      }
+    }
+    return true;
+  });
+  const med = (() => { const a = texts.map(t => t.size).sort((p, q) => p - q); return a.length ? a[Math.floor(a.length / 2)] : 2.5; })();
+  const K = Math.max(0.5, Math.min(1.6, med / 2.5));
+  const LSHORT = 2.6 * K, LLEG = 8.5 * K, LWIRE = 10 * K, GAP = 1.5 * K, BIG = 40 * K;
+
+  /* ---- 3. Marco y cajetín del original ---- */
+  const els = [], lib = {};
+  const segsAll = [];
+  items.forEach((it, i) => {
+    if (it.t !== 'p' || it.f || !it.c) return;
+    const n = it.close ? it.pts.length : it.pts.length - 1;
+    for (let j = 0; j < n; j++) { const a = it.pts[j], b = it.pts[(j + 1) % it.pts.length]; const o = Math.abs(a[1] - b[1]) < 0.2 ? 'h' : Math.abs(a[0] - b[0]) < 0.2 ? 'v' : null; if (o) segsAll.push({o, x0:Math.min(a[0], b[0]), x1:Math.max(a[0], b[0]), y0:Math.min(a[1], b[1]), y1:Math.max(a[1], b[1]), i}); }
+  });
+  let frame = null;
+  (() => {
+    const E = 0.12 * Math.min(PW, PH) + 8, tol = 0.8;
+    const hs = segsAll.filter(q => q.o === 'h'), vs = segsAll.filter(q => q.o === 'v');
+    const top = hs.filter(q => q.x1 - q.x0 >= 0.55 * PW && q.y0 < E), bot = hs.filter(q => q.x1 - q.x0 >= 0.55 * PW && q.y0 > PH - E);
+    const lef = vs.filter(q => q.y1 - q.y0 >= 0.55 * PH && q.x0 < E), rig = vs.filter(q => q.y1 - q.y0 >= 0.55 * PH && q.x0 > PW - E);
+    if (!top.length || !bot.length || !lef.length || !rig.length) return;
+    const yT = Math.max(...top.map(q => q.y0)), yB = Math.min(...bot.map(q => q.y0)), xL = Math.max(...lef.map(q => q.x0)), xR = Math.min(...rig.map(q => q.x0));
+    if (xR - xL < 0.5 * PW || yB - yT < 0.5 * PH) return;
+    frame = {inner:[xL, yT, xR, yB], tb:null, lines:new Set([...top, ...bot, ...lef, ...rig].map(q => q.i))};
+    const iw = xR - xL, ih = yB - yT;
+    let best = 0;
+    vs.forEach(v => {
+      if (Math.abs(v.y1 - yB) > tol || v.x0 < xL + 0.25 * iw || v.x0 > xR - 5 || v.y1 - v.y0 > 0.6 * ih) return;
+      const ty = v.y0;
+      if (!hs.some(h => Math.abs(h.y0 - ty) < tol && Math.abs(h.x1 - xR) < tol && h.x0 <= v.x0 + tol)) return;
+      const a = (xR - v.x0) * (yB - ty);
+      if (a > best && a < 0.45 * iw * ih) { best = a; frame.tb = [v.x0, ty, xR, yB]; }
+    });
+    hs.forEach(h => {
+      if (Math.abs(h.x0 - xL) > tol || Math.abs(h.x1 - xR) > tol || h.y0 < yT + 0.62 * ih || h.y0 > yB - 4) return;
+      const a = iw * (yB - h.y0);
+      if (a > best && yB - h.y0 < 0.32 * ih) { best = a; frame.tb = [xL, h.y0, xR, yB]; }
+    });
+  })();
+  const inFrame = b => {
+    if (!frame) return false;
+    const [xL, yT, xR, yB] = frame.inner, t = 0.8;
+    if (b[2] <= xL + t || b[0] >= xR - t || b[3] <= yT + t || b[1] >= yB - t) return true;
+    if (frame.tb && b[0] >= frame.tb[0] - t && b[1] >= frame.tb[1] - t && b[2] <= frame.tb[2] + t && b[3] <= frame.tb[3] + t) return true;
+    return false;
+  };
+  const frameItems = [], frameTexts = [];
+  if (frame) {
+    items = items.filter((it, i) => { if (frame.lines.has(i) || inFrame(it._bb)) { frameItems.push(it); return false; } return true; });
+    texts = texts.filter(t => { if (inFrame(textBB(t))) { frameTexts.push(t); return false; } return true; });
+  }
+
+  /* ---- 4. Piezas: tramos rectos sueltos y formas ---- */
+  const atoms = [], bigRects = [];
+  const ortho = (a, b) => { const dx = Math.abs(a[0] - b[0]), dy = Math.abs(a[1] - b[1]), L = Math.hypot(dx, dy); return dy <= Math.max(0.06, 0.006 * L) ? 'h' : dx <= Math.max(0.06, 0.006 * L) ? 'v' : null; };
+  items.forEach((it, i) => {
+    if (it.t === 'p' && !it.close && !it.f && it.c && !it.curve) {
+      for (let j = 0; j + 1 < it.pts.length; j++) {
+        const a = it.pts[j], b = it.pts[j + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (len < 0.02) continue;
+        const o = ortho(a, b);
+        let A = a, B = b;
+        if (o === 'h') { const y = (a[1] + b[1]) / 2; A = [Math.min(a[0], b[0]), y]; B = [Math.max(a[0], b[0]), y]; }
+        else if (o === 'v') { const x = (a[0] + b[0]) / 2; A = [x, Math.min(a[1], b[1])]; B = [x, Math.max(a[1], b[1])]; }
+        atoms.push({k:'s', a:A, b:B, o, len, bb:[Math.min(A[0], B[0]), Math.min(A[1], B[1]), Math.max(A[0], B[0]), Math.max(A[1], B[1])], it, i, j, st:(it.c || '') + '|' + (it.w >= 0.75 ? 'b' : 'n') + '|' + (it.d ? 'd' : '')});
+      }
+    } else atoms.push({k:'f', it, i, bb:it._bb});
+  });
+  /* Tramos rectos seguidos en la misma línea (mismo trazo, sin nada más en la unión) se juntan en uno. */
+  (() => {
+    const ends = new Map(), key = p => Math.round(p[0] * 20) + ',' + Math.round(p[1] * 20);
+    atoms.forEach((a, n) => { if (a.k !== 's' || !a.o) return; [a.a, a.b].forEach(p => { const k = key(p); let l = ends.get(k); if (!l) ends.set(k, l = []); l.push(n); }); });
+    const dead = new Set();
+    for (const [, l] of ends) {
+      if (l.length !== 2) continue;
+      let p = atoms[l[0]], q = atoms[l[1]];
+      while (p.merged) p = p.merged; while (q.merged) q = q.merged;
+      if (p === q || p.o !== q.o || p.st !== q.st) continue;
+      const A = p.o === 'h' ? [Math.min(p.a[0], q.a[0]), p.a[1]] : [p.a[0], Math.min(p.a[1], q.a[1])];
+      const B = p.o === 'h' ? [Math.max(p.b[0], q.b[0]), p.a[1]] : [p.a[0], Math.max(p.b[1], q.b[1])];
+      p.a = A; p.b = B; p.len = Math.hypot(B[0] - A[0], B[1] - A[1]); p.bb = [Math.min(A[0], B[0]), Math.min(A[1], B[1]), Math.max(A[0], B[0]), Math.max(A[1], B[1])];
+      p.parts = (p.parts || [[p.i, p.j]]).concat(q.parts || [[q.i, q.j]]);
+      q.merged = p; dead.add(q);
+    }
+    if (dead.size) { const keep = atoms.filter(a => !dead.has(a)); atoms.length = 0; keep.forEach(a => atoms.push(a)); }
+  })();
+  /* Líneas discontinuas que el PDF trae troceadas (cada trazo suelto): se juntan otra vez en una sola línea discontinua. */
+  (() => {
+    const G = new Map();
+    atoms.forEach(a => { if (a.k !== 's' || !a.o || a.len > 6 * K) return; const k = a.o + '|' + Math.round((a.o === 'h' ? a.a[1] : a.a[0]) * 20) + '|' + (a.it.c || '') + '|' + Math.round((a.it.w || 0) * 20); let l = G.get(k); if (!l) G.set(k, l = []); l.push(a); });
+    const dead = new Set();
+    for (const l of G.values()) {
+      if (l.length < 4) continue;
+      const h = l[0].o === 'h';
+      l.sort((p, q) => h ? p.a[0] - q.a[0] : p.a[1] - q.a[1]);
+      let run = [l[0]];
+      const flush = () => {
+        if (run.length < 4) return;
+        const lens = run.map(a => a.len), gaps = [];
+        for (let i = 1; i < run.length; i++) gaps.push(h ? run[i].a[0] - run[i - 1].b[0] : run[i].a[1] - run[i - 1].b[1]);
+        const ml = lens.reduce((x, v) => x + v, 0) / lens.length, mg = gaps.reduce((x, v) => x + v, 0) / gaps.length;
+        if (!lens.slice(1, -1).every(v => Math.abs(v - ml) < 0.5 * ml + 0.2) || !gaps.every(g => Math.abs(g - mg) < 0.5 * mg + 0.2)) return;
+        const f = run[0], A = f.a.slice(), B = run[run.length - 1].b.slice();
+        f.a = A; f.b = B; f.len = Math.hypot(B[0] - A[0], B[1] - A[1]); f.bb = [Math.min(A[0], B[0]), Math.min(A[1], B[1]), Math.max(A[0], B[0]), Math.max(A[1], B[1])];
+        f.dashed = [r2(ml), r2(mg)]; f.st = (f.it.c || '') + '|' + (f.it.w >= 0.75 ? 'b' : 'n') + '|d'; f.parts = run.map(a => [a.i, a.j]);
+        run.slice(1).forEach(a => dead.add(a));
+      };
+      for (let i = 1; i < l.length; i++) {
+        const prev = run[run.length - 1], gap = h ? l[i].a[0] - prev.b[0] : l[i].a[1] - prev.b[1];
+        if (gap > 0.1 && gap < 3.5 * K) run.push(l[i]); else { flush(); run = [l[i]]; }
+      }
+      flush();
+    }
+    if (dead.size) { const keep = atoms.filter(a => !dead.has(a)); atoms.length = 0; keep.forEach(a => atoms.push(a)); }
+    /* Recuadro grande discontinuo hecho con cuatro líneas (el contorno de un cuadro): pasa a ser un recuadro de la app. */
+    /* (las esquinas de la línea discontinua pueden faltar o venir sueltas: se admite un hueco de 3 mm) */
+    const dsh = a => a.k === 'f' ? false : (a.dashed || a.it.d) && a.len >= BIG * 0.5;
+    const VV = atoms.filter(a => a.k === 's' && dsh(a) && a.o === 'v'), HH = atoms.filter(a => a.k === 's' && dsh(a) && a.o === 'h'), used = new Set(), T3 = 3.2;
+    if (HH.length < 60 && VV.length < 60) HH.forEach(h => HH.forEach(h2 => {
+      if (h === h2 || used.has(h) || used.has(h2) || h2.a[1] <= h.a[1] + 5 || Math.abs(h2.a[0] - h.a[0]) > T3 || Math.abs(h2.b[0] - h.b[0]) > T3) return;
+      const x0 = Math.min(h.a[0], h2.a[0]), x1 = Math.max(h.b[0], h2.b[0]), y0 = h.a[1], y1 = h2.a[1];
+      const side = x => VV.find(v => !used.has(v) && Math.abs(v.a[0] - x) < T3 && Math.abs(v.a[1] - y0) < T3 && Math.abs(v.b[1] - y1) < T3);
+      const v1 = side(x0), v2 = side(x1);
+      if (!v1 || !v2 || v1 === v2) return;
+      [h, h2, v1, v2].forEach(a => used.add(a));
+      bigRects.push({bb:[Math.min(x0, v1.a[0]), y0, Math.max(x1, v2.a[0]), y1], dash:true});
+    }));
+    if (used.size) {
+      /* Trocitos sueltos de las esquinas del recuadro: fuera. */
+      const corner = a => { const b = a.bb; if (Math.hypot(b[2] - b[0], b[3] - b[1]) > 4) return false; return bigRects.some(r => [[r.bb[0], r.bb[1]], [r.bb[2], r.bb[1]], [r.bb[0], r.bb[3]], [r.bb[2], r.bb[3]]].some(c => inside(c, b, 2.5))); };
+      const keep = atoms.filter(a => !used.has(a) && !corner(a)); atoms.length = 0; keep.forEach(a => atoms.push(a));
+    }
+  })();
+  /* Rectángulos dibujados con cuatro líneas sueltas: son una caja (un símbolo), no cuatro cables. */
+  (() => {
+    const H = new Map(), key = (a, b, c) => Math.round(a * 10) + ',' + Math.round(b * 10) + ',' + Math.round(c * 10);
+    atoms.forEach(a => { if (a.k === 's' && a.o === 'v' && a.len < BIG) H.set(key(a.a[0], a.a[1], a.b[1]), a); });
+    const used = new Set(), HZ = new Map(), hk = (a, b) => Math.round(a * 10) + ',' + Math.round(b * 10);
+    atoms.forEach(a => { if (a.k === 's' && a.o === 'h' && a.len < BIG) { const k = hk(a.a[0], a.b[0]); let l = HZ.get(k); if (!l) HZ.set(k, l = []); if (l.length < 400) l.push(a); } });
+    atoms.forEach(h => {
+      if (h.k !== 's' || h.o !== 'h' || h.len >= BIG || used.has(h)) return;
+      const y = h.a[1], x0 = h.a[0], x1 = h.b[0];
+      (HZ.get(hk(x0, x1)) || []).forEach(h2 => {
+        if (h2 === h || used.has(h) || used.has(h2) || h2.a[1] <= y + 0.3 || h2.a[1] - y > BIG) return;
+        if (Math.abs(h2.a[0] - x0) > 0.06 || Math.abs(h2.b[0] - x1) > 0.06) return;
+        const v1 = H.get(key(x0, y, h2.a[1])), v2 = H.get(key(x1, y, h2.a[1]));
+        if (!v1 || !v2 || used.has(v1) || used.has(v2)) return;
+        [h, h2, v1, v2].forEach(a => { used.add(a); a.box = true; });
+      });
+    });
+    used.forEach(a => { a.k = 'f'; a.boxSeg = true; });
+  })();
+
+  /* ---- 5. Qué es dibujo de símbolo (semilla) y qué puede ser cable ---- */
+  const wires = [], frames = [], alone = [], ticks = [];
+  const seeds = [], cands = [];
+  atoms.forEach(a => {
+    if (a.k === 'f') {
+      const b = a.bb, w = b[2] - b[0], h = b[3] - b[1], it = a.it;
+      if (!a.boxSeg && it.t === 'p' && it.close && !it.f && it.pts.length >= 4 && it.pts.length <= 5 && (w > BIG || h > BIG) && it.pts.every(q => (Math.abs(q[0] - b[0]) < 0.3 || Math.abs(q[0] - b[2]) < 0.3) && (Math.abs(q[1] - b[1]) < 0.3 || Math.abs(q[1] - b[3]) < 0.3))) { frames.push(a); return; }
+      if (Math.hypot(w, h) > BIG * 1.15) { alone.push(a); return; }
+      if (it.t === 'c' && it.f && it.r <= 1.3 * K) { a.dot = true; }
+      seeds.push(a); return;
+    }
+    if (!a.o) { if (a.len > 12 * K) wires.push(a); else seeds.push(a); return; }
+    if (a.len < LSHORT) seeds.push(a); else cands.push(a);
+  });
+  /* Grano de los cables posibles, para buscar rápido */
+  const cg = Grid(6); cands.forEach((a, n) => cg.add([a.bb[0] - 0.5, a.bb[1] - 0.5, a.bb[2] + 0.5, a.bb[3] + 0.5], a));
+  const onCand = (p, self, tol) => { let hit = false; cg.near([p[0] - tol, p[1] - tol, p[0] + tol, p[1] + tol], a => { if (!hit && a !== self && !a.gone && segD(p, a.a, a.b) <= tol) hit = true; }); return hit; };
+  /* Rayitas de nº de conductores sobre un cable, y puntos de unión: se quitan (la app los pone sola). */
+  for (let n = seeds.length - 1; n >= 0; n--) {
+    const a = seeds[n];
+    if (a.dot && onCand([a.it.x, a.it.y], null, 0.45)) { seeds.splice(n, 1); continue; }
+    if (a.k === 's' && !a.o && a.len <= 3.6 * K) {
+      const m = [(a.a[0] + a.b[0]) / 2, (a.a[1] + a.b[1]) / 2];
+      const ang = Math.abs(Math.atan2(a.b[1] - a.a[1], a.b[0] - a.a[0]) * 180 / Math.PI) % 90;
+      let on = null;
+      if (ang > 25 && ang < 65) cg.near([m[0] - 0.4, m[1] - 0.4, m[0] + 0.4, m[1] + 0.4], c => { if (!on && segD(m, c.a, c.b) <= 0.35 && Math.min(Math.hypot(m[0] - c.a[0], m[1] - c.a[1]), Math.hypot(m[0] - c.b[0], m[1] - c.b[1])) > 1.2) on = c; });
+      if (on) { ticks.push(m); seeds.splice(n, 1); }
+    }
+  }
+  /* Grano de las semillas */
+  const sg = Grid(6); seeds.forEach(a => sg.add(a.bb, a));
+  const touchSeed = (p, tol) => { let hit = false; sg.near([p[0] - tol, p[1] - tol, p[0] + tol, p[1] + tol], a => { if (!hit && inside(p, a.bb, tol)) hit = true; }); return hit; };
+  /* Tramos cortos: son cable si unen cosas por los dos lados; si tienen un extremo suelto, son parte de un dibujo. */
+  cands.forEach(c => {
+    if (c.len >= LWIRE) { c.wire = true; return; }
+    const ca = onCand(c.a, c, 0.3), cb = onCand(c.b, c, 0.3);
+    const sa = ca || touchSeed(c.a, 0.3), sb = cb || touchSeed(c.b, 0.3);
+    c.wire = sa && sb && (ca || cb);
+  });
+  cands.forEach(c => { if (!c.wire) { seeds.push(c); sg.add(c.bb, c); } });
+  let wc = cands.filter(c => c.wire);
+
+  /* ---- 6. Agrupar las semillas que están juntas: cada grupo es un símbolo ---- */
+  const uf = UF(seeds.length);
+  seeds.forEach((a, n) => { a.n = n; });
+  const g2 = Grid(4);
+  seeds.forEach(a => g2.add([a.bb[0] - GAP / 2, a.bb[1] - GAP / 2, a.bb[2] + GAP / 2, a.bb[3] + GAP / 2], a));
+  for (const cell of g2.cells()) {
+    if (cell.length > 160) { for (let i = 1; i < cell.length; i++) uf.u(cell[0].n, cell[i].n); continue; }
+    for (let i = 0; i < cell.length; i++) for (let j = i + 1; j < cell.length; j++) if (inter(cell[i].bb, cell[j].bb, GAP)) uf.u(cell[i].n, cell[j].n);
+  }
+  let clusters = new Map();
+  seeds.forEach(a => { const r = uf.f(a.n); let c = clusters.get(r); if (!c) clusters.set(r, c = {atoms:[], bb:BB(), texts:[], terms:[]}); c.atoms.push(a); bbJoin(c.bb, a.bb); });
+  clusters = [...clusters.values()];
+  /* Bloques del original (DXF/SVG): ya vienen agrupados y con nombre. */
+  blocks.forEach(b => {
+    const c = {atoms:[], bb:BB(), texts:[], terms:b.terms.slice(), name:b.name, fixed:true};
+    b.items.forEach(it => { const bb = itemBB(it); c.atoms.push({k:'f', it, bb}); bbJoin(c.bb, bb); });
+    (b.attrs || []).concat(b.texts || []).forEach(t => { if (t.s && String(t.s).trim()) { c.texts.push(t); } });
+    if (isFinite(c.bb[0]) || c.texts.length) { if (!isFinite(c.bb[0])) c.texts.forEach(t => bbJoin(c.bb, textBB(t))); clusters.push(c); }
+  });
+  /* Patas de los símbolos: un tramo corto que sale de un símbolo y no llega a nada, es del símbolo. */
+  for (let pass = 0; pass < 2; pass++) {
+    const cgrid = Grid(8); clusters.forEach(c => cgrid.add([c.bb[0] - 0.5, c.bb[1] - 0.5, c.bb[2] + 0.5, c.bb[3] + 0.5], c));
+    wc.forEach(w => {
+      if (w.gone) return;
+      const T = []; cgrid.near(w.bb, c => { if (inter(c.bb, w.bb, 0.5)) T.push(c); });
+      if (!T.length) return;
+      const inC = T.find(c => !c.fixed && w.bb[0] >= c.bb[0] - 0.4 && w.bb[1] >= c.bb[1] - 0.4 && w.bb[2] <= c.bb[2] + 0.4 && w.bb[3] <= c.bb[3] + 0.4);
+      let tgt = inC || null;
+      if (!tgt && T.length === 1 && !T[0].fixed && w.len < LLEG) {
+        const c = T[0];
+        const out = [w.a, w.b].filter(p => !inside(p, c.bb, 0.5));
+        if (out.every(p => !onCand(p, w, 0.3))) tgt = c;
+      }
+      if (tgt) { w.gone = true; tgt.atoms.push(w); bbJoin(tgt.bb, w.bb); }
+    });
+    wc = wc.filter(w => !w.gone);
+  }
+  /* Grupitos de tramos cortos que solo unen dibujos muy juntos (la palanca de un diferencial, el enlace entre
+     un contacto y su bobina…) y no llegan a ningún otro sitio: son parte del símbolo, no cables. */
+  (() => {
+    const cgrid = Grid(8); clusters.forEach(c => cgrid.add([c.bb[0] - 0.5, c.bb[1] - 0.5, c.bb[2] + 0.5, c.bb[3] + 0.5], c));
+    const wg = Grid(6); wc.forEach((w, n) => { w.n2 = n; wg.add([w.bb[0] - 0.4, w.bb[1] - 0.4, w.bb[2] + 0.4, w.bb[3] + 0.4], w); });
+    const uw = UF(wc.length), touch = (p, self) => { const o = []; wg.near([p[0] - 0.3, p[1] - 0.3, p[0] + 0.3, p[1] + 0.3], w => { if (w !== self && segD(p, w.a, w.b) <= 0.3) o.push(w); }); return o; };
+    const endInfo = new Map();
+    wc.forEach(w => { const ea = touch(w.a, w), eb = touch(w.b, w); ea.concat(eb).forEach(o => uw.u(w.n2, o.n2)); endInfo.set(w, [ea.length, eb.length]); });
+    /* también cuenta si otro tramo acaba sobre este (una T) */
+    const comps = new Map(); wc.forEach(w => { const r = uw.f(w.n2); let c = comps.get(r); if (!c) comps.set(r, c = []); c.push(w); });
+    const clAt = p => { let f = null, bd = 1e9; cgrid.near([p[0], p[1], p[0], p[1]], c => { if (c.fixed || !inside(p, c.bb, 0.5)) return; const d = rdist([p[0], p[1], p[0], p[1]], c.bb); if (d < bd) { bd = d; f = c; } }); return f; };
+    const root = c => { while (c.into) c = c.into; return c; };
+    for (const comp of comps.values()) {
+      if (comp.length > 6) continue;
+      let total = 0, maxL = 0, free = 0; const cl = new Set();
+      comp.forEach(w => { total += w.len; maxL = Math.max(maxL, w.len); const [na, nb] = endInfo.get(w); [[w.a, na], [w.b, nb]].forEach(([p, n]) => { const c = clAt(p); if (c) cl.add(root(c)); else if (!n) free++; }); });
+      if (!cl.size || free || maxL >= LLEG || total > 2.2 * LLEG) continue;
+      const L = [...cl];
+      if (L.length > 1 && !L.every(x => L.every(y => x === y || rdist(x.bb, y.bb) <= 3 * K))) continue;
+      const A = L[0];
+      L.slice(1).forEach(B => { B.atoms.forEach(a => A.atoms.push(a)); bbJoin(A.bb, B.bb); B.atoms = []; B.dead = true; B.into = A; });
+      comp.forEach(w => { w.gone = true; A.atoms.push(w); bbJoin(A.bb, w.bb); });
+    }
+    clusters = clusters.filter(c => !c.dead);
+    wc = wc.filter(w => !w.gone);
+  })();
+  /* Los puntos de unión que quedaron sueltos sobre un cable (los cables ya están claros) */
+  clusters = clusters.filter(c => !(c.atoms.length === 1 && c.atoms[0].dot && wc.some(w => segD([c.atoms[0].it.x, c.atoms[0].it.y], w.a, w.b) < 0.5)));
+
+  /* ---- 7. Cables: se juntan los tramos en la misma línea y se encadenan en las esquinas ---- */
+  let W = [];
+  (() => {
+    const groups = new Map();
+    wc.forEach(w => { const k = w.o + '|' + (w.o === 'h' ? Math.round(w.a[1] * 20) : Math.round(w.a[0] * 20)) + '|' + w.st; let g = groups.get(k); if (!g) groups.set(k, g = []); g.push(w); });
+    for (const g of groups.values()) {
+      const h = g[0].o === 'h';
+      g.sort((p, q) => h ? p.a[0] - q.a[0] : p.a[1] - q.a[1]);
+      let cur = null;
+      g.forEach(w => {
+        const s0 = h ? w.a[0] : w.a[1], s1 = h ? w.b[0] : w.b[1];
+        if (cur && s0 <= cur.e + 0.05) { cur.e = Math.max(cur.e, s1); return; }
+        if (cur) W.push(cur);
+        cur = {o:w.o, c:h ? w.a[1] : w.a[0], s:s0, e:s1, st:w.st, it:w.it};
+      });
+      if (cur) W.push(cur);
+    }
+    W = W.map(w => ({pts:w.o === 'h' ? [[w.s, w.c], [w.e, w.c]] : [[w.c, w.s], [w.c, w.e]], st:w.st, it:w.it}));
+    wires.forEach(a => W.push({pts:[a.a, a.b], st:(a.it.c || '') + '|' + (a.it.w >= 0.75 ? 'b' : 'n') + '|' + (a.it.d ? 'd' : ''), it:a.it}));
+  })();
+  /* Bornes: donde la punta de un cable toca un símbolo */
+  const cg2 = Grid(8); clusters.forEach(c => cg2.add([c.bb[0] - 0.6, c.bb[1] - 0.6, c.bb[2] + 0.6, c.bb[3] + 0.6], c));
+  const contactAt = p => { let best = null, bd = 1e9; cg2.near([p[0], p[1], p[0], p[1]], c => { if (!inside(p, c.bb, 0.5)) return; const d = rdist([p[0], p[1], p[0], p[1]], c.bb); if (d < bd) { bd = d; best = c; } }); return best; };
+  const dirOf = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1]; return Math.abs(dy) >= Math.abs(dx) ? (dy < 0 ? 'n' : 's') : (dx < 0 ? 'w' : 'e'); };
+  const nodeKey = p => Math.round(p[0] * 20) + ',' + Math.round(p[1] * 20);
+  const contact = new Map();
+  W.forEach(w => {
+    [[w.pts[0], w.pts[1]], [w.pts[w.pts.length - 1], w.pts[w.pts.length - 2]]].forEach(([p, q]) => {
+      const c = contactAt(p); if (!c) return;
+      contact.set(nodeKey(p), true);
+      const d = dirOf(p, q);
+      if (!c.terms.some(t => Math.abs(t[0] - p[0]) < 0.1 && Math.abs(t[1] - p[1]) < 0.1)) c.terms.push([p[0], p[1], d]);
+    });
+  });
+  /* Encadenar: en una esquina donde solo se juntan dos cables iguales, pasan a ser un solo cable con codo. */
+  (() => {
+    const wg = Grid(8); W.forEach(w => wg.add(BB().map((v, i) => i < 2 ? Math.min(...w.pts.map(q => q[i])) : Math.max(...w.pts.map(q => q[i - 2]))), w));
+    const tee = p => { let hit = false; wg.near([p[0] - 0.1, p[1] - 0.1, p[0] + 0.1, p[1] + 0.1], w => { if (hit) return; for (let i = 0; i + 1 < w.pts.length; i++) { const a = w.pts[i], b = w.pts[i + 1]; if (segD(p, a, b) < 0.06 && Math.hypot(p[0] - a[0], p[1] - a[1]) > 0.06 && Math.hypot(p[0] - b[0], p[1] - b[1]) > 0.06) { hit = true; return; } } }); return hit; };
+    const ends = new Map();
+    W.forEach(w => { [0, 1].forEach(e => { const p = e ? w.pts[w.pts.length - 1] : w.pts[0], k = nodeKey(p); let l = ends.get(k); if (!l) ends.set(k, l = []); l.push([w, e]); }); });
+    const next = new Map();
+    for (const [k, l] of ends) {
+      if (l.length !== 2 || contact.has(k) || l[0][0] === l[1][0] || l[0][0].st !== l[1][0].st) continue;
+      const p = l[0][1] ? l[0][0].pts[l[0][0].pts.length - 1] : l[0][0].pts[0];
+      if (tee(p)) continue;
+      next.set(l[0][0], (next.get(l[0][0]) || []).concat([[l[0][1], l[1][0], l[1][1]]]));
+      next.set(l[1][0], (next.get(l[1][0]) || []).concat([[l[1][1], l[0][0], l[0][1]]]));
+    }
+    const done = new Set(), out = [];
+    W.forEach(w => {
+      if (done.has(w)) return;
+      /* Ir al principio de la cadena */
+      let start = w, startEnd = 0, guard = 0;
+      for (;;) { const lk = (next.get(start) || []).find(x => x[0] === startEnd); if (!lk || lk[1] === w || guard++ > 500) break; const nw = lk[1]; startEnd = 1 - lk[2]; start = nw; if (start === w) break; }
+      let pts = [], cur = start, ce = startEnd; guard = 0;
+      while (cur && !done.has(cur) && guard++ < 500) {
+        done.add(cur);
+        const seq = ce === 0 ? cur.pts : cur.pts.slice().reverse();
+        pts = pts.length ? pts.concat(seq.slice(1)) : seq.slice();
+        const lk = (next.get(cur) || []).find(x => x[0] === 1 - ce);
+        if (!lk || done.has(lk[1])) break;
+        cur = lk[1]; ce = lk[2];
+      }
+      out.push({pts, st:start.st, it:start.it});
+    });
+    W = out;
+  })();
+
+  /* ---- 8. Textos: los que están pegados a un símbolo pasan a ser textos de ese símbolo ---- */
+  const tg = Grid(10); clusters.forEach(c => tg.add(c.bb, c));
+  const wg2 = Grid(8); W.forEach(w => { for (let i = 0; i + 1 < w.pts.length; i++) { const a = w.pts[i], b = w.pts[i + 1]; wg2.add([Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])], [a, b]); } });
+  const free = [];
+  texts.forEach(t => {
+    const b = textBB(t), D = 1.4 * t.size + 1.0;
+    if (t.s.length > 28) { free.push(t); return; }
+    let best = null, bd = 1e9;
+    tg.near([b[0] - D, b[1] - D, b[2] + D, b[3] + D], c => { const d = rdist(b, c.bb); if (d <= D && d < bd) { bd = d; best = c; } });
+    if (!best) { free.push(t); return; }
+    if (bd > 0) { let dw = 1e9; wg2.near([b[0] - D, b[1] - D, b[2] + D, b[3] + D], s => { dw = Math.min(dw, rdist(b, [Math.min(s[0][0], s[1][0]), Math.min(s[0][1], s[1][1]), Math.max(s[0][0], s[1][0]), Math.max(s[0][1], s[1][1])])); }); if (dw < bd * 0.8) { free.push(t); return; } }
+    if (best.texts.length >= 14) { free.push(t); return; }
+    best.texts.push(t);
+  });
+
+  /* ---- 9. Crear los símbolos (los iguales comparten dibujo) ---- */
+  let nImp = 0;
+  const byKey = new Map();
+  const mkSym = (c, name, bg) => {
+    const gb = BB(); c.atoms.forEach(a => bbJoin(gb, a.bb)); if (!isFinite(gb[0])) c.texts.forEach(t => bbJoin(gb, textBB(t)));
+    if (!isFinite(gb[0])) return;
+    const ox = (gb[0] + gb[2]) / 2, oy = (gb[1] + gb[3]) / 2;
+    const g = [];
+    const segRuns = new Map();
+    c.atoms.forEach(a => {
+      if (a.k === 's') {
+        if (a.parts || a.box) { g.push(itemToDef({t:'p', pts:[a.a, a.b], c:a.it.c, w:a.it.w, d:a.dashed || a.it.d}, ox, oy)); return; }
+        let l = segRuns.get(a.it); if (!l) segRuns.set(a.it, l = []); l.push(a); return;
+      }
+      if (a.boxSeg) { g.push(itemToDef({t:'p', pts:[a.a, a.b], c:a.it.c, w:a.it.w, d:a.it.d}, ox, oy)); return; }
+      const d = itemToDef(a.it, ox, oy); if (d) g.push(d);
+    });
+    for (const [it, l] of segRuns) {
+      l.sort((p, q) => p.j - q.j);
+      let run = [l[0]];
+      const flush = () => { const pts = [it.pts[run[0].j]]; run.forEach(a => pts.push(it.pts[a.j + 1])); g.push(itemToDef({t:'p', pts, c:it.c, w:it.w, d:it.d}, ox, oy)); };
+      for (let i = 1; i < l.length; i++) { if (l[i].j === run[run.length - 1].j + 1) run.push(l[i]); else { flush(); run = [l[i]]; } }
+      flush();
+    }
+    c.texts.sort((p, q) => (Math.round(p.y) - Math.round(q.y)) || (p.x - q.x));
+    const used = new Set();
+    const sl = c.texts.map(t => ({x:t.x - ox, y:t.y - oy, z:t.size, r:t.rot || 0, b:t.bold ? 1 : 0, c:t.c && t.c !== '#000000' ? t.c : '', l:slotLabel(t.s, used), d:t.s}));
+    const tm = c.terms.map(q => [q[0] - ox, q[1] - oy, q[2]]);
+    const def = cleanDef({n:'x', g, s:sl, t:tm, bg});
+    if (!def) return;
+    let k = defKey(def);
+    let ent = byKey.get(k);
+    if (!ent) {
+      def.n = name || (c.name ? String(c.name).replace(/^\*+/, '').replace(/[_$]+/g, ' ').trim().slice(0, 50) : '') || 'Símbolo importado ' + (++nImp);
+      ent = {k, def}; byKey.set(k, ent);
+    } else {
+      def.t.forEach(q => { if (!ent.def.t.some(o => Math.abs(o[0] - q[0]) < 0.06 && Math.abs(o[1] - q[1]) < 0.06)) ent.def.t.push(q); });
+    }
+    const p = {}; c.texts.forEach((t, i) => { p['t' + i] = t.s; });
+    els.push({type:'sym', k, x:ox, y:oy, r:0, p});
+    stats.sym++;
+  };
+  clusters.forEach(c => mkSym(c, null, 0));
+  alone.forEach(a => mkSym({atoms:[a], bb:a.bb, texts:[], terms:[]}, null, 0));
+  if (frameItems.length || frameTexts.length) {
+    const c = {atoms:frameItems.map(it => ({k:'f', it, bb:it._bb})), bb:BB(), texts:frameTexts.slice(0, 90), terms:[]};
+    frameTexts.slice(90).forEach(t => free.push(t));
+    mkSym(c, 'Marco y cajetín del archivo', 1);
+    stats.sym--; stats.cajetin = true;
+  }
+  for (const {k, def} of byKey.values()) { def.bb = defBB(def.g, def.s.map(x => Object.assign({}, x, {d:(x.d || '') + 'MM'})), def.t); lib[k] = def; register(k, def); stats.defs++; }
+  /* ---- 10. Cables, textos y recuadros de la app ---- */
+  const tickOn = new Map();
+  W.forEach(w => {
+    const parts = w.st.split('|');
+    const el = {type:'wire', pts:w.pts.map(q => [r2(q[0]), r2(q[1])]), k:parts[2] === 'd' ? 'disc' : parts[1] === 'b' ? 'barra' : 'linea', n:'', txt:'', col:wireKey(parts[0])};
+    els.push(el); stats.wire++;
+    ticks.forEach(m => { for (let i = 0; i + 1 < el.pts.length; i++) if (segD(m, el.pts[i], el.pts[i + 1]) < 0.4) { tickOn.set(el, (tickOn.get(el) || 0) + 1); return; } });
+  });
+  for (const [el, n] of tickOn) el.n = String(Math.min(5, n));
+  free.forEach(t => { els.push(nativeText(t)); stats.text++; });
+  frames.forEach(a => { const b = a.bb; els.push({type:'frame', x:r2(b[0]), y:r2(b[1]), w:r2(b[2] - b[0]), h:r2(b[3] - b[1]), s:'', dash:!!a.it.d}); stats.frame++; });
+  bigRects.forEach(r => { const b = r.bb; els.push({type:'frame', x:r2(b[0]), y:r2(b[1]), w:r2(b[2] - b[0]), h:r2(b[3] - b[1]), s:'', dash:r.dash}); stats.frame++; });
+  /* El cajetín de la app no debe tapar nada del original */
+  let cajetin = !stats.cajetin;
+  if (cajetin) { const cb = [PW - 10 - Math.min(170, PW - 20), PH - 36, PW - 10, PH - 10]; if (els.some(e => e.type === 'sym' ? inter([e.x - 1, e.y - 1, e.x + 1, e.y + 1], cb, 2) : e.type === 'wire' ? e.pts.some(q => inside(q, cb, 0)) : e.type === 'text' ? inside([e.x, e.y], cb, 0) : false)) cajetin = false; }
+  const today = (() => { const d = new Date(), p = v => String(v).padStart(2, '0'); return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); })();
+  return {doc:{app:'unifilar', v:1, name:String(docName || 'Plano importado').slice(0, 120), page:{fmt, orient, cajetin},
+    info:{titulo:'', emplazamiento:'', titular:'', autor:'', fecha:today, plano:'', escala:'S/E', hoja:'1/1'}, els, lib}, stats};
+};
+IMP._mergeTexts = mergeTexts;
+IMP.nativeText = nativeText;
+IMP.slotLabel = slotLabel;
+IMP.wireKey = wireKey;
+IMP._textBB = textBB;
+})();
 
 /* ===================== Editor ===================== */
 (function(){
@@ -2987,6 +5211,7 @@ const Store = {
   },
   save(d){
     try {
+      d.lib = IMP.lib.forDoc(d.els);
       localStorage.setItem(K_DOC + d.id, JSON.stringify(d));
       const idx = Store.idx().filter(x => x.id !== d.id);
       idx.push({id:d.id, name:d.name, updated:d.updated});
@@ -2997,6 +5222,7 @@ const Store = {
   del(id){ try { localStorage.removeItem(K_DOC + id); localStorage.setItem(K_IDX, JSON.stringify(Store.idx().filter(x => x.id !== id))); } catch (e) {} },
   all(){ return Store.ids().map(id => Store.load(id)).filter(Boolean); }
 };
+IMP.lib.loadMis();
 const prefs = Object.assign({grid:true, lib:true, props:true}, (() => { try { return JSON.parse(localStorage.getItem(K_PREF) || '{}'); } catch (e) { return {}; } })());
 const savePrefs = () => { try { localStorage.setItem(K_PREF, JSON.stringify(prefs)); } catch (e) {} };
 /* Los símbolos ahora se sacan del menú desplegable «Símbolos»: el panel fijo de la izquierda queda oculto
@@ -3026,6 +5252,8 @@ function normDoc(d){
   const inf = d.info && typeof d.info === 'object' ? d.info : {};
   d.info = {};
   ['titulo', 'emplazamiento', 'titular', 'autor', 'fecha', 'plano', 'escala', 'hoja'].forEach(k => { d.info[k] = inf[k] == null || typeof inf[k] === 'object' ? (k === 'hoja' ? '1/1' : k === 'escala' ? 'S/E' : '') : String(inf[k]).slice(0, 300); });
+  /* Símbolos importados de otros programas, guardados dentro del propio esquema */
+  d.lib = IMP.lib.fromDoc(d.lib);
   const ids = new Set(), out = [];
   d.els.forEach(e => {
     if (!e || typeof e !== 'object') return;
@@ -3048,6 +5276,7 @@ function normDoc(d){
     if (n) { ids.add(n.id); out.push(n); }
   });
   d.els = out;
+  d.lib = IMP.lib.forDoc(d.els);
   return d;
 }
 
@@ -3301,11 +5530,16 @@ function elPrims(el, si, out){
 const rect = (b, pad, cls) => `<rect class="${cls}" x="${f2(b[0] - pad)}" y="${f2(b[1] - pad)}" width="${f2(b[2] - b[0] + 2 * pad)}" height="${f2(b[3] - b[1] + 2 * pad)}"/>`;
 function elSVG(el, si){
   let hit = '';
-  if (el.type === 'sym') hit = rect(elBox(el), 1.2, 'hit');
+  const prims = elPrims(el, si, []);
+  if (el.type === 'sym' && SYM[el.k] && SYM[el.k].u && (() => { const b = elBox(el); return b[2] - b[0] > 40 || b[3] - b[1] > 40; })()) {
+    /* Un símbolo importado grande (el marco del plano, un armario…) se toca por sus líneas, no por todo su recuadro. */
+    hit = `<path class="hitw" d="${prims.filter(p => p.t !== 'x').map(p => p.t === 'a' ? arcPath(p.x, p.y, p.r, p.a0, p.a1) : primD(p)).join('')}"/>` + prims.filter(p => p.t === 'x').map(p => { const w = textW(p.s, p.size, p.bold); return rect(p.rot ? [p.x - p.size, p.y - w, p.x + p.size, p.y + w] : [p.x - (p.anchor === 'start' ? 0 : w), p.y - p.size, p.x + w, p.y + p.size * 0.3], 0.3, 'hit'); }).join('');
+  }
+  else if (el.type === 'sym') hit = rect(elBox(el), 1.2, 'hit');
   else if (el.type === 'wire') { hit = `<polyline class="hitw" points="${el.pts.map(p => f2(p[0]) + ',' + f2(p[1])).join(' ')}"/>`; const tb = wireTextBox(el); if (tb) hit += rect(tb, 0.6, 'hit'); }
   else if (el.type === 'text') hit = rect(textBox(el), 1, 'hit');
   else if (el.type === 'frame') { hit = `<rect class="hitf" x="${f2(el.x)}" y="${f2(el.y)}" width="${f2(el.w)}" height="${f2(el.h)}"/>`; if (el.s) hit += rect([el.x, el.y, el.x + 2 + textW(el.s, 2.8, true), el.y + 5], 0.5, 'hit'); }
-  return `<g data-id="${el.id}" data-o="${layerOf(el)}">${svgOf(elPrims(el, si, []))}${hit}</g>`;
+  return `<g data-id="${el.id}" data-o="${layerOf(el)}">${svgOf(prims)}${hit}</g>`;
 }
 let simInfo = null;
 function renderSheet(){
@@ -4000,6 +6234,80 @@ function deleteSel(){
   sel.clear(); commit(); renderEls(); renderOverlay(); renderProps();
 }
 function copySel(){ clip = doc.els.filter(e => sel.has(e.id)).map(clone); pasteN = 0; }
+/* ---------- Crear un símbolo con lo seleccionado, y separarlo otra vez ---------- */
+/* Texto ya dibujado → hueco de texto de un símbolo (con su línea base y su giro). */
+function textRun(p){
+  const w = textW(p.s, p.size, p.bold), dx = p.anchor === 'end' ? -w : p.anchor === 'middle' ? -w / 2 : 0, dy = p.base === 'mid' ? p.size * 0.355 : 0;
+  const th = (p.rot || 0) * Math.PI / 180, co = Math.cos(th), si = Math.sin(th);
+  return {s:p.s, x:p.x + dx * co - dy * si, y:p.y + dx * si + dy * co, size:p.size, rot:p.rot || 0, bold:!!p.bold, c:p.c, w};
+}
+function groupSel(){
+  const S = doc.els.filter(e => sel.has(e.id));
+  if (S.length < 2) { toast('Selecciona dos o más cosas para juntarlas.'); return; }
+  const n0 = 'Mi símbolo ' + (Object.keys(IMP.lib.MIS).length + 1);
+  const name = prompt('Nombre del símbolo nuevo (se guarda en Mis símbolos)', n0);
+  if (name == null) return;
+  const nm = name.trim() || n0;
+  const b = S.map(elBox).reduce((a, c) => [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[2], c[2]), Math.max(a[3], c[3])]);
+  const ox = Math.round((b[0] + b[2])) / 2, oy = Math.round((b[1] + b[3])) / 2;
+  const g = [], sl = [], vals = [], used = new Set();
+  sorted(S).forEach(e => elPrims(e, null, []).forEach(p => {
+    if (p.t === 'x') { if (!String(p.s).trim()) return; const t = textRun(p); sl.push({x:t.x - ox, y:t.y - oy, z:t.size, r:t.rot, b:t.bold ? 1 : 0, c:p.c && !/^#0{3}(0{3})?$/.test(p.c) ? p.c : '', l:IMP.slotLabel(t.s, used), d:t.s}); vals.push(t.s); return; }
+    const q = IMP.primToDef(p, ox, oy); if (q) g.push(q);
+  }));
+  /* Bornes: donde le llega un cable (o un borne) de fuera, los bornes libres de sus símbolos
+     y las puntas sueltas de sus líneas que quedan en el borde. */
+  const ids = new Set(S.map(e => e.id)), others = doc.els.filter(e => !ids.has(e.id));
+  const ends = []; others.forEach(e => { if (e.type === 'wire') ends.push(e.pts[0], e.pts[e.pts.length - 1]); else if (e.type === 'sym') symTerms(e).forEach(t => ends.push([t.x, t.y])); });
+  const nr = (p, q) => Math.abs(p[0] - q[0]) < 0.3 && Math.abs(p[1] - q[1]) < 0.3;
+  const outside = p => ends.some(q => nr(p, q)) || others.some(o => o.type === 'wire' && onWire(p, o.pts, 0.3));
+  const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, T = [];
+  const addT = (p, d) => { if (!T.some(t => nr(t, p))) T.push([p[0], p[1], d]); };
+  S.filter(e => e.type === 'sym').forEach(e => symTerms(e).forEach(t => {
+    const p = [t.x, t.y];
+    const inner = S.some(o => o !== e && (o.type === 'wire' ? onWire(p, o.pts, 0.05) : o.type === 'sym' && symTerms(o).some(u => nr(p, [u.x, u.y]))));
+    if (outside(p) || !inner) addT(p, t.ax === 'v' ? (p[1] < cy ? 'n' : 's') : (p[0] < cx ? 'w' : 'e'));
+  }));
+  S.filter(e => e.type === 'wire').forEach(w => [[w.pts[0], w.pts[1]], [w.pts[w.pts.length - 1], w.pts[w.pts.length - 2]]].forEach(([p, q]) => {
+    const edge = Math.min(Math.abs(p[0] - b[0]), Math.abs(p[0] - b[2]), Math.abs(p[1] - b[1]), Math.abs(p[1] - b[3])) < 0.6;
+    const inner = S.some(o => o !== w && (o.type === 'wire' ? onWire(p, o.pts, 0.05) : o.type === 'sym' && symTerms(o).some(u => nr(p, [u.x, u.y]))));
+    if (outside(p) || (edge && !inner)) { const dx = p[0] - q[0], dy = p[1] - q[1]; addT(p, Math.abs(dy) >= Math.abs(dx) ? (dy < 0 ? 'n' : 's') : (dx < 0 ? 'w' : 'e')); }
+  }));
+  const k = IMP.lib.make(nm, g, sl, T.map(t => [t[0] - ox, t[1] - oy, t[2]]));
+  if (!k) { toast('No se pudo crear el símbolo con eso.'); return; }
+  IMP.lib.rename(k, nm);
+  const saved = IMP.lib.addMis(k, nm);
+  delete ICONS[k];
+  const p = {}; SYM[k].props.forEach((f, i) => { p[f.k] = vals[i] != null ? vals[i] : ''; });
+  const el = {type:'sym', id:uid(), k, x:ox, y:oy, r:0, p};
+  doc.els = doc.els.filter(e => !ids.has(e.id)); doc.els.push(el);
+  sel = new Set([el.id]);
+  commit(); renderEls(); renderOverlay(); renderProps();
+  refreshLib();
+  toast(saved ? '«' + nm + '» creado y guardado en Mis símbolos (menú Símbolos).' : '«' + nm + '» creado. No se pudo guardar en Mis símbolos: falta espacio.', 4500);
+}
+function explodeSel(){
+  const el = byId([...sel][0]); if (!el || el.type !== 'sym' || !SYM[el.k] || !SYM[el.k].u) return;
+  const out = [], rest = [];
+  symPrims(el, {}, []).forEach(p => {
+    if (p.t === 'x') { if (String(p.s).trim()) out.push(Object.assign(IMP.nativeText(textRun(p)), {id:uid()})); return; }
+    if (p.t === 'p' && !p.fill && p.w > 0 && p.pts.length >= 2) {
+      const pts = simplify(p.close ? p.pts.concat([p.pts[0]]) : p.pts);
+      if (pts.length >= 2) { out.push({type:'wire', id:uid(), pts, k:p.dash ? 'disc' : p.w >= 0.75 ? 'barra' : 'linea', n:'', txt:'', col:IMP.wireKey(p.c)}); return; }
+    }
+    rest.push(p);
+  });
+  if (rest.length) {
+    const k = IMP.lib.make(SYM[el.k].n.replace(/ \(resto\)$/, '') + ' (resto)', rest.map(p => IMP.primToDef(p, el.x, el.y)).filter(Boolean), [], []);
+    if (k) out.push({type:'sym', id:uid(), k, x:el.x, y:el.y, r:0, p:{}});
+  }
+  if (!out.length) return;
+  doc.els = doc.els.filter(e => e.id !== el.id).concat(out);
+  sel = new Set(out.map(e => e.id));
+  commit(); renderEls(); renderOverlay(); renderProps();
+  refreshLib();
+  toast('Separado en ' + out.length + ' piezas. Siguen seleccionadas.', 3500);
+}
 function pasteClip(dx, dy){
   if (!clip || !clip.length) return;
   pasteN++;
@@ -4579,8 +6887,12 @@ function buildLib(q){
   const tile = k => { ICONS[k] = ICONS[k] || iconSVG(k); return `<button class="tile" type="button" data-k="${k}" aria-pressed="${tool === 'place' && placeKind === k}">${ICONS[k]}<span>${hesc(SYM[k].n)}</span></button>`; };
   const sect = (key, name, ks, open) => `<button class="cat" type="button" data-cat="${key}" aria-expanded="${open}"><span>${hesc(name)}</span><small>${ks.length}</small><svg class="chev" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></svg></button>` + (open ? `<div class="tiles">${ks.map(tile).join('')}</div>` : '');
   let h = '';
-  const recent = (prefs.recent || []).filter(k => SYM[k] && !SYM[k].d2);
+  const recent = (prefs.recent || []).filter(k => SYM[k] && !SYM[k].d2 && (!SYM[k].u || uVisible(k)));
   if (!q && recent.length) h += sect('_rec', 'Recientes', recent, !closed.includes('_rec'));
+  /* Mis símbolos y los del archivo abierto */
+  const mis = misKeys(), here = hereKeys().filter(k => !IMP.lib.MIS[k]), hit = k => !q || norm(SYM[k].n).includes(q);
+  if (mis.filter(hit).length) h += sect('_mis', 'Mis símbolos', mis.filter(hit), !!q || !closed.includes('_mis'));
+  if (here.filter(hit).length) h += sect('_here', 'Del archivo abierto', here.filter(hit), !!q || !closed.includes('_here'));
   CATS.forEach(c => {
     const ks = Object.keys(SYM).filter(k => SYM[k].cat === c.k && (!q || norm(SYM[k].n).includes(q) || norm(c.n).includes(q) || k.toLowerCase().includes(q)));
     if (!ks.length) return;
@@ -4651,15 +6963,42 @@ tileDrag($('#lib-list'), '.tile', k => {
 
 /* ---------- Menú desplegable «Símbolos»: buscar, elegir e insertar ---------- */
 const dd = $('#dd'), ddList = $('#dd-list'), ddQ = $('#dd-q');
-const ddCats = new Set(['_rec']), ddCats2 = new Set(['_rec', 'd2prot']);
+const ddCats = new Set(['_rec', '_mis', '_here']), ddCats2 = new Set(['_rec', 'd2prot']);
 let ddMode = 'sym';
 const ddBtn = () => $(ddMode === '2d' ? '#b-2d' : '#b-lib');
 const catName2 = k => { const c = CATS2D.find(x => x.k === k); return c ? c.n : ''; };
 const normS = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const catName = k => { const c = CATS.find(x => x.k === k); return c ? c.n : ''; };
+/* Símbolos importados que se enseñan: los de «Mis símbolos» y los que usa el esquema abierto. */
+/* El panel fijo de símbolos se rehace cuando cambian «Mis símbolos» o los del archivo abierto. */
+function refreshLib(){ try { if (!$('#lib').hidden) { const L = $('#lib-list'), top = L.scrollTop; buildLib($('#lib-q').value); L.scrollTop = top; } } catch (e) {} }
+function misKeys(){ return Object.keys(IMP.lib.MIS).filter(k => SYM[k]).sort((a, b) => SYM[a].n.localeCompare(SYM[b].n, 'es')); }
+function hereKeys(){ const o = []; if (doc) doc.els.forEach(e => { if (e.type === 'sym' && SYM[e.k] && SYM[e.k].u && !SYM[e.k].layer && !o.includes(e.k)) o.push(e.k); }); return o; }
+function uVisible(k){ return !!IMP.lib.MIS[k] || hereKeys().includes(k); }
+function openMis(){
+  const ks = misKeys();
+  $('#mis-list').innerHTML = ks.length ? ks.map(k => { ICONS[k] = ICONS[k] || iconSVG(k); return `<div class="misrow" data-k="${hesc(k)}">${ICONS[k]}<input type="text" value="${hesc(SYM[k].n)}" maxlength="60" aria-label="Nombre"><button class="btn del" type="button" data-mdel="1">Quitar</button></div>`; }).join('')
+    : '<p class="hint">Todavía no hay ninguno. Selecciona un símbolo importado y toca «Añadir a Mis símbolos», o selecciona varias piezas y toca «Crear símbolo con lo seleccionado».</p>';
+  openModal('#m-mis');
+}
+$('#mis-list').addEventListener('change', e => {
+  const r = e.target.closest('.misrow'); if (!r || e.target.tagName !== 'INPUT') return;
+  const k = r.dataset.k, n = e.target.value.trim();
+  if (!n) { e.target.value = SYM[k] ? SYM[k].n : ''; return; }
+  IMP.lib.addMis(k, n); IMP.lib.rename(k, n);
+  if (doc) { commit(); renderProps(); }
+  refreshLib();
+});
+$('#mis-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-mdel]'); if (!b) return;
+  const r = b.closest('.misrow'), k = r.dataset.k;
+  if (!confirm('¿Quitar «' + (SYM[k] ? SYM[k].n : '') + '» de Mis símbolos? Los esquemas que ya lo usan no cambian.')) return;
+  IMP.lib.delMis(k); r.remove(); refreshLib();
+  if (!$('#mis-list').children.length) openMis();
+});
 function ddBuild(){
   const q = normS(ddQ.value.trim()), two = ddMode === '2d', cats = two ? CATS2D : CATS, cn = two ? catName2 : catName, open = two ? ddCats2 : ddCats;
-  const pool = Object.keys(SYM).filter(k => !!SYM[k].d2 === two);
+  const pool = Object.keys(SYM).filter(k => !!SYM[k].d2 === two && (!SYM[k].u || uVisible(k)));
   const item = (k, sub) => { ICONS[k] = ICONS[k] || iconSVG(k); return `<button class="dd-it${two ? ' d2' : ''}" type="button" role="menuitem" data-k="${k}">${ICONS[k]}<span>${hesc(SYM[k].n)}${sub ? `<small>${hesc(sub)}</small>` : ''}</span></button>`; };
   let h = '';
   if (q) {
@@ -4669,8 +7008,13 @@ function ddBuild(){
     h = ks.length ? ks.slice(0, 120).map(k => item(k, cn(SYM[k].cat))).join('') : `<p class="hint" style="padding:12px 6px">No hay ningún ${two ? 'aparato 2D' : 'símbolo'} con ese nombre.</p>`;
   } else {
     const sect = (key, name, ks) => { const o = open.has(key); return `<button class="cat dd-cat" type="button" data-cat="${key}" aria-expanded="${o}"><span>${hesc(name)}</span><small>${ks.length}</small><svg class="chev" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></svg></button>` + (o ? `<div class="dd-grp${two ? ' d2' : ''}" role="group">${ks.map(k => item(k)).join('')}</div>` : ''); };
-    const recent = ((two ? prefs.recent2 : prefs.recent) || []).filter(k => SYM[k] && !!SYM[k].d2 === two);
+    const recent = ((two ? prefs.recent2 : prefs.recent) || []).filter(k => SYM[k] && !!SYM[k].d2 === two && (!SYM[k].u || uVisible(k)));
     if (recent.length) h += sect('_rec', 'Recientes', recent);
+    if (!two) {
+      const mis = misKeys(), here = hereKeys().filter(k => !IMP.lib.MIS[k]);
+      if (mis.length) { h += sect('_mis', 'Mis símbolos', mis); if (open.has('_mis')) h += '<button class="dd-it dd-mis" type="button" data-mis="1"><span>Cambiar nombres o quitar de Mis símbolos…</span></button>'; }
+      if (here.length) h += sect('_here', 'Del archivo abierto', here);
+    }
     cats.forEach(c => { const ks = pool.filter(k => SYM[k].cat === c.k); if (ks.length) h += sect(c.k, c.n, ks); });
   }
   ddList.innerHTML = h;
@@ -4727,6 +7071,7 @@ $('#b-2d').addEventListener('click', () => { if (!dd.hidden && ddMode === '2d') 
 $('#dd-x').addEventListener('click', ddClose);
 ddQ.addEventListener('input', () => { ddBuild(); ddList.scrollTop = 0; });
 ddList.addEventListener('click', e => {
+  if (e.target.closest('[data-mis]')) { ddClose(); openMis(); return; }
   const c = e.target.closest('[data-cat]');
   if (c) { const k = c.dataset.cat, set = ddMode === '2d' ? ddCats2 : ddCats; if (set.has(k)) set.delete(k); else set.add(k); const top = ddList.scrollTop; ddBuild(); ddList.scrollTop = top; const nb = ddList.querySelector(`[data-cat="${k}"]`); if (nb && e.detail === 0) nb.focus(); return; }
   /* Con el teclado (Enter o espacio sobre un símbolo) también se inserta. */
@@ -4871,6 +7216,15 @@ function renderProps(){
           + '<p class="hint" style="margin-top:-4px">Más pequeño: elige 1:4, 1:5, 1:10 o escribe otra (hasta 1:20), o arrastra el círculo de su esquina. Medidas reales: un módulo DIN mide 18 mm. Se alinea solo con el carril del cuadro y con los aparatos de al lado.</p>'
           + (el.k === 'd2cuadro' ? '<div class="row"><button class="btn grow1" type="button" data-act="selin">Seleccionar el cuadro con todo lo de dentro</button></div><p class="hint" style="margin-top:-4px">Para moverlo o hacerlo más pequeño entero, con sus aparatos y sus cables.</p>' : '')
           + ACTS(true);
+      } else if (d.u) {
+        const mine = !!IMP.lib.MIS[el.k];
+        h = (d.props.length ? '<p class="hint" style="margin-top:0">Sus textos: cambia cualquiera (Q1, 16 A, 30 mA…) o déjalo vacío para quitarlo.</p>' : '')
+          + d.props.map(f => fieldHTML('p', f.k, f.l, el.p[f.k] == null ? '' : el.p[f.k], {ph:'(vacío)'})).join('')
+          + segHTML('Tamaño' + (scs.includes(String(sc)) ? '' : ' · ' + Math.round(sc * 100) + ' %'), 'el', 'sc', String(sc), scs, ['50 %', '75 %', '100 %', '150 %', '200 %'])
+          + `<p class="sect">Paleta</p><div class="row"><button class="btn grow1" type="button" data-act="u-mis">${mine ? 'Cambiar su nombre en Mis símbolos' : 'Añadir a Mis símbolos con un nombre'}</button></div>`
+          + (mine ? '<div class="row"><button class="btn grow1" type="button" data-act="u-unmis">Quitar de Mis símbolos</button></div>' : '')
+          + '<div class="row"><button class="btn grow1" type="button" data-act="u-sep">Separar en piezas sueltas</button></div><p class="hint" style="margin-top:-4px">Separar: sus líneas pasan a ser líneas sueltas y sus textos, textos sueltos, para cambiar el dibujo. Luego selecciona las piezas y usa «Crear símbolo» para volver a juntarlas.</p>'
+          + ACTS(true);
       } else
       h = d.props.map(f => fieldHTML('p', f.k, f.l, el.p[f.k] == null ? '' : el.p[f.k], {u:f.u, chips:f.chips, cl:f.cl, ph:f.ph})).join('')
         + segHTML('Texto del símbolo', 'el', 'ls', String(el.ls == null ? (d.lside || 1) : el.ls), ['-1', '1', '0'], ['Izquierda', 'Derecha', 'Oculto'])
@@ -4909,6 +7263,7 @@ function renderProps(){
     const scs = ns.length ? String(symScale(ns[0])) : '';
     h = '<p class="hint">Arrastra cualquiera de ellos para moverlos juntos.</p>' + (nw.length ? paletteHTML('wires', nw.every(w => (w.col || 'negro') === (nw[0].col || 'negro')) ? nw[0].col : '').replace('Color del cable', 'Color de los ' + nw.length + ' cables') : '')
       + '<div class="f"><span class="fl">Tamaño del conjunto</span><div class="row"><button class="btn grow1" type="button" data-act="gsc-dn">− Más pequeño</button><button class="btn grow1" type="button" data-act="gsc-up">+ Más grande</button></div><p class="hint" style="margin:0">Encoge o agranda todo junto, sin que se separen los aparatos ni se suelten los cables: un 20 % cada toque.</p></div>'
+      + '<div class="row"><button class="btn grow1" type="button" data-act="grp">Crear símbolo con lo seleccionado…</button></div><p class="hint" style="margin-top:-4px">Junta todo lo seleccionado en un solo símbolo, con el nombre que le pongas, y lo guarda en «Mis símbolos» para usarlo en cualquier esquema.</p>'
       + (ns.length && !ns.some(e => SYM[e.k] && SYM[e.k].d2) ? segHTML('Tamaño de los ' + ns.length + ' símbolos', 'syms', 'sc', ns.every(e => String(symScale(e)) === scs) ? scs : '', ['0.5', '0.75', '1', '1.5', '2'], ['50 %', '75 %', '100 %', '150 %', '200 %']) : '')
       + ACTS(true);
   }
@@ -4968,6 +7323,19 @@ $('#props-body').addEventListener('click', e => {
   }
   if (a === 'selin') { const c = byId([...sel][0]); if (c && c.type === 'sym') { selectInside(c); renderOverlay(); renderProps(); toast(sel.size + ' elementos seleccionados'); } return; }
   if (a === 'wcdef') { const w = byId([...sel][0]); if (w) { prefs.wireCol = w.col || 'negro'; savePrefs(); toast('Los cables nuevos serán ' + wireColName(prefs.wireCol).toLowerCase()); } return; }
+  if (a === 'grp') { groupSel(); return; }
+  if (a === 'u-sep') { explodeSel(); return; }
+  if (a === 'u-mis' || a === 'u-unmis') {
+    const el = byId([...sel][0]); if (!el || !SYM[el.k] || !SYM[el.k].u) return;
+    if (a === 'u-unmis') { IMP.lib.delMis(el.k); delete ICONS[el.k]; renderProps(); refreshLib(); toast('Quitado de Mis símbolos. En este esquema sigue igual.'); return; }
+    const n = prompt('Nombre del símbolo en Mis símbolos', SYM[el.k].n);
+    if (n == null || !n.trim()) return;
+    if (!IMP.lib.addMis(el.k, n.trim())) { toast('No se pudo guardar: falta espacio en ' + DEVN + '.', 5000); return; }
+    IMP.lib.rename(el.k, n.trim());
+    commit(); renderProps(); refreshLib();
+    toast('«' + n.trim() + '» está en Mis símbolos (menú Símbolos).', 4000);
+    return;
+  }
   if (a === 'del') deleteSel();
   else if (a === 'dup') duplicateSel();
   else if (a === 'rotl') rotateSel(-1);
@@ -5052,7 +7420,10 @@ function exportPDF(){
   commit();
   const [W, H] = pageSize(doc.page);
   let blob;
-  try { blob = pdfOf([docPrims(doc)], W, H, {title:doc.info.titulo || doc.name}); }
+  /* El PDF lleva dentro el esquema: al abrirlo otra vez en la app sale tal cual, editable. */
+  doc.lib = IMP.lib.forDoc(doc.els);
+  let data = ''; try { data = JSON.stringify({app:'unifilar', v:1, doc}); } catch (er) {}
+  try { blob = pdfOf([docPrims(doc)], W, H, {title:doc.info.titulo || doc.name, data}); }
   catch (er) { toast('No se pudo crear el PDF.'); return; }
   deliver(blob, safeName(doc.name) + '.pdf', 'application/pdf', 'PDF');
 }
@@ -5069,6 +7440,7 @@ function exportPNG(){
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(docSVG(doc, ppm));
 }
 function exportJSON(d){
+  d.lib = IMP.lib.forDoc(d.els);
   const blob = new Blob([JSON.stringify({app:'unifilar', v:1, doc:d})], {type:'application/json'});
   deliver(blob, safeName(d.name) + '.json', 'application/json', 'Archivo');
 }
@@ -5267,7 +7639,7 @@ function openDoc(d){
   setTool('sel');
   try { localStorage.setItem(K_LAST, d.id); } catch (e) {}
   $('#home').hidden = true;
-  renderAll(); renderProps(); updateUndo();
+  renderAll(); renderProps(); updateUndo(); refreshLib();
   requestAnimationFrame(fit);
 }
 function fmtDate(t){ const d = new Date(t); return d.toLocaleDateString('es-ES', {day:'numeric', month:'short', year:'numeric'}) + ', ' + d.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'}); }
@@ -5308,28 +7680,117 @@ $('#h-backup').addEventListener('click', () => {
   deliver(blob, `Esquemas unifilares - copia ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.json`, 'application/json', 'Copia');
 });
 $('#h-import').addEventListener('click', () => { const f = $('#file-in'); f.value = ''; f.click(); });
+/* ---------- Abrir archivos: los de esta app y planos de otros programas ----------
+   PDF (de cualquier programa: AutoCAD, CADe SIMU impreso a PDF, EPLAN, dmELECT, QElectroTech…), DXF, SVG y
+   QElectroTech (.qet) se convierten en un esquema de la app con todo editable. */
+const IMP_MSG = {
+  enc:'Ese PDF está protegido. Ábrelo en el iPad o el Mac y guárdalo otra vez como PDF (Compartir → Imprimir → Guardar en Archivos) y ábrelo aquí.',
+  vacio:'No se ha encontrado ningún dibujo en ese archivo.',
+  dxfbin:'Ese DXF está guardado en binario. Guárdalo como DXF de texto (ASCII) y ábrelo aquí.',
+  svg:'Ese SVG está dañado y no se puede leer.', qet:'Ese archivo de QElectroTech está dañado y no se puede leer.',
+  dwg:'Los archivos DWG no se pueden leer directamente. En AutoCAD (o el programa que uses) guárdalo como DXF o expórtalo a PDF, y ábrelo aquí.',
+  cad:'Los archivos de CADe SIMU no se pueden leer directamente. En CADe SIMU imprime el esquema a PDF y abre ese PDF aquí.',
+  img:'Es una imagen (foto o escaneado): no tiene líneas que se puedan editar. Si tienes el plano original, ábrelo en PDF, DXF o SVG.',
+  roto:'No se pudo leer ese archivo: parece dañado. Si es un PDF, imprímelo otra vez a PDF desde el programa con el que se hizo.',
+  otro:'No se reconoce ese archivo. Se pueden abrir: PDF, DXF, SVG, QElectroTech (.qet) y los esquemas de esta app.'
+};
+const NOIMP = ['dwg', 'cad', 'img', 'otro'];
+function bytesText(u8){
+  const t = new TextDecoder('utf-8').decode(u8);
+  return /�/.test(t.slice(0, 200000)) ? new TextDecoder('windows-1252').decode(u8) : t;
+}
+/* Qué es el archivo: por lo que lleva dentro, y si no, por su extensión. */
+function sniff(u8, name){
+  const head = IMP.bstr(u8.subarray(0, 1024)), ext = (/\.([a-z0-9]+)$/i.exec(name || '') || [])[1] || '';
+  const e = ext.toLowerCase();
+  if (head.indexOf('%PDF') >= 0) return 'pdf';
+  if (/^AC10\d\d/.test(head)) return 'dwg';
+  if (/^\x89PNG|^\xFF\xD8\xFF|^GIF8|^RIFF....WEBP|^....ftyp(heic|heix|mif1)|^II\*\0|^MM\0\*/.test(head)) return 'img';
+  if (/^AutoCAD Binary DXF/.test(head)) return 'dxf';
+  const t = head.replace(/^﻿|^\xEF\xBB\xBF/, '').trimStart();
+  if (t[0] === '{' || t[0] === '[') return 'json';
+  if (/^0\s*\r?\n\s*SECTION/.test(t) || /^999\s*\r?\n/.test(t)) return 'dxf';
+  if (/<svg[\s>]/i.test(head)) return 'svg';
+  if (/<project[\s>]|<diagram[\s>]/i.test(head)) return 'qet';
+  return {pdf:'pdf', dxf:'dxf', svg:'svg', qet:'qet', json:'json', dwg:'dwg', cad:'cad', png:'img', jpg:'img', jpeg:'img', heic:'img', gif:'img', webp:'img', tif:'img', tiff:'img', bmp:'img'}[e] || 'otro';
+}
+function openSchemaFile(o){
+  const list = (o && Array.isArray(o.docs)) ? o.docs : (o && o.doc) ? [o.doc] : (o && Array.isArray(o.els)) ? [o] : [];
+  let added = 0, upd = 0, last = null;
+  list.forEach(raw => {
+    const d = normDoc(clone(raw)); if (!d) return;
+    const ex = Store.load(d.id);
+    if (ex && list.length > 1) { if ((d.updated || 0) > (ex.updated || 0)) { Store.save(d); upd++; } return; }
+    if (ex) { d.id = uid(); d.name = d.name + ' (recibido)'; }
+    Store.save(d); added++; last = d;
+  });
+  if (!added && !upd) { toast(list.length ? 'Esos esquemas ya estaban en ' + DEVN + '.' : IMP_MSG.otro, 4500); return; }
+  if (list.length === 1 && last) openDoc(last);
+  else { toast(`${added} esquemas añadidos${upd ? ', ' + upd + ' actualizados' : ''}.`, 4000); showHome(); }
+}
+/* Convierte el archivo en uno o varios esquemas (uno por hoja) y abre el primero. */
+function importDrawing(kind, u8, fname){
+  const base = String(fname || 'Plano').replace(/\.[a-z0-9]+$/i, '').slice(0, 90) || 'Plano';
+  let res;
+  try {
+    if (kind === 'pdf') res = IMP.pdf(u8);
+    else if (kind === 'dxf') res = IMP.dxf(bytesText(u8));
+    else if (kind === 'svg') res = IMP.svg(bytesText(u8));
+    else if (kind === 'qet') res = IMP.qet(bytesText(u8));
+  } catch (er) { res = {error:'roto'}; }
+  if (!res) { toast(IMP_MSG.otro, 5000); return; }
+  if (res.native) { openSchemaFile(res.native); return; }
+  if (res.error) { toast(IMP_MSG[res.error] || IMP_MSG.otro, 6500); return; }
+  const pages = res.pages || [res];
+  const made = [], tot = {sym:0, wire:0, text:0, img:0, cut:false};
+  pages.forEach((pg, i) => {
+    if (!pg) return;
+    let r = null;
+    try { r = IMP.convert(pg, pages.length > 1 ? base + ' – ' + (pg.title || 'hoja ' + (i + 1)) : base); } catch (er) { r = null; }
+    tot.img += (pg.notes && pg.notes.img) || 0; if (pg.notes && pg.notes.cut) tot.cut = true;
+    if (!r || !r.doc || !r.doc.els.length) return;
+    const raw = Object.assign(r.doc, {id:uid(), created:Date.now(), updated:Date.now()});
+    const d = normDoc(raw); if (!d) return;
+    tot.sym += r.stats.sym; tot.wire += r.stats.wire; tot.text += r.stats.text; if (r.stats.cut) tot.cut = true;
+    made.push(d);
+  });
+  if (!made.length) { toast(tot.img ? IMP_MSG.img : IMP_MSG.vacio, 6500); return; }
+  let failed = 0;
+  made.forEach(d => { if (!Store.save(d)) failed++; });
+  openDoc(made[0]);
+  const parts = [];
+  if (tot.sym) parts.push(tot.sym + (tot.sym === 1 ? ' símbolo' : ' símbolos'));
+  if (tot.wire) parts.push(tot.wire + (tot.wire === 1 ? ' cable' : ' cables'));
+  if (tot.text) parts.push(tot.text + (tot.text === 1 ? ' texto' : ' textos'));
+  let msg = (made.length > 1 ? made.length + ' hojas abiertas como esquemas. ' : '') + (parts.length ? 'Pasado a editable: ' + parts.join(', ') + '.' : 'Abierto.')
+    + ' Toca un símbolo para cambiar sus textos.';
+  if (tot.img) msg += ' Las imágenes del archivo no se pasan.';
+  if (res.total > pages.length) msg += ' Solo se han abierto las primeras ' + pages.length + ' hojas.';
+  if (tot.cut) msg += ' El plano era enorme: se ha abierto una parte.';
+  if (failed) msg = 'Abierto, pero no cabe todo en ' + DEVN + ': borra esquemas viejos o guarda una copia antes de seguir. ' + msg;
+  toast(msg, 7000);
+}
 $('#file-in').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
-  if (f.size > 30 * 1024 * 1024) { toast('Ese archivo es demasiado grande para ser un esquema de esta app.', 5000); return; }
+  if (f.size > 40 * 1024 * 1024) { toast('Ese archivo es demasiado grande (más de 40 MB).', 5000); return; }
+  if (!f.size) { toast('Ese archivo está vacío.', 4000); return; }
   const rd = new FileReader();
   rd.onerror = () => toast('No se pudo leer el archivo.', 4000);
   rd.onload = () => {
-    let o; try { o = JSON.parse(rd.result); } catch (er) { toast('Ese archivo no es un esquema de esta app.', 4000); return; }
-    const list = (o && Array.isArray(o.docs)) ? o.docs : (o && o.doc) ? [o.doc] : (o && Array.isArray(o.els)) ? [o] : [];
-    let added = 0, upd = 0, last = null;
-    list.forEach(raw => {
-      const d = normDoc(clone(raw)); if (!d) return;
-      const ex = Store.load(d.id);
-      if (ex && list.length > 1) { if ((d.updated || 0) > (ex.updated || 0)) { Store.save(d); upd++; } return; }
-      if (ex) { d.id = uid(); d.name = d.name + ' (recibido)'; }
-      Store.save(d); added++; last = d;
-    });
-    if (!added && !upd) { toast(list.length ? 'Esos esquemas ya estaban en este iPad.' : 'Ese archivo no es un esquema de esta app.', 4000); return; }
-    if (list.length === 1 && last) openDoc(last);
-    else { toast(`${added} esquemas añadidos${upd ? ', ' + upd + ' actualizados' : ''}.`, 4000); showHome(); }
+    const u8 = new Uint8Array(rd.result);
+    const kind = sniff(u8, f.name);
+    if (kind === 'json') { let o; try { o = JSON.parse(bytesText(u8).replace(/^﻿/, '')); } catch (er) { toast('Ese archivo no es un esquema de esta app.', 4000); return; } openSchemaFile(o); return; }
+    if (NOIMP.includes(kind)) { toast(IMP_MSG[kind], 6500); return; }
+    toast('Leyendo el plano…', 20000);
+    /* Se deja pintar el aviso antes de ponerse a trabajar. */
+    setTimeout(() => {
+      try { importDrawing(kind, u8, f.name); }
+      catch (er) { toast('No se pudo convertir ese archivo. Si es un PDF, prueba a imprimirlo otra vez a PDF desde el programa original.', 7000); }
+    }, 60);
   };
-  rd.readAsText(f);
+  rd.readAsArrayBuffer(f);
 });
+window.__unifilarImport = (u8, name) => { const k = sniff(u8, name); if (k === 'json') { let o = null; try { o = JSON.parse(bytesText(u8).replace(/^\uFEFF/, '')); } catch (er) { toast('Ese archivo no es un esquema de esta app.', 4000); return 'json'; } openSchemaFile(o); return 'json'; } if (NOIMP.includes(k)) { toast(IMP_MSG[k], 6500); return k; } importDrawing(k, u8, name); return k; };
 
 /* ---------- Generador de cuadro de vivienda (ITC-BT-25) ---------- */
 const CIRC = {
