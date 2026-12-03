@@ -139,6 +139,7 @@ button.mtag{text-decoration:underline;text-underline-offset:3px;text-decoration-
 .zoom{position:absolute;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.14);z-index:2}
 .zoom button{min-width:44px;height:44px;border:0;border-radius:10px;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:600;font-size:.9rem;padding:0 8px}
 .zoom button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+#b-hand[aria-pressed="true"] .hand-off{display:none}
 .zoom .zl{min-width:58px;font-variant-numeric:tabular-nums}
 
 /* Propiedades */
@@ -187,6 +188,8 @@ button.mtag{text-decoration:underline;text-underline-offset:3px;text-decoration-
   .props .mini{display:inline-flex}
   .props.min .props-body{display:none}
   .props.min .props-head{border-bottom:0}
+  /* Con el panel abierto abajo a la derecha, la barra del zoom se queda solo con iconos para no meterse debajo. */
+  #main:has(.props:not([hidden])) .zoom .lbl-long{display:none}
 }
 .props .mini{display:none;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);align-items:center;justify-content:center}
 .props .mini svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
@@ -391,6 +394,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
         <button type="button" class="zl" id="z-fit" title="Ajustar la hoja a la pantalla">100 %</button>
         <button type="button" id="z-in" aria-label="Acercar"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
         <button type="button" id="b-caj" title="Datos de la hoja y del cajetín"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1"/><path d="M11 19v-5h9.5M11 14v0M3.5 14H11"/></svg><span class="lbl-long">Cajetín</span></button>
+        <button type="button" id="b-hand" aria-pressed="false" hidden title="Usar la mano: activada, con el dedo también se dibuja, se elige y se mueve; desactivada, se dibuja solo con el Apple Pencil y la mano no hace nada (con dos dedos se amplía y se mueve el plano)"><svg class="ico" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4.2a1.5 1.5 0 0 1 3 0v6.3M14 10.8V5.8a1.5 1.5 0 0 1 3 0v8c0 3.9-2.5 6.7-6 6.7-2.6 0-4.1-1.2-5.5-3.5L3.7 13.6a1.4 1.4 0 0 1 2.3-1.6L8 14.5"/><path class="hand-off" d="M3 3l18 18"/></svg><span class="lbl-long hand-l">Mano</span></button>
         <button type="button" id="b-multi" aria-pressed="false" title="Seleccionar varios arrastrando un recuadro"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="13" height="13" rx="1" stroke-dasharray="3 2.4"/><path d="M13 13l7 3.2-3.1 1-1 3.1z"/></svg><span class="lbl-long">Varios</span></button>
       </div>
     </div>
@@ -6056,16 +6060,16 @@ function placeHover(w){
   const q = placePos(placeKind, w);
   placePt = q.p; setGuides(q.gx, q.gy); renderOverlay();
 }
-/* Mover lo seleccionado 1 mm (flechas del teclado o botones del panel). Los cables enganchados le siguen. */
+/* Mover lo seleccionado 1 mm (flechas del teclado o botones del panel). Los cables que no están seleccionados se quedan
+   donde están: no se estiran ni se mueven solos (cada uno se alarga o se acorta a mano, si se quiere). */
 let nudgeAcc = {dx:0, dy:0, t:0};
 function nudgeSel(dx, dy){
   if (!doc || !sel.size || sim || act || (!dx && !dy)) return;
   const a = prepareDrag();
   if (!a.moving.length) return;
-  a.moving.concat(a.trans).forEach(e => translateEl(e, dx, dy));
-  a.att.forEach(t => { attCur(t, dx, dy); t.w.pts = simplify(t.cur); });
+  a.moving.forEach(e => translateEl(e, dx, dy));
   tcache = null; pruneWires();
-  const changed = a.moving.concat(a.trans, a.att.map(t => t.w));
+  const changed = a.moving;
   if (changed.length > 250) renderEls();
   else { changed.forEach(e => { if (byId(e.id)) rerenderEl(e); else dropEl(e); }); renderDots(); }
   renderOverlay(); if (ed) edPlace();
@@ -6132,21 +6136,6 @@ function wireBadge(pts, kind){
   for (let i = 0; i < P.length - 1; i++) segs.push(Math.round(Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]) * 10) / 10);
   return 'Largo ' + fmtN(wlen(P)) + ' mm' + (segs.length > 1 ? ' (' + segs.map(fmtN).join(' + ') + ')' : '') + (kind === 'term' ? ' · en el borne' : kind === 'wire' ? ' · sobre el cable' : '');
 }
-function fixEnd(orig, which, np){
-  let pts = orig.map(p => [p[0], p[1]]);
-  if (which === 1) pts.reverse();
-  const a = pts[0], b = pts[1];
-  const vert = near(a[0], b[0]) ? true : near(a[1], b[1]) ? false : true;
-  if (pts.length === 2) {
-    if (vert) { const my = Math.round((np[1] + b[1]) / 2); pts = [np, [np[0], my], [b[0], my], b]; }
-    else { const mx = Math.round((np[0] + b[0]) / 2); pts = [np, [mx, np[1]], [mx, b[1]], b]; }
-  } else {
-    pts[0] = np;
-    pts[1] = vert ? [np[0], pts[1][1]] : [pts[1][0], np[1]];
-  }
-  if (which === 1) pts.reverse();
-  return pts;
-}
 function moveSegPts(orig, i, d){
   const pts = orig.map(p => [p[0], p[1]]);
   const a = pts[i], b = pts[i + 1];
@@ -6167,16 +6156,6 @@ function nearestSeg(pts, w){
     if (d < bd) { bd = d; bi = i; }
   }
   return bi;
-}
-function reattach(before, after){
-  doc.els.forEach(w => {
-    if (w.type !== 'wire') return;
-    before.forEach((t, i) => {
-      const nt = after[i]; if (!nt || eqp([t.x, t.y], [nt.x, nt.y])) return;
-      if (eqp(w.pts[0], [t.x, t.y])) w.pts = simplify(fixEnd(w.pts, 0, [nt.x, nt.y]));
-      else if (eqp(w.pts[w.pts.length - 1], [t.x, t.y])) w.pts = simplify(fixEnd(w.pts, 1, [nt.x, nt.y]));
-    });
-  });
 }
 /* ---------- Estirar un cable desde un extremo, al milímetro ----------
    El extremo va de 1 en 1 mm; si pasa cerca de un borne o de otro cable se engancha a él. Si el cable es recto y el
@@ -6452,16 +6431,9 @@ function translateEl(e, dx, dy){
 }
 function prepareDrag(){
   const moving = doc.els.filter(e => sel.has(e.id));
-  const terms = [];
-  moving.forEach(s => { if (s.type === 'sym') symTerms(s).forEach(t => terms.push([t.x, t.y])); });
-  const trans = [], att = [];
-  doc.els.forEach(w => {
-    if (w.type !== 'wire' || sel.has(w.id)) return;
-    const ea = terms.some(t => eqp(t, w.pts[0])), eb = terms.some(t => eqp(t, w.pts[w.pts.length - 1]));
-    if (ea && eb) trans.push(w); else if (ea || eb) att.push({w, orig:w.pts.map(p => [p[0], p[1]]), ea, eb});
-  });
+  /* Al mover un símbolo, sus cables no le siguen: solo se mueve lo seleccionado (cada cable se estira o se acorta a mano). */
   const fine = moving.every(e => e.type === 'text');
-  const excl = new Set(moving.map(e => e.id)); trans.forEach(w => excl.add(w.id)); att.forEach(a => excl.add(a.w.id));
+  const excl = new Set(moving.map(e => e.id));
   const refs = [];
   for (const e of moving) {
     if (refs.length >= 60) break;
@@ -6469,11 +6441,7 @@ function prepareDrag(){
     else if (e.type === 'wire') e.pts.forEach(p => refs.push([p[0], p[1]]));
     else refs.push([e.x, e.y]);
   }
-  return {moving, trans, att, step: fine ? 1 : wstep(), dx:0, dy:0, refs:refs.slice(0, 60), excl, T:null};
-}
-function attCur(a, dx, dy){
-  const L = a.orig.length - 1;
-  a.cur = a.ea ? fixEnd(a.orig, 0, [a.orig[0][0] + dx, a.orig[0][1] + dy]) : fixEnd(a.orig, 1, [a.orig[L][0] + dx, a.orig[L][1] + dy]);
+  return {moving, step: fine ? 1 : wstep(), dx:0, dy:0, refs:refs.slice(0, 60), excl, T:null};
 }
 function moveDrag(w){
   if (!act.T) act.T = alignTargets(act.excl);
@@ -6482,8 +6450,7 @@ function moveDrag(w){
   showSize(moveBadge(dx, dy, m.gx != null || m.gy != null));
   if (dx === act.dx && dy === act.dy) return;
   act.dx = dx; act.dy = dy;
-  act.moving.concat(act.trans).forEach(e => { const g = gEls.querySelector(`[data-id="${e.id}"]`); if (g) g.setAttribute('transform', `translate(${dx} ${dy})`); });
-  act.att.forEach(a => { attCur(a, dx, dy); rerenderEl(Object.assign({}, a.w, {pts:a.cur})); });
+  act.moving.forEach(e => { const g = gEls.querySelector(`[data-id="${e.id}"]`); if (g) g.setAttribute('transform', `translate(${dx} ${dy})`); });
   gOvl.setAttribute('transform', `translate(${dx} ${dy})`);
   gDots.style.opacity = '0';
   $('#app').classList.add('dragging');
@@ -6492,12 +6459,11 @@ function endDrag(){
   gOvl.removeAttribute('transform'); gDots.style.opacity = ''; $('#app').classList.remove('dragging');
   setGuides(); hideSize();
   if (act.dx || act.dy) {
-    act.moving.concat(act.trans).forEach(e => translateEl(e, act.dx, act.dy));
-    act.att.forEach(a => { attCur(a, act.dx, act.dy); a.w.pts = simplify(a.cur); });
+    act.moving.forEach(e => translateEl(e, act.dx, act.dy));
     commit();
   }
   /* Solo se redibuja lo que se ha movido (en planos grandes, rehacer todo daba un tirón al soltar). */
-  const changed = act.moving.concat(act.trans, act.att.map(a => a.w));
+  const changed = act.moving;
   if (sim || changed.length > 250) renderEls();
   else { changed.forEach(e => { if (byId(e.id)) rerenderEl(e); else dropEl(e); }); renderDots(); }
   renderOverlay();
@@ -6523,7 +6489,7 @@ function scaleGroup(f){
   const bx = S.map(e => elBox(e)), ax = Math.min(...bx.map(b => b[0])), ay = Math.min(...bx.map(b => b[1]));
   if (!isFinite(ax) || !isFinite(ay)) return false;
   const P = v => Math.round(v * 1000) / 1000, X = x => P(ax + (x - ax) * f), Y = y => P(ay + (y - ay) * f);
-  const syms = S.filter(e => e.type === 'sym'), t0 = syms.map(e => symTerms(e));
+  const syms = S.filter(e => e.type === 'sym');
   S.forEach(e => {
     if (e.type === 'sym') { e.x = X(e.x); e.y = Y(e.y); const k = P(nsc(e)); if (Math.abs(k - 1) < 1e-6) delete e.sc; else e.sc = k; }
     else if (e.type === 'wire') { e.pts = e.pts.map(q => [X(q[0]), Y(q[1])]); if (e.k === 'cable') e.cw = clamp(P(wireCW(e) * f), 0.15, 3); }
@@ -6533,15 +6499,7 @@ function scaleGroup(f){
   const t1 = syms.map(e => symTerms(e)), T1 = t1.flat();
   /* Los extremos de los cables seleccionados quedan justo en los bornes (sin décimas de diferencia). */
   S.forEach(w => { if (w.type !== 'wire') return; [0, w.pts.length - 1].forEach(i => { const q = w.pts[i], t = T1.find(t => Math.abs(t.x - q[0]) < 0.05 && Math.abs(t.y - q[1]) < 0.05); if (t) w.pts[i] = [t.x, t.y]; }); });
-  /* Los que no están seleccionados siguen a los bornes. */
-  doc.els.forEach(w => {
-    if (w.type !== 'wire' || sel.has(w.id)) return;
-    t0.forEach((ts, i) => ts.forEach((t, j) => {
-      const nt = t1[i][j]; if (!nt) return;
-      if (eqp(w.pts[0], [t.x, t.y])) w.pts = simplify(fixEnd(w.pts, 0, [nt.x, nt.y]));
-      else if (eqp(w.pts[w.pts.length - 1], [t.x, t.y])) w.pts = simplify(fixEnd(w.pts, 1, [nt.x, nt.y]));
-    }));
-  });
+  /* Los cables que no están seleccionados se quedan donde están. */
   return true;
 }
 /* Selecciona un cuadro 2D con todo lo que tiene dentro (aparatos, cables y textos), para moverlo o reducirlo junto. */
@@ -6562,22 +6520,16 @@ function selectInside(el){
   for (const [e, q] of below) { if (q[1] > edge + 4) break; ids.add(e.id); edge = Math.max(edge, q[3]); }
   sel = ids;
 }
-/* Cambia el tamaño de un símbolo. Los cables que llegaban a sus bornes se vuelven a enganchar en el sitio nuevo. */
-function applyScale(el, sc, t0, att){
-  t0 = t0 || symTerms(el);
-  if (att) att.forEach(a => { a.w.pts = a.orig.map(p => [p[0], p[1]]); });
+/* Cambia el tamaño de un símbolo. Los cables se quedan como están (no se estiran solos). */
+function applyScale(el, sc){
   sc = clamp(Math.round((+sc || 1) * 1000) / 1000, SCMIN, 5);
   if (Math.abs(sc - 1) < 1e-6) delete el.sc; else el.sc = sc;
-  reattach(t0, symTerms(el));
-}
-function attachedTo(terms){
-  return doc.els.filter(w => w.type === 'wire' && terms.some(t => eqp([t.x, t.y], w.pts[0]) || eqp([t.x, t.y], w.pts[w.pts.length - 1]))).map(w => ({w, orig:w.pts.map(p => [p[0], p[1]])}));
 }
 function rotateSel(dir){
   let n = 0;
   doc.els.forEach(e => {
     if (!sel.has(e.id)) return;
-    if (e.type === 'sym') { const b = symTerms(e); e.r = (((e.r || 0) + dir) % 4 + 4) % 4; reattach(b, symTerms(e)); n++; }
+    if (e.type === 'sym') { e.r = (((e.r || 0) + dir) % 4 + 4) % 4; n++; }
     else if (e.type === 'text') { e.rot = e.rot === -90 ? 0 : -90; n++; }
   });
   if (n) { commit(); renderEls(); renderOverlay(); renderProps(); }
@@ -6744,7 +6696,7 @@ function cancelAct(){
   if (act.type === 'drag') { gOvl.removeAttribute('transform'); gDots.style.opacity = ''; $('#app').classList.remove('dragging'); renderEls(); }
   if (act.type === 'seg') { act.el.pts = act.orig; renderEls(); }
   if (act.type === 'resize') { act.el.w = act.ow; act.el.h = act.oh; renderEls(); }
-  if (act.type === 'scale') { applyScale(act.el, act.sc0, act.t0, act.att); renderEls(); }
+  if (act.type === 'scale') { applyScale(act.el, act.sc0); renderEls(); }
   if (act.type === 'tsize') { act.el.size = act.z0; renderEls(); }
   if (act.type === 'wend') { act.el.pts = act.orig; gDots.style.opacity = ''; renderEls(); }
   if (act.type === 'wire' || act.type === 'seg' || act.type === 'wend' || act.type === 'drag') hideSize();
@@ -6810,7 +6762,7 @@ function onDown(e){
     if (f && (h === 'wend0' || h === 'wend1') && f.type === 'wire') { act = Object.assign(base, {type:'wend', el:f, which:h === 'wend1' ? 1 : 0, orig:f.pts.map(p => [p[0], p[1]])}); return; }
     /* f0: dónde se cogió el asa; el tamaño cambia según cuánto se aleja el dedo desde ahí (sin saltos al empezar). */
     const proj = (v, p) => ((p[0] - f.x) * v[0] + (p[1] - f.y) * v[1]) / ((v[0] * v[0] + v[1] * v[1]) || 1);
-    if (f && h === 'scale' && f.type === 'sym') { const b = symBox(f), t0 = symTerms(f), v0 = [b[2] - f.x, b[3] - f.y]; act = Object.assign(base, {type:'scale', el:f, sc0:symScale(f), v0, f0:Math.max(0.2, proj(v0, w)), t0, att:attachedTo(t0)}); return; }
+    if (f && h === 'scale' && f.type === 'sym') { const b = symBox(f), v0 = [b[2] - f.x, b[3] - f.y]; act = Object.assign(base, {type:'scale', el:f, sc0:symScale(f), v0, f0:Math.max(0.2, proj(v0, w))}); return; }
     if (f && h === 'tsize' && f.type === 'text') { const b = textBox(f), v0 = [b[2] - f.x, b[3] - f.y]; act = Object.assign(base, {type:'tsize', el:f, z0:+f.size || 3.5, v0, f0:Math.max(0.2, proj(v0, w))}); return; }
   }
   if (target) {
@@ -6883,7 +6835,7 @@ function onMove(e){
       if (act.type === 'scale') {
         const d2 = SYM[act.el.k] && SYM[act.el.k].d2;
         const sc = d2 ? scale2d(act.sc0 * f) : clamp(Math.round(act.sc0 * f * 4) / 4, 0.25, 4);
-        if (sc !== symScale(act.el)) { applyScale(act.el, sc, act.t0, act.att); rerenderEl(act.el); act.att.forEach(a => rerenderEl(a.w)); gDots.style.opacity = '0'; renderOverlay(); showSize(d2 ? 'Escala ' + escTxt(sc) : Math.round(sc * 100) + ' %'); }
+        if (sc !== symScale(act.el)) { applyScale(act.el, sc); rerenderEl(act.el); gDots.style.opacity = '0'; renderOverlay(); showSize(d2 ? 'Escala ' + escTxt(sc) : Math.round(sc * 100) + ' %'); }
       } else {
         const z = clamp(Math.round(act.z0 * f * 2) / 2, 1, 40);
         if (z !== act.el.size) { act.el.size = z; rerenderEl(act.el); renderOverlay(); showSize(fmtN(z) + ' mm'); }
@@ -7245,6 +7197,21 @@ $('#z-in').addEventListener('click', () => zoomAt(1.25));
 $('#z-out').addEventListener('click', () => zoomAt(0.8));
 $('#z-fit').addEventListener('click', fit);
 $('#b-caj').addEventListener('click', () => { if (sim) setSim(false); openCajetin(); });
+/* Botón «Mano»: activar o desactivar el uso de la mano (los dedos) en el plano. Solo en pantallas táctiles. */
+function updateHand(){
+  const b = $('#b-hand'); if (!b) return;
+  b.hidden = !(navigator.maxTouchPoints > 0);
+  const on = !pencilOnly();
+  b.setAttribute('aria-pressed', String(on));
+  b.setAttribute('aria-label', on ? 'Mano activada' : 'Mano desactivada');
+  const l = b.querySelector('.hand-l'); if (l) l.textContent = on ? 'Mano sí' : 'Mano no';
+}
+$('#b-hand').addEventListener('click', () => {
+  prefs.input = pencilOnly() ? 'touch' : 'pencil'; savePrefs();
+  updateHand(); if (doc) renderProps();
+  toast(pencilOnly() ? 'Mano desactivada: se dibuja solo con el Apple Pencil. Con dos dedos amplías y mueves el plano.' : 'Mano activada: con el dedo también dibujas, eliges y mueves.', 4000);
+});
+updateHand();
 $('#b-multi').addEventListener('click', () => { multi = !multi; $('#b-multi').setAttribute('aria-pressed', String(multi)); if (multi) toast('Arrastra un recuadro o toca elementos para seleccionar varios'); });
 
 /* ---------- Biblioteca de símbolos ---------- */
@@ -7610,7 +7577,7 @@ function renderProps(){
       h = d.props.map(f => fieldHTML('p', f.k, f.l, el.p[f.k] == null ? '' : el.p[f.k], {u:f.u, chips:f.chips, cl:f.cl, ph:f.ph})).join('')
         + segHTML('Texto del símbolo', 'el', 'ls', String(el.ls == null ? (d.lside || 1) : el.ls), ['-1', '1', '0'], ['Izquierda', 'Derecha', 'Oculto'])
         + segHTML('Tamaño' + (scs.includes(String(sc)) ? '' : ' · ' + Math.round(sc * 100) + ' %'), 'el', 'sc', String(sc), scs, ['50 %', '75 %', '100 %', '150 %', '200 %'])
-        + '<p class="hint" style="margin-top:-4px">También puedes arrastrar el círculo de su esquina. Los cables le siguen.</p>'
+        + '<p class="hint" style="margin-top:-4px">También puedes arrastrar el círculo de su esquina. Los cables no se estiran: se quedan como están.</p>'
         + ACTS(true);
     } else if (el.type === 'wire') {
       title.textContent = el.k === 'barra' ? 'Barra' : 'Cable';
@@ -7672,7 +7639,7 @@ function setVal(scope, k, v, el){
   else if (scope === 'info') doc.info[k] = v;
   else if (scope === 'doc') { doc.name = String(v).slice(0, 120) || 'Esquema'; updateHeader(); }
   else if (scope === 'page') { if (k === 'marco') { if (v === 'false') doc.page.marco = false; else delete doc.page.marco; } else doc.page[k] = k === 'cajetin' ? v === 'true' : v; }
-  else if (scope === 'pref') { prefs[k] = k === 'input' ? (v === 'touch' ? 'touch' : 'pencil') : k === 'wstep' ? (+v === 5 ? 5 : 1) : v === 'true'; savePrefs(); if (k === 'wstep') updateBanner(); }
+  else if (scope === 'pref') { prefs[k] = k === 'input' ? (v === 'touch' ? 'touch' : 'pencil') : k === 'wstep' ? (+v === 5 ? 5 : 1) : v === 'true'; savePrefs(); if (k === 'wstep') updateBanner(); if (k === 'input') updateHand(); }
   else if (scope === 'wires') doc.els.forEach(w => { if (w.type === 'wire' && sel.has(w.id)) { w[k] = v; if (k === 'k') dropExact(w); } });
   else if (scope === 'syms' && k === 'sc') doc.els.filter(x => x.type === 'sym' && sel.has(x.id)).forEach(x => applyScale(x, parseFloat(v) || 1));
 }
