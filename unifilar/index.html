@@ -7467,8 +7467,8 @@ function openCajetin(){
   if (isNarrow()) propsManual = true; else if (!prefs.props) { prefs.props = true; savePrefs(); }
   setPropsMin(false);
   renderProps();
-  const f = document.querySelector('#props-body [data-scope="info"][data-k="titulo"]');
-  if (f) { f.closest('.f').previousElementSibling.scrollIntoView({block:'start'}); }
+  const f = document.querySelector('#sect-caj');
+  if (f) f.scrollIntoView({block:'start'});
 }
 const isNarrow = () => window.matchMedia('(max-width:999px)').matches;
 let propsManual = false;
@@ -7537,18 +7537,21 @@ function renderProps(){
       + '<div class="row"><button class="btn grow1" type="button" data-act="onlycaj">Dejar solo el cajetín</button></div><p class="hint" style="margin-top:-4px">Quita todo lo dibujado y deja la hoja en blanco con su cajetín. Se puede deshacer.</p>'
       + (P.w ? segHTML('Tamaño', 'page', 'fmt', P.fmt, ['a4', 'a3', 'custom'], ['A4', 'A3', 'Original ' + String(Math.round(P.w)) + '×' + String(Math.round(P.h))]) : segHTML('Tamaño', 'page', 'fmt', P.fmt, ['a4', 'a3'], ['A4', 'A3']))
       + (P.fmt === 'custom' ? '' : segHTML('Orientación', 'page', 'orient', P.orient, ['l', 'p'], ['Horizontal', 'Vertical']))
-      + segHTML('Cajetín', 'page', 'cajetin', String(P.cajetin !== false), ['true', 'false'], ['Sí', 'No'])
       + segHTML('Marco de la hoja', 'page', 'marco', String(P.marco !== false), ['true', 'false'], ['Sí', 'No'])
       + segHTML('Rejilla en pantalla', 'pref', 'grid', String(prefs.grid), ['true', 'false'], ['Sí', 'No'])
       + segHTML('Paso al dibujar y mover', 'pref', 'wstep', String(wstep()), ['1', '5'], ['1 mm', '5 mm'])
       + (navigator.maxTouchPoints > 0 ? segHTML('Dibujar en el plano con', 'pref', 'input', pencilOnly() ? 'pencil' : 'touch', ['pencil', 'touch'], ['Solo Apple Pencil', 'Pencil y dedo']) + '<p class="hint" style="margin-top:-4px">Con «Solo Apple Pencil», los dedos solo amplían y mueven el plano (con dos dedos) y la palma no hace nada.</p>' : '')
-      + `<p class="sect">Datos del cajetín</p><p class="hint">El cajetín está abajo a la derecha de la hoja. Puedes escribir aquí o directamente en él: toca una casilla del cajetín y escribe. Sale igual en el PDF.</p>`
-      + fieldHTML('info', 'titulo', 'Título', I.titulo, {ph:doc.name})
-      + fieldHTML('info', 'emplazamiento', 'Emplazamiento', I.emplazamiento, {ph:'Calle, número, localidad'})
-      + fieldHTML('info', 'titular', 'Titular', I.titular)
-      + fieldHTML('info', 'autor', 'Instalador / autor', I.autor)
-      + `<div class="two"><div>${fieldHTML('info', 'fecha', 'Fecha', I.fecha)}</div><div>${fieldHTML('info', 'plano', 'Plano nº', I.plano)}</div></div>`
-      + `<div class="two"><div>${fieldHTML('info', 'escala', 'Escala', I.escala, {ph:'S/E'})}</div><div>${fieldHTML('info', 'hoja', 'Hoja', I.hoja)}</div></div>`
+      + `<p class="sect" id="sect-caj">Cajetín</p>`
+      + segHTML('Cajetín en el esquema', 'page', 'cajetin', String(P.cajetin !== false), ['true', 'false'], ['Sí, ponerlo', 'No, quitarlo'])
+      + (P.cajetin === false
+        ? '<p class="hint" style="margin-top:-4px">Este esquema va sin cajetín: no sale ni en la hoja ni en el PDF. Sus datos se guardan; si lo vuelves a poner, salen como estaban.</p>'
+        : '<p class="hint" style="margin-top:-4px">El cajetín está abajo a la derecha de la hoja. Puedes escribir aquí o directamente en él: toca una casilla del cajetín y escribe. Sale igual en el PDF.</p>'
+        + fieldHTML('info', 'titulo', 'Título', I.titulo, {ph:doc.name})
+        + fieldHTML('info', 'emplazamiento', 'Emplazamiento', I.emplazamiento, {ph:'Calle, número, localidad'})
+        + fieldHTML('info', 'titular', 'Titular', I.titular)
+        + fieldHTML('info', 'autor', 'Instalador / autor', I.autor)
+        + `<div class="two"><div>${fieldHTML('info', 'fecha', 'Fecha', I.fecha)}</div><div>${fieldHTML('info', 'plano', 'Plano nº', I.plano)}</div></div>`
+        + `<div class="two"><div>${fieldHTML('info', 'escala', 'Escala', I.escala, {ph:'S/E'})}</div><div>${fieldHTML('info', 'hoja', 'Hoja', I.hoja)}</div></div>`)
       + `<p class="sect">Cómo se usa</p><p class="hint">Abre «Símbolos» arriba y toca uno para ponerlo en la hoja (o arrástralo a su sitio). Con «2D» pones aparatos vistos de frente (magnetotérmicos, diferenciales, cuadros…) para dibujar el cuadro tal como es. Con «Cable», arrastra de un borne a otro. Toca un elemento para cambiar sus datos y arrástralo para moverlo: va de milímetro en milímetro y una línea te avisa cuando queda alineado con otro borne; también puedes moverlo 1 mm con las flechas. El círculo de su esquina cambia el tamaño. Para escribir, usa «Texto» o toca dos veces un texto. La herramienta elegida sigue activa hasta que eliges otra. ${pencilOnly() && navigator.maxTouchPoints > 0 ? 'Se dibuja con el Apple Pencil; con dos dedos se amplía y se mueve el plano.' : 'Un dedo mueve la hoja; dos dedos hacen zoom.'}</p>`;
   } else if (sel.size === 1) {
     const el = byId([...sel][0]);
@@ -7660,10 +7663,17 @@ $('#props-body').addEventListener('click', e => {
   const c = e.target.closest('.chip') || e.target.closest('button.sw');
   if (c) {
     const el = sel.size === 1 ? byId([...sel][0]) : null;
+    const cj = c.dataset.scope === 'page' && c.dataset.k === 'cajetin';
+    if (cj && String(doc.page.cajetin !== false) === c.dataset.v) return;
+    if (cj && c.dataset.v === 'false' && ed && ed.kind === 'info') edClose(true);
     setVal(c.dataset.scope, c.dataset.k, c.dataset.v, el);
     commit();
     if (c.dataset.scope === 'page') fit();
     renderAll(); renderProps();
+    if (cj) {
+      const sc = document.querySelector('#sect-caj'); if (sc) sc.scrollIntoView({block:'nearest'});
+      toast(doc.page.cajetin === false ? 'Cajetín quitado del esquema.' : 'Cajetín puesto otra vez, con sus datos.', 6000, {label:'Deshacer', fn:undo});
+    }
     return;
   }
   const b = e.target.closest('[data-act]'); if (!b) return;
