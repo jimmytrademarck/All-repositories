@@ -707,7 +707,8 @@ const PARAMS = [
   {k:'diel_add', g:'diel', l:'Sumando de la fórmula 2·U + …', u:'V', d:1000},
   {k:'diel_min', g:'diel', l:'Tensión de ensayo mínima', u:'V', d:1500},
   {k:'diel_dur', g:'diel', l:'Duración del ensayo', u:'s', d:60},
-  {k:'fuga_pct', g:'fuga', l:'Fuga máxima respecto a la sensibilidad IΔn', u:'%', d:100},
+  {k:'fuga_div', g:'fuga', l:'Recomendado: IΔn dividido entre', u:'', d:3},
+  {k:'fuga_pct', g:'fuga', l:'REBT: fuga máxima respecto a IΔn', u:'%', d:100},
   {k:'ul_seco', g:'tierra', l:'Tensión de contacto límite, demás casos', u:'V', d:50},
   {k:'ul_cond', g:'tierra', l:'Tensión de contacto límite, local conductor', u:'V', d:24},
   {k:'re_guia_sin', g:'tierra', l:'Guía técnica: edificio sin pararrayos', u:'Ω', d:37},
@@ -747,7 +748,7 @@ const PGROUPS = [
   {g:'cont', t:'Continuidad del conductor de protección', ref:'UNE-HD 60364-6', note:'El REBT no fija un valor para esta medida. El de por defecto es orientativo.'},
   {g:'iso', t:'Resistencia de aislamiento', ref:'ITC-BT-19 · 2.9 · Tabla 3'},
   {g:'diel', t:'Rigidez dieléctrica', ref:'ITC-BT-19 · 2.9'},
-  {g:'fuga', t:'Corriente de fuga', ref:'ITC-BT-19 · 2.9'},
+  {g:'fuga', t:'Corriente de fuga', ref:'ITC-BT-19 · 2.9 · Guía técnica', note:'El REBT solo exige no superar IΔn. El criterio recomendado deja margen, porque un diferencial puede disparar desde el 50 % de IΔn.'},
   {g:'tierra', t:'Tierra y tensión de contacto', ref:'ITC-BT-18 · ITC-BT-24 · Guía técnica', note:'Los valores de la Guía técnica son recomendaciones, no obligación del REBT.'},
   {g:'rcd', t:'Diferenciales', ref:'UNE-EN 61008-1 · UNE-EN 61009-1'},
   {g:'zs', t:'Impedancia de línea', ref:'ITC-BT-22 · UNE-EN 60898', note:'Los multiplicadores son el límite superior de disparo instantáneo de cada curva. La impedancia de bucle no tiene límite; U0 solo se usa para calcular su Icc de defecto.'},
@@ -812,6 +813,14 @@ const localOpts = Pp => [
   {v:'seco', l:`Demás casos · ${fmt(Pp.ul_seco)} V`},
   {v:'cond', l:`Local conductor · ${fmt(Pp.ul_cond)} V`}
 ];
+const fugaDiv = Pp => isNum(Pp.fuga_div) && Pp.fuga_div >= 1 ? Pp.fuga_div : 1;
+const fugaCritOpts = Pp => {
+  const d = fugaDiv(Pp);
+  return [
+    {v:'rec', l:`Recomendado · ${d === 3 ? '⅓' : '1/' + fmt(d)} IΔn`},
+    {v:'rebt', l:`REBT · ${Pp.fuga_pct === 100 ? '' : fmt(Pp.fuga_pct) + ' % '}IΔn`}
+  ];
+};
 const IN_OPTS = () => [6, 10, 16, 20, 25, 32, 40, 50, 63].map(x => ({v:String(x), l:x + ' A'}));
 const amps = x => !isNum(x) ? '–' : x >= 1000 ? fmt(x / 1000) + ' kA' : Math.round(x) + ' A';
 const localCond = val => val === 'cond' ? `UL ${fmt(P.ul_cond)} V (local conductor)` : `UL ${fmt(P.ul_seco)} V`;
@@ -866,10 +875,19 @@ const TESTS = [
 
   { id:'fuga', code:'I FUGA', short:'Corriente de fuga', name:'Corriente de fuga', group:'Aislamiento y continuidad', ref:'ITC-BT-19 · 2.9',
     fields:[
+      {id:'crit', type:'seg', label:'Criterio', def:'rec', options:fugaCritOpts, condLabel:val => val === 'rebt' ? 'Criterio REBT' : 'Criterio recomendado'},
       {id:'idn', type:'seg', label:'Sensibilidad del diferencial IΔn', sl:'IΔn', def:'30', options:idnOpts},
       {id:'i', type:'num', meas:true, label:'Corriente de fuga medida', unit:'mA'} ],
-    calc:(v, Pp) => ({ rule:{kind:'max', value:(+v.idn) * Pp.fuga_pct / 100, unit:'mA'}, used:['fuga_pct'], measured:parseNum(v.i),
-      info:'La fuga de toda la instalación, o de cada circuito que protege un diferencial, no puede superar la sensibilidad de ese diferencial.' }) },
+    calc:(v, Pp) => {
+      const idn = +v.idn, m = parseNum(v.i), half = `con ${fmt(idn)} mA, desde ${fmt(idn / 2)} mA`;
+      if (v.crit === 'rebt') {
+        return { rule:{kind:'max', value:idn * Pp.fuga_pct / 100, unit:'mA'}, used:['fuga_pct'], measured:m,
+          info:`ITC-BT-19 · 2.9: la fuga de toda la instalación, o de cada circuito que protege un diferencial, no puede superar la sensibilidad de ese diferencial. Ojo: un diferencial puede disparar desde el 50 % de IΔn (${half}), así que una fuga que pasa este criterio puede dar disparos.` };
+      }
+      const d = fugaDiv(Pp);
+      return { rule:{kind:'max', value:idn / d, unit:'mA'}, used:['fuga_div'], measured:m, ref:'ITC-BT-19 · 2.9 · Guía técnica',
+        info:`Un diferencial puede disparar desde el 50 % de IΔn (${half}). La Guía técnica de la ITC-BT-19 pide dejar la fuga muy por debajo de eso, y el criterio habitual es no pasar de ${d === 3 ? 'un tercio' : '1/' + fmt(d)} de IΔn. El REBT, por sí solo, solo exige no superar IΔn: elige «REBT» si necesitas ese límite.` };
+    } },
 
   { id:'re', code:'R E', short:'Resistencia de tierra', name:'Resistencia de puesta a tierra', group:'Tierra', ref:'ITC-BT-18 · ITC-BT-24',
     fields:[
