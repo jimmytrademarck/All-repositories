@@ -251,6 +251,23 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
 .crow{display:grid;grid-template-columns:92px minmax(140px,1.6fr) 84px minmax(120px,1fr) 44px;gap:6px;align-items:center}
 .crow select,.crow input{width:100%;min-height:44px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);padding:6px 8px;font-size:16px;min-width:0}
 .crow .rm{width:44px;height:44px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:1.4rem}
+.crow .c-okrow{grid-column:1/-1;display:none;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.crow.nuevo .c-okrow,.crow:focus-within .c-okrow{display:flex}
+.crow .c-okrow .hint{flex:1 1 200px}
+.crow .c-ok{min-width:96px}
+.crow.nuevo{background:var(--sunk);border-radius:11px;padding:6px;margin:0 -6px}
+.crow.ok-flash{animation:okf .9s ease-out}
+@keyframes okf{from{background:color-mix(in srgb,var(--accent) 35%,transparent)}to{background:transparent}}
+.rebt-b{min-height:44px;padding:4px 12px;font-family:var(--f-display);letter-spacing:.04em}
+#m-circ{z-index:31}
+.ctab-w{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+.ctab{width:100%;border-collapse:collapse;font-size:.92rem;min-width:640px}
+.ctab th,.ctab td{padding:8px 10px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+.ctab thead th{border-top:0;font-size:.74rem;color:var(--muted);font-family:var(--f-display);letter-spacing:.06em;text-transform:uppercase;background:var(--bg)}
+.ctab tbody th{font-family:var(--f-display);font-weight:700;white-space:nowrap}
+.ctab td:nth-child(3),.ctab td:nth-child(4),.ctab td:nth-child(5){white-space:nowrap}
+.ctab tr.ctab-g th{background:var(--sunk);font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.ctab-n{margin:0;padding-left:1.4em;font-size:.85rem;color:var(--muted);display:grid;gap:4px}
 .crow-h{font-size:.76rem;color:var(--muted);font-family:var(--f-display);letter-spacing:.06em;text-transform:uppercase}
 @media (max-width:720px){ .crow{grid-template-columns:84px 1fr 44px} .crow .c-in{grid-column:1} .crow .c-cable{grid-column:2} .crow-h{display:none} }
 
@@ -423,6 +440,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       </header>
       <div class="acts">
         <button class="btn pri" type="button" id="h-gen">Generar cuadro de vivienda</button>
+        <button class="btn" type="button" id="h-rebt" title="Tabla de circuitos de vivienda del REBT (ITC-BT-25)">REBT</button>
         <button class="btn dark" type="button" id="h-new">Esquema en blanco</button>
         <button class="btn" type="button" id="h-import">Abrir archivo o plano</button>
         <button class="btn" type="button" id="h-backup">Copia de seguridad</button>
@@ -464,7 +482,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
   <!-- Generador de cuadro -->
   <div class="modal" id="m-gen" hidden>
     <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mg-t">
-      <div class="mhead"><h2 id="mg-t">Generar cuadro de vivienda</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div class="mhead"><h2 id="mg-t">Generar cuadro de vivienda</h2><button class="btn rebt-b" type="button" id="g-rebt" title="Tabla de circuitos de vivienda del REBT (ITC-BT-25)">REBT</button><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
       <p class="hint">Rellena el cuadro y pulsa «Crear esquema». En «Circuito» escribe el que quieras (C4.1, C14, Piscina…): si es uno de la ITC-BT-25, se ponen solos su descripción, magnetotérmico y cable. Con «Cuadro en 2D» se dibuja el cuadro visto de frente con los aparatos 2D. Después puedes mover, cambiar o añadir lo que quieras.</p>
       <div class="row" id="g-presets"></div>
       <div class="two">
@@ -485,6 +503,15 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       <datalist id="g-circs"><option value="C1">Iluminación</option><option value="C2">Tomas de uso general</option><option value="C3">Cocina y horno</option><option value="C4">Lavadora, lavavajillas y termo</option><option value="C4.1">Lavadora (C4 desdoblado)</option><option value="C4.2">Lavavajillas (C4 desdoblado)</option><option value="C4.3">Termo eléctrico (C4 desdoblado)</option><option value="C5">Baño y cuarto de cocina</option><option value="C6">Iluminación adicional</option><option value="C7">Tomas adicionales</option><option value="C8">Calefacción</option><option value="C9">Aire acondicionado</option><option value="C10">Secadora</option><option value="C11">Automatización</option><option value="C12">Circuito adicional</option><option value="C13">Recarga vehículo eléctrico</option></datalist>
       <div class="row"><button class="btn" type="button" id="g-addgrp">+ Añadir diferencial</button></div>
       <div class="row"><button class="btn pri grow1" type="button" id="g-go">Crear esquema</button></div>
+    </div>
+  </div>
+
+  <!-- Tabla de circuitos del REBT -->
+  <div class="modal" id="m-circ" hidden>
+    <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mc-t">
+      <div class="mhead"><h2 id="mc-t">Circuitos de vivienda · REBT</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <p class="hint">Tabla 1 de la ITC-BT-25. Cable mínimo para dos conductores y tierra, de PVC, bajo tubo empotrado; el tubo es su diámetro exterior.</p>
+      <div id="ct-body" style="display:grid;gap:12px"></div>
     </div>
   </div>
 
@@ -6978,7 +7005,7 @@ const safe = fn => e => { try { fn(e); } catch (er) { recover(); } };
 const IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const pencilOnly = () => (prefs.input || (IPAD ? 'pencil' : 'touch')) === 'pencil';
 const zt = new Map(), palm = new Set(), penIds = new Set();
-let zoomG = null, penUpAt = -1e9, hintAt = 0;
+let zoomG = null, penUpAt = -1e9;
 /* La palma da un contacto mucho más grande que un dedo (un dedo en el iPad mide unos 40–50 px). */
 const isPalm = e => (e.width || 0) > 90 || (e.height || 0) > 90;
 let penSeen = 0;
@@ -6999,10 +7026,6 @@ function zFrame(){
   vgSet();
 }
 function zEnd(){ if (!zoomG) return; zoomG = null; vgEnd(); }
-function fingerHint(){
-  const now = Date.now(); if (now - hintAt < 25000) return; hintAt = now;
-  toast('El plano se dibuja con el Apple Pencil. Con dos dedos lo amplías y lo mueves.', 6000, {label:'Usar también el dedo', fn:() => { prefs.input = 'touch'; savePrefs(); renderProps(); toast('Ahora también puedes dibujar con el dedo. Se cambia en Hoja → «Dibujar con».', 5000); }});
-}
 function tDown(e){
   e.preventDefault();
   const now = performance.now();
@@ -7025,7 +7048,6 @@ function tUp(e){
   const p = zt.get(e.pointerId); if (!p) return;
   zt.delete(e.pointerId);
   if (zoomG) { if (zt.size < 2) zEnd(); return; }
-  if (e.type === 'pointerup' && !zt.size && Math.hypot(p.x - p.x0, p.y - p.y0) < 12 && performance.now() - p.t < 600) fingerHint();
 }
 /* Los movimientos se juntan y se procesan una vez por fotograma: el Pencil manda hasta 240 por segundo. */
 const pendMove = new Map(); let moveRaf = 0, frameFns = new Set(), frameRaf = 0;
@@ -7727,7 +7749,9 @@ document.addEventListener('keydown', e => {
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || t.isContentEditable || ed) return;
   if (e.isComposing || e.keyCode === 229 || !e.key) return;
   if (!dd.hidden) { if (e.key === 'Escape') ddClose(); return; }
-  if (!$('#home').hidden || document.querySelector('.modal:not([hidden])')) return;
+  const om = [...document.querySelectorAll('.modal:not([hidden])')];
+  if (om.length && e.key === 'Escape') { e.preventDefault(); om.sort((a, b) => (+getComputedStyle(a).zIndex || 0) - (+getComputedStyle(b).zIndex || 0))[om.length - 1].hidden = true; return; }
+  if (!$('#home').hidden || om.length) return;
   const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
   /* Con un texto seleccionado basta con empezar a escribir; Enter (o F2) lo abre para cambiarlo. */
   if (!mod && !sim && sel.size === 1) {
@@ -8187,6 +8211,42 @@ const PRESETS = {
   ve:{label:'Básica + recarga VE', iga:'40', grupos:[{In:'40', sens:'30', clase:'AC', circ:['C1','C2','C3','C4','C5'].map(mkc)}, {In:'40', sens:'30', clase:'A', circ:['C13'].map(mkc)}]},
   c4d:{label:'Básica con C4 desdoblado', iga:'25', grupos:[{In:'40', sens:'30', clase:'AC', circ:['C1','C2','C3','C4.1','C4.2','C4.3','C5'].map(mkc)}]}
 };
+/* Tabla de circuitos de vivienda del REBT: ITC-BT-25, Tabla 1 (el C13 lo añadió el RD 1053/2014).
+   Secciones para dos conductores y tierra, aislamiento de PVC, bajo tubo empotrado. */
+const REBT_TAB = [
+  ['Electrificación básica · en todas las viviendas'],
+  ['C1', 'Iluminación', '10 A', '1,5 mm²', '16 mm', '30 puntos de luz'],
+  ['C2', 'Tomas de uso general y frigorífico', '16 A', '2,5 mm²', '20 mm', '20 tomas'],
+  ['C3', 'Cocina y horno', '25 A', '6 mm²', '25 mm', '2 tomas'],
+  ['C4', 'Lavadora, lavavajillas y termo eléctrico', '20 A', '4 mm² ¹', '20 mm', '3 tomas'],
+  ['C4.1', 'Lavadora (C4 desdoblado) ²', '16 A', '2,5 mm²', '20 mm', '1 toma'],
+  ['C4.2', 'Lavavajillas (C4 desdoblado) ²', '16 A', '2,5 mm²', '20 mm', '1 toma'],
+  ['C4.3', 'Termo eléctrico (C4 desdoblado) ²', '16 A', '2,5 mm²', '20 mm', '1 toma'],
+  ['C5', 'Tomas del baño y auxiliares de la cocina', '16 A', '2,5 mm²', '20 mm', '6 tomas'],
+  ['Electrificación elevada · además, los que hagan falta ³'],
+  ['C6', 'Iluminación adicional (tipo C1), por cada 30 puntos de luz', '10 A', '1,5 mm²', '16 mm', '30 puntos de luz'],
+  ['C7', 'Tomas adicionales (tipo C2), por cada 20 tomas o si la vivienda pasa de 160 m²', '16 A', '2,5 mm²', '20 mm', '20 tomas'],
+  ['C8', 'Calefacción eléctrica', '25 A', '6 mm²', '25 mm', 'Hasta 5.750 W'],
+  ['C9', 'Aire acondicionado', '25 A', '6 mm²', '25 mm', 'Hasta 5.750 W'],
+  ['C10', 'Secadora independiente', '16 A', '2,5 mm²', '20 mm', '1 toma'],
+  ['C11', 'Automatización, gestión de la energía y seguridad', '10 A', '1,5 mm²', '16 mm', 'Hasta 2.300 W'],
+  ['C12', 'Adicional del tipo C3 o C4, o del tipo C5 si este pasa de 6 tomas', 'Según el tipo', 'Según el tipo', 'Según el tipo', 'Según el tipo'],
+  ['C13', 'Recarga del vehículo eléctrico ⁴', 'Según ITC-BT-52', '2,5 mm²', '20 mm', '3 tomas']
+];
+function rebtTableHTML(){
+  return `<div class="ctab-w"><table class="ctab"><thead><tr><th scope="col">Circuito</th><th scope="col">A qué corresponde</th><th scope="col">Magnetotérmico</th><th scope="col">Cable</th><th scope="col">Tubo</th><th scope="col">Máximo</th></tr></thead><tbody>`
+    + REBT_TAB.map(r => r.length === 1 ? `<tr class="ctab-g"><th colspan="6" scope="rowgroup">${hesc(r[0])}</th></tr>`
+      : `<tr><th scope="row">${hesc(r[0])}</th>${r.slice(1).map(v => `<td>${hesc(v)}</td>`).join('')}</tr>`).join('')
+    + `</tbody></table></div>`
+    + `<ol class="ctab-n">
+      <li>C4 va en 4 mm²; desde la caja de derivación, cada toma puede ir en 2,5 mm². Sus tomas llevan fusible o magnetotérmico de 16 A, salvo que se desdoble.</li>
+      <li>Desdoblado: un circuito por aparato, cada uno con su magnetotérmico de 16 A. No hace la vivienda de electrificación elevada ni pide otro diferencial.</li>
+      <li>Elevada: más de 160 m², o con calefacción eléctrica, aire acondicionado, automatización o recarga del coche, o con más aparatos de los que caben en la básica.</li>
+      <li>C13: potencia, tomas y magnetotérmico según la ITC-BT-52, y con un diferencial solo para él.</li>
+    </ol>
+    <p class="hint">Además: IGA de 25 A como mínimo, de corte omnipolar, y un diferencial de 30 mA por cada 5 circuitos como máximo. En el generador, al escribir el número del circuito se ponen solos su descripción, su magnetotérmico y su cable.</p>`;
+}
+function openRebtTable(){ $('#ct-body').innerHTML = rebtTableHTML(); openModal('#m-circ'); const b = $('#m-circ .mbox'); if (b) b.scrollTop = 0; }
 /* Sensibilidades para el generador (mA) y cómo se leen. */
 const GSENS = ['10', '30', '100', '300', '500', '1000', '3000'];
 const sensLab = v => sensTxt(v);
@@ -8231,11 +8291,13 @@ function genRender0(){
       <label class="f"><span class="fl">Tipo</span><select data-gf="clase">${opts(withV(['AC','A','A-SI','F','B','B+'], g.clase), g.clase)}</select></label>
       ${G.grupos.length > 1 ? '<button class="btn del" type="button" data-grm>Quitar</button>' : ''}</div>
     <div class="crow crow-h"><span>Circuito</span><span>Descripción</span><span>PIA (A)</span><span>Cable</span><span></span></div>
-    ${g.circ.map((c, ci) => `<div class="crow" data-c="${ci}"><input type="text" class="c-c" data-cf="c" list="g-circs" value="${hesc(c.c)}" placeholder="C4.1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Circuito"><input type="text" data-cf="d" value="${hesc(c.d)}" aria-label="Descripción"><select class="c-in" data-cf="In">${opts(withV(['','2','4','6','10','13','16','20','25','32','40','50','63'], c.In), c.In)}</select><input class="c-cable" type="text" data-cf="cable" value="${hesc(c.cable)}" aria-label="Cable"><button class="rm" type="button" data-crm aria-label="Quitar circuito">×</button></div>`).join('')}
+    ${g.circ.map((c, ci) => `<div class="crow${c.nuevo ? ' nuevo' : ''}" data-c="${ci}"><input type="text" class="c-c" data-cf="c" list="g-circs" value="${hesc(c.c)}" placeholder="C4.1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Circuito"><input type="text" data-cf="d" value="${hesc(c.d)}" aria-label="Descripción"><select class="c-in" data-cf="In">${opts(withV(['','2','4','6','10','13','16','20','25','32','40','50','63'], c.In), c.In)}</select><input class="c-cable" type="text" data-cf="cable" value="${hesc(c.cable)}" aria-label="Cable"><button class="rm" type="button" data-crm aria-label="Quitar circuito">×</button><div class="c-okrow"><span class="hint">Escribe el circuito (C4.1, C14, Piscina…) y pulsa OK.</span><button class="btn pri c-ok" type="button" data-cok>OK</button></div></div>`).join('')}
     <div class="row"><button class="btn" type="button" data-cadd>+ Añadir circuito</button></div></div>`).join('');
 }
 function genOpen(){ if (!G) genReset('basica'); genRender(); openModal('#m-gen'); }
 $('#h-gen').addEventListener('click', genOpen);
+$('#h-rebt').addEventListener('click', openRebtTable);
+$('#g-rebt').addEventListener('click', openRebtTable);
 $('#m-gen').addEventListener('click', e => {
   const t = e.target;
   const gp = t.closest('[data-gp]'); if (gp) { genReset(gp.dataset.gp); genRender(); return; }
@@ -8251,7 +8313,7 @@ $('#m-gen').addEventListener('click', e => {
   if (t.closest('[data-cadd]') && g) {
     const used = new Set(G.grupos.flatMap(x => x.circ.map(c => circKey(c.c))));
     const next = Object.keys(CIRC).find(k => !used.has(k) && k !== 'C12');
-    g.circ.push(next ? mkc(next) : {c:'C12', d:'Circuito adicional', In:'16', cable:'2×2,5+T mm²'});
+    g.circ.push(Object.assign(next ? mkc(next) : {c:'C12', d:'Circuito adicional', In:'16', cable:'2×2,5+T mm²'}, {nuevo:true}));
     genRender();
     /* El nombre del circuito nuevo queda listo para escribirlo (C4.1, C14, Piscina…). */
     const rows = $('#m-gen').querySelectorAll(`[data-g="${G.grupos.indexOf(g)}"] [data-cf="c"]`); const last = rows[rows.length - 1];
@@ -8267,23 +8329,68 @@ $('#m-gen').addEventListener('input', e => {
   else if (t.dataset.cf === 'd' || t.dataset.cf === 'cable') { const grp = t.closest('[data-g]'), row = t.closest('[data-c]'); if (grp && row) G.grupos[+grp.dataset.g].circ[+row.dataset.c][t.dataset.cf] = t.value.slice(0, 120); }
 });
 $('#m-gen').addEventListener('change', e => {
-  const t = e.target, grp = t.closest('[data-g]'); if (!grp) return;
-  const g = G.grupos[+grp.dataset.g];
+  const t = e.target, grp = t.closest('[data-g]'); if (!grp || !G) return;
+  const g = G.grupos[+grp.dataset.g]; if (!g) return;
   if (t.dataset.gf) { g[t.dataset.gf] = t.value; return; }
   const row = t.closest('[data-c]'); if (!row) return;
-  const c = g.circ[+row.dataset.c], f = t.dataset.cf;
+  const c = g.circ[+row.dataset.c], f = t.dataset.cf; if (!c || !f) return;
   if (f === 'c') {
-    /* Se escribe el circuito que se quiera. Si es uno de la ITC-BT-25 (C1…C13, C4.1, C4.2, C4.3), se rellenan su
-       descripción, magnetotérmico y cable, salvo que ya se hubieran cambiado a mano. */
-    const prev = circInfo(c.c), info = circInfo(t.value);
-    const untouched = fld => !String(c[fld] || '').trim() || (prev && String(c[fld]) === prev[fld === 'd' ? 0 : fld === 'In' ? 1 : 2]) || String(c[fld]) === 'Circuito';
-    c.c = circKey(t.value).slice(0, 40);
-    if (info) { if (untouched('d')) c.d = info[0]; if (untouched('In')) c.In = info[1]; if (untouched('cable')) c.cable = info[2]; }
-    genRender();
+    setCirc(c, t.value);
+    /* Solo se cambia esta fila (sin rehacer la lista): así el foco sigue donde iba, por ejemplo al «OK» con el tabulador. */
+    t.value = c.c;
+    const put = (k, v) => { const x = row.querySelector(`[data-cf="${k}"]`); if (x && x.value !== String(v == null ? '' : v)) x.value = v == null ? '' : v; };
+    put('d', c.d); put('cable', c.cable);
+    const si = row.querySelector('[data-cf="In"]');
+    if (si) { const v = String(c.In == null ? '' : c.In); if (![...si.options].some(o => o.value === v)) si.add(new Option(v || '—', v)); si.value = v; }
   }
   else c[f] = t.value;
 });
+/* Se escribe el circuito que se quiera. Si es uno de la ITC-BT-25 (C1…C13, C4.1, C4.2, C4.3), se rellenan su
+   descripción, magnetotérmico y cable, salvo que ya se hubieran cambiado a mano. */
+function setCirc(c, v){
+  const prev = circInfo(c.c), info = circInfo(v);
+  const untouched = fld => !String(c[fld] || '').trim() || (prev && String(c[fld]) === prev[fld === 'd' ? 0 : fld === 'In' ? 1 : 2]) || String(c[fld]) === 'Circuito';
+  c.c = circKey(v).slice(0, 40);
+  if (info) { if (untouched('d')) c.d = info[0]; if (untouched('In')) c.In = info[1]; if (untouched('cable')) c.cable = info[2]; }
+}
+/* «OK» de un circuito: se queda con lo escrito en su fila (y se rellena si es de la ITC-BT-25), se cierra el
+   teclado y la fila queda lista. Va al apoyar el dedo, el Pencil o el ratón, antes de que el campo suelte el foco:
+   así el botón no desaparece a medio toque al rehacerse la lista. */
+function genOk(row){
+  const grp = row && row.closest('[data-g]'); if (!grp || !G) return;
+  const g = G.grupos[+grp.dataset.g], c = g && g.circ[+row.dataset.c]; if (!c) return;
+  const val = f => { const x = row.querySelector(`[data-cf="${f}"]`); return x ? x.value : null; };
+  const d = val('d'), cab = val('cable'), In = val('In'), cc = val('c');
+  if (d != null) c.d = d.slice(0, 120);
+  if (cab != null) c.cable = cab.slice(0, 120);
+  if (In != null) c.In = In;
+  if (cc != null) setCirc(c, cc);
+  delete c.nuevo;
+  genRender();
+  const gi = G.grupos.indexOf(g), ci = g.circ.indexOf(c);
+  const r = $('#m-gen').querySelector(`[data-g="${gi}"] [data-c="${ci}"]`);
+  if (r) { r.classList.add('ok-flash'); setTimeout(() => r.classList.remove('ok-flash'), 900); }
+}
+/* El clic que sigue a ese mismo toque no cuenta: la lista ya se ha rehecho y debajo del dedo puede haber quedado
+   otro botón (por ejemplo, «+ Añadir circuito»). Un toque nuevo sí cuenta siempre, por rápido que sea. */
+let genOkTap = 0, genOkT = 0;
+document.addEventListener('pointerdown', () => { genOkTap = 0; }, true);
+$('#m-gen').addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-cok]'); if (!b || e.button > 0) return;
+  e.preventDefault(); genOk(b.closest('[data-c]'));
+  const id = ++genOkT; genOkTap = id; setTimeout(() => { if (genOkTap === id) genOkTap = 0; }, 1000);
+});
+document.addEventListener('click', e => { if (genOkTap) { genOkTap = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+/* Con teclado (Tab y espacio) no hay toque: el «OK» va con el clic. */
+$('#m-gen').addEventListener('click', e => { const b = e.target.closest('[data-cok]'); if (b) genOk(b.closest('[data-c]')); });
+/* En el Mac, Enter en una fila de circuito es lo mismo que «OK». */
+$('#m-gen').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+  const row = e.target.closest && e.target.closest('.crow[data-c]'); if (!row) return;
+  e.preventDefault(); genOk(row);
+});
 $('#g-go').addEventListener('click', () => {
+  G.grupos.forEach(g => g.circ.forEach(c => { delete c.nuevo; }));
   const mode = G.dib || 'uni';
   if (mode === 'uni') { const d = generate(G); Store.save(d); closeModals(); openDoc(d); toast('Cuadro creado.', 2500); return; }
   const d2 = generate2d(G);
