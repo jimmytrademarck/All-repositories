@@ -103,6 +103,12 @@ h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.25rem;line-
 .sosbtn.holding{transform:scale(.97)}
 .sosbtn.holding .ring .fg{stroke-dashoffset:0;transition:stroke-dashoffset var(--hold) linear}
 .sosbtn.tap .ring{display:none}
+.sosbtn.armed{transform:scale(.97);box-shadow:0 0 0 14px rgba(255,255,255,.55),0 0 0 26px var(--sos-soft),0 14px 30px rgba(0,0,0,.25)}
+.sosbtn.armed .ring .fg{stroke-dashoffset:0;transition:none}
+.mode{margin:0;max-width:52ch;padding:10px 14px;border-radius:12px;border:1px dashed var(--line-strong);color:var(--muted);font-size:.95rem}
+.mode.on{border:1px solid var(--ok);color:var(--ink);background:var(--sunk)}
+.mode.on b{color:var(--ok)}
+.s-stat{margin:4px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.16);font-weight:600}
 @media (prefers-reduced-motion:no-preference){
   .sosbtn:not(.holding){animation:halo 2.6s ease-in-out infinite}
   @keyframes halo{50%{box-shadow:0 0 0 16px var(--sos-soft),0 0 0 34px rgba(215,38,30,.05),0 14px 30px rgba(0,0,0,.25)}}
@@ -200,6 +206,7 @@ h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.25rem;line-
 .check input{width:22px;height:22px;margin:0;accent-color:var(--ink);flex:none}
 .sect{display:grid;gap:14px;padding-top:14px;border-top:1px solid var(--line)}
 .sect:first-of-type{border-top:0;padding-top:0}
+#secAuto,#cform{scroll-margin-top:80px}
 details.help{border:1px solid var(--line);border-radius:12px;background:var(--sunk);padding:0 14px}
 details.help summary{min-height:48px;display:flex;align-items:center;font-family:var(--f-display);font-weight:600;font-size:1.05rem;cursor:pointer}
 details.help ol{margin:0 0 14px;padding-left:1.3em;display:grid;gap:8px}
@@ -268,8 +275,10 @@ kbd{font-family:inherit;font-weight:600;background:var(--surface);border:1px sol
       </button>
       <p class="who" id="who"></p>
       <p class="warn red" id="noCon" hidden>Aún no tienes contactos. El botón funciona igual (puedes elegir a quién en WhatsApp), pero es mejor añadirlos antes. <button type="button" class="btn sec" id="goCon" style="min-height:44px;margin-top:8px">Añadir contactos</button></p>
+      <p class="mode" id="mode"></p>
       <div class="row">
         <button type="button" class="btn ghost" id="testBtn">Hacer una prueba</button>
+        <button type="button" class="btn sec" id="goAuto" style="min-height:48px">Que se envíe solo</button>
       </div>
       <p class="hint" style="max-width:52ch">La prueba manda el mismo aviso pero avisando de que no es real. Úsala para comprobar que a tus contactos les llega bien.</p>
     </div>
@@ -278,7 +287,8 @@ kbd{font-family:inherit;font-weight:600;background:var(--surface);border:1px sol
       <div class="s-head" id="sHead">
         <p class="s-kick" id="sKick">SOS activado</p>
         <h2 id="sTitle">Toca cada aviso para enviarlo</h2>
-        <p>Cada botón abre WhatsApp, Correo o Mensajes con el aviso ya escrito. Allí solo tienes que pulsar <b>Enviar</b> y volver aquí para el siguiente.</p>
+        <p id="sText">Cada botón abre WhatsApp, Correo o Mensajes con el aviso ya escrito. Allí solo tienes que pulsar <b>Enviar</b> y volver aquí para el siguiente.</p>
+        <p class="s-stat" id="sStat" hidden></p>
         <a class="callpill" id="callBtn" href="tel:112"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.8 4.6-2.3 1.6a11 11 0 0 0 5.8 5.8l1.6-2.3L21 14.5v3A2.5 2.5 0 0 1 18.5 20 15.5 15.5 0 0 1 4 5.5 2.5 2.5 0 0 1 6.5 3z"/></svg><span id="callTx">Llamar al 112</span></a>
       </div>
       <div class="loc" id="loc" hidden>
@@ -351,6 +361,27 @@ kbd{font-family:inherit;font-weight:600;background:var(--surface);border:1px sol
   <section class="panel" id="p-aj" role="tabpanel" aria-labelledby="t-aj" hidden>
     <div class="p-head"><h2>Ajustes</h2><p class="hint">Se guardan solos al cambiarlos.</p></div>
 
+    <div class="sect" id="secAuto">
+      <h3>Envío automático: WhatsApp, SMS y correo</h3>
+      <p class="hint">Al pulsar SOS la app abre <b>Atajos</b> (la app de Apple que viene en el iPhone y el iPad) y el atajo manda el aviso por las tres vías sin que toques nada más. Hay que crear el atajo una sola vez.</p>
+      <label class="check"><input type="checkbox" id="aAuto"> <span><b>Enviar solo al pulsar SOS</b> (con el atajo)</span></label>
+      <div class="field" style="max-width:360px">
+        <label for="aAutoN">Nombre del atajo</label>
+        <input type="text" id="aAutoN" placeholder="SOS">
+      </div>
+      <details class="help" id="autoHelp">
+        <summary>Cómo crear el atajo (una sola vez, 5 minutos)</summary>
+        <ol>
+          <li>Abre la app <b>Atajos</b>, toca <kbd>+</kbd> y ponle de nombre exactamente <b class="hName">SOS</b>.</li>
+          <li><b>SMS:</b> añade la acción <b>Enviar mensaje</b> (de Mensajes). En el mensaje pon la variable <b>Entrada del atajo</b> y en destinatarios tus contactos. Toca la flecha de la acción y desactiva <b>Mostrar al ejecutar</b>.</li>
+          <li><b>Correo:</b> añade <b>Enviar correo electrónico</b>. Cuerpo: <b>Entrada del atajo</b>; asunto: «SOS»; destinatarios: tus contactos. Toca la flecha y desactiva <b>Mostrar hoja de redacción</b>. Hace falta tener tu cuenta de correo en la app Mail.</li>
+          <li><b>WhatsApp, la última:</b> toca <b>Apps</b>, entra en <b>WhatsApp</b> y elige <b>Enviar mensaje</b> (no «Enviar mensaje por WhatsApp», que solo abre el chat). Mensaje: <b>Entrada del atajo</b>; destinatario: tu contacto o tu grupo. Si solo deja uno, repite la acción para cada contacto. Va al final porque, si WhatsApp falla, el atajo se para ahí y lo demás ya ha salido.</li>
+          <li>Vuelve aquí, activa <b>Enviar solo al pulsar SOS</b> y en la pestaña SOS toca <b>Hacer una prueba</b>. La primera vez el iPhone o el iPad pregunta si deja abrir Atajos y si deja al atajo enviar: elige <b>Abrir</b> y <b>Permitir siempre</b>.</li>
+        </ol>
+        <p class="hint" style="margin:0 0 14px">En un iPad sin tarjeta SIM, «Enviar mensaje» solo llega por iMessage a quien tenga iPhone o iPad. Los SMS normales salen desde el iPhone.</p>
+      </details>
+    </div>
+
     <div class="sect">
       <h3>El mensaje</h3>
       <div class="fgrid">
@@ -377,7 +408,7 @@ kbd{font-family:inherit;font-weight:600;background:var(--surface);border:1px sol
     </div>
 
     <div class="sect">
-      <h3>El botón</h3>
+      <h3>El botón y los avisos a mano</h3>
       <div class="fgrid">
         <div class="field">
           <span class="lab">Cómo se activa</span>
@@ -392,7 +423,7 @@ kbd{font-family:inherit;font-weight:600;background:var(--surface);border:1px sol
           <p class="hint">Para el botón «Llamar». Vacío = sin botón.</p>
         </div>
         <div class="field full">
-          <span class="lab">Qué aparece al pulsar SOS</span>
+          <span class="lab">Botones para enviar a mano</span>
           <div class="checks">
             <label class="check"><input type="checkbox" data-c="wa"> <span>WhatsApp</span></label>
             <label class="check"><input type="checkbox" data-c="mail"> <span>Correo</span></label>
@@ -413,25 +444,6 @@ kbd{font-family:inherit;font-weight:600;background:var(--surface);border:1px sol
           <p class="hint">Se pone a los teléfonos escritos sin +.</p>
         </div>
       </div>
-    </div>
-
-    <div class="sect">
-      <h3>Envío automático (iPhone y iPad)</h3>
-      <p class="hint">WhatsApp siempre pide pulsar Enviar. Con la app Atajos de Apple, un solo botón puede mandar el SMS/iMessage y el correo sin tocar nada más.</p>
-      <label class="check"><input type="checkbox" id="aAuto"> <span>Mostrar el botón «Enviar automático» con el atajo</span></label>
-      <div class="field" style="max-width:360px">
-        <label for="aAutoN">Nombre del atajo</label>
-        <input type="text" id="aAutoN" placeholder="SOS">
-      </div>
-      <details class="help">
-        <summary>Cómo crear el atajo (una sola vez)</summary>
-        <ol>
-          <li>Abre la app <b>Atajos</b>, toca <kbd>+</kbd> y ponle de nombre exactamente <b id="hName">SOS</b>.</li>
-          <li>Añade la acción <b>Enviar mensaje</b>. En el mensaje pon la variable <b>Entrada del atajo</b> y en destinatarios tus contactos. Despliega la acción y desactiva <b>Mostrar al ejecutar</b>.</li>
-          <li>Añade la acción <b>Enviar correo electrónico</b>. En el cuerpo pon <b>Entrada del atajo</b>, el asunto «SOS» y tus contactos. Desactiva <b>Mostrar hoja de redacción</b>.</li>
-          <li>Vuelve aquí, activa la casilla de arriba y toca <b>Hacer una prueba</b>. La primera vez el iPhone o iPad pregunta si deja enviar: elige <b>Permitir siempre</b>.</li>
-        </ol>
-      </details>
     </div>
 
     <div class="sect">
@@ -460,6 +472,7 @@ const enc = encodeURIComponent;
 const isApple = /iPad|iPhone|iPod|Macintosh|Mac OS X/.test(navigator.userAgent) || (navigator.platform === 'MacIntel');
 const HOLD_MS = 1000;
 const LOC_WAIT = 12;           /* segundos que se espera a la ubicación antes de dar los avisos por buenos sin ella */
+const LOC_WAIT_AUTO = 8;       /* en envío automático se espera menos */
 const LOC_WATCH_MS = 60000;    /* se sigue afinando la ubicación hasta este tiempo */
 
 function toast(text, bg, ms) {
@@ -605,23 +618,40 @@ function renderIdle() {
   $('#sosSub').textContent = hold ? 'Mantén pulsado' : 'Toca';
   btn.setAttribute('aria-label', hold ? 'SOS. Mantén pulsado un segundo para activar' : 'SOS. Toca para activar');
   const names = contactos.map(c => String(c.nombre || '').trim() || 'sin nombre');
-  $('#who').innerHTML = contactos.length ? 'Avisará a <b>' + esc(listNames(names)) + '</b>.' : '';
-  $('#noCon').hidden = contactos.length > 0;
+  $('#who').innerHTML = contactos.length && !cfg.auto ? 'Avisará a <b>' + esc(listNames(names)) + '</b>.' : '';
+  $('#noCon').hidden = contactos.length > 0 || !!cfg.auto;
   $('#nCon').textContent = contactos.length;
+  const an = String(cfg.autoNombre || 'SOS').trim() || 'SOS';
+  $('#mode').innerHTML = cfg.auto
+    ? '<b>Envío automático:</b> al pulsar se abre el atajo «' + esc(an) + '» y manda el aviso por WhatsApp, SMS y correo.'
+    : 'Ahora te abre WhatsApp, Correo y Mensajes para que pulses Enviar en cada uno.';
+  $('#mode').classList.toggle('on', !!cfg.auto);
+  $('#goAuto').hidden = !!cfg.auto;
 }
 
 /* ================= Botón SOS ================= */
-let holdT = null;
+let holdT = null, armed = false;
 const sosBtn = $('#sosBtn');
 sosBtn.addEventListener('contextmenu', e => e.preventDefault());
 sosBtn.addEventListener('pointerdown', e => {
   if (cfg.activar === 'tap' || (e.pointerType === 'mouse' && e.button !== 0)) return;
   try { sosBtn.setPointerCapture(e.pointerId); } catch (err) { /* nada */ }
   Loc.warm();
+  armed = false;
+  sosBtn.classList.remove('armed');
   sosBtn.classList.add('holding');
   clearTimeout(holdT);
-  holdT = setTimeout(() => { holdT = null; sosBtn.classList.remove('holding'); fire(false); }, HOLD_MS);
+  holdT = setTimeout(() => {
+    holdT = null; armed = true;
+    sosBtn.classList.remove('holding'); sosBtn.classList.add('armed');
+    $('#sosSub').textContent = 'Suelta para enviar';
+    try { if (navigator.vibrate) navigator.vibrate(80); } catch (err) { /* nada */ }
+  }, HOLD_MS);
 });
+function release() {
+  if (armed) { armed = false; sosBtn.classList.remove('armed'); renderIdle(); fire(false); return; }
+  cancelHold();
+}
 function cancelHold() {
   if (!holdT) return;
   clearTimeout(holdT); holdT = null;
@@ -629,13 +659,14 @@ function cancelHold() {
   $('#sosSub').textContent = 'Mantén hasta llenar';
   setTimeout(renderIdle, 1800);
 }
-['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => sosBtn.addEventListener(ev, cancelHold));
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => sosBtn.addEventListener(ev, release));
 sosBtn.addEventListener('click', e => {
   /* Un toque, o teclado (Intro/Espacio) en cualquier modo. */
   if (cfg.activar === 'tap' || e.detail === 0) fire(false);
 });
 $('#testBtn').addEventListener('click', () => fire(true));
 $('#goCon').addEventListener('click', () => showTab('t-con'));
+$('#goAuto').addEventListener('click', () => { showTab('t-aj'); $('#autoHelp').open = true; setTimeout(() => $('#secAuto').scrollIntoView({behavior: 'smooth', block: 'start'}), 50); });
 
 let wakeLock = null;
 async function keepAwake(on) {
@@ -647,12 +678,14 @@ async function keepAwake(on) {
 
 function fire(test) {
   if (activo && !$('#send').hidden) return;
-  activo = {t: Date.now(), test: !!test, extra: '', pos: null, locDone: !cfg.ubicacion, done: []};
+  activo = {t: Date.now(), test: !!test, extra: '', pos: null, locDone: !cfg.ubicacion, done: [], auto: !!cfg.auto, autoAt: 0};
   if (cfg.ubicacion && Loc.pos && Date.now() - Loc.pos.t < 120000) { activo.pos = Loc.pos; activo.locDone = true; }
   saveAct();
   try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) { /* nada */ }
   showTab('t-sos');
   openSend();
+  /* Con la ubicación ya a mano, Atajos se abre en este mismo toque (así el iPad no lo bloquea). */
+  if (activo.auto && activo.locDone) launchAuto();
   if (cfg.ubicacion) Loc.start();
   keepAwake(true);
   scrollTo({top: 0, behavior: 'smooth'});
@@ -678,11 +711,11 @@ const Loc = {
     if (!('geolocation' in navigator)) { this.fail({code: 2, msg: 'Este aparato no da la ubicación.'}); return; }
     if (this.watch == null) this.begin();
     if (activo && !activo.locDone) {
-      this.deadline = Date.now() + LOC_WAIT * 1000;
+      this.deadline = Date.now() + (activo.auto ? LOC_WAIT_AUTO : LOC_WAIT) * 1000;
       clearInterval(this.tick);
       this.tick = setInterval(() => {
         if (!activo || activo.locDone) { clearInterval(this.tick); return; }
-        if (Date.now() >= this.deadline) { clearInterval(this.tick); activo.locDone = true; saveAct(); renderSend(); }
+        if (Date.now() >= this.deadline) { clearInterval(this.tick); locReady(); }
         else renderLoc();
       }, 500);
     }
@@ -694,12 +727,13 @@ const Loc = {
     /* Se queda con la más precisa, o con la nueva si la anterior ya es vieja. */
     if (!this.pos || np.acc <= this.pos.acc || np.t - this.pos.t > 30000) this.pos = np;
     this.err = '';
+    Store.set('locOk', true);
     if (activo && cfg.ubicacion) {
       const before = activo.pos;
+      const wasDone = activo.locDone;
       activo.pos = this.pos;
-      activo.locDone = true;
-      saveAct();
-      if (!before || before.lat !== this.pos.lat || before.lon !== this.pos.lon || before.acc !== this.pos.acc) renderSend();
+      if (!wasDone) locReady();
+      else { saveAct(); if (!before || before.lat !== this.pos.lat || before.lon !== this.pos.lon || before.acc !== this.pos.acc) renderSend(); }
     }
     if (this.pos.acc <= 15) this.stop();
     if (aTestWaiting) { aTestWaiting = false; $('#aLocRes').textContent = '✓ Ubicación encontrada (±' + Math.round(this.pos.acc) + ' m). Permiso dado.'; }
@@ -711,7 +745,7 @@ const Loc = {
       : code === 3 ? 'La ubicación tarda demasiado. Prueba cerca de una ventana o al aire libre.'
       : 'No se encuentra la ubicación ahora mismo.';
     if (code === 1 || !this.pos) this.stop();
-    if (activo && !activo.pos && (code === 1 || code === 2 || (e && e.msg))) { activo.locDone = true; saveAct(); renderSend(); }
+    if (activo && !activo.pos && !activo.locDone && (code === 1 || code === 2 || (e && e.msg))) locReady();
     else renderLoc();
     if (aTestWaiting) { aTestWaiting = false; $('#aLocRes').textContent = this.err; }
   },
@@ -730,6 +764,38 @@ function openSend() {
   $('#extra').value = activo.extra || '';
   renderSend();
 }
+/* La ubicación ya está (o ya no se espera más): si el envío es automático, se lanza el atajo. */
+function locReady() {
+  if (!activo) return;
+  activo.locDone = true;
+  saveAct();
+  if (activo.auto && !activo.autoAt) launchAuto();
+  else renderSend();
+}
+let autoChk = null;
+function launchAuto() {
+  if (!activo || activo.autoAt) return;
+  activo.autoAt = Date.now();
+  activo.autoSeen = false;
+  if (activo.done.indexOf('auto') < 0) activo.done.push('auto');
+  saveAct();
+  renderSend();
+  const url = autoUrl(buildMsg(activo));
+  try { location.href = url; } catch (e) { /* se ofrece el botón */ }
+  clearTimeout(autoChk);
+  autoChk = setTimeout(() => {
+    /* Si a los 3 s seguimos aquí, puede que el iPad haya pedido permiso o lo haya bloqueado. */
+    if (activo && activo.autoAt && !activo.autoSeen && document.visibilityState === 'visible') {
+      activo.autoStuck = true;
+      activo.done = activo.done.filter(k => k !== 'auto');
+      saveAct(); renderSend();
+    }
+  }, 3000);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && activo && activo.autoAt) { activo.autoSeen = true; activo.autoStuck = false; saveAct(); }
+  if (document.visibilityState === 'visible') { if (activo && !$('#send').hidden) renderSend(); else prewarm(); }
+});
 function closeSend() {
   activo = null; saveAct();
   Loc.stop(); clearInterval(Loc.tick);
@@ -744,7 +810,7 @@ $('#doneBtn').addEventListener('click', () => {
   if (!sent && !activo.test && !confirm('No has abierto ningún aviso. ¿Terminar de todas formas?')) return;
   closeSend();
 });
-$('#skipLoc').addEventListener('click', () => { if (!activo) return; activo.locDone = true; saveAct(); renderSend(); });
+$('#skipLoc').addEventListener('click', () => { if (!activo) return; locReady(); });
 $('#retryLoc').addEventListener('click', () => { if (!activo) return; activo.locDone = false; Loc.stop(); Loc.start(); renderSend(); });
 $('#extra').addEventListener('input', e => { if (!activo) return; activo.extra = e.target.value; saveAct(); renderSend(true); });
 
@@ -794,8 +860,24 @@ function renderSend(soft) {
   lastMsg = msg;
   const head = $('#sHead');
   head.classList.toggle('test', !!a.test);
-  $('#sKick').textContent = (a.test ? 'Prueba' : 'SOS activado') + ' · ' + hhmm(a.t);
-  $('#sTitle').textContent = a.test ? 'Prueba: toca cada aviso' : 'Toca cada aviso para enviarlo';
+  const an = String(cfg.autoNombre || 'SOS').trim() || 'SOS';
+  $('#sKick').textContent = (a.test ? 'Prueba' : 'SOS activado') + (a.auto ? ' · envío automático' : '') + ' · ' + hhmm(a.t);
+  const stat = $('#sStat');
+  stat.hidden = true;
+  if (a.auto) {
+    if (!a.autoAt) {
+      $('#sTitle').textContent = 'Preparando el envío…';
+      $('#sText').textContent = 'En cuanto tenga tu ubicación (unos segundos) se abre el atajo «' + an + '» y manda el aviso por WhatsApp, SMS y correo.';
+    } else {
+      $('#sTitle').textContent = a.test ? 'Prueba enviada al atajo' : 'Enviando por WhatsApp, SMS y correo';
+      $('#sText').textContent = 'Abriendo el atajo «' + an + '» con el aviso (' + hhmm(a.autoAt) + '). Cuando termine, vuelve aquí.';
+      if (a.autoStuck) { stat.hidden = false; stat.textContent = 'Si Atajos no se ha abierto, toca «Enviar con el atajo» aquí abajo.'; }
+      else if (a.autoSeen) { stat.hidden = false; stat.textContent = '✓ Atajos se abrió. Si algo falló, usa los botones de abajo.'; }
+    }
+  } else {
+    $('#sTitle').textContent = a.test ? 'Prueba: toca cada aviso' : 'Toca cada aviso para enviarlo';
+    $('#sText').innerHTML = 'Cada botón abre WhatsApp, Correo o Mensajes con el aviso ya escrito. Allí solo tienes que pulsar <b>Enviar</b> y volver aquí para el siguiente.';
+  }
   $('#preview').textContent = buildMsg(a, true);
 
   const em = String(cfg.emergencias || '').replace(/[^\d+]/g, '');
@@ -807,7 +889,7 @@ function renderSend(soft) {
   const phones = [], mails = [];
   contactos.forEach(c => { const d = digitsIntl(c.tel); if (d && phones.indexOf(d) < 0) phones.push(d); if (validMail(c.email) && mails.indexOf(c.email.trim()) < 0) mails.push(c.email.trim()); });
 
-  if (cfg.auto) items.push({k: 'auto', cls: 'auto', ic: IC.auto, t: 'Enviar automático', s: 'Atajo «' + (String(cfg.autoNombre || 'SOS').trim() || 'SOS') + '»: SMS y correo sin más toques', href: autoUrl(msg)});
+  if (cfg.auto || a.auto) items.push({k: 'auto', cls: 'auto', ic: IC.auto, t: (a.autoAt && !a.autoStuck) ? 'Volver a enviar con el atajo' : 'Enviar con el atajo', s: 'Atajo «' + an + '»: WhatsApp, SMS y correo sin más toques', href: autoUrl(msg), st: 'Enviar'});
   if (C.wa) {
     contactos.forEach(c => {
       const d = digitsIntl(c.tel);
@@ -827,8 +909,9 @@ function renderSend(soft) {
     items.forEach(o => { const el = document.querySelector('.ch[data-k="' + CSS.escape(o.k) + '"]'); if (el && o.href && !el.classList.contains('done')) el.setAttribute('href', o.href); });
   } else {
     let html = '';
-    let otherHead = false;
+    let otherHead = false, manHead = false;
     items.forEach(o => {
+      if (o.k !== 'auto' && (cfg.auto || a.auto) && !manHead) { manHead = true; html += '<p class="sub">Si algo falla, a mano</p>'; }
       if ((o.cls === 'share' || o.cls === 'copy') && !otherHead) { otherHead = true; html += '<p class="sub">Otras formas</p>'; }
       html += chHtml(o);
     });
@@ -860,6 +943,10 @@ $('#chs').addEventListener('click', async e => {
     catch (err) { if (err && err.name === 'AbortError') return; toast('No se pudo abrir Compartir', '#B3261E'); return; }
   }
   if (activo.done.indexOf(k) < 0) activo.done.push(k);
+  if (k === 'auto') {
+    activo.autoAt = Date.now(); activo.autoStuck = false; activo.autoSeen = false;
+    setTimeout(renderSend, 400);
+  }
   saveAct();
   el.classList.add('done'); el.classList.remove('wait');
   const st = el.querySelector('.st'); if (st) st.textContent = '✓ Abierto';
@@ -988,7 +1075,7 @@ function renderAjustes() {
   document.querySelectorAll('[data-c]').forEach(i => { i.checked = !!cfg.canales[i.dataset.c]; });
   $('#aAuto').checked = !!cfg.auto;
   if (document.activeElement !== $('#aAutoN')) $('#aAutoN').value = cfg.autoNombre;
-  $('#hName').textContent = String(cfg.autoNombre || 'SOS').trim() || 'SOS';
+  document.querySelectorAll('.hName').forEach(el => { el.textContent = String(cfg.autoNombre || 'SOS').trim() || 'SOS'; });
   $('#aPrev').textContent = buildMsg({t: Date.now(), test: false, extra: '', pos: null, sample: true});
 }
 function changed() { saveCfg(); renderAjustes(); renderIdle(); renderContactos(); if (activo && !$('#send').hidden) renderSend(); }
@@ -1052,6 +1139,15 @@ $('#bkFile').addEventListener('change', async e => {
   } catch (err) { toast('Ese archivo no es una copia de la app SOS', '#B3261E', 4500); }
 });
 
+/* Al abrir la app, si ya hay permiso, busca la ubicación para tenerla lista al pulsar SOS. */
+async function prewarm() {
+  if (!cfg.ubicacion || !('geolocation' in navigator) || Loc.watch != null) return;
+  if (Loc.pos && Date.now() - Loc.pos.t < 60000) return;
+  let ok = !!Store.get('locOk', false);
+  try { if (navigator.permissions && navigator.permissions.query) { const st = await navigator.permissions.query({name: 'geolocation'}); ok = st.state === 'granted'; } } catch (e) { /* se usa lo guardado */ }
+  if (ok && Loc.watch == null) Loc.begin();
+}
+
 /* ================= Arranque ================= */
 net();
 renderContactos();
@@ -1065,6 +1161,7 @@ if (activo && activo.t && Date.now() - activo.t < 2 * 3600 * 1000) {
   openSend();
   if (cfg.ubicacion && (!activo.locDone || !activo.pos)) Loc.start();
 } else if (activo) { activo = null; saveAct(); }
+if (!activo) prewarm();
 </script>
 </body>
 </html>
