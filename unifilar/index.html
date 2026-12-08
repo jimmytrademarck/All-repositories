@@ -163,6 +163,8 @@ button.mtag{text-decoration:underline;text-underline-offset:3px;text-decoration-
 .btn.del{color:var(--ko)}
 .btn.grow1{flex:1 1 0}
 .hint{margin:0;font-size:.85rem;color:var(--muted)}
+.g-di-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.g-di-h .hint{flex:1 1 180px}
 .sect{margin:4px 0 -4px;font-family:var(--f-display);font-weight:600;font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
@@ -485,9 +487,9 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       <div class="mhead"><h2 id="mg-t">Generar cuadro de vivienda</h2><button class="btn rebt-b" type="button" id="g-rebt" title="Tabla de circuitos de vivienda del REBT (ITC-BT-25)">REBT</button><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
       <p class="hint">Rellena el cuadro y pulsa «Crear esquema». En «Circuito» escribe el que quieras (C4.1, C14, Piscina…): si es uno de la ITC-BT-25, se ponen solos su descripción, magnetotérmico y cable. Con «Cuadro en 2D» se dibuja el cuadro visto de frente con los aparatos 2D. Después puedes mover, cambiar o añadir lo que quieras.</p>
       <div class="row" id="g-presets"></div>
-      <div class="two">
+      <div class="two" style="align-items:start">
         <label class="f"><span class="fl">Nombre del esquema</span><input type="text" id="g-name"></label>
-        <label class="f"><span class="fl">Derivación individual <small>texto del cable</small></span><input type="text" id="g-di"></label>
+        <div class="f"><label class="fl" for="g-di">Derivación individual <small>sale según el IGA</small></label><input type="text" id="g-di" autocomplete="off" spellcheck="false" maxlength="80"><div class="g-di-h" id="g-di-h"></div></div>
       </div>
       <div class="two">
         <div class="f"><span class="fl">Dibujo</span><div class="chips" id="g-dib"></div></div>
@@ -8205,12 +8207,50 @@ function circKey(c){
   return /^C\d+(\.\d+)?$/.test(t) ? t : String(c == null ? '' : c).trim();
 }
 const mkc = c => { const i = circInfo(c) || ['Circuito', '16', '2×2,5+T mm²']; return {c:circKey(c), d:i[0], In:i[1], cable:i[2]}; };
+/* Por defecto, los diferenciales del generador son de tipo A y el C4 sale desdoblado en C4.1, C4.2 y C4.3
+   (un circuito por aparato, que cuenta como uno solo para el límite de 5 por diferencial). */
+const DIF_TIPO = 'A';
+const C_BAS = ['C1', 'C2', 'C3', 'C4.1', 'C4.2', 'C4.3', 'C5'];
+const mkGrp = cs => ({In:'40', sens:'30', clase:DIF_TIPO, circ:cs.map(mkc)});
 const PRESETS = {
-  basica:{label:'Básica (C1–C5)', iga:'25', grupos:[{In:'40', sens:'30', clase:'AC', circ:['C1','C2','C3','C4','C5'].map(mkc)}]},
-  elevada:{label:'Elevada (C1–C10)', iga:'40', grupos:[{In:'40', sens:'30', clase:'AC', circ:['C1','C2','C3','C4','C5'].map(mkc)}, {In:'40', sens:'30', clase:'AC', circ:['C6','C7','C8','C9','C10'].map(mkc)}]},
-  ve:{label:'Básica + recarga VE', iga:'40', grupos:[{In:'40', sens:'30', clase:'AC', circ:['C1','C2','C3','C4','C5'].map(mkc)}, {In:'40', sens:'30', clase:'A', circ:['C13'].map(mkc)}]},
-  c4d:{label:'Básica con C4 desdoblado', iga:'25', grupos:[{In:'40', sens:'30', clase:'AC', circ:['C1','C2','C3','C4.1','C4.2','C4.3','C5'].map(mkc)}]}
+  basica:{label:'Básica (C1–C5)', iga:'25', grupos:[mkGrp(C_BAS)]},
+  elevada:{label:'Elevada (C1–C10)', iga:'40', grupos:[mkGrp(C_BAS), mkGrp(['C6', 'C7', 'C8', 'C9', 'C10'])]},
+  ve:{label:'Básica + recarga VE', iga:'40', grupos:[mkGrp(C_BAS), mkGrp(['C13'])]},
+  c4u:{label:'Básica con C4 sin desdoblar', iga:'25', grupos:[mkGrp(['C1', 'C2', 'C3', 'C4', 'C5'])]}
 };
+/* Derivación individual según el IGA (ITC-BT-15): la menor sección cuya Iz llega a la intensidad del IGA, con 6 mm²
+   como mínimo. Cobre unipolar ES07Z1-K (AS) bajo tubo empotrado: método B1, PVC, 40 °C (UNE-HD 60364-5-52, tabla
+   C.52.1 bis, la misma que usa la calculadora Iz), con 2 conductores cargados en monofásico y 3 en trifásico.
+   Conductor de protección según la ITC-BT-18, tabla 2: igual a la fase hasta 16 mm², 16 mm² hasta 35 mm² y la mitad por encima. */
+const DI_TAB = {2:[[6, 34], [10, 46], [16, 63], [25, 82], [35, 101], [50, 122]], 3:[[6, 31], [10, 43], [16, 59], [25, 77], [35, 95], [50, 116]]};
+function diSec(iga, tri){
+  const In = parseFloat(String(iga == null ? '' : iga).replace(',', '.'));
+  if (!isFinite(In) || In <= 0) return null;
+  const r = DI_TAB[tri ? 3 : 2].find(x => x[1] >= In);
+  return r ? r[0] : null;
+}
+function diTxt(iga, tri){
+  const s = diSec(iga, tri); if (!s) return '';
+  const pe = s <= 16 ? '' : s <= 35 ? '16' : String(s / 2);
+  return `DI ${tri ? 4 : 2}×${s}+T${pe} mm²`;
+}
+/* Si la DI va sola (o está vacía), se pone la del IGA; si coincide con la del IGA, vuelve a ir sola. */
+function diFollow(){
+  if (!G) return;
+  const a = diTxt(G.iga, G.tri);
+  if (!a) return;
+  if (G.diAuto || !String(G.di || '').trim()) { G.di = a; G.diAuto = true; }
+  else if (String(G.di).trim() === a) G.diAuto = true;
+}
+/* Debajo de la DI: de dónde sale la sección o, si está escrita a mano, cuál daría el IGA. */
+function diHint(){
+  const box = $('#g-di-h'); if (!box || !G) return;
+  const s = diSec(G.iga, G.tri), a = diTxt(G.iga, G.tri);
+  if (!s) { box.innerHTML = `<p class="hint">Con un IGA de ${hesc(G.iga)} A no hay sección en la tabla: escríbela a mano.</p>`; return; }
+  if (G.diAuto) { box.innerHTML = `<p class="hint">IGA de ${hesc(G.iga)} A → ${s} mm² de cobre ES07Z1-K bajo tubo (mínimo 6 mm²). Si la línea es larga, comprueba la caída de tensión.</p>`; return; }
+  const now = String(G.di || '').trim();
+  box.innerHTML = `<p class="hint">${now ? 'Escrita a mano.' : 'Sin texto: el cable de entrada sale sin rótulo.'} Con el IGA de ${hesc(G.iga)} A sería ${hesc(a.replace(/^DI /, ''))}.</p><button class="chip" type="button" data-gdi>Usar la del IGA</button>`;
+}
 /* Tabla de circuitos de vivienda del REBT: ITC-BT-25, Tabla 1 (el C13 lo añadió el RD 1053/2014).
    Secciones para dos conductores y tierra, aislamiento de PVC, bajo tubo empotrado. */
 const REBT_TAB = [
@@ -8252,9 +8292,11 @@ const GSENS = ['10', '30', '100', '300', '500', '1000', '3000'];
 const sensLab = v => sensTxt(v);
 let G = null;
 function genReset(p){
-  const P = PRESETS[p || 'basica'];
-  G = {preset:p || 'basica', name:G && G.name ? G.name : 'Vivienda', di:G && G.di ? G.di : 'DI 2×10+T mm²', tri:G ? G.tri : false, iga:P.iga, sob:G ? G.sob : true, grupos:clone(P.grupos),
+  const key = Object.prototype.hasOwnProperty.call(PRESETS, p) ? p : 'basica', P = PRESETS[key];
+  /* La DI escrita a mano se respeta al cambiar de cuadro; si iba sola, sale la del IGA del cuadro nuevo. */
+  G = {preset:key, name:G && G.name ? G.name : 'Vivienda', di:G && G.diAuto === false ? String(G.di || '') : '', diAuto:!(G && G.diAuto === false), tri:G ? !!G.tri : false, iga:P.iga, sob:G ? G.sob : true, grupos:clone(P.grupos),
     dib:G && G.dib ? G.dib : 'uni', vista:G && G.vista ? G.vista : 'Interior (sin tapa)', cab:G && G.cab ? G.cab : 'si'};
+  diFollow();
 }
 /* Al rehacer la lista, el campo que tenía el foco desaparece; se suelta antes para que el navegador no dispare
    otro «change» a mitad del cambio (y nunca se rehace dos veces a la vez). */
@@ -8270,7 +8312,7 @@ function genRender(){
 }
 function genRender0(){
   $('#g-presets').innerHTML = Object.keys(PRESETS).map(k => `<button class="chip" type="button" data-gp="${k}" aria-pressed="${G.preset === k}">${PRESETS[k].label}</button>`).join('');
-  $('#g-name').value = G.name; $('#g-di').value = G.di;
+  $('#g-name').value = G.name; $('#g-di').value = G.di; diHint();
   $('#g-sum').innerHTML = `<button class="chip" type="button" data-gs="0" aria-pressed="${!G.tri}">Monofásico 230 V</button><button class="chip" type="button" data-gs="1" aria-pressed="${G.tri}">Trifásico 400 V</button>`;
   $('#g-iga').innerHTML = ['25','32','40','50','63'].map(v => `<button class="chip" type="button" data-gi="${v}" aria-pressed="${G.iga === v}">${v}</button>`).join('');
   $('#g-sob').innerHTML = `<button class="chip" type="button" data-gb="1" aria-pressed="${G.sob}">Sí</button><button class="chip" type="button" data-gb="0" aria-pressed="${!G.sob}">No</button>`;
@@ -8299,10 +8341,16 @@ $('#h-gen').addEventListener('click', genOpen);
 $('#h-rebt').addEventListener('click', openRebtTable);
 $('#g-rebt').addEventListener('click', openRebtTable);
 $('#m-gen').addEventListener('click', e => {
-  const t = e.target;
+  const t = e.target; if (!G || !t || !t.closest) return;
   const gp = t.closest('[data-gp]'); if (gp) { genReset(gp.dataset.gp); genRender(); return; }
-  const gs = t.closest('[data-gs]'); if (gs) { G.tri = gs.dataset.gs === '1'; if (/^DI [24]×10\+T mm²$/.test(G.di)) G.di = G.tri ? 'DI 4×10+T mm²' : 'DI 2×10+T mm²'; genRender(); return; }
-  const gi = t.closest('[data-gi]'); if (gi) { G.iga = gi.dataset.gi; genRender(); return; }
+  const gs = t.closest('[data-gs]'); if (gs) {
+    G.tri = gs.dataset.gs === '1';
+    /* Escrita a mano: solo se cambia el número de conductores (2 en monofásico, 4 en trifásico). */
+    if (!G.diAuto) G.di = String(G.di || '').replace(/^(\s*DI\s*)[24](\s*[x×])/i, (m, a, b) => a + (G.tri ? '4' : '2') + b);
+    diFollow(); genRender(); return;
+  }
+  const gi = t.closest('[data-gi]'); if (gi) { G.iga = gi.dataset.gi; diFollow(); genRender(); return; }
+  if (t.closest('[data-gdi]')) { const a = diTxt(G.iga, G.tri); if (a) { G.di = a; G.diAuto = true; } genRender(); return; }
   const gb = t.closest('[data-gb]'); if (gb) { G.sob = gb.dataset.gb === '1'; genRender(); return; }
   const gd = t.closest('[data-gd]'); if (gd) { G.dib = gd.dataset.gd; genRender(); return; }
   const gv = t.closest('[data-gv]'); if (gv) { G.vista = gv.dataset.gv; genRender(); return; }
@@ -8312,6 +8360,8 @@ $('#m-gen').addEventListener('click', e => {
   if (t.closest('[data-crm]') && g) { g.circ.splice(+t.closest('[data-c]').dataset.c, 1); genRender(); return; }
   if (t.closest('[data-cadd]') && g) {
     const used = new Set(G.grupos.flatMap(x => x.circ.map(c => circKey(c.c))));
+    /* Con el C4 desdoblado (C4.1, C4.2, C4.3) no se propone otro C4. */
+    if ([...used].some(k => /^C4\.\d+$/.test(k))) used.add('C4');
     const next = Object.keys(CIRC).find(k => !used.has(k) && k !== 'C12');
     g.circ.push(Object.assign(next ? mkc(next) : {c:'C12', d:'Circuito adicional', In:'16', cable:'2×2,5+T mm²'}, {nuevo:true}));
     genRender();
@@ -8321,12 +8371,12 @@ $('#m-gen').addEventListener('click', e => {
     return;
   }
 });
-$('#g-addgrp').addEventListener('click', () => { G.grupos.push({In:'40', sens:'30', clase:'AC', circ:[]}); genRender(); });
+$('#g-addgrp').addEventListener('click', () => { if (!G) return; G.grupos.push({In:'40', sens:'30', clase:DIF_TIPO, circ:[]}); genRender(); });
 $('#m-gen').addEventListener('input', e => {
-  const t = e.target;
+  const t = e.target; if (!G) return;
   if (t.id === 'g-name') G.name = t.value;
-  else if (t.id === 'g-di') G.di = t.value;
-  else if (t.dataset.cf === 'd' || t.dataset.cf === 'cable') { const grp = t.closest('[data-g]'), row = t.closest('[data-c]'); if (grp && row) G.grupos[+grp.dataset.g].circ[+row.dataset.c][t.dataset.cf] = t.value.slice(0, 120); }
+  else if (t.id === 'g-di') { G.di = t.value.slice(0, 80); G.diAuto = !!G.di.trim() && G.di.trim() === diTxt(G.iga, G.tri); diHint(); }
+  else if (t.dataset.cf === 'd' || t.dataset.cf === 'cable') { const grp = t.closest('[data-g]'), row = t.closest('[data-c]'), g = grp && G.grupos[+grp.dataset.g], c = g && row && g.circ[+row.dataset.c]; if (c) c[t.dataset.cf] = t.value.slice(0, 120); }
 });
 $('#m-gen').addEventListener('change', e => {
   const t = e.target, grp = t.closest('[data-g]'); if (!grp || !G) return;
@@ -8390,16 +8440,20 @@ $('#m-gen').addEventListener('keydown', e => {
   e.preventDefault(); genOk(row);
 });
 $('#g-go').addEventListener('click', () => {
+  if (!G) return;
   G.grupos.forEach(g => g.circ.forEach(c => { delete c.nuevo; }));
-  const mode = G.dib || 'uni';
-  if (mode === 'uni') { const d = generate(G); Store.save(d); closeModals(); openDoc(d); toast('Cuadro creado.', 2500); return; }
-  const d2 = generate2d(G);
-  if (mode === 'ambos') {
-    const d = generate(G); Store.save(d); Store.save(d2); closeModals(); openDoc(d2);
-    toast('Creados el unifilar «' + d.name + '» y el cuadro en 2D. Los dos están en Mis esquemas.', 5000);
-  } else { Store.save(d2); closeModals(); openDoc(d2); toast('Cuadro en 2D creado.', 2500); }
-  if (d2.warn) setTimeout(() => toast(d2.warn, 7000), 2600);
-  delete d2.warn;
+  const mode = G.dib === '2d' || G.dib === 'ambos' ? G.dib : 'uni';
+  /* Primero se dibuja todo: si algo fallara, no se guarda nada a medias y se avisa. */
+  let d = null, d2 = null, warn = '';
+  try {
+    if (mode !== '2d') d = generate(G);
+    if (mode !== 'uni') { d2 = generate2d(G); warn = d2.warn || ''; delete d2.warn; }
+  } catch (er) { toast('No se pudo crear el cuadro. Revisa los circuitos y vuelve a probar.', 6000); return; }
+  const saved = [d, d2].filter(Boolean).map(x => Store.save(x)).every(Boolean);
+  closeModals(); openDoc(d2 || d);
+  if (!saved) toast('El cuadro está creado, pero no cabe en ' + DEVN + ': borra esquemas viejos o guarda una copia antes de seguir.', 8000);
+  else toast(mode === 'ambos' ? 'Creados el unifilar «' + d.name + '» y el cuadro en 2D. Los dos están en Mis esquemas.' : mode === '2d' ? 'Cuadro en 2D creado.' : 'Cuadro creado.', mode === 'ambos' ? 5000 : 2500);
+  if (warn) setTimeout(() => toast(warn, 7000), saved ? 2600 : 8200);
 });
 /* ---------- Generador del cuadro de vivienda en 2D (vista frontal con los aparatos 2D) ----------
    Por dentro y con cableado, el cuadro sale como se monta de verdad en un CGMP de vivienda (ITC-BT-17 e ITC-BT-25):
@@ -8413,13 +8467,13 @@ function generate2d(cfg){
   const d = newDoc(name + ' · cuadro 2D');
   d.info.titulo = name + ' · cuadro en 2D';
   const tri = !!cfg.tri, tapa = /^con tapa/i.test(cfg.vista || ''), vista = tapa ? 'Frontal (con tapa)' : 'Completa';
-  const groups = cfg.grupos.length ? cfg.grupos : [{In:'40', sens:'30', clase:'AC', circ:[]}];
+  const groups = cfg.grupos.length ? cfg.grupos : [{In:'40', sens:'30', clase:DIF_TIPO, circ:[]}];
   /* Aparatos en orden, en bloques: cabecera (IGA y sobretensiones) y cada diferencial con sus circuitos. */
   const head = [{k:'d2iga', p:{ref:'IGA', In:cfg.iga || '40', polos:tri ? '4P' : '2P', curva:'C', pdc:'6'}, role:'iga'}];
   if (cfg.sob) head.push({k:'d2sobret', p:{ref:'SPD', polos:tri ? '3P+N' : '1P+N'}, role:'spd'});
   const blocks = [head], circs = [];
   groups.forEach((g, i) => {
-    const b = [{k:'d2dif', p:{ref:'ID' + (i + 1), In:g.In || '40', sens:g.sens || '30', clase:g.clase || 'AC', polos:tri ? '4P' : '2P'}, grp:i, role:'id'}];
+    const b = [{k:'d2dif', p:{ref:'ID' + (i + 1), In:g.In || '40', sens:g.sens || '30', clase:g.clase || DIF_TIPO, polos:tri ? '4P' : '2P'}, grp:i, role:'id'}];
     g.circ.forEach(c => {
       const it = {k:'d2pia', p:{ref:String(c.c || '').trim().slice(0, 8), In:c.In || '16', curva:'C', polos:'1P+N', pdc:'6'}, grp:i, pia:true, role:'pia'};
       b.push(it); circs.push({it, name:String(c.c || '').trim().slice(0, 6) || '—', sec:secTxt(c.cable), grp:i});
@@ -8593,7 +8647,7 @@ function generate2d(cfg){
   const legend = ['IGA  ·  Interruptor general automático ' + (cfg.iga || '40') + ' A, ' + (tri ? '4P' : '2P')];
   if (cfg.sob) legend.push('SPD  ·  Protección contra sobretensiones');
   groups.forEach((g, i) => {
-    legend.push('ID' + (i + 1) + '  ·  Diferencial ' + (g.In || '40') + ' A, ' + sensTxt(g.sens || '30') + ', tipo ' + (g.clase || 'AC') + (tri ? '  ·  peine en L' + (i % 3 + 1) : ''));
+    legend.push('ID' + (i + 1) + '  ·  Diferencial ' + (g.In || '40') + ' A, ' + sensTxt(g.sens || '30') + ', tipo ' + (g.clase || DIF_TIPO) + (tri ? '  ·  peine en L' + (i % 3 + 1) : ''));
     g.circ.forEach(c => legend.push('      ' + [String(c.c || '').trim() || '—', c.d, c.In ? 'PIA ' + c.In + ' A' : '', c.cable].filter(Boolean).join('  ·  ')));
   });
   if (plan2) {
@@ -8684,7 +8738,7 @@ function generate(cfg){
   const tri = !!cfg.tri;
   const sym = (k, x, y, p) => { const e = {type:'sym', id:uid(), k, x, y, r:0, p:Object.assign(defaults(k), p || {})}; els.push(e); return e; };
   const wire = (pts, txt) => { els.push({type:'wire', id:uid(), pts, k:'linea', n:'', txt:txt || ''}); };
-  const groups = cfg.grupos.length ? cfg.grupos : [{In:'40', sens:'30', clase:'AC', circ:[]}];
+  const groups = cfg.grupos.length ? cfg.grupos : [{In:'40', sens:'30', clase:DIF_TIPO, circ:[]}];
   let x = 40, sx = null;
   if (cfg.sob) { sx = x; x += 30; }
   const gx = groups.map(g => { const at = x; x += Math.max(1, g.circ.length) * P + 10; return at; });
@@ -8704,7 +8758,7 @@ function generate(cfg){
   groups.forEach((g, i) => {
     const X = gx[i];
     if (busR > busL) wire([[X, Y.bus], [X, Y.id - 10]]); else wire([[ix, Y.iga + 10], [X, Y.id - 10]]);
-    sym('dif', X, Y.id, {In:g.In || '40', sens:g.sens || '30', clase:g.clase || 'AC', polos: tri ? '4P' : '2P'});
+    sym('dif', X, Y.id, {In:g.In || '40', sens:g.sens || '30', clase:g.clase || DIF_TIPO, polos: tri ? '4P' : '2P'});
     const n = g.circ.length; if (!n) return;
     const cx = g.circ.map((_, j) => X + j * P);
     if (n > 1) { wire([[X, Y.id + 10], [X, Y.gbus]]); wire([[cx[0], Y.gbus], [cx[n - 1], Y.gbus]]); g.circ.forEach((c, j) => wire([[cx[j], Y.gbus], [cx[j], Y.pia - 10]]));
