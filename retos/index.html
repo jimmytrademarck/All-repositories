@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Retos">
+<meta name="description" content="Juego de inteligencia con cuatro pruebas: cálculo, memoria, series y atención.">
+<meta name="theme-color" content="#f3eee4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17161b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Retos mentales</title>
+<meta name="claude:search" content="Juego de inteligencia para adultos con cuatro pruebas cortas: cálculo mental contrarreloj, memoria de secuencias, series numéricas y atención con colores (efecto Stroop). Se elige la prueba tocando un disco de cuatro colores parecido al juego Simon, o se hacen las cuatro seguidas para obtener un índice mental de 0 a 100. Guarda récords en el propio dispositivo. Entrenamiento cerebral, brain training, pasatiempos de lógica.">
+<style>
+/* VOICE   juego para adultos: vivo pero limpio
+   IDEA    el disco electrónico de cuatro colores de sobremesa (tipo Simon)
+   PICTURE el disco grande: cada cuadrante es una prueba, el centro es el índice y el entrenamiento
+   COLOUR  carcasa crema / grafito; rojo, azul, amarillo y verde de los botones
+   TYPE    redondeada del sistema (ui-rounded, Avenir Next) + system-ui, sin descargas para ir sin conexión
+   LAYOUT  ancho: disco a la izquierda, título y marcas a la derecha; móvil: título, disco, marcas */
+:root{color-scheme:light;--bg:#f3eee4;--ink:#1d1b20;--pan:#fffaf2;--line:#ddd4c4;--mut:#6a6358;--sh:#d3c9b6;--r:#dc3b25;--b:#2a5bd6;--y:#efb000;--g:#1c9665}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17161b;--ink:#f2ede4;--pan:#222128;--line:#36343d;--mut:#a8a196;--sh:#0c0b0f;--r:#f0573f;--b:#4a7cf0;--y:#f5c02a;--g:#2bb47c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17161b;--ink:#f2ede4;--pan:#222128;--line:#36343d;--mut:#a8a196;--sh:#0c0b0f;--r:#f0573f;--b:#4a7cf0;--y:#f5c02a;--g:#2bb47c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.disp{font-family:ui-rounded,"SF Pro Rounded","Avenir Next",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.hide{display:none!important}
+.mut{color:var(--mut)}
+.big{min-height:52px;padding:0 26px;border:0;border-radius:26px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px}
+.big.col{background:var(--c);color:var(--ci)}
+.ghost{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:transparent;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:12px minmax(0,1.2fr) minmax(0,1fr) 2.2em 3.8em;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.rows li.hd{font-size:13px;color:var(--mut);padding:4px 0;border-top:0}
+.rows li.hd .sp{grid-column:span 2}
+.rows li.r4{grid-template-columns:12px minmax(0,1fr) minmax(0,1.4fr) 2.2em}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.nm b{display:block}
+.nm small{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--c);border-radius:5px}
+.nt,.rec{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec{font-weight:700}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+/* Deja la app guardada en la tableta para usarla sin conexión y avisa de si está lista o de qué lo impide. */
+(function () {
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+  function note(text, bg, ms) {
+    function show() {
+      var d = document.createElement('div');
+      d.setAttribute('role', 'status');
+      d.textContent = text;
+      d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:2147483647;background:' + bg + ';color:#FFFFFF;font:600 16px/1.35 system-ui,-apple-system,sans-serif;padding:12px 18px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none;width:max-content;max-width:calc(100% - 32px);text-align:center';
+      document.body.appendChild(d);
+      setTimeout(function () { d.remove(); }, ms);
+    }
+    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+  }
+  var NO = 'Safari no deja guardar esta app para usarla sin conexión. Si estás en navegación privada, sal de ella, borra el icono y vuelve a añadirlo a la pantalla de inicio.';
+  if (!('serviceWorker' in navigator)) { note(NO, '#B3261E', 12000); return; }
+  var KEY = 'sin-conexion-lista:' + location.pathname;
+  try { navigator.serviceWorker.register('../sw.js', {scope: '../'}).catch(function () {}); } catch (e) { /* opcional */ }
+  navigator.serviceWorker.register('./sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () {
+    var seen = null;
+    try { seen = localStorage.getItem(KEY); } catch (e) { seen = null; }
+    if (seen) return;
+    try { localStorage.setItem(KEY, '1'); } catch (e) { /* sin almacenamiento */ }
+    note('✓ Lista para usar sin conexión', '#17703F', 5000);
+  }).catch(function () {
+    if (navigator.onLine !== false) note(NO, '#B3261E', 12000);
+  });
+})();
+</script>
+</head>
+<body>
+
+<style>
+.home{min-height:100%;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);grid-template-areas:"d t" "d m";gap:18px clamp(28px,5vw,72px);align-content:center;padding:calc(env(safe-area-inset-top,0px) + clamp(20px,4vw,56px)) max(4vw,16px,env(safe-area-inset-right,0px)) max(28px,env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px))}
+.intro{grid-area:t;align-self:end}
+.intro h1{font-size:clamp(36px,5vw,52px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.intro p{margin:0;color:var(--mut);max-width:34em}
+.discw{grid-area:d;width:100%;max-width:min(600px,84vh);justify-self:center;align-self:center}
+.discw svg{display:block;width:100%;height:auto;aspect-ratio:408/414;overflow:visible}
+.q{cursor:pointer;outline:none}
+.q .top{transition:transform .12s ease-out}
+.q:active .top{transform:translateY(5px)}
+.q:focus-visible .top>:first-child{stroke:var(--ink);stroke-width:4}
+.marks{grid-area:m;align-self:start}
+.marks h2{font-size:15px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.sum{font-size:14px;color:var(--mut);margin:12px 0 18px}
+.confirm{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--pan);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.danger{border-color:var(--r);color:var(--r)}
+@media(max-width:860px){.home{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "d" "m";align-content:start}.discw{max-width:min(520px,62vh)}.intro,.marks{width:100%;max-width:560px;justify-self:center}}
+</style>
+<main id="home" class="home">
+  <div class="intro">
+    <h1 class="disp">Retos mentales</h1>
+    <p>Cuatro pruebas cortas de cálculo, memoria, lógica y atención. Toca un color para jugar una, o el centro para hacer las cuatro seguidas y sacar tu índice.</p>
+  </div>
+  <div class="discw"><svg id="disc" viewBox="-4 -4 408 414" role="group" aria-label="Elige una prueba"></svg></div>
+  <div class="marks">
+    <h2>Tus marcas</h2>
+    <ul id="rows" class="rows"></ul>
+    <p id="sum" class="sum"></p>
+    <div class="acts">
+      <button id="trainBtn" class="big">Entrenamiento completo</button>
+      <button id="snd" class="ghost" aria-pressed="true">Sonido: sí</button>
+      <button id="reset" class="ghost">Borrar marcas</button>
+    </div>
+    <div id="confirm" class="confirm hide">¿Borrar todas las marcas?
+      <button id="resetYes" class="ghost danger">Sí, borrar</button>
+      <button id="resetNo" class="ghost">No</button>
+    </div>
+  </div>
+</main>
+
+<style>
+.play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pbar{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.chip{background:var(--c);color:var(--ci);padding:5px 14px;border-radius:18px;font-size:17px;white-space:nowrap}
+.pstat{margin-left:auto;display:flex;align-items:baseline;gap:12px}
+#plvl{font-size:14px;color:var(--mut);white-space:nowrap}
+#pscore{font-size:28px;font-variant-numeric:tabular-nums}
+.tbar{height:8px;margin:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:var(--line);border-radius:4px;overflow:hidden}
+.tbar.off{visibility:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--c);border-radius:4px}
+.stage{flex:1;min-height:0;overflow:auto;display:flex;padding:16px max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.stage>*{margin:auto}
+.card{width:100%;max-width:520px;text-align:center;background:var(--pan);border:1px solid var(--line);border-top:10px solid var(--c);border-radius:28px;padding:clamp(24px,4vw,40px)}
+.card h2{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:14px 0 8px}
+.card p{margin:8px 0}
+.card .acts{justify-content:center;margin-top:22px}
+.card .rows{text-align:left;margin:18px 0 6px}
+.glyph{width:96px;height:96px;margin:0 auto;border-radius:50%;background:var(--c);color:var(--ci);display:grid;place-items:center}
+.glyph svg{width:60px;height:60px}
+.bign{font-size:clamp(64px,14vw,112px);line-height:1;margin-top:6px}
+.recok{display:inline-block;background:var(--c);color:var(--ci);padding:4px 14px;border-radius:14px;font-weight:700}
+</style>
+<main id="play" class="play hide" aria-live="polite">
+  <header class="pbar">
+    <button id="back" class="ghost">‹ Menú</button>
+    <div id="pname" class="chip disp">Cálculo</div>
+    <div class="pstat"><span id="plvl"></span><b id="pscore" class="disp">0</b></div>
+  </header>
+  <div id="tbar" class="tbar"><i id="tfill"></i></div>
+  <div id="stage" class="stage"></div>
+</main>
+
+<style>
+.calc{width:100%;max-width:460px;display:grid;gap:12px}
+.prob{background:var(--c);color:var(--ci);border-radius:24px;text-align:center;font-size:clamp(40px,10vw,80px);line-height:1;padding:clamp(22px,5vw,36px) 12px;white-space:nowrap;transition:transform .15s}
+.prob.good{transform:scale(1.04)}
+.prob.bad{animation:shake .35s}
+.ans{min-height:1.25em;text-align:center;font-size:clamp(40px,9vw,64px);line-height:1.2;border-bottom:3px solid var(--line);font-variant-numeric:tabular-nums}
+.ans.show{color:var(--r)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pad button{min-height:clamp(54px,8.5vh,76px);border:1px solid var(--line);border-radius:18px;background:var(--pan);font-size:28px;font-weight:700}
+.pad button:active{transform:translateY(2px);background:var(--line)}
+.pad .okb{background:var(--ink);color:var(--bg);font-size:22px;border-color:var(--ink)}
+.mem{width:100%;max-width:min(480px,62vh);text-align:center}
+.msg{font-size:20px;font-weight:700;margin:0 0 16px;min-height:1.5em}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,14px);aspect-ratio:1;border-radius:22px;outline:3px solid transparent;outline-offset:8px;transition:outline-color .2s;touch-action:manipulation}
+.grid.live{outline-color:var(--c)}
+.grid button{border:0;border-radius:16px;background:var(--line);box-shadow:inset 0 -5px 0 var(--sh);transition:background .1s,transform .1s}
+.grid button.on{background:var(--c);transform:translateY(2px)}
+.grid button.err{background:var(--r)}
+.grid button.hint{box-shadow:inset 0 0 0 5px var(--c)}
+.lives{margin:18px 0 0;font-size:15px;color:var(--mut);display:flex;gap:8px;justify-content:center;align-items:center}
+.lf{width:14px;height:14px;border-radius:50%;border:2px solid var(--r)}
+.lf.on{background:var(--r)}
+.ser{width:100%;max-width:640px;text-align:center}
+.seq{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:20px}
+.seq span{min-width:2.1em;padding:10px 12px;border-radius:16px;background:var(--pan);border:1px solid var(--line);font-size:clamp(24px,6vw,40px);font-variant-numeric:tabular-nums}
+.seq .q2{background:var(--c);color:var(--ci);border-color:transparent}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts button{min-height:72px;border:2px solid var(--line);border-radius:20px;background:var(--pan);font-size:30px;font-variant-numeric:tabular-nums}
+.opts .right{border-color:var(--g);background:var(--g);color:#fff}
+.opts .wrong{border-color:var(--r);background:var(--r);color:#fff}
+.opts button:disabled:not(.right):not(.wrong){opacity:.45}
+.why{min-height:3em;margin:18px 0 0;font-size:17px}
+.con{width:100%;max-width:520px;text-align:center}
+.screen{background:#1d1b20;border-radius:28px;padding:clamp(30px,7vw,56px) 12px;margin-bottom:14px;border:4px solid #1d1b20;transition:border-color .15s}
+.screen.good{border-color:#f2ede4}
+.screen.bad{border-color:#f0573f;animation:shake .3s}
+.word{font-size:clamp(44px,11vw,88px);line-height:1}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cols button{min-height:72px;border:0;border-radius:20px;color:#fff;font-size:22px;font-weight:800;box-shadow:inset 0 -6px 0 rgba(0,0,0,.22)}
+.cols button:active{transform:translateY(3px)}
+.hint{margin:14px 0 0;font-size:15px}
+</style>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const G={
+  calc:{n:'Cálculo',c:'--r',ci:'#fff',t:'60 s · operaciones',d:'Resuelve todas las operaciones que puedas en 60 segundos. Cada 5 aciertos sube el nivel y cada respuesta vale más.'},
+  mem:{n:'Memoria',c:'--b',ci:'#fff',t:'secuencias · 3 vidas',d:'Mira cómo se encienden las casillas y tócalas en el mismo orden. Cada acierto alarga la secuencia. Tienes 3 vidas.'},
+  ser:{n:'Series',c:'--y',ci:'#1d1b20',t:'12 series · lógica',d:'Descubre la regla y elige el número que sigue. Son 12 series cada vez más difíciles; cuanto antes aciertes, más puntos.'},
+  con:{n:'Atención',c:'--g',ci:'#fff',t:'45 s · colores',d:'Toca el color de la tinta, no lo que dice la palabra. Tienes 45 segundos y cada fallo resta.'}
+};
+const ORDER=['calc','mem','ser','con'];
+const QA={calc:Math.PI,mem:1.5*Math.PI,con:0,ser:.5*Math.PI};
+const GL={
+  calc:'<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M-21 -11h14M-14 -18v14M7 -18l12 12M19 -18 7 -6M-21 13h14M7 13h12"/></g><circle cx="13" cy="5" r="2.8" fill="currentColor"/><circle cx="13" cy="21" r="2.8" fill="currentColor"/>',
+  mem:[0,1,2,3,4,5,6,7,8].map(i=>{const x=-24+(i%3)*17.5,y=-24+Math.floor(i/3)*17.5;return [1,3,8].includes(i)?`<rect x="${x}" y="${y}" width="13" height="13" rx="3" fill="currentColor"/>`:`<rect x="${x+1.5}" y="${y+1.5}" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="3" opacity=".7"/>`}).join(''),
+  ser:'<rect x="-24" y="8" width="10" height="14" rx="2" fill="currentColor"/><rect x="-11" y="-2" width="10" height="24" rx="2" fill="currentColor"/><rect x="2" y="-14" width="10" height="36" rx="2" fill="currentColor"/><rect x="15" y="-26" width="10" height="48" rx="2" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 3"/>',
+  con:'<circle r="22" fill="none" stroke="currentColor" stroke-width="5"/><circle r="12" fill="none" stroke="currentColor" stroke-width="5"/><circle r="4" fill="currentColor"/>'
+};
+const NOTA={
+  calc:p=>Math.min(100,Math.round(p/4)),
+  mem:(p,e)=>Math.max(0,Math.min(100,Math.round((e.span-2)*100/7))),
+  ser:p=>Math.min(100,Math.round(p/12)),
+  con:p=>Math.min(100,Math.round(p/5))
+};
+
+const KEY='retosMentales.v1';
+const blank=()=>({best:{},last:{},span:0,plays:0,bestIdx:0,snd:true});
+let S=blank();
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')S=Object.assign(blank(),j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+const home=$('home'),play=$('play'),stage=$('stage'),fill=$('tfill');
+let train=null,keyH=null,timers=[];
+const later=(f,ms)=>{timers.push(setTimeout(f,ms))};
+const clearLater=()=>{timers.forEach(clearTimeout);timers=[]};
+const setScore=n=>{$('pscore').textContent=n};
+
+let AC=null;
+const tone=(f,d,type,v)=>{if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}};
+const unlock=()=>{if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}};
+const sGood=()=>{tone(660,.09,'sine',.12);setTimeout(()=>tone(990,.14,'sine',.12),80)};
+const sBad=()=>tone(140,.22,'square',.05);
+const sTick=()=>tone(880,.06,'sine',.07);
+
+const T={dur:1,left:0,end:0,raf:0,on:null,run:false,
+  start(ms,cb){this.stop();this.dur=ms;this.left=ms;this.on=cb;this.resume()},
+  resume(){if(this.run||!this.on||this.left<=0)return;this.run=true;this.end=performance.now()+this.left;
+    const step=()=>{if(!this.run)return;this.left=Math.max(0,this.end-performance.now());fill.style.width=(100*this.left/this.dur)+'%';
+      if(this.left<=0){this.run=false;const cb=this.on;this.on=null;cb();return}this.raf=requestAnimationFrame(step)};step()},
+  pause(){if(!this.run)return;this.run=false;cancelAnimationFrame(this.raf);this.left=Math.max(0,this.end-performance.now())},
+  stop(){this.run=false;this.on=null;cancelAnimationFrame(this.raf)}
+};
+document.addEventListener('visibilitychange',()=>{document.hidden?T.pause():T.resume()});
+document.addEventListener('keydown',e=>{if(keyH)keyH(e)});
+document.addEventListener('touchstart',()=>{},{passive:true});
+
+const idx=()=>{const v=ORDER.map(k=>S.last[k]);return v.every(x=>typeof x==='number')?Math.round(v.reduce((a,b)=>a+b,0)/4):null};
+
+const sector=(a0,a1,Ro,Ri)=>{const p=(a,rr)=>(200+rr*Math.cos(a)).toFixed(1)+' '+(200+rr*Math.sin(a)).toFixed(1);
+  return `M${p(a0,Ro)}A${Ro} ${Ro} 0 0 1 ${p(a1,Ro)}L${p(a1,Ri)}A${Ri} ${Ri} 0 0 0 ${p(a0,Ri)}Z`};
+
+function discSVG(ix){
+  const gap=.045,Ro=190,Ri=86;
+  let s='<defs><radialGradient id="gl" gradientUnits="userSpaceOnUse" cx="120" cy="80" r="320"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'
+    +'<circle cx="200" cy="207" r="198" style="fill:var(--sh)"/><circle cx="200" cy="200" r="197" style="fill:var(--pan);stroke:var(--line);stroke-width:2"/>';
+  for(const k of ORDER){
+    const a=QA[k],d=sector(a+gap,a+Math.PI/2-gap,Ro,Ri),m=a+Math.PI/4,x=(200+140*Math.cos(m)).toFixed(1),y=200+140*Math.sin(m),g=G[k],b=S.best[k];
+    s+=`<g class="q" data-k="${k}" role="button" tabindex="0" aria-label="Jugar a ${g.n}">`
+      +`<path d="${d}" transform="translate(0 6)" style="fill:var(${g.c})"/><path d="${d}" transform="translate(0 6)" fill="#000" opacity=".3"/>`
+      +`<g class="top"><path d="${d}" style="fill:var(${g.c})"/><path d="${d}" fill="url(#gl)"/>`
+      +`<g style="color:${g.ci}"><g transform="translate(${x} ${(y-24).toFixed(1)}) scale(.78)">${GL[k]}</g>`
+      +`<text x="${x}" y="${(y+12).toFixed(1)}" text-anchor="middle" class="disp" font-size="17" fill="currentColor">${g.n}</text>`
+      +`<text x="${x}" y="${(y+28).toFixed(1)}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".88">${typeof b==='number'?'Récord '+b:'Sin jugar'}</text></g></g></g>`;
+  }
+  s+=`<g class="q" data-k="train" role="button" tabindex="0" aria-label="Entrenamiento completo">`
+    +`<circle cx="200" cy="206" r="74" fill="#000" opacity=".28"/>`
+    +`<g class="top"><circle cx="200" cy="200" r="74" fill="#1d1b20"/><circle cx="200" cy="200" r="74" fill="url(#gl)"/>`
+    +`<text x="200" y="171" text-anchor="middle" font-size="13" fill="#f2ede4" opacity=".75">Índice</text>`
+    +`<text x="200" y="216" text-anchor="middle" class="disp" font-size="44" fill="#f2ede4">${ix===null?'—':ix}</text>`
+    +`<text x="200" y="240" text-anchor="middle" font-size="14" font-weight="700" fill="#f5c02a">Entrenar ›</text></g></g>`;
+  return s;
+}
+
+function renderHome(){
+  const disc=$('disc');
+  disc.innerHTML=discSVG(idx());
+  for(const q of disc.querySelectorAll('.q')){
+    const go=()=>q.dataset.k==='train'?startTrain():openGame(q.dataset.k);
+    q.addEventListener('click',go);
+    q.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  }
+  $('rows').innerHTML='<li class="hd"><span></span><span>Prueba</span><span class="sp">Última nota</span><span class="rec">Récord</span></li>'
+    +ORDER.map(k=>{const g=G[k],l=S.last[k],b=S.best[k],sub=k==='mem'&&S.span?`mejor secuencia: ${S.span}`:g.t;
+      return `<li style="--c:var(${g.c})"><span class="dot"></span><span class="nm"><b>${g.n}</b><small>${sub}</small></span><span class="meter"><i style="width:${typeof l==='number'?l:0}%"></i></span><span class="nt">${typeof l==='number'?l:'—'}</span><span class="rec">${typeof b==='number'?b:'—'}</span></li>`}).join('');
+  $('sum').textContent=S.plays?`${S.plays} ${S.plays===1?'partida jugada':'partidas jugadas'}${S.bestIdx?` · mejor índice ${S.bestIdx}`:''} · las marcas se guardan en este dispositivo`:'Aún no has jugado. La nota de cada prueba va de 0 a 100; el índice es la media de las cuatro.';
+  $('snd').textContent=S.snd?'Sonido: sí':'Sonido: no';
+  $('snd').setAttribute('aria-pressed',String(S.snd));
+}
+
+function showHome(){T.stop();clearLater();keyH=null;train=null;play.classList.add('hide');home.classList.remove('hide');renderHome();window.scrollTo(0,0)}
+
+function openGame(k){
+  T.stop();clearLater();keyH=null;
+  const g=G[k];
+  play.style.setProperty('--c',`var(${g.c})`);play.style.setProperty('--ci',g.ci);
+  $('pname').textContent=g.n;$('plvl').textContent='';setScore(0);fill.style.width='100%';
+  $('tbar').classList.toggle('off',k==='mem');
+  home.classList.add('hide');play.classList.remove('hide');
+  intro(k);
+}
+
+function intro(k){
+  const g=G[k];
+  stage.innerHTML=`<div class="card"><div class="glyph"><svg viewBox="-30 -30 60 60" aria-hidden="true">${GL[k]}</svg></div><h2 class="disp">${g.n}</h2><p>${g.d}</p>${train?`<p class="mut">Prueba ${train.i+1} de 4 del entrenamiento</p>`:''}<div class="acts"><button class="big col" id="go">Empezar</button></div></div>`;
+  const go=()=>{keyH=null;unlock();RUN[k]()};
+  $('go').onclick=go;
+  keyH=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+}
+
+function calcGame(){
+  let ok=0,err=0,pts=0,q=null,inp='',busy=false;
+  const lvl=()=>Math.min(3,1+Math.floor(ok/5));
+  stage.innerHTML=`<div class="calc"><div class="prob disp" id="prob"></div><div class="ans disp" id="ans"></div><div class="pad" id="pad">${['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(x=>`<button data-v="${x}"${x==='OK'?' class="okb"':''} aria-label="${x==='⌫'?'Borrar':x}">${x}</button>`).join('')}</div></div>`;
+  const P=$('prob'),A=$('ans');
+  const gen=()=>{const L=lvl(),ops=L===1?['+','−']:L===2?['+','−','×']:['+','−','×','÷'],o=ops[R(0,ops.length-1)];let a,b,r;
+    if(o==='+'){const m=[0,40,99,250][L];a=R(4,m);b=R(4,m);r=a+b}
+    else if(o==='−'){const m=[0,60,120,400][L];a=R(12,m);b=R(3,a-2);r=a-b}
+    else if(o==='×'){a=R(3,L===2?9:15);b=R(3,L===2?9:12);r=a*b}
+    else{b=R(3,12);r=R(3,12);a=b*r}
+    return {t:`${a} ${o} ${b}`,r}};
+  const next=()=>{let n;do{n=gen()}while(q&&n.t===q.t);q=n;inp='';P.textContent=q.t+' =';A.textContent='';$('plvl').textContent='Nivel '+lvl()};
+  const flash=c=>{P.classList.remove('good','bad');void P.offsetWidth;P.classList.add(c);later(()=>P.classList.remove(c),350)};
+  const press=v=>{if(busy||!T.run)return;
+    if(v==='⌫')inp=inp.slice(0,-1);
+    else if(v==='OK'){if(!inp)return;if(+inp!==q.r){err++;sBad();flash('bad');A.textContent=q.r;A.classList.add('show');busy=true;
+      later(()=>{busy=false;A.classList.remove('show');next()},750);return}}
+    else if(inp.length<5)inp+=v;
+    A.textContent=inp;
+    if(inp&&+inp===q.r){pts+=10*lvl();ok++;setScore(pts);sGood();flash('good');next()}
+  };
+  $('pad').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.v)};
+  keyH=e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter')press('OK')};
+  T.start(60000,()=>finish('calc',pts,{ok,err}));
+  next();
+}
+
+function memGame(){
+  let len=3,lives=3,seq=[],pos=0,acc=false,best=0,pts=0;
+  stage.innerHTML=`<div class="mem"><p class="msg" id="msg">Prepárate…</p><div class="grid" id="grid">${Array.from({length:16},(_,i)=>`<button data-i="${i}" aria-label="Casilla ${i+1}"></button>`).join('')}</div><p class="lives" id="lives"></p></div>`;
+  const grid=$('grid'),cells=[...grid.children],msg=$('msg');
+  const NT=[262,294,330,392,440,523,587,659,784,880,1047,1175,1319,1568,1760,2093];
+  const lit=(i,ms)=>{cells[i].classList.add('on');tone(NT[i],Math.min(.35,ms/1000),'triangle',.1);later(()=>cells[i].classList.remove('on'),ms)};
+  const showLives=()=>{$('lives').innerHTML='Vidas '+[0,1,2].map(i=>`<span class="lf${i<lives?' on':''}"></span>`).join('')};
+  const round=()=>{acc=false;pos=0;seq=[];while(seq.length<len){const n=R(0,15);if(n!==seq[seq.length-1])seq.push(n)}
+    $('plvl').textContent=`Secuencia de ${len}`;msg.textContent='Mira…';grid.classList.remove('live');
+    const st=Math.max(430,720-len*30);
+    seq.forEach((n,j)=>later(()=>lit(n,st*.62),500+j*st));
+    later(()=>{acc=true;grid.classList.add('live');msg.textContent=`Tu turno: 0 de ${len}`},500+len*st)};
+  grid.onclick=e=>{const b=e.target.closest('button');if(!b||!acc)return;const i=+b.dataset.i;
+    if(i===seq[pos]){lit(i,200);pos++;msg.textContent=`Tu turno: ${pos} de ${len}`;
+      if(pos===len){acc=false;grid.classList.remove('live');best=len;pts+=len*10;setScore(pts);later(sGood,150);msg.textContent='¡Bien!';later(()=>{len++;round()},1000)}}
+    else{acc=false;grid.classList.remove('live');sBad();b.classList.add('err');later(()=>b.classList.remove('err'),600);
+      const c=cells[seq[pos]];c.classList.add('hint');later(()=>c.classList.remove('hint'),900);
+      lives--;showLives();
+      if(lives<=0){msg.textContent='Sin vidas';later(()=>finish('mem',pts,{span:best}),1200)}
+      else{msg.textContent=`Fallo. Te quedan ${lives}`;later(round,1600)}}};
+  showLives();later(round,400);
+}
+
+const mk=(f,why)=>({s:Array.from({length:6},(_,i)=>f(i)),why});
+const it=(a,f,why)=>{const s=[a];for(let i=1;i<6;i++)s.push(f(s[i-1],i,s));return {s,why}};
+const SG=[
+  [()=>{const a=R(1,20),d=R(2,9);return mk(i=>a+d*i,`Se suma ${d} cada vez.`)},
+   ()=>{const d=R(3,9),a=R(5*d+5,99);return mk(i=>a-d*i,`Se resta ${d} cada vez.`)},
+   ()=>{const a=R(1,5),m=R(2,3);return mk(i=>a*m**i,`Se multiplica por ${m} cada vez.`)}],
+  [()=>{const a=R(1,9),d=R(1,3);return mk(i=>a+d*i*(i+1)/2,`La diferencia crece: +${d}, +${2*d}, +${3*d}…`)},
+   ()=>{const a=R(1,5),b=R(a+1,a+6);return it(a,(p,i,s)=>i===1?b:p+s[i-2],'Cada número es la suma de los dos anteriores.')},
+   ()=>{const o=R(1,5);return mk(i=>(i+o)**2,`Son cuadrados: ${o}×${o}, ${o+1}×${o+1}, ${o+2}×${o+2}…`)},
+   ()=>{const p=R(4,9),q=R(1,p-2),a=R(5,30);return it(a,(x,i)=>i%2?x+p:x-q,`Se alterna: suma ${p}, resta ${q}.`)}],
+  [()=>{const a=R(1,4),c=R(1,3);return it(a,x=>x*2+c,`Se multiplica por 2 y se suma ${c}.`)},
+   ()=>{const st=R(0,5),P=[2,3,5,7,11,13,17,19,23,29,31,37];return {s:P.slice(st,st+6),why:'Son números primos seguidos.'}},
+   ()=>{const a=R(2,12),d=R(2,6),b=R(30,60),e=R(3,8);return mk(i=>i%2?b-e*(i-1)/2:a+d*i/2,`Son dos series intercaladas: una sube de ${d} en ${d} y la otra baja de ${e} en ${e}.`)},
+   ()=>{const a=R(1,5),k=R(1,6);return it(a,(x,i)=>i%2?x*2:x+k,`Se alterna: multiplica por 2, suma ${k}.`)},
+   ()=>{const o=R(1,3);return mk(i=>(i+o)**3,`Son cubos: ${o}×${o}×${o}, ${o+1}×${o+1}×${o+1}…`)}]
+];
+const optsFor=s=>{const c=s[5],o=new Set([c]),c2=[2*s[4]-s[3],c+R(1,4),c-R(1,4),s[4]+2*(s[4]-s[3]),c+R(5,12),c-R(5,12),Math.round(c*1.5)];
+  for(const x of c2){if(o.size>=4)break;if(x>0&&x!==c)o.add(x)}
+  let z=2;while(o.size<4){o.add(c+z);z+=3}
+  return shuf([...o])};
+
+function serGame(){
+  let n=0,pts=0,okc=0,lastG=-1,cur=null,acc=false;
+  stage.innerHTML='<div class="ser"><div class="seq" id="seq"></div><div class="opts" id="opts"></div><p class="why" id="why"></p></div>';
+  const next=()=>{if(n>=12)return finish('ser',pts,{ok:okc});
+    const tier=n<4?0:n<8?1:2;let gi;do{gi=R(0,SG[tier].length-1)}while(tier*10+gi===lastG);lastG=tier*10+gi;
+    cur=SG[tier][gi]();cur.o=optsFor(cur.s);n++;
+    $('plvl').textContent=`Serie ${n} de 12`;
+    $('seq').innerHTML=cur.s.slice(0,5).map(v=>`<span>${v}</span>`).join('')+'<span class="q2" id="qq">?</span>';
+    $('opts').innerHTML=cur.o.map(v=>`<button data-v="${v}">${v}</button>`).join('');
+    $('why').textContent='¿Qué número sigue?';
+    acc=true;T.start(20000,()=>answer(null))};
+  const answer=v=>{if(!acc)return;acc=false;T.pause();const frac=v===null?0:T.left/T.dur;T.stop();const c=cur.s[5],right=v===c;
+    for(const b of $('opts').children){const bv=+b.dataset.v;if(bv===c)b.classList.add('right');else if(bv===v)b.classList.add('wrong');b.disabled=true}
+    $('qq').textContent=c;
+    if(right){okc++;pts+=50+Math.round(50*frac);setScore(pts);sGood()}else sBad();
+    $('why').textContent=(v===null?'Se acabó el tiempo. ':right?'Correcto. ':'No era esa. ')+cur.why;
+    later(next,right?1600:2800)};
+  $('opts').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.v)};
+  keyH=e=>{const i=+e.key-1;if(i>=0&&i<4){const b=$('opts').children[i];if(b)answer(+b.dataset.v)}};
+  next();
+}
+
+const CL=[{n:'Rojo',h:'#f0573f'},{n:'Azul',h:'#4a7cf0'},{n:'Verde',h:'#2bb47c'},{n:'Amarillo',h:'#f5c02a'}];
+function conGame(){
+  let pts=0,okc=0,err=0,w=-1,k=-1;
+  stage.innerHTML=`<div class="con"><div class="screen" id="scr"><div class="word disp" id="word"></div></div><div class="cols" id="cols">${CL.map((c,i)=>`<button data-i="${i}" style="background:${c.h}${i===3?';color:#1d1b20':''}">${c.n}</button>`).join('')}</div><p class="mut hint">Toca el color de la tinta, no la palabra.</p></div>`;
+  const W=$('word'),scr=$('scr');
+  const next=()=>{let nw,nk;do{nw=R(0,3);nk=Math.random()<.25?nw:(nw+R(1,3))%4}while(nw===w&&nk===k);w=nw;k=nk;W.textContent=CL[w].n.toUpperCase();W.style.color=CL[k].h};
+  const pick=i=>{if(!T.run)return;const good=i===k;
+    if(good){okc++;pts+=10;sTick()}else{err++;pts=Math.max(0,pts-5);sBad()}
+    setScore(pts);scr.classList.remove('good','bad');void scr.offsetWidth;scr.classList.add(good?'good':'bad');next()};
+  $('cols').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
+  keyH=e=>{const i=+e.key-1;if(i>=0&&i<4)pick(i)};
+  $('plvl').textContent='Tinta, no palabra';
+  T.start(45000,()=>finish('con',pts,{ok:okc,err}));
+  next();
+}
+const RUN={calc:calcGame,mem:memGame,ser:serGame,con:conGame};
+
+function finish(k,pts,ex){
+  T.stop();clearLater();keyH=null;
+  const nota=NOTA[k](pts,ex),prev=typeof S.best[k]==='number'?S.best[k]:null,rec=prev===null||pts>prev;
+  if(rec)S.best[k]=pts;
+  if(k==='mem'&&ex.span>S.span)S.span=ex.span;
+  S.last[k]=nota;S.plays++;
+  const ix=idx();if(ix!==null&&ix>S.bestIdx)S.bestIdx=ix;
+  save();
+  if(train)train.res[k]={pts,nota};
+  const det={calc:`${ex.ok} aciertos · ${ex.err} fallos`,mem:`Secuencia más larga: ${ex.span}`,ser:`${ex.ok} de 12 acertadas`,con:`${ex.ok} aciertos · ${ex.err} fallos`}[k];
+  const recL=prev===null?'Primera marca guardada':rec?'¡Nuevo récord!':`Tu récord: ${prev}`;
+  const btn=train?`<button class="big col" id="nx">${train.i<3?'Siguiente prueba':'Ver índice'}</button>`:'<button class="big col" id="again">Repetir</button>';
+  $('plvl').textContent='';
+  stage.innerHTML=`<div class="card"><p class="mut">${G[k].n}</p><div class="bign disp">${pts}</div><p>puntos · nota <b>${nota}</b> de 100</p><p class="mut">${det}</p><p class="${rec?'recok':'mut'}">${recL}</p><div class="acts">${btn}<button class="ghost" id="tomenu">Menú</button></div></div>`;
+  $('tomenu').onclick=showHome;
+  if(train)$('nx').onclick=()=>{train.i++;if(train.i<4)openGame(ORDER[train.i]);else trainEnd()};
+  else $('again').onclick=()=>openGame(k);
+  if(rec&&prev!==null)sGood();
+}
+
+function startTrain(){train={i:0,res:{}};openGame(ORDER[0])}
+function trainEnd(){
+  const r=train.res,ix=Math.round(ORDER.reduce((a,k)=>a+r[k].nota,0)/4);train=null;
+  play.style.setProperty('--c','var(--ink)');play.style.setProperty('--ci','var(--bg)');
+  $('pname').textContent='Resultado';$('plvl').textContent='';setScore(ix);$('tbar').classList.add('off');
+  stage.innerHTML=`<div class="card"><p class="mut">Entrenamiento completo</p><div class="bign disp">${ix}</div><p>índice mental, de 0 a 100</p><ul class="rows">${ORDER.map(k=>`<li class="r4" style="--c:var(${G[k].c})"><span class="dot"></span><b>${G[k].n}</b><span class="meter"><i style="width:${r[k].nota}%"></i></span><span class="nt">${r[k].nota}</span></li>`).join('')}</ul><p class="mut">Es la media de las cuatro notas.${ix>=S.bestIdx?' Es tu mejor índice hasta ahora.':` Tu mejor índice: ${S.bestIdx}.`}</p><div class="acts"><button class="big" id="again">Otra vez</button><button class="ghost" id="tomenu">Menú</button></div></div>`;
+  $('again').onclick=startTrain;$('tomenu').onclick=showHome;
+  sGood();
+}
+
+$('back').onclick=showHome;
+$('trainBtn').onclick=startTrain;
+$('snd').onclick=()=>{S.snd=!S.snd;save();renderHome()};
+$('reset').onclick=()=>$('confirm').classList.remove('hide');
+$('resetNo').onclick=()=>$('confirm').classList.add('hide');
+$('resetYes').onclick=()=>{const snd=S.snd;S=blank();S.snd=snd;save();$('confirm').classList.add('hide');renderHome()};
+
+const start=d=>{if(d&&d.best)S=Object.assign(blank(),d);renderHome()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
