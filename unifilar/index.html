@@ -1031,7 +1031,7 @@ const CATS = [
    (I = 1 polo, II = 2, III = 3, IIII = 4, N = neutro), los polos cada 6 unidades de CADe y los bornes a 12.
    Aquí 1 unidad de CADe = 5/3 mm: los polos quedan cada 10 mm y los bornes a 20 mm, sobre la rejilla de 5 mm.
    Cada símbolo se dibuja en unidades de CADe (cPen) y se guarda en mm, igual que los demás.
-   Son nuevos y van en sus propios grupos «CADe SIMU · …»: no cambian ninguno de los símbolos de antes.
+   Son nuevos y van en sus propios grupos «CADe · …»: no cambian ninguno de los símbolos de antes.
    El nombre se ve a la izquierda con su guion, como en CADe («-KM1»), y los bornes junto a cada hilo.
    En la simulación: los contactos siguen a la bobina con su misma referencia (sin el guion), los pulsadores
    funcionan mientras los mantienes pulsados y lo demás se abre y se cierra tocándolo. */
@@ -1101,9 +1101,9 @@ const csPairs = n => Array.from({length:n}, (_, i) => [i, n + i]);
 const csOrigin = n => [(n - 1) * 3, 6];
 
 /* ---------- Piezas (en unidades de CADe; bornes en y = 0 y y = 12) ---------- */
-function kNO(cp, x, on){ cp.l(x, 0, x, 3); cp.l(x, 9, on ? x - 0.5 : x - 3, 3); cp.l(x, 9, x, 12); }
-function kNC(cp, x, open){ cp.l(x, 0, x, 3.5); cp.l(x, 3.5, x + 3.25, 3.5); if (open) cp.l(x, 9, x - 1.6, 3.5); else cp.l(x, 9, x + 2.6, 3.6); cp.l(x, 9, x, 12); }
-function kCO(cp, x, act){ cp.l(x + 3, 0, x + 3, 3.25); cp.l(x + 3, 3.25, act ? x + 5 : x + 1, 8); cp.l(x, 8.25, x + 1.25, 8.25); cp.l(x, 8.25, x, 12); cp.l(x + 6, 8.25, x + 4.75, 8.25); cp.l(x + 6, 8.25, x + 6, 12); }
+function kNO(cp, x, on){ cp.l(x, 0, x, 3); cp.l(x, 9, on ? x : x - 3, 3); cp.l(x, 9, x, 12); }
+function kNC(cp, x, open){ cp.l(x, 0, x, 3.5); cp.l(x, 3.5, x + 2.75, 3.5); cp.l(x, 9, open ? x - 1.6 : x + 2.5, 3.5); cp.l(x, 9, x, 12); }
+function kCO(cp, x, act){ cp.l(x + 3, 0, x + 3, 3.25); cp.l(x + 3, 3.25, act ? x + 5 : x + 1, 8.25); cp.l(x, 8.25, x + 1.25, 8.25); cp.l(x, 8.25, x, 12); cp.l(x + 6, 8.25, x + 4.75, 8.25); cp.l(x + 6, 8.25, x + 6, 12); }
 /* Accionamientos a la izquierda del primer polo (x): devuelven dónde empieza el enlace mecánico */
 const CACT = {
   push(cp, x){ cp.l(x - 6, 4.5, x - 6, 7.5, CTH); cp.l(x - 6, 4.5, x - 5, 4.5, CTH); cp.l(x - 6, 7.5, x - 5, 7.5, CTH); cp.l(x - 6, 6, x - 4.25, 6, CTH); return x - 4.25; },
@@ -1194,7 +1194,7 @@ csFuse('csFus3', 'Fusible III', 3, false);
 csFuse('csFus3N', 'Fusible IIIN', 4, true);
 /* Cuchilla con un cuerpo encima (fusible o disparo), en su posición abierta o cerrada */
 function csBladeBody(cp, x, on, a, b, w, fill){
-  const tx = on ? x - 0.5 : x - 3, ty = 3, dx = tx - x, dy = ty - 9, L = Math.hypot(dx, dy), u = [dx / L, dy / L], nr = [-u[1], u[0]];
+  const tx = on ? x : x - 3, ty = 3, dx = tx - x, dy = ty - 9, L = Math.hypot(dx, dy), u = [dx / L, dy / L], nr = [-u[1], u[0]];
   const P = t => [x + dx * t, 9 + dy * t];
   const p0 = P(a), p1 = P(b);
   const off = [nr[0] * w / 2, nr[1] * w / 2];
@@ -1207,7 +1207,7 @@ function csSecc(k, n, poles, neu){
     draw(cp, p, c){
       const on = !!(c.sim && c.on);
       xs.forEach((x, i) => { kNO(cp, x, on); if (!(neu && i === poles - 1)) csBladeBody(cp, x, on, 0.2, 0.8, 1.6, false); });
-      if (poles > 1) csLink(cp, on ? -0.25 : -1.5, last - (on ? 0.25 : 1.5));
+      if (poles > 1) csLink(cp, on ? 0 : -1.5, last - (on ? 0 : 1.5));
     }});
 }
 csSecc('csSec1', 'Seccionador fusible I', 1, false);
@@ -1223,7 +1223,7 @@ function csAuto(k, n, poles, neu){
     draw(cp, p, c){
       const on = !!(c.sim && c.on);
       xs.forEach((x, i) => { kNO(cp, x, on); if (!(neu && i === poles - 1)) csBladeBody(cp, x, on, 0.6, 0.88, 1.3, true); });
-      if (poles > 1) csLink(cp, on ? -0.25 : -1.5, last - (on ? 0.25 : 1.5));
+      if (poles > 1) csLink(cp, on ? 0 : -1.5, last - (on ? 0 : 1.5));
     }});
 }
 csAuto('csAut1', 'Automático I', 1, false);
@@ -1232,14 +1232,14 @@ csAuto('csAut2', 'Automático II', 2, false);
 csAuto('csAut3', 'Automático III', 3, false);
 csAuto('csAut3N', 'Automático IIIN', 4, true);
 /* Mando manual con disparo (cuadrado con cruz), unido a las cuchillas */
-function csTrip(cp, on){ cp.r(-8, 4, 4, 4); cp.l(-6, 4, -6, 8, CTH); cp.l(-8, 6, -4, 6, CTH); cp.l(-4, 6, on ? -0.25 : -1.5, 6, CTH); }
+function csTrip(cp, on){ cp.r(-8, 4, 4, 4); cp.l(-6, 4, -6, 8, CTH); cp.l(-8, 6, -4, 6, CTH); cp.l(-4, 6, on ? 0 : -1.5, 6, CTH); }
 function csDif(k, n, poles){
   const xs = csPoles(poles), last = xs[xs.length - 1];
   csAdd(k, {n, cat:'csProt', kind:'switch', mode:'brk', conn: on => on ? csPairs(poles) : [], pre:'F', o:csOrigin(poles), t:csPoleT(poles, 18), bb:[-8.5, 0, last + 3, 18],
     draw(cp, p, c){
       const on = !!(c.sim && c.on);
-      xs.forEach(x => { cp.l(x, 0, x, 3); cp.l(x, 9, on ? x - 0.5 : x - 3, 3); cp.l(x, 9, x, 18); });
-      if (poles > 1) csLink(cp, on ? -0.25 : -1.5, last - (on ? 0.25 : 1.5));
+      xs.forEach(x => { cp.l(x, 0, x, 3); cp.l(x, 9, on ? x : x - 3, 3); cp.l(x, 9, x, 18); });
+      if (poles > 1) csLink(cp, on ? 0 : -1.5, last - (on ? 0 : 1.5));
       cp.l(-1.5, 12, last + 1.5, 12); cp.l(-1.5, 15, last + 1.5, 15); cp.a(-1.5, 13.5, 1.5, 90, 270); cp.a(last + 1.5, 13.5, 1.5, -90, 90);
       csTrip(cp, on);
       cp.l(-6, 8, -6, 13.5, CDL); cp.l(-6, 13.5, -3, 13.5, CDL);
@@ -1253,12 +1253,12 @@ function csDisy(k, n, poles){
     draw(cp, p, c){
       const on = !!(c.sim && c.on);
       xs.forEach(x => {
-        cp.l(x, 0, x, 3); cp.l(x, 9, on ? x - 0.5 : x - 3, 3); cp.l(x, 9, x, 12);
+        cp.l(x, 0, x, 3); cp.l(x, 9, on ? x : x - 3, 3); cp.l(x, 9, x, 12);
         cp.r(x - 3, 12, 6, 6); cp.l(x - 3, 15, x + 3, 15, CTH);
         cp.p([[x, 12], [x, 12.7], [x + 1.4, 12.7], [x + 1.4, 14.3], [x, 14.3], [x, 15]]);
         cp.l(x, 15, x, 21); cp.t(x - 1.5, 16.5, 'I>', {size:1.6, bold:true});
       });
-      if (poles > 1) csLink(cp, on ? -0.25 : -1.5, last - (on ? 0.25 : 1.5));
+      if (poles > 1) csLink(cp, on ? 0 : -1.5, last - (on ? 0 : 1.5));
       csTrip(cp, on);
       cp.l(-6, 8, -6, 15, CDL); cp.l(-6, 15, -3, 15, CDL);
     }});
@@ -1296,8 +1296,8 @@ function csKM(k, n, poles, man){
     draw(cp, p, c){
       const on = !!(c.sim && c.on);
       xs.forEach(x => kNO(cp, x, on));
-      const x0 = man ? CACT.man(cp, 0) : (on ? -0.25 : -1.5);
-      if (poles > 1 || man) csLink(cp, x0, last - (on ? 0.25 : 1.5));
+      const x0 = man ? CACT.man(cp, 0) : (on ? 0 : -1.5);
+      if (poles > 1 || man) csLink(cp, x0, last - (on ? 0 : 1.5));
     }});
 }
 [1, 2, 3, 4].forEach(n => csKM('csKM' + n, 'Contactor ' + roman(n), n, false));
@@ -1386,10 +1386,10 @@ function csContact(k, n, cat, tipo, act, mode, names, ref0, pre){
     draw(cp, p, c){
       const sim = !!c.sim, on = sim && !!c.on;
       const xa = act ? CACT[act](cp, x0) : null;
-      if (tipo === 'NA') { kNO(cp, 0, on); if (xa != null) csLink(cp, xa, on ? -0.25 : -1.5); }
-      else if (tipo === 'NC') { const open = sim && !c.on; kNC(cp, 0, open); if (xa != null) csLink(cp, xa, open ? -0.8 : 1.44); }
-      else if (tipo === 'NANC') { kNC(cp, 0, on); kNO(cp, 6, on); csLink(cp, xa != null ? xa : (on ? -0.8 : 1.44), on ? 5.75 : 4.5); }
-      else { kCO(cp, 0, on); if (xa != null) csLink(cp, xa, on ? 4.16 : 1.84); }
+      if (tipo === 'NA') { kNO(cp, 0, on); if (xa != null) csLink(cp, xa, on ? 0 : -1.5); }
+      else if (tipo === 'NC') { const open = sim && !c.on; kNC(cp, 0, open); if (xa != null) csLink(cp, xa, open ? -0.87 : 1.36); }
+      else if (tipo === 'NANC') { kNC(cp, 0, on); kNO(cp, 6, on); csLink(cp, xa != null ? xa : (on ? -0.87 : 1.36), on ? 6 : 4.5); }
+      else { kCO(cp, 0, on); if (xa != null) csLink(cp, xa, on ? 4.1 : 1.9); }
     }});
 }
 const CN = {aux:{NA:['13', '14'], NC:['11', '12'], NANC:['11', '12', '13', '14'], CO:['11', '12', '14']},
@@ -1437,8 +1437,8 @@ function csSensor(k, typ, nc, hilos){
       if (S.rh) { const rx = mx + 3.4; cp.p([[rx - 1.5, 6], [rx, 4.5], [rx + 1.5, 6], [rx, 7.5]], {close:true}); cp.l(rx + 1.5, 6, rx + 2.4, 6, CTH); }
       if (three) { cp.l(-6, 9.5, -6, 12); cp.t(L + 3.6, 8.5, npn ? 'NPN' : 'PNP', {size:1.4, bold:true}); }
       const xa = L + (S.rh ? 7.4 : 6.2);
-      if (nc) { const open = sim && !c.on; kNC(cp, 0, open); csLink(cp, xa, open ? -0.8 : 1.44); }
-      else { const on = sim && !!c.on; kNO(cp, 0, on); csLink(cp, xa, on ? -0.25 : -1.5); }
+      if (nc) { const open = sim && !c.on; kNC(cp, 0, open); csLink(cp, xa, open ? -0.87 : 1.36); }
+      else { const on = sim && !!c.on; kNO(cp, 0, on); csLink(cp, xa, on ? 0 : -1.5); }
     }});
 }
 ['ind', 'cap', 'mag', 'bar', 'pre', 'vac', 'ter'].forEach(typ => [false, true].forEach(nc => [2, 'PNP', 'NPN'].forEach(h => {
@@ -1455,7 +1455,7 @@ csAdd('csSbarR', {n:'Barrera fotoeléctrica reflex NA 2 hilos', cat:'csSen', kin
     cp.r(-11, 2.5, 13.5, 7); cp.t(-8.6, 6, 'R', {size:2.6, bold:true});
     cp.l(-11, 5, -15.6, 5, CTH); cp.p([[-15.6, 5], [-14.6, 4.5], [-14.6, 5.5]], {close:true, fill:'#000', w:0});
     cp.l(-15.6, 7, -11, 7, CTH); cp.p([[-11, 7], [-12, 6.5], [-12, 7.5]], {close:true, fill:'#000', w:0});
-    kNO(cp, 0, on); csLink(cp, -6.6, on ? -0.25 : -1.5);
+    kNO(cp, 0, on); csLink(cp, -6.6, on ? 0 : -1.5);
   }});
 
 /* ---------- Bobinas y señalización ---------- */
@@ -1535,17 +1535,17 @@ csAdd('csConE', {n:'Conector entrada', cat:'csCab', kind:'cond', rem:true, pre:'
   draw(cp, p){ cp.p([[-2, 0], [2, 0], [2, 3.5], [0, 5.5], [-2, 3.5]], {close:true}); cp.t(0, 2.3, p.txt || '', {size:2, bold:true}); cp.l(0, 5.5, 0, 9); }});
 
 CATS.push(
-  {k:'csAli', n:'CADe SIMU · Alimentaciones'},
-  {k:'csFus', n:'CADe SIMU · Fusibles y seccionadores'},
-  {k:'csProt', n:'CADe SIMU · Automáticos y disyuntores'},
-  {k:'csCont', n:'CADe SIMU · Contactores e interruptores'},
-  {k:'csMot', n:'CADe SIMU · Motores'},
-  {k:'csPot', n:'CADe SIMU · Potencia'},
-  {k:'csCto', n:'CADe SIMU · Contactos'},
-  {k:'csMan', n:'CADe SIMU · Mandos'},
-  {k:'csSen', n:'CADe SIMU · Sensores'},
-  {k:'csBob', n:'CADe SIMU · Bobinas y señalización'},
-  {k:'csCab', n:'CADe SIMU · Cables y conexiones'}
+  {k:'csAli', n:'CADe · Alimentaciones'},
+  {k:'csFus', n:'CADe · Fusibles y seccionadores'},
+  {k:'csProt', n:'CADe · Automáticos y disyuntores'},
+  {k:'csCont', n:'CADe · Contactores e interruptores'},
+  {k:'csMot', n:'CADe · Motores'},
+  {k:'csPot', n:'CADe · Potencia'},
+  {k:'csCto', n:'CADe · Contactos'},
+  {k:'csMan', n:'CADe · Mandos'},
+  {k:'csSen', n:'CADe · Sensores'},
+  {k:'csBob', n:'CADe · Bobinas y señalización'},
+  {k:'csCab', n:'CADe · Cables y conexiones'}
 );
 
 /* ===================== Aparatos en 2D (vistos de frente) =====================
