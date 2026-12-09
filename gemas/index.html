@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gemas">
+<meta name="description" content="Juego de gemas que caen en columnas de tres: junta tres o más iguales en línea.">
+<meta name="theme-color" content="#4f1426">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Gemas</title>
+<meta name="claude:search" content="Juego de puzle en el que caen columnas de tres gemas: se mueven, se cambia su orden y se juntan tres o más del mismo color en horizontal, vertical o diagonal para que desaparezcan y encadenar combos. Pozo de 6 por 13 sobre terciopelo granate con marco dorado, gemas talladas con una forma distinta por color, gema mágica, niveles de velocidad y récord. Juego de unir tres y de bloques que caen, parecido a Columns.">
+<style>
+/* VOICE   juego: joyero brillante, de noche
+   IDEA    la bandeja de terciopelo de un joyero con su marco dorado
+   PICTURE el pozo de 6×13 lleno de gemas talladas; cada color tiene además su propia talla
+   COLOUR  terciopelo granate, pozo casi negro, oro pálido; rubí, zafiro, esmeralda, topacio, amatista y ámbar
+   TYPE    redondeada del sistema (ui-rounded, Avenir Next) para cifras y títulos; system-ui para el texto; nada se descarga
+   LAYOUT  horizontal: marcador y ◀ ▶ a la izquierda, pozo en el centro, siguiente y ⟳ ▼ a la derecha; vertical: marcador, pozo, mandos */
+:root{color-scheme:dark;--vel:#4f1426;--vel2:#360c19;--well:#13060b;--gold:#e9c46a;--gold2:#a9843a;--ink:#fbeee0;--mut:#dcbcc3}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(120% 90% at 50% 38%,#6d2038 0%,var(--vel) 48%,var(--vel2) 100%) var(--vel);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+.disp{font-family:ui-rounded,"SF Pro Rounded","Avenir Next",system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hide{display:none!important}
+.mut{color:var(--mut)}
+.sm{min-height:44px;padding:0 15px;border-radius:22px;border:1px solid rgba(233,196,106,.5);background:rgba(255,255,255,.06);font-size:15px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+/* Deja la app guardada en la tableta para usarla sin conexión y avisa de si está lista o de qué lo impide. */
+(function () {
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+  function note(text, bg, ms) {
+    function show() {
+      var d = document.createElement('div');
+      d.setAttribute('role', 'status');
+      d.textContent = text;
+      d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:2147483647;background:' + bg + ';color:#FFFFFF;font:600 16px/1.35 system-ui,-apple-system,sans-serif;padding:12px 18px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none;width:max-content;max-width:calc(100% - 32px);text-align:center';
+      document.body.appendChild(d);
+      setTimeout(function () { d.remove(); }, ms);
+    }
+    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+  }
+  var NO = 'Safari no deja guardar esta app para usarla sin conexión. Si estás en navegación privada, sal de ella, borra el icono y vuelve a añadirlo a la pantalla de inicio.';
+  if (!('serviceWorker' in navigator)) { note(NO, '#B3261E', 12000); return; }
+  var KEY = 'sin-conexion-lista:' + location.pathname;
+  try { navigator.serviceWorker.register('../sw.js', {scope: '../'}).catch(function () {}); } catch (e) { /* opcional */ }
+  navigator.serviceWorker.register('./sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () {
+    var seen = null;
+    try { seen = localStorage.getItem(KEY); } catch (e) { seen = null; }
+    if (seen) return;
+    try { localStorage.setItem(KEY, '1'); } catch (e) { /* sin almacenamiento */ }
+    note('✓ Lista para usar sin conexión', '#17703F', 5000);
+  }).catch(function () {
+    if (navigator.onLine !== false) note(NO, '#B3261E', 12000);
+  });
+})();
+</script>
+</head>
+<body>
+
+<style>
+.app{height:100%;display:grid;gap:12px 16px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(14px,env(safe-area-inset-left,0px));grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "hud next" "well well" "ctl ctl"}
+.top{grid-area:top;display:flex;align-items:center;gap:10px}
+.brand{margin:0;font-size:clamp(28px,4vw,40px);line-height:1;color:var(--gold)}
+.tb{margin-left:auto;display:flex;gap:8px}
+.hud{grid-area:hud;display:grid;grid-template-columns:repeat(3,max-content);gap:2px 22px;align-content:start}
+.st small,.next small{display:block;font-size:13px;color:var(--mut)}
+.st b{display:block;font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}
+.st.main{grid-column:span 3}
+.st.main b{font-size:clamp(30px,4.5vw,46px);color:var(--gold)}
+.next{grid-area:next;display:flex;flex-direction:column;align-items:center;gap:4px}
+.next canvas{display:block;border-radius:10px;background:var(--well);border:2px solid var(--gold2);padding:3px;box-sizing:content-box}
+.side{display:none}
+.wellw{grid-area:well;min-height:0;overflow:hidden;display:grid;place-items:center}
+.well{position:relative;border:4px solid var(--gold);border-radius:14px;padding:4px;background:var(--well);box-shadow:0 0 0 2px var(--gold2),0 0 0 9px rgba(0,0,0,.18);touch-action:none}
+.well canvas{display:block;border-radius:6px}
+.pop{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;opacity:0}
+.pop b{display:block;font-size:clamp(30px,6vw,52px);color:#fff;text-shadow:0 2px 0 #000,0 0 16px rgba(233,196,106,.8)}
+.pop span{display:block;font-size:18px;font-weight:800;color:var(--gold);text-shadow:0 2px 0 #000}
+.pop.go{animation:popup 1s ease-out}
+@keyframes popup{0%{opacity:0;transform:translateY(16px) scale(.9)}15%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.ctl{grid-area:ctl;display:flex;justify-content:space-between;gap:12px}
+.cl,.cr{display:flex;gap:12px;flex:1}
+.cr{justify-content:flex-end}
+.cb{flex:1;max-width:118px;height:clamp(62px,9vh,92px);border-radius:22px;border:1.5px solid rgba(233,196,106,.6);background:rgba(255,255,255,.07);display:grid;place-items:center;touch-action:none;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
+.cb svg{width:36px;height:36px;fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.cb.on{background:var(--gold);transform:translateY(2px)}
+.cb.on svg{stroke:#2a0a14}
+@media (min-aspect-ratio:1/1) and (min-width:700px){
+.app{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top well next" "hud well next" "x well side" "cl well cr";gap:16px clamp(18px,3vw,44px)}
+.top{flex-wrap:wrap}
+.tb{margin-left:0;width:100%}
+.next{align-items:flex-start}
+.side{display:block;grid-area:side;align-self:center;margin:0;color:var(--mut);max-width:20em}
+.ctl{display:contents}
+.cl{grid-area:cl;align-self:end}
+.cr{grid-area:cr;align-self:end}
+}
+</style>
+<div class="app" id="app">
+  <header class="top">
+    <h1 class="brand disp">Gemas</h1>
+    <div class="tb"><button class="sm" id="bP">Pausa</button><button class="sm" id="bS" aria-pressed="true">Sonido: sí</button></div>
+  </header>
+  <section class="hud" aria-label="Marcador">
+    <div class="st main"><small>Puntos</small><b class="disp" id="sc">0</b></div>
+    <div class="st"><small>Nivel</small><b class="disp" id="lv">1</b></div>
+    <div class="st"><small>Gemas</small><b class="disp" id="gm">0</b></div>
+    <div class="st"><small>Récord</small><b class="disp" id="bs">0</b></div>
+  </section>
+  <div class="next"><small>Siguiente</small><canvas id="nx" aria-label="Siguiente columna"></canvas></div>
+  <p class="side">Junta tres o más gemas iguales en línea: en horizontal, en vertical o en diagonal. Cada 35 gemas sube el nivel y caen más deprisa.</p>
+  <div class="wellw" id="wellw"><div class="well" id="well"><canvas id="cv"></canvas><div class="pop" id="pop" aria-live="polite"></div></div></div>
+  <div class="ctl">
+    <div class="cl">
+      <button class="cb" id="bL" aria-label="Mover a la izquierda"><svg viewBox="0 0 40 40"><path d="M24 9 13 20l11 11"/></svg></button>
+      <button class="cb" id="bR" aria-label="Mover a la derecha"><svg viewBox="0 0 40 40"><path d="M16 9l11 11-11 11"/></svg></button>
+    </div>
+    <div class="cr">
+      <button class="cb" id="bU" aria-label="Girar el orden"><svg viewBox="0 0 40 40"><path d="M30 13a11.5 11.5 0 1 0 1.6 11"/><path d="M31 5v9h-9"/></svg></button>
+      <button class="cb" id="bD" aria-label="Bajar más rápido"><svg viewBox="0 0 40 40"><path d="M20 8v22M11 21l9 9 9-9"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:5;display:flex;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:rgba(22,4,11,.66)}
+.card{margin:auto;width:100%;max-width:450px;background:#2b0b17;border:2px solid var(--gold);border-radius:26px;padding:26px 22px;text-align:center;box-shadow:0 0 0 7px rgba(233,196,106,.12)}
+.card h2{margin:0 0 10px;font-size:clamp(38px,7vw,54px);line-height:1.05;color:var(--gold)}
+.card p{margin:8px 0}
+#strip{display:block;margin:4px auto 12px}
+.how{text-align:left;margin:0 0 14px;padding-left:1.2em;display:grid;gap:6px}
+.how li::marker{color:var(--gold)}
+.lbl{font-size:14px;color:var(--mut)}
+.seg{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.seg button{min-width:50px;min-height:44px;border-radius:14px;border:1px solid rgba(233,196,106,.5);background:transparent;font-weight:700;font-size:17px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2a0a14;border-color:var(--gold)}
+.go{min-height:56px;padding:0 36px;border:0;border-radius:28px;background:var(--gold);color:#2a0a14;font-size:19px;font-weight:800;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:18px}
+.keys{font-size:14px;color:var(--mut);margin-top:16px!important}
+.big{font-size:clamp(60px,14vw,96px);line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;margin-top:4px}
+.recok{display:inline-block;background:var(--gold);color:#2a0a14;font-weight:800;padding:4px 14px;border-radius:14px}
+</style>
+<div class="ov" id="ovStart"><div class="card">
+  <h2 class="disp">Gemas</h2>
+  <canvas id="strip" aria-hidden="true"></canvas>
+  <ul class="how">
+    <li>Cae una columna de tres gemas: muévela y gírala para cambiar el orden de las gemas.</li>
+    <li>Junta 3 o más iguales en línea: horizontal, vertical o diagonal.</li>
+    <li>Las de arriba caen al hueco y pueden hacer cadenas que valen más.</li>
+    <li>La gema que cambia de color borra todas las del color sobre el que cae.</li>
+  </ul>
+  <p class="lbl">Nivel inicial</p>
+  <div class="seg" id="lvls"></div>
+  <div class="row"><button class="go" id="bGo">Jugar</button></div>
+  <p class="keys">En el pozo: desliza el dedo para mover, toca para girar y desliza hacia abajo para dejarla caer. Con teclado: flechas, ↑ gira, espacio la deja caer y P pausa.</p>
+</div></div>
+<div class="ov hide" id="ovPause"><div class="card">
+  <h2 class="disp">Pausa</h2>
+  <p class="mut">La partida te espera.</p>
+  <div class="row"><button class="go" id="bRes">Seguir</button><button class="sm" id="bQuit">Terminar partida</button></div>
+</div></div>
+<div class="ov hide" id="ovOver"><div class="card">
+  <p class="mut">Fin de la partida</p>
+  <div class="big disp" id="ovScore">0</div>
+  <p>puntos</p>
+  <p id="ovRec"></p>
+  <p class="mut" id="ovStats"></p>
+  <div class="row"><button class="go" id="bAgain">Otra partida</button><button class="sm" id="bMenu">Cambiar nivel</button></div>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COLS=6,ROWS=13,MAGIC=9,LOCK=360;
+const GEMS=[
+  {c:'#e5243b',l:'#ff9aa5',d:'#760919',s:'circle'},
+  {c:'#2f6bff',l:'#a8c4ff',d:'#0c2873',s:'square'},
+  {c:'#16b86a',l:'#8ff2bf',d:'#04502c',s:'oct'},
+  {c:'#ffc21a',l:'#fff3b0',d:'#865700',s:'tri'},
+  {c:'#a24cf0',l:'#e0bcff',d:'#45137a',s:'dia'},
+  {c:'#ff7a1a',l:'#ffc79a',d:'#843000',s:'hex'}
+];
+const SH={square:[4,Math.PI/4,1.2,1,0],oct:[8,Math.PI/8,1.04,1,0],tri:[3,-Math.PI/2,1.2,1,.18],dia:[4,-Math.PI/2,1.14,.8,0],hex:[6,0,1.06,1,0]};
+const verts=(sh,cx,cy,r)=>{const [N,off,sc,xs]=SH[sh],a=[];for(let i=0;i<N;i++){const t=off+i*2*Math.PI/N;a.push([cx+r*sc*xs*Math.cos(t),cy+r*sc*Math.sin(t)])}return a};
+const path=(c,sh,cx,cy,r)=>{c.beginPath();if(sh==='circle'){c.arc(cx,cy,r,0,Math.PI*2);return}verts(sh,cx,cy,r).forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()};
+function paintGem(c,g,x,y,s,star){
+  const r=s*.41,cx=x+s/2,cy=y+s/2+(SH[g.s]?SH[g.s][4]*r:0);
+  c.save();
+  path(c,g.s,cx+s*.035,cy+s*.06,r);c.fillStyle='rgba(0,0,0,.5)';c.fill();
+  const gr=c.createLinearGradient(x+s*.15,y+s*.1,x+s*.85,y+s*.95);gr.addColorStop(0,g.l);gr.addColorStop(.42,g.c);gr.addColorStop(1,g.d);
+  path(c,g.s,cx,cy,r);c.fillStyle=gr;c.fill();c.lineWidth=Math.max(1,s*.04);c.strokeStyle=g.d;c.stroke();
+  if(g.s!=='circle'){const o=verts(g.s,cx,cy,r),n=verts(g.s,cx,cy,r*.55);c.lineWidth=Math.max(1,s*.02);c.strokeStyle='rgba(255,255,255,.3)';c.beginPath();o.forEach((p,i)=>{c.moveTo(p[0],p[1]);c.lineTo(n[i][0],n[i][1])});c.stroke()}
+  const g2=c.createLinearGradient(x+s*.2,y+s*.2,x+s*.8,y+s*.8);g2.addColorStop(0,'rgba(255,255,255,.62)');g2.addColorStop(.55,'rgba(255,255,255,.1)');g2.addColorStop(1,'rgba(0,0,0,.14)');
+  path(c,g.s,cx,cy,r*.55);c.fillStyle=g2;c.fill();c.strokeStyle='rgba(255,255,255,.42)';c.lineWidth=Math.max(1,s*.02);c.stroke();
+  c.fillStyle='rgba(255,255,255,.92)';c.beginPath();c.ellipse(cx-r*.36,cy-r*.42,r*.17,r*.09,-.65,0,Math.PI*2);c.fill();
+  if(star){const k=r*.62;c.fillStyle='#fff';c.beginPath();c.moveTo(cx,cy-k);c.quadraticCurveTo(cx,cy,cx+k,cy);c.quadraticCurveTo(cx,cy,cx,cy+k);c.quadraticCurveTo(cx,cy,cx-k,cy);c.quadraticCurveTo(cx,cy,cx,cy-k);c.fill()}
+  c.restore();
+}
+const mg=t=>Object.assign({},GEMS[Math.floor(t/140)%6],{s:'circle'});
+
+const KEY='gemas.v1';
+let best=0,snd=true,startLvl=1;
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){best=+j.best||0;snd=j.snd!==false;startLvl=+j.lvl||1}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({best,snd,lvl:startLvl}))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>({best,snd,lvl:startLvl}));
+
+let AC=null;
+const tone=(f,d,type,v,delay)=>{if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}};
+const sMove=()=>tone(520,.03,'square',.02),sRot=()=>tone(880,.05,'triangle',.06),sLand=()=>tone(170,.09,'triangle',.12);
+const sClear=c=>{const m=1+.12*(c-1);[523,659,784,1047].forEach((f,i)=>tone(f*m,.13,'sine',.09,i*.06))};
+const sLevel=()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,.15,'triangle',.08,i*.07));
+const sOver=()=>[392,330,262,196].forEach((f,i)=>tone(f,.28,'triangle',.1,i*.17));
+
+const cv=$('cv'),ctx=cv.getContext('2d'),nx=$('nx'),wellw=$('wellw'),wellEl=$('well');
+const LAND=matchMedia('(min-aspect-ratio:1/1) and (min-width:700px)');
+const dpr=Math.min(3,window.devicePixelRatio||1);
+let cs=0,nc=0,spr=[];
+const nb=()=>Array.from({length:ROWS},()=>Array(COLS).fill(-1));
+let board=nb(),piece=null,nextP=null,state='start',prevState='fall',score=0,level=1,gems=0,chain=0,maxChain=0;
+let dropT=0,lockT=0,lockMoves=0,soft=false,flash=null,flashT=0,settleT=0,pieces=0,lastMagic=0,parts=[],hudDirty=false;
+
+function fit(){
+  const land=LAND.matches,H=wellw.clientHeight-20,W=(land?Math.min(innerWidth*.5,innerWidth-540):wellw.clientWidth)-20;
+  const c=Math.max(16,Math.floor(Math.min(H/ROWS,W/COLS))),n=land?Math.min(52,Math.round(c*.85)):Math.min(26,Math.round(c*.55));
+  if(c===cs&&n===nc)return;cs=c;nc=n;
+  cv.style.width=cs*COLS+'px';cv.style.height=cs*ROWS+'px';cv.width=Math.round(cs*COLS*dpr);cv.height=Math.round(cs*ROWS*dpr);
+  const px=Math.round(cs*dpr);spr=GEMS.map(g=>{const s=document.createElement('canvas');s.width=s.height=px;paintGem(s.getContext('2d'),g,0,0,px);return s});
+  nx.style.width=nc+'px';nx.style.height=nc*3+'px';nx.width=Math.round(nc*dpr);nx.height=Math.round(nc*3*dpr);drawNext();
+}
+const roFit=new ResizeObserver(fit);roFit.observe(wellw);
+LAND.addEventListener?.('change',fit);
+
+function drawNext(){const c=nx.getContext('2d');c.clearRect(0,0,nx.width,nx.height);if(!nextP||!spr.length)return;const s=nx.width;
+  for(let k=0;k<3;k++){const v=nextP.g[k];if(v===MAGIC)paintGem(c,Object.assign({},GEMS[k*2],{s:'circle'}),0,k*s,s,true);else c.drawImage(spr[v],0,k*s,s,s)}}
+
+const free=(x,y)=>{if(x<0||x>=COLS)return false;for(let k=0;k<3;k++){const r=y+k;if(r>=ROWS)return false;if(r>=0&&board[r][x]>=0)return false}return true};
+const speed=()=>Math.max(70,820*Math.pow(.86,level-1));
+const rnd=n=>Math.floor(Math.random()*n);
+const mk=()=>{pieces++;const m=pieces>15&&pieces-lastMagic>25&&Math.random()<.06;if(m)lastMagic=pieces;return {x:2,y:-2,g:m?[MAGIC,MAGIC,MAGIC]:[rnd(6),rnd(6),rnd(6)],m}};
+
+function move(dx){if(state!=='fall')return;if(free(piece.x+dx,piece.y)){piece.x+=dx;sMove();if(!free(piece.x,piece.y+1)&&lockMoves<10){lockT=0;lockMoves++}}}
+function rotate(){if(state!=='fall')return;const g=piece.g;piece.g=[g[2],g[0],g[1]];sRot()}
+function hardDrop(){if(state!=='fall')return;let n=0;while(free(piece.x,piece.y+1)){piece.y++;n++}score+=n*2;hud();lock()}
+
+function spawn(){piece=nextP||mk();nextP=mk();piece.x=2;piece.y=-2;dropT=0;lockT=0;lockMoves=0;drawNext();
+  if(!free(piece.x,piece.y)){piece=null;return gameOver()}state='fall'}
+function lock(){
+  const p=piece;piece=null;
+  if(p.y<0){for(let k=0;k<3;k++)if(p.y+k>=0)board[p.y+k][p.x]=p.g[k];return gameOver()}
+  for(let k=0;k<3;k++)board[p.y+k][p.x]=p.g[k];
+  sLand();chain=0;
+  if(p.m){const set=new Set();for(let k=0;k<3;k++)set.add((p.y+k)*COLS+p.x);const below=p.y+3<ROWS?board[p.y+3][p.x]:-1;
+    if(below>=0&&below!==MAGIC)for(let r=0;r<ROWS;r++)for(let x=0;x<COLS;x++)if(board[r][x]===below)set.add(r*COLS+x);
+    chain=1;return startFlash(set,true)}
+  resolve();
+}
+function findMatches(){const set=new Set(),D=[[1,0],[0,1],[1,1],[1,-1]];
+  for(let r=0;r<ROWS;r++)for(let x=0;x<COLS;x++){const v=board[r][x];if(v<0||v===MAGIC)continue;
+    for(const [dx,dy] of D){const pr=r-dy,px=x-dx;if(pr>=0&&pr<ROWS&&px>=0&&px<COLS&&board[pr][px]===v)continue;
+      let n=1;for(;;){const rr=r+dy*n,xx=x+dx*n;if(rr<0||rr>=ROWS||xx<0||xx>=COLS||board[rr][xx]!==v)break;n++}
+      if(n>=3)for(let i=0;i<n;i++)set.add((r+dy*i)*COLS+x+dx*i)}}
+  return set}
+function resolve(){const m=findMatches();if(m.size){chain++;startFlash(m,false)}else spawn()}
+function startFlash(set,magic){
+  flash=set;flashT=magic?650:420;state='clear';
+  const n=set.size,pts=n*10*Math.max(1,chain)*level;score+=pts;gems+=n;maxChain=Math.max(maxChain,chain);
+  let msg=magic?'¡Gema mágica!':chain>1?`Cadena ×${chain}`:'';
+  const nl=startLvl+Math.floor(gems/35);
+  if(nl>level){level=nl;msg=(msg?msg+' · ':'')+'Nivel '+level;setTimeout(sLevel,260)}
+  pop('+'+pts.toLocaleString('es-ES'),msg);sClear(chain);hud();
+}
+function afterFlash(){
+  for(const id of flash){const r=Math.floor(id/COLS),x=id%COLS,v=board[r][x];if(v>=0)burst(x,r,v===MAGIC?'#ffffff':GEMS[v].c);board[r][x]=-1}
+  flash=null;
+  for(let x=0;x<COLS;x++){let w=ROWS-1;for(let r=ROWS-1;r>=0;r--){const v=board[r][x];if(v>=0){board[r][x]=-1;board[w][x]=v;w--}}}
+  state='settle';settleT=150;
+}
+const burst=(x,y,col)=>{for(let i=0;i<6;i++){if(parts.length>300)return;const a=Math.random()*Math.PI*2,v=(1.2+Math.random()*2.6)*cs;parts.push({x:x*cs+cs/2,y:y*cs+cs/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-cs*2.2,l:1,c:col})}};
+
+function hud(){$('sc').textContent=score.toLocaleString('es-ES');$('lv').textContent=level;$('gm').textContent=gems;$('bs').textContent=best.toLocaleString('es-ES')}
+function pop(a,b){const p=$('pop');p.innerHTML='<b class="disp"></b><span></span>';p.firstChild.textContent=a;p.lastChild.textContent=b||'';p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
+function show(id){for(const o of ['ovStart','ovPause','ovOver'])$(o).classList.toggle('hide',o!==id)}
+
+function newGame(){board=nb();score=0;gems=0;level=startLvl;chain=0;maxChain=0;pieces=0;lastMagic=0;parts=[];flash=null;soft=false;nextP=mk();show(null);tone(1,.01,'sine',.0001);hud();spawn()}
+function gameOver(){
+  state='over';soft=false;sOver();const rec=score>best;if(rec){best=score;save()}hud();
+  $('ovScore').textContent=score.toLocaleString('es-ES');
+  const r=$('ovRec');r.textContent=rec?'¡Nuevo récord!':`Récord: ${best.toLocaleString('es-ES')}`;r.className=rec?'recok':'mut';
+  $('ovStats').textContent=`Nivel ${level} · ${gems} gemas · mejor cadena ×${Math.max(1,maxChain)}`;
+  setTimeout(()=>{if(state==='over')show('ovOver')},800);
+}
+function pause(){if(state==='fall'||state==='clear'||state==='settle'){prevState=state;state='pause';soft=false;show('ovPause')}}
+function resume(){if(state!=='pause')return;state=prevState;show(null)}
+function demo(){
+  board=nb();for(let r=7;r<ROWS;r++)for(let x=0;x<COLS;x++){if(r<9&&Math.random()<.55)continue;board[r][x]=rnd(6)}
+  for(let x=0;x<COLS;x++){let w=ROWS-1;for(let r=ROWS-1;r>=0;r--){const v=board[r][x];if(v>=0){board[r][x]=-1;board[w][x]=v;w--}}}
+  piece={x:2,y:3,g:[0,3,1],m:false};nextP={g:[4,2,5]};state='start';score=0;gems=0;level=startLvl;parts=[];flash=null;hud();drawNext();
+}
+
+function render(t){
+  const W=cs*COLS,H=cs*ROWS;if(!cs)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#13060b';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,255,255,.03)';for(let x=1;x<COLS;x+=2)ctx.fillRect(x*cs,0,cs,H);
+  ctx.fillStyle='rgba(233,196,106,.1)';for(let r=1;r<ROWS;r++)for(let x=1;x<COLS;x++)ctx.fillRect(x*cs-1,r*cs-1,2,2);
+  if(state!=='start'&&(board[1].some(v=>v>=0)||board[2][2]>=0)){ctx.fillStyle='rgba(229,36,59,.18)';ctx.fillRect(0,0,W,cs*2)}
+  const blink=Math.floor(t/75)%2;
+  for(let r=0;r<ROWS;r++)for(let x=0;x<COLS;x++){const v=board[r][x];if(v<0)continue;
+    if(flash&&flash.has(r*COLS+x)&&blink){ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(x*cs+cs/2,r*cs+cs/2,cs*.43,0,Math.PI*2);ctx.fill();continue}
+    if(v===MAGIC)paintGem(ctx,mg(t),x*cs,r*cs,cs,true);else ctx.drawImage(spr[v],x*cs,r*cs,cs,cs)}
+  if(piece&&(state==='fall'||state==='start'||state==='pause'))for(let k=0;k<3;k++){const r=piece.y+k;if(r<0)continue;const v=piece.g[k];
+    if(v===MAGIC)paintGem(ctx,mg(t),piece.x*cs,r*cs,cs,true);else ctx.drawImage(spr[v],piece.x*cs,r*cs,cs,cs)}
+  for(const p of parts){ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.c;const z=cs*.12;ctx.fillRect(p.x-z/2,p.y-z/2,z,z)}
+  ctx.globalAlpha=1;
+  if(state==='over'){ctx.fillStyle='rgba(10,2,6,.55)';ctx.fillRect(0,0,W,H)}
+}
+let last=0;
+function frame(t){
+  const dt=Math.min(50,last?t-last:16);last=t;
+  if(state==='fall'){const iv=soft?Math.min(40,speed()):speed();
+    if(free(piece.x,piece.y+1)){lockT=0;dropT+=dt;while(dropT>=iv){dropT-=iv;if(free(piece.x,piece.y+1)){piece.y++;if(soft){score++;hudDirty=true}}else break}}
+    else{dropT=0;lockT+=dt;if(lockT>=(soft?110:LOCK))lock()}}
+  else if(state==='clear'){flashT-=dt;if(flashT<=0)afterFlash()}
+  else if(state==='settle'){settleT-=dt;if(settleT<=0)resolve()}
+  if(parts.length){const s=dt/1000;for(const p of parts){p.x+=p.vx*s;p.vy+=cs*16*s;p.y+=p.vy*s;p.l-=s*1.4}parts=parts.filter(p=>p.l>0)}
+  if(hudDirty){hud();hudDirty=false}
+  render(t);requestAnimationFrame(frame);
+}
+
+const rep=(el,fn)=>{let t1=0,t2=0;const stop=()=>{clearTimeout(t1);clearInterval(t2);el.classList.remove('on')};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');fn();clearTimeout(t1);clearInterval(t2);t1=setTimeout(()=>{t2=setInterval(fn,65)},190)});
+  for(const n of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(n,stop)};
+rep($('bL'),()=>move(-1));rep($('bR'),()=>move(1));
+const bU=$('bU'),bD=$('bD');
+bU.addEventListener('pointerdown',e=>{e.preventDefault();bU.classList.add('on');rotate()});
+for(const n of ['pointerup','pointercancel','pointerleave'])bU.addEventListener(n,()=>bU.classList.remove('on'));
+bD.addEventListener('pointerdown',e=>{e.preventDefault();try{bD.setPointerCapture(e.pointerId)}catch(_){}bD.classList.add('on');soft=true});
+for(const n of ['pointerup','pointercancel','lostpointercapture'])bD.addEventListener(n,()=>{bD.classList.remove('on');soft=false});
+
+let g0=null;
+wellEl.addEventListener('pointerdown',e=>{if(state!=='fall')return;e.preventDefault();g0={x:e.clientX,y:e.clientY,t:performance.now(),m:0,id:e.pointerId};try{wellEl.setPointerCapture(e.pointerId)}catch(_){}});
+wellEl.addEventListener('pointermove',e=>{if(!g0||e.pointerId!==g0.id)return;const st=Math.trunc((e.clientX-g0.x)/(cs*.85));while(g0.m<st){move(1);g0.m++}while(g0.m>st){move(-1);g0.m--}});
+wellEl.addEventListener('pointerup',e=>{if(!g0||e.pointerId!==g0.id)return;const dx=e.clientX-g0.x,dy=e.clientY-g0.y,dt=performance.now()-g0.t;g0=null;
+  if(Math.abs(dx)<12&&Math.abs(dy)<12&&dt<350)rotate();else if(dy>cs*1.8&&dy>Math.abs(dx)*1.4&&dt<650)hardDrop()});
+wellEl.addEventListener('pointercancel',()=>{g0=null});
+
+document.addEventListener('keydown',e=>{const k=e.key;
+  if(state==='start'||state==='over'){if(k==='Enter'&&!e.repeat){e.preventDefault();newGame()}return}
+  if(state==='pause'){if((k==='Enter'||k==='p'||k==='P'||k==='Escape')&&!e.repeat){e.preventDefault();resume()}return}
+  if(k==='ArrowLeft'){e.preventDefault();move(-1)}
+  else if(k==='ArrowRight'){e.preventDefault();move(1)}
+  else if(k==='ArrowUp'||k==='x'||k==='X'){e.preventDefault();if(!e.repeat)rotate()}
+  else if(k===' '){e.preventDefault();if(!e.repeat)hardDrop()}
+  else if(k==='ArrowDown'){e.preventDefault();soft=true}
+  else if(k==='p'||k==='P'||k==='Escape'){e.preventDefault();pause()}});
+document.addEventListener('keyup',e=>{if(e.key==='ArrowDown')soft=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+const sndBtn=()=>{$('bS').textContent=snd?'Sonido: sí':'Sonido: no';$('bS').setAttribute('aria-pressed',String(snd))};
+$('bS').onclick=()=>{snd=!snd;save();sndBtn()};
+$('bP').onclick=()=>state==='pause'?resume():pause();
+$('bGo').onclick=newGame;$('bAgain').onclick=newGame;
+$('bRes').onclick=resume;
+const toMenu=()=>{demo();show('ovStart')};
+$('bQuit').onclick=toMenu;$('bMenu').onclick=toMenu;
+const lvls=$('lvls'),LV=[1,3,5,7,9];
+const drawLv=()=>{lvls.innerHTML=LV.map(v=>`<button data-v="${v}" aria-pressed="${v===startLvl}">${v}</button>`).join('')};
+lvls.onclick=e=>{const b=e.target.closest('button');if(!b)return;startLvl=+b.dataset.v;save();drawLv();level=startLvl;hud()};
+
+const strip=$('strip'),SS=44;strip.style.width=SS*6+'px';strip.style.height=SS+'px';strip.width=SS*6*dpr;strip.height=SS*dpr;
+GEMS.forEach((g,i)=>paintGem(strip.getContext('2d'),g,i*SS*dpr,0,SS*dpr));
+
+const start=d=>{if(d&&typeof d.best==='number'){best=Math.max(best,d.best);snd=d.snd!==false;startLvl=d.lvl||startLvl}
+  sndBtn();drawLv();fit();demo();requestAnimationFrame(frame)};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
