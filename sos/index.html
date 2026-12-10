@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOS</title>
-<meta name="description" content="Un botón SOS que abre WhatsApp con un mensaje de ayuda y tu ubicación para una persona o un grupo.">
+<meta name="description" content="Un botón SOS que abre WhatsApp con un mensaje de ayuda y tu ubicación, y te lleva a compartir la ubicación en tiempo real.">
 <meta name="theme-color" content="#E2E5E1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131716" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +17,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
 /* Layout: mismos colores y letras que las otras apps del taller. Arriba el título y «Ajustes»;
-   en el centro el botón SOS grande y debajo a quién se manda y cómo va el aviso. */
+   en el centro el botón SOS grande y debajo el botón de ubicación en tiempo real.
+   Todos los botones miden 64 px o más para pulsarlos rápido con el dedo. */
 :root{
   --bg:#E2E5E1; --surface:#F7F8F5; --sunk:#ECEFEA; --ink:#1A1F21; --muted:#56605B;
   --line:#C3C9C3; --line-strong:#98A19B;
@@ -25,6 +26,7 @@
   --ok:#17703F; --ko:#B3261E;
   --sos:#D7261E; --sos-deep:#A81A14; --sos-soft:rgba(215,38,30,.12);
   --wa:#167C3F;
+  --live:#1A1F21; --live-ink:#FFFFFF;
   --lcd-frame:#2B302D; --lcd-bg:#B5C1A1; --lcd-ink:#172010; --lcd-dim:#4F5D3C;
   --f-display:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif;
   --f-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
@@ -37,6 +39,7 @@
     --ok:#3FBF73; --ko:#FF6B5E;
     --sos:#E0332A; --sos-deep:#9E1A14; --sos-soft:rgba(224,51,42,.16);
     --wa:#2FAE62;
+    --live:#2A3230; --live-ink:#FFFFFF;
     --lcd-frame:#070908; --lcd-bg:#0F1B12; --lcd-ink:#B6EE8A; --lcd-dim:#6E9358;
     color-scheme:dark;
   }
@@ -45,25 +48,34 @@
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
-.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 40px;display:grid;gap:18px}
-button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 36px;display:grid;gap:18px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button,a.btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .kicker{margin:0;font-family:var(--f-display);font-weight:600;font-size:.82rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2.1rem,7.5vw,3.1rem);line-height:.95}
-h2{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(1.45rem,4.6vw,1.95rem);line-height:1.05}
-.gear{min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--f-display);font-weight:600;font-size:1.05rem;cursor:pointer}
+h2{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(1.5rem,4.8vw,2rem);line-height:1.05}
+h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-height:1.1}
+.gear{min-height:60px;min-width:120px;padding:0 20px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-family:var(--f-display);font-weight:700;font-size:1.2rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.gear svg{width:22px;height:22px}
 
 /* Botón SOS */
-.home{display:grid;justify-items:center;gap:18px;padding-block:8px 0;text-align:center}
-.sosbtn{position:relative;width:min(80vw,56vh,380px);min-width:220px;aspect-ratio:1;border-radius:50%;border:0;padding:0;cursor:pointer;
+.home{display:grid;justify-items:center;gap:18px;padding-block:6px 0;text-align:center}
+.sosbtn{position:relative;width:min(78vw,50vh,380px);min-width:220px;aspect-ratio:1;border-radius:50%;border:0;padding:0;margin-block:14px 6px;cursor:pointer;
   background:radial-gradient(circle at 50% 38%,var(--sos) 0 58%,var(--sos-deep) 100%);color:#FFFFFF;
   display:grid;place-content:center;gap:4px;
   box-shadow:0 0 0 12px var(--sos-soft),0 0 0 26px rgba(215,38,30,.06),0 14px 30px rgba(0,0,0,.25);
-  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .1s ease}
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .1s ease}
 .sosbtn:active{transform:scale(.97)}
 .sos-t{font-family:var(--f-display);font-weight:800;font-size:clamp(4.4rem,19vw,7rem);line-height:.9;letter-spacing:.02em}
 .sos-s{font-family:var(--f-display);font-weight:600;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;opacity:.92}
+/* Pantallas bajas (móvil pequeño, iPad con teclado): el SOS algo menor para que todo quepa sin desplazar. */
+@media (max-height:700px){
+  .wrap{padding-block:12px 28px;gap:12px}
+  .home{gap:12px}
+  .sosbtn{width:min(72vw,44vh,380px);min-width:200px;margin-block:12px 4px}
+}
 @media (prefers-reduced-motion:no-preference){
   .sosbtn{animation:halo 2.6s ease-in-out infinite}
   @keyframes halo{50%{box-shadow:0 0 0 16px var(--sos-soft),0 0 0 34px rgba(215,38,30,.05),0 14px 30px rgba(0,0,0,.25)}}
@@ -71,43 +83,85 @@ h2{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(1.45rem
 .to{margin:0;font-size:1.08rem;max-width:40ch}
 .to b{font-weight:700}
 
+/* Botones */
+.btn{min-height:64px;padding:10px 18px;border-radius:14px;font:inherit;font-size:1.1rem;cursor:pointer;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;text-align:center;width:100%;-webkit-user-select:none;user-select:none;transition:transform .08s ease}
+.btn:active{transform:scale(.98)}
+.btn.big{min-height:80px;font-size:1.35rem;border-radius:16px}
+.btn.wa{border:0;background:var(--wa);color:#FFFFFF;font-family:var(--f-display);font-weight:700}
+.btn.primary{border:0;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:700;font-size:1.3rem}
+.btn.sec{border:2px solid var(--line-strong);background:var(--surface);color:var(--ink);font-weight:600}
+.btn.live{border:0;background:var(--live);color:var(--live-ink);font-family:var(--f-display);font-weight:700}
+.btn svg{width:28px;height:28px;flex:none}
+.btn.big svg{width:34px;height:34px}
+.btn.live svg{color:var(--accent)}
+.bt{display:grid;gap:2px;text-align:left}
+.bt b{font-family:var(--f-display);font-weight:700;font-size:1.35rem;line-height:1.05}
+.bt small{font-family:var(--f-body);font-weight:500;font-size:.88rem;opacity:.85}
+.home > .btn,.home .card{max-width:520px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row > *{flex:1 1 160px}
+.row.two > *{flex:1 1 0;min-width:0}
+.slot{display:contents}
+
 /* Estado del aviso */
-.card{width:100%;max-width:520px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;text-align:left}
-.st{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:1.02rem}
-.dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:6px;background:var(--accent)}
+.card{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;text-align:left}
+.st{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:1.08rem}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;margin-top:5px;background:var(--accent)}
 .dot.ok{background:var(--ok)}
+.dot.bad{background:var(--ko)}
 .dot.busy{animation:blink 1s steps(2,start) infinite}
 @keyframes blink{to{visibility:hidden}}
-.btn{min-height:56px;padding:8px 16px;border-radius:12px;font:inherit;cursor:pointer;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;text-align:center;width:100%}
-.btn.wa{border:0;background:var(--wa);color:#FFFFFF;font-family:var(--f-display);font-weight:700;font-size:1.3rem}
-.btn.primary{border:0;background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:700;font-size:1.25rem}
-.btn.sec{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-weight:600}
-.btn svg{width:24px;height:24px;flex:none}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row > *{flex:1 1 160px}
-.small{margin:0;font-size:.88rem;color:var(--muted)}
-.small a{color:inherit}
+
+/* Ubicación en tiempo real */
+.live-page{display:grid;gap:16px}
+.banner{margin:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);border-left:6px solid var(--ok);background:var(--surface);font-size:1.05rem}
+.live-grid{display:grid;gap:16px}
+.live-a,.live-b{display:grid;gap:12px;align-content:start}
+.live-r{display:contents}
+.live-go{position:sticky;bottom:0;z-index:5;margin-block:-10px;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 78%,rgba(0,0,0,0))}
+.live-go .btn{box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.steps li > span{min-width:0}
+.live-h{display:grid;gap:4px}
+.steps{margin:0;padding:4px 14px;list-style:none;counter-reset:st;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.steps li{counter-increment:st;display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;padding:9px 0;font-size:1.1rem;line-height:1.28}
+.steps li + li{border-top:1px solid var(--line)}
+.steps li::before{content:counter(st);width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:1.2rem}
+.key{display:inline-grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;border:2px solid currentColor;font-weight:800;line-height:1;vertical-align:-.18em}
+.coords{margin:0;font:700 clamp(1.25rem,5.2vw,1.6rem)/1.15 var(--f-mono);overflow-wrap:anywhere}
+.lcd-sub{margin:0;font:600 .95rem/1.35 var(--f-mono);color:var(--lcd-dim)}
+.ldot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lcd-dim);margin-right:7px;vertical-align:1px}
+.ldot.on{background:#D7261E;animation:blink 1.2s steps(2,start) infinite}
+@media (min-width:860px) and (orientation:landscape){
+  body[data-view="live"] .wrap{max-width:1100px}
+  .live-grid{grid-template-columns:1.1fr 1fr;align-items:start}
+  .live-r{display:grid;gap:12px;align-content:start}
+  .live-go{position:static;margin:0;padding:0;background:none}
+}
 
 /* Ajustes */
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px clamp(14px,3.5vw,26px) 20px;display:grid;gap:18px}
-.field{display:grid;gap:6px}
-.field label,.lab{font-family:var(--f-display);font-weight:600;font-size:1.08rem;line-height:1.15}
-.field input,.field textarea{width:100%;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;font-family:var(--f-body)}
-.field input{height:50px;padding:0 12px}
-.field textarea{min-height:76px;padding:10px 12px;resize:vertical;line-height:1.4}
-.hint{margin:0;font-size:.86rem;color:var(--muted)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.seg button{min-height:56px;padding:8px 12px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:10px;font:inherit;cursor:pointer;text-align:left;display:grid;gap:1px;line-height:1.15}
-.seg button b{font-family:var(--f-display);font-weight:700;font-size:1.15rem}
-.seg button small{font-size:.8rem;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px clamp(14px,3.5vw,26px) 0;display:grid;gap:18px}
+.sep{height:1px;background:var(--line);margin:2px 0}
+.field{display:grid;gap:8px}
+.field label,.lab{font-family:var(--f-display);font-weight:600;font-size:1.12rem;line-height:1.15}
+.field input,.field textarea{width:100%;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg);color:var(--ink);font-size:17px;font-family:var(--f-body)}
+.field input{height:56px;padding:0 14px}
+.field textarea{min-height:80px;padding:12px 14px;resize:vertical;line-height:1.4}
+.hint{margin:0;font-size:.9rem;color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg button{min-height:68px;padding:10px 14px;border:2px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:12px;font:inherit;cursor:pointer;text-align:left;display:grid;gap:2px;align-content:center;line-height:1.15}
+.seg.three button{text-align:center;justify-content:center}
+.seg button b{font-family:var(--f-display);font-weight:700;font-size:1.2rem}
+.seg button small{font-size:.82rem;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .seg button[aria-pressed="true"] small{color:inherit;opacity:.75}
 .warn{margin:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--sunk);font-size:.93rem}
 .err{border-left-color:var(--ko)}
 .lcd{background:var(--lcd-frame);border-radius:14px;padding:8px}
 .lcd-screen{background:var(--lcd-bg);color:var(--lcd-ink);border-radius:8px;padding:12px 14px;box-shadow:inset 0 2px 8px rgba(0,0,0,.28);display:grid;gap:6px}
-.lcd-cap{margin:0;font-family:var(--f-display);font-weight:600;font-size:.74rem;letter-spacing:.13em;text-transform:uppercase;color:var(--lcd-dim)}
+.lcd-cap{margin:0;font-family:var(--f-display);font-weight:600;font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;color:var(--lcd-dim)}
 .preview{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:600 1rem/1.45 var(--f-mono)}
+.savebar{position:sticky;bottom:0;margin:0 calc(-1 * clamp(14px,3.5vw,26px));padding:12px clamp(14px,3.5vw,26px) calc(14px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);border-radius:0 0 16px 16px;display:grid;gap:10px}
 .foot{color:var(--muted);font-size:.86rem;margin:0;text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -142,14 +196,14 @@ h2{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(1.45rem
 })();
 </script>
 </head>
-<body>
+<body data-view="home">
 <div class="wrap">
   <header class="top">
     <div><p class="kicker">Aviso por WhatsApp</p><h1>SOS</h1></div>
-    <button type="button" class="gear" id="gearBtn">Ajustes</button>
+    <button type="button" class="gear" id="gearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Ajustes</button>
   </header>
 
-  <!-- ============ Botón ============ -->
+  <!-- ============ Botón SOS ============ -->
   <main class="home" id="home">
     <button type="button" class="sosbtn" id="sosBtn" aria-describedby="to">
       <span class="sos-t">SOS</span>
@@ -157,16 +211,50 @@ h2{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(1.45rem
     </button>
     <p class="to" id="to"></p>
 
-    <div class="card" id="card" hidden>
-      <p class="st"><span class="dot" id="dot"></span><span id="stText"></span></p>
-      <a class="btn wa" id="waBtn" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.6 19z"/></svg><span id="waTx">Abrir WhatsApp</span></a>
-      <button type="button" class="btn sec" id="noLocBtn" hidden>Abrir ya, sin ubicación</button>
-      <div class="row" id="endRow" hidden>
-        <button type="button" class="btn sec" id="doneBtn">Listo</button>
+    <div class="slot" id="cardSlotHome">
+      <div class="card" id="card" hidden>
+        <p class="st" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="stText"></span></p>
+        <a class="btn wa big" id="waBtn" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.6 19z"/></svg><span id="waTx">Abrir WhatsApp</span></a>
+        <button type="button" class="btn sec big" id="noLocBtn" hidden>Abrir ya, sin ubicación</button>
+        <button type="button" class="btn live big" id="cardLiveBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.4-6-10.2a6 6 0 0 1 12 0C18 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.2"/></svg><span class="bt"><b>Ubicación en tiempo real</b><small>Paso 2: que te sigan en el mapa</small></span></button>
+        <div class="row two" id="endRow" hidden>
+          <a class="btn sec" id="webBtn" href="#" target="_blank" rel="noopener">WhatsApp web</a>
+          <button type="button" class="btn sec" id="doneBtn">Listo</button>
+        </div>
       </div>
-      <p class="small" id="webLine" hidden>¿No se abre WhatsApp? <a id="webLink" href="#" target="_blank" rel="noopener">Ábrelo con WhatsApp web</a>.</p>
     </div>
+
+    <button type="button" class="btn live big" id="liveBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.4-6-10.2a6 6 0 0 1 12 0C18 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.2"/></svg><span class="bt"><b>Ubicación en tiempo real</b><small>Para que te sigan en el mapa</small></span></button>
   </main>
+
+  <!-- ============ Ubicación en tiempo real ============ -->
+  <section class="live-page" id="live" hidden aria-labelledby="liveT">
+    <p class="banner" id="liveBanner" hidden>✓ SOS abierto en WhatsApp. <b>Paso 2:</b> comparte ahora tu ubicación en tiempo real.</p>
+    <div class="live-grid">
+      <div class="live-a">
+        <div class="live-h"><h2 id="liveT">Ubicación en tiempo real</h2><p class="to" id="liveTo"></p></div>
+        <ol class="steps" id="steps"></ol>
+        <p class="hint">Si WhatsApp pide permiso de ubicación, elige «Permitir siempre» para que te siga con la pantalla apagada.</p>
+      </div>
+      <div class="live-r">
+      <!-- En el móvil este botón se queda fijo abajo, siempre a mano del pulgar. -->
+      <div class="live-go">
+        <a class="btn wa big" id="liveWa" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.6 19z"/></svg><span>Abrir WhatsApp</span></a>
+      </div>
+      <div class="live-b">
+        <div class="lcd"><div class="lcd-screen">
+          <p class="lcd-cap"><span class="ldot" id="ldot"></span>Tu posición ahora</p>
+          <p class="coords" id="coords">Buscando…</p>
+          <p class="lcd-sub" id="coordsSub"></p>
+        </div></div>
+        <button type="button" class="btn sec big" id="updBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.4-6-10.2a6 6 0 0 1 12 0C18 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.2"/></svg><span class="bt"><b>Mandar mi posición ahora</b><small>Un punto fijo, al momento</small></span></button>
+        <div class="slot" id="cardSlotLive"></div>
+        <p class="hint">Si WhatsApp no te deja compartir en tiempo real (por ejemplo, en un iPad enlazado al móvil), pulsa «Mandar mi posición ahora» cada vez que te muevas.</p>
+        <button type="button" class="btn sec" id="liveBack">‹ Volver al botón SOS</button>
+      </div>
+      </div>
+    </div>
+  </section>
 
   <!-- ============ Ajustes ============ -->
   <section class="panel" id="aj" hidden aria-labelledby="ajT">
@@ -206,11 +294,34 @@ h2{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(1.45rem
       <button type="button" class="btn sec" id="locTest">Dar permiso y probar la ubicación</button>
       <p class="hint" id="locRes">Hazlo una vez ahora para que en una emergencia no pregunte.</p>
     </div>
-    <div class="lcd"><div class="lcd-screen"><p class="lcd-cap">Así llega el mensaje</p><p class="preview" id="prev"></p></div></div>
+
+    <div class="sep"></div>
+    <h3>Ubicación en tiempo real</h3>
+    <div class="field">
+      <span class="lab" id="vivoL">Después del SOS, ¿compartirla?</span>
+      <div class="seg" id="vivo" role="group" aria-labelledby="vivoL">
+        <button type="button" data-v="si"><b>Sí</b><small>Al volver a esta app te lleva a compartirla</small></button>
+        <button type="button" data-v="no"><b>No</b><small>Solo la ubicación del momento</small></button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="lab" id="durL">Tiempo que eliges en WhatsApp</span>
+      <div class="seg three" id="dur" role="group" aria-labelledby="durL">
+        <button type="button" data-v="15 minutos"><b>15 min</b></button>
+        <button type="button" data-v="1 hora"><b>1 hora</b></button>
+        <button type="button" data-v="8 horas"><b>8 horas</b></button>
+      </div>
+      <p class="hint">WhatsApp deja elegir 15 minutos, 1 hora u 8 horas. La app te recuerda cuál tocar.</p>
+    </div>
+    <p class="warn">Para que siga funcionando con la pantalla apagada, WhatsApp necesita la ubicación en «Siempre»: en Ajustes del iPhone, entra en WhatsApp › Ubicación › Siempre. En un iPad enlazado al móvil, WhatsApp no deja compartirla en tiempo real: usa «Mandar mi posición ahora».</p>
+
+    <div class="lcd"><div class="lcd-screen"><p class="lcd-cap">Así llega el SOS</p><p class="preview" id="prev"></p></div></div>
     <p class="warn err" id="ajErr" hidden></p>
-    <div class="row">
-      <button type="button" class="btn primary" id="saveBtn">Guardar</button>
-      <button type="button" class="btn sec" id="cancelBtn">Cancelar</button>
+    <div class="savebar">
+      <div class="row two">
+        <button type="button" class="btn primary" id="saveBtn">Guardar</button>
+        <button type="button" class="btn sec" id="cancelBtn">Cancelar</button>
+      </div>
     </div>
   </section>
 
@@ -223,13 +334,15 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const enc = encodeURIComponent;
 const LOC_WAIT = 6;   /* segundos como mucho buscando la ubicación */
+const DURS = ['15 minutos', '1 hora', '8 horas'];
 
 const Store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } }
 };
-const DEF = {tipo: 'persona', nombre: '', tel: '', grupo: '', miNombre: '', mensaje: 'Necesito ayuda urgente.'};
+const DEF = {tipo: 'persona', nombre: '', tel: '', grupo: '', miNombre: '', mensaje: 'Necesito ayuda urgente.', vivo: 'si', dur: '8 horas'};
 let cfg = Object.assign({}, DEF, Store.get('sos:simple', null) || {});
+fixCfg(cfg);
 /* Si venía de la versión anterior, aprovecha el primer contacto y tu nombre. */
 if (!Store.get('sos:simple', null)) {
   const old = Store.get('sos:contactos', []) || [];
@@ -237,6 +350,12 @@ if (!Store.get('sos:simple', null)) {
   const ocfg = Store.get('sos:cfg', {}) || {};
   if (oc) { cfg.nombre = oc.nombre || ''; cfg.tel = oc.tel || ''; }
   if (ocfg.nombre) cfg.miNombre = ocfg.nombre;
+}
+function fixCfg(c) {
+  if (c.tipo !== 'grupo') c.tipo = 'persona';
+  if (c.vivo !== 'no') c.vivo = 'si';
+  if (DURS.indexOf(c.dur) < 0) c.dur = DEF.dur;
+  return c;
 }
 const configured = () => cfg.tipo === 'grupo' ? true : !!digits(cfg.tel);
 
@@ -256,54 +375,70 @@ function pretty(raw) {
   if (d.startsWith('34') && d.length === 11) { const r = d.slice(2); return '+34 ' + r.slice(0, 3) + ' ' + r.slice(3, 5) + ' ' + r.slice(5, 7) + ' ' + r.slice(7); }
   return '+' + d;
 }
+const destName = c => c.tipo === 'grupo' ? String(c.grupo || '').trim() : (String(c.nombre || '').trim() || pretty(c.tel));
 
-/* ---------- Mensaje y enlaces ---------- */
+/* ---------- Mensajes y enlaces ---------- */
 const hhmm = t => new Date(t).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'});
+const yoOf = c => String(c.miNombre || '').trim();
+const mapUrl = p => 'https://maps.google.com/?q=' + p.lat.toFixed(6) + ',' + p.lon.toFixed(6);
+const posInfo = p => '(precisión ±' + Math.max(1, Math.round(p.acc)) + ' m, ' + hhmm(p.t) + ')';
 function buildMsg(c, pos, sample) {
-  const L = [];
-  const yo = String(c.miNombre || '').trim();
+  const L = [], yo = yoOf(c);
   L.push('🆘 SOS' + (yo ? ' de ' + yo : ''));
   const m = String(c.mensaje || '').trim();
   if (m) L.push(m);
   if (sample) L.push('📍 Mi ubicación: https://maps.google.com/?q=…');
-  else if (pos) L.push('📍 Mi ubicación: https://maps.google.com/?q=' + pos.lat.toFixed(6) + ',' + pos.lon.toFixed(6) + '\n(precisión ±' + Math.max(1, Math.round(pos.acc)) + ' m, ' + hhmm(pos.t) + ')');
+  else if (pos) L.push('📍 Mi ubicación: ' + mapUrl(pos) + '\n' + posInfo(pos));
   else L.push('📍 Ubicación no disponible');
+  if (c.vivo === 'si') L.push('📡 Ahora comparto mi ubicación en tiempo real.');
   return L.join('\n');
 }
+function updMsg(c, pos) { const yo = yoOf(c); return '📍 Posición actualizada' + (yo ? ' de ' + yo : '') + ': ' + mapUrl(pos) + '\n' + posInfo(pos); }
+function liveMsg(c) { const yo = yoOf(c); return '📡 ' + (yo ? yo + ' comparte su' : 'Comparto mi') + ' ubicación en tiempo real.'; }
 function waApp(text) { const d = cfg.tipo === 'persona' ? digits(cfg.tel) : ''; return 'whatsapp://send?' + (d ? 'phone=' + d + '&' : '') + 'text=' + enc(text); }
 function waWeb(text) { const d = cfg.tipo === 'persona' ? digits(cfg.tel) : ''; return 'https://wa.me/' + d + '?text=' + enc(text); }
 
 /* ---------- Ubicación ---------- */
 const Loc = {
-  pos: null, watch: null, timer: null, waiters: [], lastErr: 0,
+  pos: null, watch: null, timer: null, waiters: [], lastErr: 0, keep: false, onChange: null,
   begin(ms) {
     if (!('geolocation' in navigator)) return false;
     if (this.watch == null) {
       try {
-        this.watch = navigator.geolocation.watchPosition(p => this.got(p), e => this.fail(e), {enableHighAccuracy: true, maximumAge: 30000, timeout: 20000});
+        this.watch = navigator.geolocation.watchPosition(p => this.got(p), e => this.fail(e), {enableHighAccuracy: true, maximumAge: 15000, timeout: 20000});
       } catch (e) { return false; }
     }
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.stop(), ms || 45000);
+    if (!this.keep) this.timer = setTimeout(() => this.stop(), ms || 45000);
     return true;
   },
   got(p) {
     const c = p.coords;
     const np = {lat: c.latitude, lon: c.longitude, acc: c.accuracy || 0, t: p.timestamp || Date.now()};
-    if (!this.pos || np.acc <= this.pos.acc || np.t - this.pos.t > 30000) this.pos = np;
+    /* Se queda con la más precisa, pero si la nueva ya es buena o la guardada se ha hecho vieja, manda la nueva. */
+    if (!this.pos || np.acc <= this.pos.acc || np.acc <= 25 || np.t - this.pos.t > (this.keep ? 5000 : 30000)) this.pos = np;
     this.lastErr = 0;
     Store.set('sos:locOk', true);
     this.flush(true);
-    if (this.pos.acc <= 20) this.stop();
+    if (this.onChange) this.onChange();
+    if (!this.keep && this.pos.acc <= 20) this.stop();
   },
   fail(e) {
     this.lastErr = (e && e.code) || 2;
     if (this.lastErr === 1) { Store.set('sos:locOk', false); this.stop(); }
     this.flush(false);
+    if (this.onChange) this.onChange();
   },
   flush(ok) { const w = this.waiters; this.waiters = []; w.forEach(f => f(ok)); },
   stop() { if (this.watch != null) { try { navigator.geolocation.clearWatch(this.watch); } catch (e) { /* nada */ } } this.watch = null; clearTimeout(this.timer); },
-  fresh() { return !!this.pos && Date.now() - this.pos.t < 120000; }
+  /* Seguir la posición sin parar mientras está abierta la pantalla de tiempo real. */
+  follow(on) {
+    this.keep = !!on;
+    if (on) return this.begin();
+    if (this.watch != null) { clearTimeout(this.timer); this.timer = setTimeout(() => this.stop(), 20000); }
+    return true;
+  },
+  fresh(ms) { return !!this.pos && Date.now() - this.pos.t < (ms || 120000); }
 };
 /* Al abrir la app, si ya hay permiso, busca la ubicación para tenerla lista al tocar SOS. */
 async function prewarm() {
@@ -313,102 +448,220 @@ async function prewarm() {
   if (ok) Loc.begin(45000);
 }
 
-/* ---------- Pantalla principal ---------- */
+/* ---------- Pantallas ---------- */
+function show(view) {
+  document.body.dataset.view = view;
+  $('#home').hidden = view !== 'home';
+  $('#live').hidden = view !== 'live';
+  $('#aj').hidden = view !== 'aj';
+  $('#gearBtn').hidden = view !== 'home';
+}
+const view = () => document.body.dataset.view;
 function renderHome() {
   if (!configured()) { $('#to').innerHTML = 'Primero elige a quién se manda en <b>Ajustes</b>.'; return; }
-  if (cfg.tipo === 'grupo') $('#to').innerHTML = 'Abre WhatsApp con tu SOS para el grupo <b>' + esc(String(cfg.grupo || '').trim() || 'que elijas') + '</b>.';
-  else $('#to').innerHTML = 'Abre WhatsApp con tu SOS para <b>' + esc(String(cfg.nombre || '').trim() || pretty(cfg.tel)) + '</b>.';
-}
-let run = null;   /* aviso en curso */
-function setCard(state) {
-  const card = $('#card');
-  card.hidden = !run;
-  if (!run) return;
-  $('#dot').className = 'dot' + (state === 'loc' ? ' busy' : ' ok');
-  $('#noLocBtn').hidden = state !== 'loc';
-  $('#waBtn').hidden = state === 'loc';
-  $('#endRow').hidden = state === 'loc';
-  $('#webLine').hidden = state === 'loc';
-  if (state === 'loc') {
-    const left = Math.max(0, Math.ceil((run.deadline - Date.now()) / 1000));
-    $('#stText').textContent = 'Buscando tu ubicación… ' + (left ? left + ' s' : '');
-    return;
-  }
-  const msg = buildMsg(cfg, run.pos);
-  $('#waBtn').href = waApp(msg);
-  $('#webLink').href = waWeb(msg);
-  const g = String(cfg.grupo || '').trim();
-  const dest = cfg.tipo === 'grupo' ? 'Elige el grupo ' + (g ? '«' + g + '» ' : '') + 'y pulsa Enviar.' : 'Pulsa Enviar en WhatsApp.';
-  const locTx = run.pos ? 'con tu ubicación' : 'sin ubicación';
-  if (state === 'stuck') { $('#stText').textContent = 'El SOS está listo ' + locTx + '. Toca el botón verde para abrir WhatsApp.'; $('#waTx').textContent = 'Abrir WhatsApp'; }
-  else { $('#stText').textContent = 'WhatsApp abierto con el SOS ' + locTx + '. ' + dest; $('#waTx').textContent = 'Abrir WhatsApp otra vez'; }
+  if (cfg.tipo === 'grupo') $('#to').innerHTML = 'Abre WhatsApp con tu SOS para el grupo <b>' + esc(destName(cfg) || 'que elijas') + '</b>.';
+  else $('#to').innerHTML = 'Abre WhatsApp con tu SOS para <b>' + esc(destName(cfg)) + '</b>.';
 }
 
+/* ---------- Aviso en curso (SOS o posición actualizada) ---------- */
+let run = null;
+const runMsg = () => run.kind === 'upd' ? updMsg(cfg, run.pos) : buildMsg(cfg, run.pos);
+function placeCard() {
+  const slot = run && run.kind === 'upd' && view() === 'live' ? $('#cardSlotLive') : $('#cardSlotHome');
+  if ($('#card').parentNode !== slot) slot.appendChild($('#card'));
+}
+function setCard(state) {
+  if (run && state) run.state = state;
+  placeCard();
+  $('#card').hidden = !run;
+  $('#liveBtn').hidden = !!run;
+  if (!run) return;
+  state = run.state;
+  const upd = run.kind === 'upd';
+  $('#dot').className = 'dot' + (state === 'loc' ? ' busy' : state === 'nopos' ? ' bad' : ' ok');
+  $('#noLocBtn').hidden = state !== 'loc';
+  $('#noLocBtn').textContent = upd ? 'Cancelar' : 'Abrir ya, sin ubicación';
+  $('#waBtn').hidden = state === 'loc' || state === 'nopos';
+  $('#cardLiveBtn').hidden = upd || state !== 'open';
+  $('#endRow').hidden = state === 'loc';
+  $('#webBtn').hidden = state === 'loc' || state === 'nopos';
+  if (state === 'loc') {
+    const left = Math.max(0, Math.ceil((run.deadline - Date.now()) / 1000));
+    $('#stText').textContent = (upd ? 'Buscando tu posición… ' : 'Buscando tu ubicación… ') + (left ? left + ' s' : '');
+    return;
+  }
+  if (state === 'nopos') {
+    $('#stText').textContent = Loc.lastErr === 1
+      ? 'No hay permiso de ubicación. Actívalo en Ajustes del iPhone o iPad › Privacidad y seguridad › Localización › Sitios web de Safari.'
+      : 'No se encuentra tu posición ahora. Prueba cerca de una ventana o al aire libre.';
+    return;
+  }
+  const msg = runMsg();
+  $('#waBtn').href = waApp(msg);
+  $('#webBtn').href = waWeb(msg);
+  const g = String(cfg.grupo || '').trim();
+  const dest = cfg.tipo === 'grupo' ? 'Elige el grupo ' + (g ? '«' + g + '» ' : '') + 'y pulsa Enviar.' : 'Pulsa Enviar en WhatsApp.';
+  const what = upd ? 'tu posición actual' : 'el SOS ' + (run.pos ? 'con tu ubicación' : 'sin ubicación');
+  if (state === 'stuck') { $('#stText').textContent = (upd ? 'Tu posición actual está lista' : 'El SOS está listo ' + (run.pos ? 'con tu ubicación' : 'sin ubicación')) + '. Toca el botón verde para abrir WhatsApp.'; $('#waTx').textContent = upd ? 'Enviar mi posición' : 'Abrir WhatsApp'; }
+  else { $('#stText').textContent = 'WhatsApp abierto con ' + what + '. ' + dest; $('#waTx').textContent = upd ? 'Enviar mi posición otra vez' : 'Abrir WhatsApp otra vez'; }
+}
+
+function go(url) { try { location.href = url; } catch (e) { /* queda el botón */ } }
 function openWa() {
   if (!run || run.opened) return;
   run.opened = true;
   Loc.waiters = [];
   clearInterval(run.tick);
   setCard('open');
-  try { location.href = waApp(buildMsg(cfg, run.pos)); } catch (e) { /* queda el botón */ }
-  /* Si a los 2,5 s seguimos aquí, el iPad no lo ha abierto solo: se ofrece el botón verde. */
+  go(waApp(runMsg()));
+  /* Si a los 2,5 s seguimos aquí, el iPhone o iPad no lo ha abierto solo: se ofrece el botón verde. */
   run.chk = setTimeout(() => { if (run && !run.left && document.visibilityState === 'visible') setCard('stuck'); }, 2500);
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && run && run.opened) run.left = true;
-  if (document.visibilityState === 'visible') { if (run && run.opened) setCard('open'); else if (!run) prewarm(); }
-});
-
-$('#sosBtn').addEventListener('click', () => {
+function noPos() { if (!run) return; Loc.waiters = []; clearInterval(run.tick); setCard('nopos'); }
+function startRun(kind) {
   if (!configured()) { openAj(); return; }
   if (run) { clearTimeout(run.chk); clearInterval(run.tick); }
-  run = {t: Date.now(), pos: null, opened: false, left: false};
+  run = {kind, t: Date.now(), pos: null, opened: false, left: false, state: 'loc'};
   try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) { /* nada */ }
   if (Loc.fresh()) { run.pos = Loc.pos; openWa(); return; }   /* con la ubicación ya lista, se abre en el mismo toque */
-  if (!Loc.begin(30000)) { openWa(); return; }
+  if (!Loc.begin(30000)) { if (kind === 'upd') noPos(); else openWa(); return; }
   run.deadline = Date.now() + LOC_WAIT * 1000;
   setCard('loc');
-  Loc.waiters.push(ok => { if (!run || run.opened) return; if (ok && Loc.pos) { run.pos = Loc.pos; openWa(); } else if (Loc.lastErr === 1) openWa(); });
+  const me = run;
+  Loc.waiters.push(function wait(ok) {
+    if (run !== me || run.opened) return;
+    if (ok && Loc.pos) { run.pos = Loc.pos; openWa(); }
+    else if (Loc.lastErr === 1) { if (kind === 'upd') noPos(); else openWa(); }
+    else Loc.waiters.push(wait);   /* un fallo pasajero: se sigue esperando hasta el límite */
+  });
   run.tick = setInterval(() => {
-    if (!run || run.opened) { if (run) clearInterval(run.tick); return; }
-    if (Date.now() >= run.deadline) { if (Loc.fresh()) run.pos = Loc.pos; openWa(); } else setCard('loc');
+    if (run !== me || run.opened) { clearInterval(me.tick); return; }
+    if (Date.now() >= run.deadline) {
+      if (Loc.fresh()) run.pos = Loc.pos;
+      if (run.pos || kind !== 'upd') openWa(); else noPos();
+    } else setCard('loc');
   }, 500);
+}
+function endRun() { if (run) { clearTimeout(run.chk); clearInterval(run.tick); } run = null; Loc.waiters = []; setCard(); }
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    if (run && run.opened) run.left = true;
+    return;
+  }
+  if (run && run.opened) {
+    /* Vuelves de WhatsApp tras el SOS: si está activado, la app te lleva al paso de tiempo real. */
+    if (run.kind === 'sos' && run.left && cfg.vivo === 'si' && !run.toLive && view() === 'home') { run.toLive = true; setCard('open'); openLive(true); }
+    else setCard('open');
+  } else if (!run) prewarm();
+  if (view() === 'live') { Loc.follow(true); renderReadout(); }
 });
-$('#noLocBtn').addEventListener('click', () => { if (run) { run.pos = Loc.fresh() ? Loc.pos : null; openWa(); } });
+
+$('#sosBtn').addEventListener('click', () => startRun('sos'));
+$('#noLocBtn').addEventListener('click', () => {
+  if (!run) return;
+  if (run.kind === 'upd') { endRun(); return; }
+  run.pos = Loc.fresh() ? Loc.pos : null; openWa();
+});
 $('#waBtn').addEventListener('click', () => { if (run) { run.opened = true; clearTimeout(run.chk); setTimeout(() => setCard('open'), 300); } });
-$('#doneBtn').addEventListener('click', () => { if (run) clearTimeout(run.chk); run = null; setCard(); });
+$('#doneBtn').addEventListener('click', endRun);
+$('#cardLiveBtn').addEventListener('click', () => openLive(false));
+$('#liveBtn').addEventListener('click', () => openLive(false));
+
+/* ---------- Pantalla de tiempo real ---------- */
+let liveTick = null;
+function stepsHtml(c) {
+  const n = destName(c);
+  const first = c.tipo === 'grupo'
+    ? 'Toca <b>Abrir WhatsApp</b>, elige el grupo' + (n ? ' <b>«' + esc(n) + '»</b>' : '') + ' y pulsa <b>Enviar</b>.'
+    : 'Toca <b>Abrir WhatsApp</b>: se abre el chat de <b>' + esc(n) + '</b>. Pulsa <b>Enviar</b>.';
+  return [first,
+    'Toca <span class="key">+</span> abajo a la izquierda.',
+    'Toca <b>Ubicación</b>.',
+    'Toca <b>Compartir ubicación en tiempo real</b>.',
+    'Elige <b>' + esc(c.dur) + '</b> y toca <b>Enviar</b>.'].map(s => '<li><span>' + s + '</span></li>').join('');
+}
+function openLive(fromSos) {
+  if (!configured()) { openAj(); return; }
+  show('live');
+  $('#liveBanner').hidden = !fromSos;
+  const n = destName(cfg);
+  $('#liveTo').innerHTML = cfg.tipo === 'grupo' ? 'Con el grupo <b>' + esc(n || 'que elijas') + '</b>, por WhatsApp.' : 'Con <b>' + esc(n) + '</b>, por WhatsApp.';
+  $('#steps').innerHTML = stepsHtml(cfg);
+  $('#liveWa').href = waApp(liveMsg(cfg));
+  placeCard();
+  Loc.onChange = renderReadout;
+  Loc.follow(true);
+  renderReadout();
+  clearInterval(liveTick);
+  liveTick = setInterval(renderReadout, 1000);
+  scrollTo({top: 0});
+}
+function closeLive() {
+  clearInterval(liveTick);
+  Loc.onChange = null;
+  Loc.follow(false);
+  show('home');
+  renderHome();
+  setCard();
+  scrollTo({top: 0});
+}
+function renderReadout() {
+  if (view() !== 'live') return;
+  const p = Loc.pos, el = $('#coords'), sub = $('#coordsSub'), dot = $('#ldot');
+  const on = Loc.watch != null && Loc.fresh(30000);
+  dot.className = 'ldot' + (on ? ' on' : '');
+  if (!('geolocation' in navigator)) { el.textContent = 'Sin ubicación'; sub.textContent = 'Este aparato no da la ubicación.'; return; }
+  if (!p) {
+    if (Loc.lastErr === 1) { el.textContent = 'Sin permiso'; sub.textContent = 'Actívalo en Ajustes › Privacidad y seguridad › Localización › Sitios web de Safari.'; }
+    else { el.textContent = 'Buscando…'; sub.textContent = 'Espera unos segundos.'; }
+    return;
+  }
+  el.textContent = p.lat.toFixed(5) + ', ' + p.lon.toFixed(5);
+  const age = Math.max(0, Math.round((Date.now() - p.t) / 1000));
+  const when = age < 5 ? 'ahora mismo' : age < 60 ? 'hace ' + age + ' s' : 'hace ' + Math.round(age / 60) + ' min';
+  sub.textContent = '±' + Math.max(1, Math.round(p.acc)) + ' m · ' + when + (Loc.lastErr === 1 ? ' · sin permiso' : '');
+}
+$('#updBtn').addEventListener('click', () => startRun('upd'));
+$('#liveBack').addEventListener('click', closeLive);
+$('#liveWa').addEventListener('click', () => { $('#liveWa').href = waApp(liveMsg(cfg)); });
 
 /* ---------- Ajustes ---------- */
 let draft = null;
 function openAj() {
+  if (view() === 'live') { clearInterval(liveTick); Loc.onChange = null; Loc.follow(false); }
   draft = Object.assign({}, cfg);
-  $('#home').hidden = true; $('#aj').hidden = false; $('#gearBtn').hidden = true;
+  show('aj');
   $('#pNom').value = draft.nombre; $('#pTel').value = draft.tel; $('#gNom').value = draft.grupo;
   $('#miNom').value = draft.miNombre; $('#msg').value = draft.mensaje;
   $('#ajErr').hidden = true;
   renderAj(); telHint();
   scrollTo({top: 0});
 }
-function closeAj() { draft = null; $('#aj').hidden = true; $('#home').hidden = false; $('#gearBtn').hidden = false; renderHome(); }
+function closeAj() { draft = null; show('home'); renderHome(); setCard(); scrollTo({top: 0}); }
 function renderAj() {
-  document.querySelectorAll('#tipo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === draft.tipo ? 'true' : 'false'));
+  [['#tipo', 'tipo'], ['#vivo', 'vivo'], ['#dur', 'dur']].forEach(([sel, k]) => {
+    document.querySelectorAll(sel + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === draft[k] ? 'true' : 'false'));
+  });
   $('#fPersona').hidden = draft.tipo !== 'persona';
   $('#fGrupo').hidden = draft.tipo !== 'grupo';
   $('#prev').textContent = buildMsg(draft, null, true);
 }
 function telHint() { const d = digits($('#pTel').value); $('#pTelHint').textContent = d ? 'Se usará: ' + pretty($('#pTel').value) : 'Sin prefijo se pone el +34. Para otro país, escríbelo con + delante.'; }
-$('#tipo').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; draft.tipo = b.dataset.v; renderAj(); });
+[['#tipo', 'tipo'], ['#vivo', 'vivo'], ['#dur', 'dur']].forEach(([sel, k]) => {
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || !draft) return; draft[k] = b.dataset.v; renderAj(); });
+});
 [['#pNom', 'nombre'], ['#pTel', 'tel'], ['#gNom', 'grupo'], ['#miNom', 'miNombre'], ['#msg', 'mensaje']].forEach(([sel, k]) => {
-  $(sel).addEventListener('input', e => { draft[k] = e.target.value; renderAj(); if (k === 'tel') telHint(); });
+  $(sel).addEventListener('input', e => { if (!draft) return; draft[k] = e.target.value; renderAj(); if (k === 'tel') telHint(); });
 });
 $('#saveBtn').addEventListener('click', () => {
-  if (draft.tipo === 'persona' && !digits(draft.tel)) { $('#ajErr').textContent = 'Pon el teléfono de WhatsApp de la persona.'; $('#ajErr').hidden = false; return; }
-  cfg = Object.assign({}, draft);
+  if (draft.tipo === 'persona' && !digits(draft.tel)) { $('#ajErr').textContent = 'Pon el teléfono de WhatsApp de la persona.'; $('#ajErr').hidden = false; $('#ajErr').scrollIntoView({block: 'center'}); return; }
+  cfg = fixCfg(Object.assign({}, draft));
   Store.set('sos:simple', cfg);
   closeAj();
 });
 $('#cancelBtn').addEventListener('click', () => {
-  if (!Store.get('sos:simple', null) && !configured()) { $('#ajErr').textContent = 'Guarda a quién se manda para poder usar el botón.'; $('#ajErr').hidden = false; return; }
+  if (!Store.get('sos:simple', null) && !configured()) { $('#ajErr').textContent = 'Guarda a quién se manda para poder usar el botón.'; $('#ajErr').hidden = false; $('#ajErr').scrollIntoView({block: 'center'}); return; }
   closeAj();
 });
 $('#gearBtn').addEventListener('click', openAj);
@@ -420,11 +673,13 @@ $('#locTest').addEventListener('click', () => {
       : Loc.lastErr === 1 ? 'No hay permiso. Actívalo en Ajustes del iPhone o iPad › Privacidad y seguridad › Localización › Sitios web de Safari.'
       : 'No se encuentra la ubicación ahora. Prueba cerca de una ventana.';
   });
-  Loc.stop(); Loc.begin(30000);
+  Loc.stop(); Loc.lastErr = 0; Loc.begin(30000);
 });
 
 /* ---------- Arranque ---------- */
+show('home');
 renderHome();
+setCard();
 if (!Store.get('sos:simple', null) && !configured()) openAj();
 prewarm();
 </script>
