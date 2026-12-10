@@ -1,0 +1,244 @@
+{
+ "formato": 1,
+ "version": "2026-12-10",
+ "titulo": "REBT · Real Decreto 842/2002 y sus ITC",
+ "boe": "BOE-A-2002-18099",
+ "boeUrl": "https://www.boe.es/buscar/act.php?id=BOE-A-2002-18099",
+ "boeVersion": "20250903",
+ "iga": {
+  "minA": 25,
+  "omnipolar": true
+ },
+ "dif": {
+  "maxmA": 30,
+  "maxCircuitos": 5,
+  "tiposNoValidos": [],
+  "tiposRef": "ITC-BT-17"
+ },
+ "sobretensiones": {
+  "obligatoria": false,
+  "ref": "ITC-BT-23"
+ },
+ "recarga": {
+  "circuito": "C13",
+  "difPropio": true
+ },
+ "minimos": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5"
+ ],
+ "circuitos": {
+  "C1": {
+   "A": 10,
+   "mm2": 1.5
+  },
+  "C2": {
+   "A": 16,
+   "mm2": 2.5
+  },
+  "C3": {
+   "A": 25,
+   "mm2": 6
+  },
+  "C4": {
+   "A": 20,
+   "mm2": 4
+  },
+  "C4.1": {
+   "A": 16,
+   "mm2": 2.5
+  },
+  "C4.2": {
+   "A": 16,
+   "mm2": 2.5
+  },
+  "C4.3": {
+   "A": 16,
+   "mm2": 2.5
+  },
+  "C5": {
+   "A": 16,
+   "mm2": 2.5
+  },
+  "C6": {
+   "A": 10,
+   "mm2": 1.5
+  },
+  "C7": {
+   "A": 16,
+   "mm2": 2.5
+  },
+  "C8": {
+   "A": 25,
+   "mm2": 6
+  },
+  "C9": {
+   "A": 25,
+   "mm2": 6
+  },
+  "C10": {
+   "A": 16,
+   "mm2": 2.5
+  },
+  "C11": {
+   "A": 10,
+   "mm2": 1.5
+  },
+  "C13": {
+   "A": null,
+   "mm2": 2.5
+  }
+ },
+ "tabla": [
+  [
+   "Electrificación básica · en todas las viviendas"
+  ],
+  [
+   "C1",
+   "Iluminación",
+   "10 A",
+   "1,5 mm²",
+   "16 mm",
+   "30 puntos de luz"
+  ],
+  [
+   "C2",
+   "Tomas de uso general y frigorífico",
+   "16 A",
+   "2,5 mm²",
+   "20 mm",
+   "20 tomas"
+  ],
+  [
+   "C3",
+   "Cocina y horno",
+   "25 A",
+   "6 mm²",
+   "25 mm",
+   "2 tomas"
+  ],
+  [
+   "C4",
+   "Lavadora, lavavajillas y termo eléctrico",
+   "20 A",
+   "4 mm² ¹",
+   "20 mm",
+   "3 tomas"
+  ],
+  [
+   "C4.1",
+   "Lavadora (C4 desdoblado) ²",
+   "16 A",
+   "2,5 mm²",
+   "20 mm",
+   "1 toma"
+  ],
+  [
+   "C4.2",
+   "Lavavajillas (C4 desdoblado) ²",
+   "16 A",
+   "2,5 mm²",
+   "20 mm",
+   "1 toma"
+  ],
+  [
+   "C4.3",
+   "Termo eléctrico (C4 desdoblado) ²",
+   "16 A",
+   "2,5 mm²",
+   "20 mm",
+   "1 toma"
+  ],
+  [
+   "C5",
+   "Tomas del baño y auxiliares de la cocina",
+   "16 A",
+   "2,5 mm²",
+   "20 mm",
+   "6 tomas"
+  ],
+  [
+   "Electrificación elevada · además, los que hagan falta ³"
+  ],
+  [
+   "C6",
+   "Iluminación adicional (tipo C1), por cada 30 puntos de luz",
+   "10 A",
+   "1,5 mm²",
+   "16 mm",
+   "30 puntos de luz"
+  ],
+  [
+   "C7",
+   "Tomas adicionales (tipo C2), por cada 20 tomas o si la vivienda pasa de 160 m²",
+   "16 A",
+   "2,5 mm²",
+   "20 mm",
+   "20 tomas"
+  ],
+  [
+   "C8",
+   "Calefacción eléctrica",
+   "25 A",
+   "6 mm²",
+   "25 mm",
+   "Hasta 5.750 W"
+  ],
+  [
+   "C9",
+   "Aire acondicionado",
+   "25 A",
+   "6 mm²",
+   "25 mm",
+   "Hasta 5.750 W"
+  ],
+  [
+   "C10",
+   "Secadora independiente",
+   "16 A",
+   "2,5 mm²",
+   "20 mm",
+   "1 toma"
+  ],
+  [
+   "C11",
+   "Automatización, gestión de la energía y seguridad",
+   "10 A",
+   "1,5 mm²",
+   "16 mm",
+   "Hasta 2.300 W"
+  ],
+  [
+   "C12",
+   "Adicional del tipo C3 o C4, o del tipo C5 si este pasa de 6 tomas",
+   "Según el tipo",
+   "Según el tipo",
+   "Según el tipo",
+   "Según el tipo"
+  ],
+  [
+   "C13",
+   "Recarga del vehículo eléctrico ⁴",
+   "Según ITC-BT-52",
+   "2,5 mm²",
+   "20 mm",
+   "3 tomas"
+  ]
+ ],
+ "notas": [
+  "C4 va en 4 mm²; desde la caja de derivación, cada toma puede ir en 2,5 mm². Sus tomas llevan fusible o magnetotérmico de 16 A, salvo que se desdoble.",
+  "Desdoblado: un circuito por aparato, cada uno con su magnetotérmico de 16 A. No hace la vivienda de electrificación elevada ni pide otro diferencial.",
+  "Elevada: más de 160 m², o con calefacción eléctrica, aire acondicionado, automatización o recarga del coche, o con más aparatos de los que caben en la básica.",
+  "C13: potencia, tomas y magnetotérmico según la ITC-BT-52, y con un diferencial solo para él."
+ ],
+ "comprobacion": {
+  "fecha": "2026-12-10",
+  "texto": "en el BOE sigue vigente el REBT de 2002 (Real Decreto 842/2002), con su última versión del 03/09/2025."
+ },
+ "avisos": [
+  "En trámite y sin publicar en el BOE: una modificación del REBT que dejaría de admitir diferenciales tipo AC en viviendas y haría obligatoria la protección contra sobretensiones en las instalaciones nuevas. Mientras no se publique, vale el REBT de 2002."
+ ]
+}

@@ -286,6 +286,12 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
 .ri.ko{border-left:4px solid var(--ko)} .ri.ko .rico{background:var(--ko)}
 .ri.warn{border-left:4px solid #E0A100} .ri.warn .rico{background:#E0A100;color:#1A170A}
 .ri.ok .rico{background:var(--ok)}
+.regbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-left-width:4px;border-radius:12px;background:var(--bg)}
+.regbar.ok{border-left-color:var(--ok)} .regbar.warn{border-left-color:#E0A100} .regbar.ko{border-left-color:var(--ko)} .regbar.info{border-left-color:var(--line-strong)}
+.regtx{display:grid;gap:2px;min-width:0;flex:1 1 240px} .regtx span{font-size:.9rem} .regtx small{color:var(--muted);font-size:.8rem}
+.regbar .btn{flex:0 0 auto} .regbar .btn[disabled]{opacity:.6}
+.regm{margin:0;padding-left:1.2em;display:grid;gap:4px;font-size:.9rem}
+.reglink{justify-self:start;font-size:.85rem;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:2px;min-height:32px;display:inline-flex;align-items:center}
 @media (prefers-color-scheme: dark){ .rchip.warn{color:#F0B840} }
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.28);font-weight:600;max-width:calc(100% - 32px);text-align:center;display:flex;gap:12px;align-items:center}
 .toast button{min-height:40px;padding:4px 14px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700}
@@ -477,6 +483,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
   <div class="modal" id="m-rebt" hidden>
     <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mr-t">
       <div class="mhead"><h2 id="mr-t">Revisión REBT · viviendas</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div data-regbar style="display:grid;gap:8px;margin-bottom:14px"></div>
       <div id="rebt-body" style="display:grid;gap:12px"></div>
     </div>
   </div>
@@ -513,6 +520,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
     <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mc-t">
       <div class="mhead"><h2 id="mc-t">Circuitos de vivienda · REBT</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
       <p class="hint">Tabla 1 de la ITC-BT-25. Cable mínimo para dos conductores y tierra, de PVC, bajo tubo empotrado; el tubo es su diámetro exterior.</p>
+      <div data-regbar style="display:grid;gap:8px;margin:10px 0 12px"></div>
       <div id="ct-body" style="display:grid;gap:12px"></div>
     </div>
   </div>
@@ -8381,7 +8389,149 @@ $('#b-name').addEventListener('click', () => {
 /* ---------- Revisar REBT (viviendas, ITC-BT-25) ----------
    Recorre el esquema siguiendo los cables: de cada circuito busca hacia arriba su magnetotérmico y su diferencial,
    y de cada diferencial cuenta los circuitos que cuelgan de él. Solo revisa lo que está dibujado. */
-const TAB1 = {C1:[10, 1.5], C2:[16, 2.5], C3:[25, 6], C4:[20, 4], 'C4.1':[16, 2.5], 'C4.2':[16, 2.5], 'C4.3':[16, 2.5], C5:[16, 2.5], C6:[10, 1.5], C7:[16, 2.5], C8:[25, 6], C9:[25, 6], C10:[16, 2.5], C11:[10, 1.5], C13:[null, 2.5]};
+/* ---------- Reglamento con el que se revisa (REBT) ----------
+   Las cifras de la revisión, de la tabla de circuitos y del generador (IGA, diferenciales, Tabla 1 de la ITC-BT-25…)
+   son datos, no código. La app trae estas de fábrica. «Actualizar reglamento» descarga las más nuevas
+   (reglamento.json, en GitHub), mira en el BOE si el REBT ha cambiado después y lo guarda en la tableta
+   para seguir usándolo sin conexión. */
+const REG0 = {"formato":1,"version":"2026-12-10","titulo":"REBT · Real Decreto 842/2002 y sus ITC","boe":"BOE-A-2002-18099","boeUrl":"https://www.boe.es/buscar/act.php?id=BOE-A-2002-18099","boeVersion":"20250903","iga":{"minA":25,"omnipolar":true},"dif":{"maxmA":30,"maxCircuitos":5,"tiposNoValidos":[],"tiposRef":"ITC-BT-17"},"sobretensiones":{"obligatoria":false,"ref":"ITC-BT-23"},"recarga":{"circuito":"C13","difPropio":true},"minimos":["C1","C2","C3","C4","C5"],"circuitos":{"C1":{"A":10,"mm2":1.5},"C2":{"A":16,"mm2":2.5},"C3":{"A":25,"mm2":6},"C4":{"A":20,"mm2":4},"C4.1":{"A":16,"mm2":2.5},"C4.2":{"A":16,"mm2":2.5},"C4.3":{"A":16,"mm2":2.5},"C5":{"A":16,"mm2":2.5},"C6":{"A":10,"mm2":1.5},"C7":{"A":16,"mm2":2.5},"C8":{"A":25,"mm2":6},"C9":{"A":25,"mm2":6},"C10":{"A":16,"mm2":2.5},"C11":{"A":10,"mm2":1.5},"C13":{"A":null,"mm2":2.5}},"tabla":[["Electrificación básica · en todas las viviendas"],["C1","Iluminación","10 A","1,5 mm²","16 mm","30 puntos de luz"],["C2","Tomas de uso general y frigorífico","16 A","2,5 mm²","20 mm","20 tomas"],["C3","Cocina y horno","25 A","6 mm²","25 mm","2 tomas"],["C4","Lavadora, lavavajillas y termo eléctrico","20 A","4 mm² ¹","20 mm","3 tomas"],["C4.1","Lavadora (C4 desdoblado) ²","16 A","2,5 mm²","20 mm","1 toma"],["C4.2","Lavavajillas (C4 desdoblado) ²","16 A","2,5 mm²","20 mm","1 toma"],["C4.3","Termo eléctrico (C4 desdoblado) ²","16 A","2,5 mm²","20 mm","1 toma"],["C5","Tomas del baño y auxiliares de la cocina","16 A","2,5 mm²","20 mm","6 tomas"],["Electrificación elevada · además, los que hagan falta ³"],["C6","Iluminación adicional (tipo C1), por cada 30 puntos de luz","10 A","1,5 mm²","16 mm","30 puntos de luz"],["C7","Tomas adicionales (tipo C2), por cada 20 tomas o si la vivienda pasa de 160 m²","16 A","2,5 mm²","20 mm","20 tomas"],["C8","Calefacción eléctrica","25 A","6 mm²","25 mm","Hasta 5.750 W"],["C9","Aire acondicionado","25 A","6 mm²","25 mm","Hasta 5.750 W"],["C10","Secadora independiente","16 A","2,5 mm²","20 mm","1 toma"],["C11","Automatización, gestión de la energía y seguridad","10 A","1,5 mm²","16 mm","Hasta 2.300 W"],["C12","Adicional del tipo C3 o C4, o del tipo C5 si este pasa de 6 tomas","Según el tipo","Según el tipo","Según el tipo","Según el tipo"],["C13","Recarga del vehículo eléctrico ⁴","Según ITC-BT-52","2,5 mm²","20 mm","3 tomas"]],"notas":["C4 va en 4 mm²; desde la caja de derivación, cada toma puede ir en 2,5 mm². Sus tomas llevan fusible o magnetotérmico de 16 A, salvo que se desdoble.","Desdoblado: un circuito por aparato, cada uno con su magnetotérmico de 16 A. No hace la vivienda de electrificación elevada ni pide otro diferencial.","Elevada: más de 160 m², o con calefacción eléctrica, aire acondicionado, automatización o recarga del coche, o con más aparatos de los que caben en la básica.","C13: potencia, tomas y magnetotérmico según la ITC-BT-52, y con un diferencial solo para él."],"comprobacion":{"fecha":"2026-12-10","texto":"en el BOE sigue vigente el REBT de 2002 (Real Decreto 842/2002), con su última versión del 03/09/2025."},"avisos":["En trámite y sin publicar en el BOE: una modificación del REBT que dejaría de admitir diferenciales tipo AC en viviendas y haría obligatoria la protección contra sobretensiones en las instalaciones nuevas. Mientras no se publique, vale el REBT de 2002."]};
+const K_REG = 'unifilar:reglamento', K_REGST = 'unifilar:reglamento:estado';
+const REG_URLS = ['https://raw.githubusercontent.com/jimmytrademarck/All-repositories/main/unifilar/reglamento.json', './reglamento.json'];
+const BOE_API = 'https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2002-18099';
+const REG_ITC = ['ITC-BT-17', 'ITC-BT-23', 'ITC-BT-25', 'ITC-BT-52'];   /* las que usa la revisión de viviendas */
+const RE_ITC = /ITC[\s\-‐-―]*BT[\s\-‐-―]*0*(\d{1,2})\b/i;
+const DIF_TIPOS = ['AC', 'A', 'A-SI', 'F', 'B'];
+/* Comprueba que unas reglas descargadas están completas y tienen cifras razonables. Devuelve qué falla ('' si nada). */
+function regValid(o){
+  const num = (v, a, b) => typeof v === 'number' && isFinite(v) && v >= a && v <= b;
+  const strs = a => Array.isArray(a) && a.every(v => typeof v === 'string');
+  if (!o || typeof o !== 'object' || o.formato !== 1) return 'no es un archivo de reglas de esta app';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(o.version || '') || !/^\d{8}$/.test(o.boeVersion || '')) return 'falta la versión';
+  if (typeof o.titulo !== 'string' || !o.titulo.trim()) return 'falta el título';
+  if (!/^https:\/\/(www\.)?boe\.es\//.test(o.boeUrl || '')) return 'enlace al BOE';
+  if (!o.iga || !num(o.iga.minA, 6, 250) || typeof o.iga.omnipolar !== 'boolean') return 'IGA';
+  const d = o.dif;
+  if (!d || !num(d.maxmA, 10, 1000) || !num(d.maxCircuitos, 1, 30) || !strs(d.tiposNoValidos) || !d.tiposNoValidos.every(t => DIF_TIPOS.includes(t))) return 'diferenciales';
+  if (!o.sobretensiones || typeof o.sobretensiones.obligatoria !== 'boolean') return 'sobretensiones';
+  if (!o.recarga || typeof o.recarga.difPropio !== 'boolean' || !/^C\d+(\.\d+)?$/.test(o.recarga.circuito || '')) return 'recarga del vehículo';
+  if (!strs(o.minimos) || !o.minimos.every(c => /^C\d+(\.\d+)?$/.test(c))) return 'circuitos mínimos';
+  const cs = o.circuitos;
+  if (!cs || typeof cs !== 'object' || !Object.keys(cs).length) return 'circuitos';
+  for (const k of Object.keys(cs)) { const c = cs[k]; if (!/^C\d+(\.\d+)?$/.test(k) || !c || !(c.A === null || num(c.A, 2, 125)) || !num(c.mm2, 0.5, 50)) return 'circuito ' + k; }
+  if (!Array.isArray(o.tabla) || !o.tabla.length || !o.tabla.every(r => strs(r) && (r.length === 1 || r.length === 6))) return 'tabla';
+  if ((o.notas && !strs(o.notas)) || (o.avisos && !strs(o.avisos))) return 'notas';
+  if (o.comprobacion && (typeof o.comprobacion.texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(o.comprobacion.fecha || ''))) return 'comprobación';
+  return '';
+}
+const lsJSON = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+/* Las descargadas valen si están bien y no son más viejas que las que trae la app. */
+let REG = (() => { const o = lsJSON(K_REG); return o && !regValid(o) && o.version >= REG0.version ? o : REG0; })();
+let regSt = (() => { const o = lsJSON(K_REGST); return o && typeof o === 'object' && Array.isArray(o.msgs) ? o : null; })();
+let regBusy = false;
+const ymd = s => { const m = /^(\d{4})-?(\d{2})-?(\d{2})/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+/* Tabla 1 para la revisión: circuito → [magnetotérmico máximo (A), sección mínima (mm²)]. */
+const tab1 = () => { const o = {}; Object.keys(REG.circuitos).forEach(k => { o[k] = [REG.circuitos[k].A, REG.circuitos[k].mm2]; }); return o; };
+async function regGet(url, opt, ms){
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const t = ac ? setTimeout(() => ac.abort(), ms || 12000) : 0;
+  try { return await fetch(url, Object.assign({cache:'no-store', signal:ac ? ac.signal : undefined}, opt || {})); }
+  finally { clearTimeout(t); }
+}
+async function regFetchRules(){
+  let bad = '';
+  for (const u of REG_URLS) {
+    try {
+      const r = await regGet(u + '?t=' + Date.now());
+      if (!r.ok) continue;
+      const o = await r.json();
+      if (o && typeof o.formato === 'number' && o.formato > 1) return {err:'Hay reglas nuevas que necesitan la versión nueva de la app: ciérrala y vuelve a abrirla con internet para que se actualice.'};
+      const e = regValid(o);
+      if (e) { bad = 'Las reglas descargadas no están bien (' + e + ') y no se han usado.'; continue; }
+      return {rules:o, src:u === REG_URLS[0] ? 'github' : 'app', note:bad};
+    } catch (e) { /* sin conexión, no responde o no es un archivo de reglas: se prueba el siguiente sitio */ }
+  }
+  return {err:(bad ? bad + ' ' : '') + 'No se han podido descargar las reglas (sin conexión o no responde el servidor): se siguen usando las que había.'};
+}
+async function boeXml(path){
+  const r = await regGet(BOE_API + path, {headers:{Accept:'application/xml'}}, 15000);
+  if (!r.ok) throw new Error('el BOE responde ' + r.status);
+  const x = new DOMParser().parseFromString(await r.text(), 'application/xml');
+  if (x.getElementsByTagName('parsererror').length) throw new Error('respuesta no válida');
+  return x;
+}
+const xv = (x, n) => { const e = x.getElementsByTagName(n)[0]; return e ? e.textContent.trim() : ''; };
+/* Lo que dice el BOE hoy del REBT: fecha de su última versión, si sigue vigente, fecha de cada ITC y quién lo ha modificado. */
+async function regFetchBoe(){
+  const meta = await boeXml('/metadatos');
+  const fecha = xv(meta, 'fecha_actualizacion').slice(0, 8);
+  if (!/^\d{8}$/.test(fecha)) throw new Error('respuesta sin fecha');
+  const b = {fecha, derogado:xv(meta, 'estatus_derogacion') === 'S' || xv(meta, 'vigencia_agotada') === 'S', fechaDerog:xv(meta, 'fecha_derogacion'), itc:{}, mods:[]};
+  const [ana, idx] = await Promise.all([boeXml('/analisis').catch(() => null), boeXml('/texto/indice').catch(() => boeXml('/indice').catch(() => null))]);
+  if (ana) b.mods = [...ana.getElementsByTagName('posterior')].map(p => ({id:xv(p, 'id_norma'), rel:xv(p, 'relacion'), txt:xv(p, 'texto')})).filter(m => m.id);
+  if (idx) [...idx.getElementsByTagName('bloque')].forEach(bl => {
+    const m = RE_ITC.exec(xv(bl, 'titulo')), f = xv(bl, 'fecha_actualizacion').slice(0, 8);
+    if (m && /^\d{8}$/.test(f)) { const k = 'ITC-BT-' + m[1].padStart(2, '0'); if (!b.itc[k] || f > b.itc[k]) b.itc[k] = f; }
+  });
+  return b;
+}
+/* Compara lo que dice el BOE con la versión del REBT que recogen las reglas. */
+function regJudge(b){
+  const base = REG.boeVersion;
+  if (b.derogado) return {lvl:'ko', msgs:['En el BOE, el Real Decreto 842/2002 (REBT) figura como derogado' + (b.fechaDerog ? ' desde el ' + ymd(b.fechaDerog) : '') + '. Las reglas de la app son de ese reglamento: para instalaciones nuevas vale el que lo sustituye.']};
+  if (b.fecha <= base) return {lvl:'ok', msgs:['Al día con el BOE: el REBT vigente es el de 2002, en su versión del ' + ymd(b.fecha) + ', que es la que recogen las reglas.']};
+  const msgs = ['El BOE tiene una versión del REBT del ' + ymd(b.fecha) + ', más nueva que la que recogen las reglas de la app (' + ymd(base) + ').'];
+  const read = Object.keys(b.itc).length > 0, ch = Object.keys(b.itc).filter(k => b.itc[k] > base).sort();
+  const rel = ch.filter(k => REG_ITC.includes(k)), other = ch.filter(k => !REG_ITC.includes(k));
+  let lvl = 'warn';
+  if (rel.length) msgs.push('Han cambiado ITC que usa la revisión: ' + rel.map(k => k + ' (' + ymd(b.itc[k]) + ')').join(', ') + '. Mientras no lleguen reglas nuevas, la revisión sigue con las de antes.');
+  else if (read && other.length) { msgs.push('Los cambios son en ITC que la revisión de viviendas no usa (' + other.join(', ') + '): la revisión no cambia.'); lvl = 'ok'; }
+  else if (read) { msgs.push('Los cambios son en los artículos del reglamento, no en las ITC: la revisión de viviendas no cambia.'); lvl = 'ok'; }
+  const y = +base.slice(0, 4);
+  b.mods.filter(m => { const z = /^BOE-A-(\d{4})-/.exec(m.id); return z && +z[1] > y; }).slice(-6)
+    .forEach(m => msgs.push((m.rel ? m.rel.charAt(0) + m.rel.slice(1).toLowerCase() + ' ' : '') + m.txt + ' (' + m.id + ').'));
+  return {lvl, msgs};
+}
+const REG_LV = {ok:0, info:1, warn:2, ko:3};
+const worse = (a, b) => (REG_LV[b] > REG_LV[a] ? b : a);
+async function regUpdate(){
+  if (regBusy) return;
+  regBusy = true; regRenderBars();
+  const before = REG.version;
+  const [rr, bb] = await Promise.all([regFetchRules(), regFetchBoe().then(b => ({b}), e => ({err:(e && e.message) || 'sin respuesta'}))]);
+  const msgs = []; let lvl = 'ok';
+  if (rr.rules) {
+    if (rr.note) { msgs.push(rr.note); lvl = 'warn'; }
+    if (rr.rules.version > REG.version) {
+      REG = rr.rules;
+      try { localStorage.setItem(K_REG, JSON.stringify(REG)); } catch (e) { /* sin almacenamiento: valen hasta cerrar la app */ }
+      msgs.push('Reglas actualizadas: versión del ' + ymd(REG.version) + ' (antes, del ' + ymd(before) + ').');
+    } else if (rr.src === 'github') msgs.push('Las reglas ya eran las más nuevas (versión del ' + ymd(REG.version) + ').');
+    else { msgs.push('No se ha podido comprobar en GitHub si hay reglas más nuevas: se siguen usando las del ' + ymd(REG.version) + '.'); lvl = worse(lvl, 'info'); }
+  } else { msgs.push(rr.err); lvl = 'warn'; }
+  if (bb.b) { const j = regJudge(bb.b); msgs.push(...j.msgs); lvl = worse(lvl, j.lvl); }
+  else {
+    msgs.push('No se ha podido consultar el BOE desde esta tableta.' + (REG.comprobacion ? ' Según la última comprobación de las reglas (' + ymd(REG.comprobacion.fecha) + '), ' + REG.comprobacion.texto : ''));
+    lvl = worse(lvl, REG.comprobacion && rr.rules && !rr.note ? 'info' : 'warn');
+  }
+  regSt = {t:Date.now(), lvl, msgs, boe:bb.b ? bb.b.fecha : ''};
+  try { localStorage.setItem(K_REGST, JSON.stringify(regSt)); } catch (e) { /* sin almacenamiento */ }
+  regBusy = false;
+  regRenderBars();
+  if (!$('#m-rebt').hidden) showRebt();
+  if (!$('#m-circ').hidden) $('#ct-body').innerHTML = rebtTableHTML();
+  toast(lvl === 'ok' ? 'Reglamento al día' : lvl === 'info' ? 'Reglamento comprobado' : 'Reglamento: mira los avisos', 3200);
+}
+function regBarHTML(){
+  const st = regSt, busy = regBusy;
+  const sub = busy ? 'Buscando en internet…' : st ? 'Comprobado el ' + fmtDate(st.t) : 'Sin comprobar en esta tableta: pulsa «Actualizar reglamento» con internet.';
+  const msgs = !busy && st && st.msgs.length ? '<ul class="regm">' + st.msgs.map(m => '<li>' + hesc(m) + '</li>').join('') + '</ul>' : '';
+  const av = (REG.avisos || []).map(a => '<p class="hint">' + hesc(a) + '</p>').join('');
+  return '<div class="regbar ' + (st && !busy ? st.lvl : '') + '"><div class="regtx"><b>' + hesc(REG.titulo) + '</b><span>Reglas del ' + ymd(REG.version) + ' · versión del BOE del ' + ymd(REG.boeVersion) + '</span><small>' + hesc(sub) + '</small></div>'
+    + '<button class="btn" type="button" data-regup' + (busy ? ' disabled' : '') + '>' + (busy ? 'Buscando…' : 'Actualizar reglamento') + '</button></div>'
+    + msgs + av + '<a class="reglink" href="' + hesc(REG.boeUrl) + '" target="_blank" rel="noopener">Ver el REBT en el BOE</a>';
+}
+function regRenderBars(){ document.querySelectorAll('[data-regbar]').forEach(el => { el.innerHTML = regBarHTML(); }); }
+document.addEventListener('click', e => { if (e.target.closest('[data-regup]')) regUpdate(); });
 const PROT = new Set(['iga', 'pia', 'icp', 'mtdif', 'magnetico', 'mccb', 'guardamotor', 'fusible', 'fusec']);
 const DIFS = new Set(['dif', 'mtdif', 'difrearme', 'reledif']);
 const numOf = v => { const m = /(\d+(?:[.,]\d+)?)/.exec(String(v == null ? '' : v)); return m ? parseFloat(m[1].replace(',', '.')) : NaN; };
@@ -8400,11 +8550,13 @@ const nameOf = s => {
   return same.length > 1 ? base + ' ' + (same.indexOf(s) + 1) : base;
 };
 function rebtCheck(){
-  const out = [];
+  const out = [], TAB1 = tab1();
   const add = (lvl, msg, ref, ids) => out.push({lvl, msg, ref:ref || '', ids:ids || []});
   const syms = doc.els.filter(e => e.type === 'sym' && SYM[e.k]), wires = doc.els.filter(e => e.type === 'wire');
-  /* Un cuadro en 2D es un dibujo de cómo se ve el cuadro: no tiene circuitos que revisar. */
-  if (syms.length && syms.every(s => SYM[s.k].d2)) { add('info', 'Este esquema es un cuadro en 2D: los aparatos 2D son dibujos de cómo se ve el cuadro y no se revisan. Abre su unifilar en Mis esquemas y revísalo allí.'); return out; }
+  /* Los aparatos 2D (el cuadro visto de frente) se revisan aparte, por el orden en que van montados. */
+  const s2 = syms.filter(s => SYM[s.k].d2), only2 = s2.length && s2.length === syms.length;
+  if (only2 || s2.some(s => D2_KS.has(s.k))) rebtCheck2d(s2, add, only2 ? '' : 'Cuadro 2D · ');
+  if (only2) return out;
   const par = {};
   const find = x => { if (par[x] === undefined) par[x] = x; while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
   const uni = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) par[ra] = rb; };
@@ -8452,10 +8604,10 @@ function rebtCheck(){
   if (!igas.length) { if (breakers.length || salidas.length) add('ko', 'No hay interruptor general automático (IGA). Pon el símbolo «IGA» o escribe IGA en el nombre del magnetotérmico general.', 'ITC-BT-25, 2.1'); }
   igas.forEach(g => {
     const In = numOf(g.p.In);
-    if (isNaN(In)) add('warn', `${nameOf(g)}: no tiene intensidad indicada (mínimo 25 A).`, 'ITC-BT-25, 2.1', [g.id]);
-    else if (In < 25) add('ko', `${nameOf(g)}: ${fmtN(In)} A. El IGA tiene que ser de 25 A como mínimo.`, 'ITC-BT-25, 2.1', [g.id]);
-    else add('ok', `${nameOf(g)}: ${fmtN(In)} A, por encima del mínimo de 25 A.`, 'ITC-BT-25, 2.1', [g.id]);
-    if (String(g.p.polos || '').toUpperCase().replace(/\s/g, '') === '1P') add('ko', `${nameOf(g)}: es de 1 polo. El IGA tiene que ser de corte omnipolar (fase y neutro).`, 'ITC-BT-25, 2.1', [g.id]);
+    if (isNaN(In)) add('warn', `${nameOf(g)}: no tiene intensidad indicada (mínimo ${REG.iga.minA} A).`, 'ITC-BT-25, 2.1', [g.id]);
+    else if (In < REG.iga.minA) add('ko', `${nameOf(g)}: ${fmtN(In)} A. El IGA tiene que ser de ${REG.iga.minA} A como mínimo.`, 'ITC-BT-25, 2.1', [g.id]);
+    else add('ok', `${nameOf(g)}: ${fmtN(In)} A, por encima del mínimo de ${REG.iga.minA} A.`, 'ITC-BT-25, 2.1', [g.id]);
+    if (REG.iga.omnipolar && String(g.p.polos || '').toUpperCase().replace(/\s/g, '') === '1P') add('ko', `${nameOf(g)}: es de 1 polo. El IGA tiene que ser de corte omnipolar (fase y neutro).`, 'ITC-BT-25, 2.1', [g.id]);
   });
 
   /* Diferenciales */
@@ -8466,19 +8618,19 @@ function rebtCheck(){
   difs.forEach(d => {
     const sens = numOf(d.p.sens), sTxt = sensTxt(String(d.p.sens || '').trim());
     const circ = d.k === 'mtdif' ? [] : down(d);
-    if (!isNaN(sens) && sens > 30) {
-      /* Un diferencial de más de 30 mA vale en cabecera (selectivo) si cada circuito de debajo lleva otro de 30 mA o menos. */
-      const allLow = circ.length && circ.every(c => DIFS.has(c.k) && numOf(c.p.sens) <= 30);
-      if (allLow) add('ok', `${nameOf(d)}: ${sTxt}, de cabecera; debajo, cada circuito lleva un diferencial de 30 mA o menos.`, 'ITC-BT-25, 2.1', [d.id]);
-      else add('ko', `${nameOf(d)}: ${sTxt}. En viviendas, todos los circuitos con diferencial de 30 mA como máximo.`, 'ITC-BT-25, 2.1', [d.id]);
+    if (!isNaN(sens) && sens > REG.dif.maxmA) {
+      /* Un diferencial de más de 30 mA (o lo que diga el reglamento) vale en cabecera si cada circuito de debajo lleva otro de 30 mA o menos. */
+      const allLow = circ.length && circ.every(c => DIFS.has(c.k) && numOf(c.p.sens) <= REG.dif.maxmA);
+      if (allLow) add('ok', `${nameOf(d)}: ${sTxt}, de cabecera; debajo, cada circuito lleva un diferencial de ${REG.dif.maxmA} mA o menos.`, 'ITC-BT-25, 2.1', [d.id]);
+      else add('ko', `${nameOf(d)}: ${sTxt}. En viviendas, todos los circuitos con diferencial de ${REG.dif.maxmA} mA como máximo.`, 'ITC-BT-25, 2.1', [d.id]);
     }
     if (d.k === 'mtdif') return;
     /* C4 desdoblado (C4.1, C4.2, C4.3) cuenta como un solo circuito: no pide un diferencial más (Tabla 1, nota 8). */
     const keys = new Set(circ.map(c => { const n = circOf(c); return n.length && n.every(x => /^C4\.\d+$/.test(x)) ? 'C4' : c.id; }));
     const n = keys.size, split = keys.size < circ.length;
-    if (n > 5) add('ko', `${nameOf(d)}: tiene ${n} circuitos${split ? ' (C4 desdoblado cuenta como uno)' : ''}. Hace falta un diferencial por cada 5 circuitos como máximo.`, 'ITC-BT-25, 2.1', [d.id].concat(circ.map(c => c.id)));
-    else if (n) add('ok', `${nameOf(d)}: ${n} circuito${n > 1 ? 's' : ''} (máximo 5)${split ? '; C4.1, C4.2 y C4.3 cuentan como uno' : ''}.`, split ? 'ITC-BT-25, 2.1 y Tabla 1, nota 8' : 'ITC-BT-25, 2.1', [d.id]);
-    if (!isNaN(sens) && sens <= 30) add('ok', `${nameOf(d)}: ${sTxt}.`, 'ITC-BT-25, 2.1', [d.id]);
+    if (n > REG.dif.maxCircuitos) add('ko', `${nameOf(d)}: tiene ${n} circuitos${split ? ' (C4 desdoblado cuenta como uno)' : ''}. Hace falta un diferencial por cada ${REG.dif.maxCircuitos} circuitos como máximo.`, 'ITC-BT-25, 2.1', [d.id].concat(circ.map(c => c.id)));
+    else if (n) add('ok', `${nameOf(d)}: ${n} circuito${n > 1 ? 's' : ''} (máximo ${REG.dif.maxCircuitos})${split ? '; C4.1, C4.2 y C4.3 cuentan como uno' : ''}.`, split ? 'ITC-BT-25, 2.1 y Tabla 1, nota 8' : 'ITC-BT-25, 2.1', [d.id]);
+    if (!isNaN(sens) && sens <= REG.dif.maxmA) add('ok', `${nameOf(d)}: ${sTxt}.`, 'ITC-BT-25, 2.1', [d.id]);
   });
   const unprot = breakers.filter(b => !DIFS.has(b.k) && !up(ins(b), s => DIFS.has(s.k)));
   if (unprot.length) add('ko', `${unprot.length === 1 ? 'Un magnetotérmico no tiene' : unprot.length + ' magnetotérmicos no tienen'} diferencial por encima: ${unprot.map(nameOf).join(', ')}.`, 'ITC-BT-25, 2.1', unprot.map(b => b.id));
@@ -8498,7 +8650,7 @@ function rebtCheck(){
     if (isNaN(sec)) add('warn', `${lab}: no se indica la sección del cable (mínimo ${fmtN(tab[1])} mm²).`, 'ITC-BT-25, Tabla 1', ids);
     if (errs.length) add('ko', `${lab}: ${errs.join('; ')}.`, 'ITC-BT-25, Tabla 1', ids);
     else if (!isNaN(sec) && (!tab[0] || !isNaN(In))) add('ok', `${lab}: ${tab[0] ? fmtN(In) + ' A y ' : ''}${fmtN(sec)} mm², cumple la tabla.`, 'ITC-BT-25, Tabla 1', ids);
-    if (c === 'C13') {
+    if (REG.recarga.difPropio && c === REG.recarga.circuito) {
       const d = DIFS.has(b.k) ? b : up(ins(b), x => DIFS.has(x.k));
       if (d && d.k !== 'mtdif' && down(d).length > 1) add('ko', `${lab}: la recarga del vehículo tiene que llevar su propio diferencial, y ${nameOf(d)} protege más circuitos.`, 'ITC-BT-52', [s.id, d.id]);
     }
@@ -8507,12 +8659,16 @@ function rebtCheck(){
   if (named.length) {
     /* El C4 puede estar como C4 o desdoblado en C4.1, C4.2 y C4.3. */
     const base = named.map(c => c.replace(/\.\d+$/, ''));
-    const miss = ['C1', 'C2', 'C3', 'C4', 'C5'].filter(c => !base.includes(c));
+    const miss = REG.minimos.filter(c => !base.includes(c.replace(/\.\d+$/, '')));
     if (miss.length) add('warn', `Faltan circuitos de la electrificación básica: ${miss.join(', ')}. Si están, pon su nombre en la «Salida a circuito».`, 'ITC-BT-25, 2.3.1');
-    else add('ok', 'Están los circuitos mínimos C1 a C5.', 'ITC-BT-25, 2.3.1');
+    else add('ok', `Están los circuitos mínimos ${REG.minimos[0]} a ${REG.minimos[REG.minimos.length - 1]}.`, 'ITC-BT-25, 2.3.1');
     const dup = named.filter((c, i) => named.indexOf(c) !== i && c !== 'C12');
     if (dup.length) add('warn', `Hay circuitos con el mismo nombre: ${[...new Set(dup)].join(', ')}.`, '');
   }
+
+  /* Reglas que solo se revisan si el reglamento las pide */
+  rebtTipos(difs, add, nameOf);
+  rebtSob(syms.some(s => s.k === 'sobret'), breakers.length + salidas.length > 0, add);
 
   /* Dibujo: cables sueltos */
   const loose = [];
@@ -8522,6 +8678,111 @@ function rebtCheck(){
   }));
   if (loose.length) add('warn', `Hay ${loose.length} extremo${loose.length > 1 ? 's' : ''} de cable sin conectar a nada. Revisa que el cable llegue al borne.`, 'Dibujo', [...new Set(loose)]);
   return out;
+}
+/* ---------- Revisar REBT de un cuadro en 2D ----------
+   En el 2D no hay cables que seguir: el cuadro se lee como se monta, fila a fila y de izquierda a derecha.
+   Cada diferencial protege los magnetotérmicos que van detrás de él hasta el siguiente diferencial;
+   un bloque diferencial adosable protege el magnetotérmico que tiene a su izquierda. */
+const D2_KS = new Set(['d2iga', 'd2icp', 'd2pia', 'd2dif', 'd2rearme', 'd2mtd', 'd2bloqdif', 'd2sobret']);
+const D2_DIF = new Set(['d2dif', 'd2rearme']);
+function rebtCheck2d(syms, add, pre){
+  pre = pre || '';
+  const A = (lvl, msg, ref, ids) => add(lvl, pre + msg, ref, ids);
+  const list = syms.filter(s => D2_KS.has(s.k));
+  if (!list.length) { A('info', 'No hay aparatos de protección que revisar en el cuadro 2D (IGA, diferenciales, magnetotérmicos).', 'ITC-BT-25'); return; }
+  /* Filas: aparatos que se solapan en vertical van en la misma fila. */
+  const bx = new Map(list.map(s => [s, symBox(s)]));
+  const rows = [];
+  list.slice().sort((a, b) => (bx.get(a)[1] + bx.get(a)[3]) - (bx.get(b)[1] + bx.get(b)[3])).forEach(s => {
+    const b = bx.get(s), cy = (b[1] + b[3]) / 2, r = rows[rows.length - 1];
+    if (r && cy - r.cy < Math.max(4, (b[3] - b[1]) * 0.5)) r.items.push(s); else rows.push({cy, items:[s]});
+  });
+  const seq = rows.flatMap(r => r.items.sort((a, b) => bx.get(a)[0] - bx.get(b)[0]));
+  const nm = s => s.p.ref ? s.p.ref + ' (' + SYM[s.k].n.toLowerCase().replace(/ \(.*\)$/, '') + ')' : SYM[s.k].n;
+  const circ = s => { const c = circKey(String(s.p.ref || '').trim().toUpperCase().replace(/\s/g, '')); return /^C\d+(\.\d+)?$/.test(c) ? c : ''; };
+  const isIGA2 = s => s.k === 'd2iga' || (s.k === 'd2pia' && /IGA/i.test(s.p.ref || ''));
+  const igas = seq.filter(isIGA2), difs = [], groups = new Map(), own = new Map(), unprot = [], pias = [];
+  let cur = null, lastPia = null;
+  seq.forEach(s => {
+    if (isIGA2(s) || s.k === 'd2icp' || s.k === 'd2sobret') return;
+    if (D2_DIF.has(s.k)) { cur = s; difs.push(s); groups.set(s, []); lastPia = null; return; }
+    if (s.k === 'd2bloqdif') { difs.push(s); if (lastPia && !own.has(lastPia)) own.set(lastPia, s); return; }
+    if (s.k === 'd2mtd') { difs.push(s); own.set(s, s); pias.push(s); lastPia = null; return; }
+    if (s.k === 'd2pia') { pias.push(s); lastPia = s; if (cur) groups.get(cur).push(s); else unprot.push(s); }
+  });
+  /* Un magnetotérmico con su bloque diferencial adosado tiene su propia protección. */
+  groups.forEach((g, d) => groups.set(d, g.filter(p => !own.has(p))));
+  const free = unprot.filter(p => !own.has(p));
+
+  /* IGA */
+  if (!igas.length) { if (pias.length || difs.length) A('ko', 'No hay interruptor general automático (IGA). Pon el aparato «IGA» o escribe IGA en la referencia del magnetotérmico general.', 'ITC-BT-25, 2.1'); }
+  igas.forEach(g => {
+    const In = numOf(g.p.In), mn = REG.iga.minA;
+    if (isNaN(In)) A('warn', `${nm(g)}: no tiene intensidad indicada (mínimo ${mn} A).`, 'ITC-BT-25, 2.1', [g.id]);
+    else if (In < mn) A('ko', `${nm(g)}: ${fmtN(In)} A. El IGA tiene que ser de ${mn} A como mínimo.`, 'ITC-BT-25, 2.1', [g.id]);
+    else A('ok', `${nm(g)}: ${fmtN(In)} A, por encima del mínimo de ${mn} A.`, 'ITC-BT-25, 2.1', [g.id]);
+    if (REG.iga.omnipolar && String(g.p.polos || '').toUpperCase().replace(/\s/g, '') === '1P') A('ko', `${nm(g)}: es de 1 polo. El IGA tiene que ser de corte omnipolar (fase y neutro).`, 'ITC-BT-25, 2.1', [g.id]);
+  });
+
+  /* Diferenciales: sensibilidad, tipo y circuitos que protege cada uno */
+  const mx = REG.dif.maxmA;
+  const lowAfter = d => difs.slice(difs.indexOf(d) + 1).some(x => numOf(x.p.sens) <= mx);
+  difs.forEach(d => {
+    const sens = numOf(d.p.sens), sTxt = sensTxt(String(d.p.sens || '').trim()), g = groups.get(d) || [];
+    if (!isNaN(sens) && sens > mx) {
+      if (D2_DIF.has(d.k) && !g.length && lowAfter(d)) A('ok', `${nm(d)}: ${sTxt}, de cabecera; detrás van diferenciales de ${mx} mA o menos.`, 'ITC-BT-25, 2.1', [d.id]);
+      else A('ko', `${nm(d)}: ${sTxt}. En viviendas, todos los circuitos con diferencial de ${mx} mA como máximo.`, 'ITC-BT-25, 2.1', [d.id]);
+    } else if (!isNaN(sens)) A('ok', `${nm(d)}: ${sTxt}.`, 'ITC-BT-25, 2.1', [d.id]);
+    else A('warn', `${nm(d)}: no tiene la sensibilidad indicada (máximo ${mx} mA).`, 'ITC-BT-25, 2.1', [d.id]);
+    if (D2_DIF.has(d.k)) {
+      const keys = new Set(g.map(p => /^C4\.\d+$/.test(circ(p)) ? 'C4' : p.id)), n = keys.size, split = keys.size < g.length;
+      if (n > REG.dif.maxCircuitos) A('ko', `${nm(d)}: lleva detrás ${n} circuitos${split ? ' (C4 desdoblado cuenta como uno)' : ''}. Hace falta un diferencial por cada ${REG.dif.maxCircuitos} circuitos como máximo.`, 'ITC-BT-25, 2.1', [d.id].concat(g.map(p => p.id)));
+      else if (n) A('ok', `${nm(d)}: ${n} circuito${n > 1 ? 's' : ''} detrás (máximo ${REG.dif.maxCircuitos})${split ? '; C4.1, C4.2 y C4.3 cuentan como uno' : ''}.`, split ? 'ITC-BT-25, 2.1 y Tabla 1, nota 8' : 'ITC-BT-25, 2.1', [d.id]);
+    }
+  });
+  if (free.length) A('ko', `${free.length === 1 ? 'Un magnetotérmico no tiene' : free.length + ' magnetotérmicos no tienen'} diferencial delante en el cuadro: ${free.map(nm).join(', ')}.`, 'ITC-BT-25, 2.1', free.map(p => p.id));
+  else if (pias.length && difs.length) A('ok', 'Todos los magnetotérmicos tienen un diferencial delante.', 'ITC-BT-25, 2.1');
+
+  /* Calibre de cada circuito según la Tabla 1 (la sección del cable no se ve en el 2D). */
+  const TAB1 = tab1(), named = [];
+  pias.forEach(p => {
+    const c = circ(p); if (!c) return;
+    named.push(c);
+    const tab = TAB1[c]; if (!tab || !tab[0]) return;
+    const In = numOf(p.p.In);
+    if (isNaN(In)) A('warn', `${c}: el magnetotérmico no tiene intensidad indicada (la tabla da ${tab[0]} A).`, 'ITC-BT-25, Tabla 1', [p.id]);
+    else if (In > tab[0]) A('ko', `${c}: magnetotérmico de ${fmtN(In)} A y la tabla da ${tab[0]} A.`, 'ITC-BT-25, Tabla 1', [p.id]);
+    else A('ok', `${c}: ${fmtN(In)} A, cumple la tabla.`, 'ITC-BT-25, Tabla 1', [p.id]);
+  });
+  if (REG.recarga.difPropio) pias.filter(p => circ(p) === REG.recarga.circuito).forEach(p => {
+    if (own.has(p)) return;
+    const d = [...groups.keys()].find(k => groups.get(k).includes(p));
+    if (d && groups.get(d).length > 1) A('ko', `${REG.recarga.circuito}: la recarga del vehículo tiene que llevar su propio diferencial, y ${nm(d)} protege más circuitos.`, 'ITC-BT-52', [p.id, d.id]);
+  });
+  if (named.length) {
+    const base = named.map(c => c.replace(/\.\d+$/, ''));
+    const miss = REG.minimos.filter(c => !base.includes(c.replace(/\.\d+$/, '')));
+    if (miss.length) A('warn', `Faltan circuitos de la electrificación básica: ${miss.join(', ')}. Si están, pon su nombre (C1, C2…) en la referencia del magnetotérmico.`, 'ITC-BT-25, 2.3.1');
+    else A('ok', `Están los circuitos mínimos ${REG.minimos[0]} a ${REG.minimos[REG.minimos.length - 1]}.`, 'ITC-BT-25, 2.3.1');
+  } else if (pias.length) A('info', 'Los magnetotérmicos no tienen el nombre del circuito (C1, C2…) en su referencia: así no se pueden revisar los calibres de la Tabla 1.', 'ITC-BT-25, Tabla 1');
+  rebtTipos(difs, A, nm);
+  rebtSob(seq.some(s => s.k === 'd2sobret'), pias.length + difs.length > 0, A);
+}
+/* Reglas que solo se aplican si el reglamento las pide (por ejemplo, cuando entre en vigor la modificación en trámite). */
+function rebtTipos(difs, A, nm){
+  const no = REG.dif.tiposNoValidos;
+  if (!no.length) return;
+  difs.forEach(d => {
+    const t = String(d.p.clase || '').trim().toUpperCase();
+    if (!t) A('warn', `${nm(d)}: no indica el tipo de diferencial (no valen: ${no.join(', ')}).`, REG.dif.tiposRef || '', [d.id]);
+    else if (no.includes(t)) A('ko', `${nm(d)}: es de tipo ${t}, que el reglamento ya no admite (no valen: ${no.join(', ')}).`, REG.dif.tiposRef || '', [d.id]);
+    else A('ok', `${nm(d)}: tipo ${t}.`, REG.dif.tiposRef || '', [d.id]);
+  });
+}
+function rebtSob(has, any, A){
+  if (!REG.sobretensiones.obligatoria || !any) return;
+  if (has) A('ok', 'Hay protección contra sobretensiones.', REG.sobretensiones.ref || '');
+  else A('ko', 'No hay protección contra sobretensiones, y el reglamento la pide.', REG.sobretensiones.ref || '');
 }
 function focusEls(ids){
   const els = ids.map(byId).filter(Boolean); if (!els.length) return;
@@ -8536,13 +8797,15 @@ function showRebt(){
   if (sim) setSim(false);
   if (wireDraft) finishDraft();
   rebtRes = rebtCheck();
+  regRenderBars();
   const n = l => rebtRes.filter(r => r.lvl === l).length, ko = n('ko'), wa = n('warn'), ok = n('ok');
   const ico = {ko:'✕', warn:'!', ok:'✓', info:'i'};
   const grp = (l, t) => { const it = rebtRes.map((r, i) => [r, i]).filter(([r]) => r.lvl === l); return it.length ? `<p class="sect">${t}</p><ul class="rl">${it.map(([r, i]) => `<li class="ri ${l}"><span class="rico">${ico[l]}</span><div><p>${hesc(r.msg)}</p>${r.ref ? `<small>${hesc(r.ref)}</small>` : ''}</div>${r.ids.length ? `<button class="btn" type="button" data-ri="${i}">Ver</button>` : ''}</li>`).join('')}</ul>` : ''; };
   const head = ko ? `<p class="rsum ko">${ko} cosa${ko > 1 ? 's' : ''} no cumple${ko > 1 ? 'n' : ''}</p>` : (wa ? '<p class="rsum warn">Nada incumple, pero hay cosas que revisar</p>' : (ok ? '<p class="rsum ok">Todo lo revisado cumple</p>' : ''));
   $('#rebt-body').innerHTML = head + `<div class="row"><span class="rchip ko">✕ ${ko} no cumple${ko === 1 ? '' : 'n'}</span><span class="rchip warn">! ${wa} a revisar</span><span class="rchip ok">✓ ${ok} cumple${ok === 1 ? '' : 'n'}</span></div>`
     + grp('ko', 'No cumple') + grp('warn', 'Revisar') + grp('info', 'Aviso') + grp('ok', 'Cumple')
-    + '<p class="hint">Revisa lo dibujado según la ITC-BT-25 (viviendas): IGA, diferenciales, circuitos, calibres y secciones de la Tabla 1, y el diferencial propio de la recarga del vehículo (ITC-BT-52). No sustituye al cálculo de secciones por caída de tensión ni a la documentación de la instalación.</p>';
+    + '<p class="hint">Revisa lo dibujado según la ITC-BT-25 (viviendas): IGA, diferenciales, circuitos, calibres y secciones de la Tabla 1, y el diferencial propio de la recarga del vehículo (ITC-BT-52). No sustituye al cálculo de secciones por caída de tensión ni a la documentación de la instalación.</p>'
+    + (doc.els.some(e => e.type === 'sym' && SYM[e.k] && SYM[e.k].d2) ? '<p class="hint">En el cuadro 2D se revisa por el orden de montaje: cada diferencial protege los magnetotérmicos que van detrás de él hasta el siguiente, y el nombre del circuito (C1, C2…) se lee en la referencia de cada magnetotérmico. Las secciones de cable no se ven en el 2D: revísalas en su unifilar.</p>' : '');
   openModal('#m-rebt');
 }
 $('#b-rebt').addEventListener('click', showRebt);
@@ -8730,7 +8993,11 @@ const CIRC = {
 };
 /* C4 desdoblado en un circuito por aparato (ITC-BT-25, Tabla 1, nota 8): 16 A y 2,5 mm² cada uno. */
 const CIRC_X = {'C4.1':['Lavadora', '16', '2×2,5+T mm²'], 'C4.2':['Lavavajillas', '16', '2×2,5+T mm²'], 'C4.3':['Termo eléctrico', '16', '2×2,5+T mm²']};
-const circInfo = c => { const k = circKey(c); return CIRC_X[k] || CIRC[k] || null; };
+const circInfo = c => {
+  const k = circKey(c), i = CIRC_X[k] || CIRC[k]; if (!i) return null;
+  const r = REG.circuitos[k];
+  return r ? [i[0], r.A == null ? i[1] : String(r.A), '2×' + fmtN(r.mm2) + '+T mm²'] : i;
+};
 /* Nombre de circuito normalizado: «c4.1», «C4-1» o «C 4,1» → «C4.1». Lo que no se reconoce se deja tal cual. */
 function circKey(c){
   const t = String(c == null ? '' : c).trim().toUpperCase().replace(/\s+/g, '').replace(/[,\-_]/g, '.');
@@ -8783,40 +9050,27 @@ function diHint(){
 }
 /* Tabla de circuitos de vivienda del REBT: ITC-BT-25, Tabla 1 (el C13 lo añadió el RD 1053/2014).
    Secciones para dos conductores y tierra, aislamiento de PVC, bajo tubo empotrado. */
-const REBT_TAB = [
-  ['Electrificación básica · en todas las viviendas'],
-  ['C1', 'Iluminación', '10 A', '1,5 mm²', '16 mm', '30 puntos de luz'],
-  ['C2', 'Tomas de uso general y frigorífico', '16 A', '2,5 mm²', '20 mm', '20 tomas'],
-  ['C3', 'Cocina y horno', '25 A', '6 mm²', '25 mm', '2 tomas'],
-  ['C4', 'Lavadora, lavavajillas y termo eléctrico', '20 A', '4 mm² ¹', '20 mm', '3 tomas'],
-  ['C4.1', 'Lavadora (C4 desdoblado) ²', '16 A', '2,5 mm²', '20 mm', '1 toma'],
-  ['C4.2', 'Lavavajillas (C4 desdoblado) ²', '16 A', '2,5 mm²', '20 mm', '1 toma'],
-  ['C4.3', 'Termo eléctrico (C4 desdoblado) ²', '16 A', '2,5 mm²', '20 mm', '1 toma'],
-  ['C5', 'Tomas del baño y auxiliares de la cocina', '16 A', '2,5 mm²', '20 mm', '6 tomas'],
-  ['Electrificación elevada · además, los que hagan falta ³'],
-  ['C6', 'Iluminación adicional (tipo C1), por cada 30 puntos de luz', '10 A', '1,5 mm²', '16 mm', '30 puntos de luz'],
-  ['C7', 'Tomas adicionales (tipo C2), por cada 20 tomas o si la vivienda pasa de 160 m²', '16 A', '2,5 mm²', '20 mm', '20 tomas'],
-  ['C8', 'Calefacción eléctrica', '25 A', '6 mm²', '25 mm', 'Hasta 5.750 W'],
-  ['C9', 'Aire acondicionado', '25 A', '6 mm²', '25 mm', 'Hasta 5.750 W'],
-  ['C10', 'Secadora independiente', '16 A', '2,5 mm²', '20 mm', '1 toma'],
-  ['C11', 'Automatización, gestión de la energía y seguridad', '10 A', '1,5 mm²', '16 mm', 'Hasta 2.300 W'],
-  ['C12', 'Adicional del tipo C3 o C4, o del tipo C5 si este pasa de 6 tomas', 'Según el tipo', 'Según el tipo', 'Según el tipo', 'Según el tipo'],
-  ['C13', 'Recarga del vehículo eléctrico ⁴', 'Según ITC-BT-52', '2,5 mm²', '20 mm', '3 tomas']
-];
+/* Las filas, las notas y las cifras salen de las reglas (REG). */
+/* Las cifras de la fila (magnetotérmico y cable) salen de los circuitos de las reglas; el texto, de la tabla. */
+function regRow(r){
+  const c = r.length > 1 && REG.circuitos[r[0]]; if (!c) return r;
+  const o = r.slice();
+  if (c.A != null) o[2] = o[2].replace(/^\d+(?:[.,]\d+)? A/, c.A + ' A');
+  o[3] = o[3].replace(/^\d+(?:[.,]\d+)? mm²/, fmtN(c.mm2) + ' mm²');
+  return o;
+}
 function rebtTableHTML(){
   return `<div class="ctab-w"><table class="ctab"><thead><tr><th scope="col">Circuito</th><th scope="col">A qué corresponde</th><th scope="col">Magnetotérmico</th><th scope="col">Cable</th><th scope="col">Tubo</th><th scope="col">Máximo</th></tr></thead><tbody>`
-    + REBT_TAB.map(r => r.length === 1 ? `<tr class="ctab-g"><th colspan="6" scope="rowgroup">${hesc(r[0])}</th></tr>`
+    + REG.tabla.map(regRow).map(r => r.length === 1 ? `<tr class="ctab-g"><th colspan="6" scope="rowgroup">${hesc(r[0])}</th></tr>`
       : `<tr><th scope="row">${hesc(r[0])}</th>${r.slice(1).map(v => `<td>${hesc(v)}</td>`).join('')}</tr>`).join('')
     + `</tbody></table></div>`
-    + `<ol class="ctab-n">
-      <li>C4 va en 4 mm²; desde la caja de derivación, cada toma puede ir en 2,5 mm². Sus tomas llevan fusible o magnetotérmico de 16 A, salvo que se desdoble.</li>
-      <li>Desdoblado: un circuito por aparato, cada uno con su magnetotérmico de 16 A. No hace la vivienda de electrificación elevada ni pide otro diferencial.</li>
-      <li>Elevada: más de 160 m², o con calefacción eléctrica, aire acondicionado, automatización o recarga del coche, o con más aparatos de los que caben en la básica.</li>
-      <li>C13: potencia, tomas y magnetotérmico según la ITC-BT-52, y con un diferencial solo para él.</li>
-    </ol>
-    <p class="hint">Además: IGA de 25 A como mínimo, de corte omnipolar, y un diferencial de 30 mA por cada 5 circuitos como máximo. En el generador, al escribir el número del circuito se ponen solos su descripción, su magnetotérmico y su cable.</p>`;
+    + ((REG.notas || []).length ? `<ol class="ctab-n">${REG.notas.map(n => `<li>${hesc(n)}</li>`).join('')}</ol>` : '')
+    + `<p class="hint">Además: IGA de ${REG.iga.minA} A como mínimo${REG.iga.omnipolar ? ', de corte omnipolar' : ''}, y un diferencial de ${REG.dif.maxmA} mA por cada ${REG.dif.maxCircuitos} circuitos como máximo.`
+    + (REG.dif.tiposNoValidos.length ? ` Diferenciales: no valen los de tipo ${REG.dif.tiposNoValidos.join(', ')}.` : '')
+    + (REG.sobretensiones.obligatoria ? ' Protección contra sobretensiones obligatoria.' : '')
+    + ` En el generador, al escribir el número del circuito se ponen solos su descripción, su magnetotérmico y su cable.</p>`;
 }
-function openRebtTable(){ $('#ct-body').innerHTML = rebtTableHTML(); openModal('#m-circ'); const b = $('#m-circ .mbox'); if (b) b.scrollTop = 0; }
+function openRebtTable(){ $('#ct-body').innerHTML = rebtTableHTML(); regRenderBars(); openModal('#m-circ'); const b = $('#m-circ .mbox'); if (b) b.scrollTop = 0; }
 /* Sensibilidades para el generador (mA) y cómo se leen. */
 const GSENS = ['10', '30', '100', '300', '500', '1000', '3000'];
 const sensLab = v => sensTxt(v);
