@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOS</title>
-<meta name="description" content="Un botón SOS que envía por WhatsApp un mensaje de ayuda con tu ubicación (solo, con un atajo, o abriendo WhatsApp) y te lleva a compartir la ubicación en tiempo real.">
+<meta name="description" content="Un botón SOS que abre WhatsApp con un mensaje de ayuda y tu ubicación, y te lleva a compartir la ubicación en tiempo real.">
 <meta name="theme-color" content="#E2E5E1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131716" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -264,6 +264,9 @@ h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-h
 
   <!-- ============ Ajustes ============ -->
   <section class="panel" id="aj" hidden aria-labelledby="ajT">
+    <!-- Envío con Atajos: oculto. La acción de WhatsApp en Atajos solo deja elegir el destinatario
+         (no el texto) y no envía sola, así que el SOS se manda abriendo WhatsApp. -->
+    <div id="envioSec" style="display:grid;gap:18px" hidden>
     <h2 id="envT">¿Cómo se envía el SOS?</h2>
     <div class="seg" id="envio" role="group" aria-labelledby="envT">
       <button type="button" data-v="auto"><b>Solo, sin tocar</b><small>Con un atajo: WhatsApp lo envía sin pulsar Enviar</small></button>
@@ -293,6 +296,7 @@ h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-h
     </div>
 
     <div class="sep"></div>
+    </div>
     <h2 id="ajT">¿A quién se manda el SOS?</h2>
     <div class="seg" id="tipo" role="group" aria-label="Destino">
       <button type="button" data-v="persona"><b>Una persona</b><small>Se abre su chat directamente</small></button>
@@ -377,7 +381,7 @@ const Store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } }
 };
-const DEF = {envio: 'auto', atajo: 'SOS', tipo: 'persona', nombre: '', tel: '', grupo: '', miNombre: '', mensaje: 'Necesito ayuda urgente.', vivo: 'si', dur: '8 horas'};
+const DEF = {envio: 'manual', atajo: 'SOS', tipo: 'persona', nombre: '', tel: '', grupo: '', miNombre: '', mensaje: 'Necesito ayuda urgente.', vivo: 'si', dur: '8 horas'};
 let cfg = Object.assign({}, DEF, Store.get('sos:simple', null) || {});
 fixCfg(cfg);
 /* Si venía de la versión anterior, aprovecha el primer contacto y tu nombre. */
@@ -389,7 +393,7 @@ if (!Store.get('sos:simple', null)) {
   if (ocfg.nombre) cfg.miNombre = ocfg.nombre;
 }
 function fixCfg(c) {
-  if (c.envio !== 'manual') c.envio = 'auto';
+  c.envio = 'manual';   /* WhatsApp no deja que un atajo envíe solo: siempre se abre WhatsApp */
   c.atajo = String(c.atajo || '').trim() || DEF.atajo;
   if (c.tipo !== 'grupo') c.tipo = 'persona';
   if (c.vivo !== 'no') c.vivo = 'si';
