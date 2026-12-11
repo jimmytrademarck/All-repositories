@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOS</title>
-<meta name="description" content="Un botón SOS que abre WhatsApp con un mensaje de ayuda y tu ubicación, y te lleva a compartir la ubicación en tiempo real.">
+<meta name="description" content="Un botón SOS que envía por WhatsApp un mensaje de ayuda con tu ubicación (solo, con un atajo, o abriendo WhatsApp) y te lleva a compartir la ubicación en tiempo real.">
 <meta name="theme-color" content="#E2E5E1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131716" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -94,6 +94,8 @@ h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-h
 .btn svg{width:28px;height:28px;flex:none}
 .btn.big svg{width:34px;height:34px}
 .btn.live svg{color:var(--accent)}
+.btn.sc{border:0;background:var(--sos);color:#FFFFFF;font-family:var(--f-display);font-weight:700}
+.banner .btn{margin-top:10px}
 .bt{display:grid;gap:2px;text-align:left}
 .bt b{font-family:var(--f-display);font-weight:700;font-size:1.35rem;line-height:1.05}
 .bt small{font-family:var(--f-body);font-weight:500;font-size:.88rem;opacity:.85}
@@ -214,6 +216,7 @@ h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-h
     <div class="slot" id="cardSlotHome">
       <div class="card" id="card" hidden>
         <p class="st" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="stText"></span></p>
+        <a class="btn sc big" id="scBtn" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><span>Enviar con el atajo</span></a>
         <a class="btn wa big" id="waBtn" href="#" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.6 19z"/></svg><span id="waTx">Abrir WhatsApp</span></a>
         <button type="button" class="btn sec big" id="noLocBtn" hidden>Abrir ya, sin ubicación</button>
         <button type="button" class="btn live big" id="cardLiveBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.4-6-10.2a6 6 0 0 1 12 0C18 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.2"/></svg><span class="bt"><b>Ubicación en tiempo real</b><small>Paso 2: que te sigan en el mapa</small></span></button>
@@ -229,7 +232,10 @@ h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-h
 
   <!-- ============ Ubicación en tiempo real ============ -->
   <section class="live-page" id="live" hidden aria-labelledby="liveT">
-    <p class="banner" id="liveBanner" hidden>✓ SOS abierto en WhatsApp. <b>Paso 2:</b> comparte ahora tu ubicación en tiempo real.</p>
+    <div class="banner" id="liveBanner" hidden>
+      <span id="liveBannerTx">✓ SOS abierto en WhatsApp.</span> <b>Paso 2:</b> comparte ahora tu ubicación en tiempo real.
+      <a class="btn sec" id="liveResend" href="#" hidden>¿No ha llegado el SOS? Enviarlo a mano</a>
+    </div>
     <div class="live-grid">
       <div class="live-a">
         <div class="live-h"><h2 id="liveT">Ubicación en tiempo real</h2><p class="to" id="liveTo"></p></div>
@@ -258,6 +264,35 @@ h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-h
 
   <!-- ============ Ajustes ============ -->
   <section class="panel" id="aj" hidden aria-labelledby="ajT">
+    <h2 id="envT">¿Cómo se envía el SOS?</h2>
+    <div class="seg" id="envio" role="group" aria-labelledby="envT">
+      <button type="button" data-v="auto"><b>Solo, sin tocar</b><small>Con un atajo: WhatsApp lo envía sin pulsar Enviar</small></button>
+      <button type="button" data-v="manual"><b>Abrir WhatsApp</b><small>Se abre con el SOS escrito y tú pulsas Enviar</small></button>
+    </div>
+    <div id="fAuto" style="display:grid;gap:14px">
+      <div class="field">
+        <label for="scNom">Nombre del atajo</label>
+        <input type="text" id="scNom" placeholder="SOS" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <p class="hint">Tiene que llamarse igual que en la app Atajos de este iPhone o iPad.</p>
+      </div>
+      <div class="field">
+        <span class="lab">Cómo crear el atajo (una sola vez)</span>
+        <ol class="steps">
+          <li><span>Abre la app <b>Atajos</b> y toca <span class="key">+</span>.</span></li>
+          <li><span>Toca <b>Buscar apps y acciones</b>, escribe <b>WhatsApp</b> y elige <b>Enviar mensaje</b>.</span></li>
+          <li><span>Toca <b>Mensaje</b> y elige <b>Entrada del atajo</b>.</span></li>
+          <li><span>Toca <b>Destinatarios</b> y elige la persona o el grupo.</span></li>
+          <li><span>Toca la flechita de la acción y desactiva <b>Mostrar al ejecutar</b>.</span></li>
+          <li><span>Arriba, ponle de nombre <b id="scNomStep">SOS</b> y toca <b>OK</b>.</span></li>
+        </ol>
+      </div>
+      <div class="field">
+        <button type="button" class="btn sec" id="scTest">Probar el atajo (manda un mensaje de prueba)</button>
+        <p class="hint" id="scRes">Hazlo una vez: si Atajos pregunta si permites enviar el mensaje, elige «Permitir siempre» para que en una emergencia no pregunte.</p>
+      </div>
+    </div>
+
+    <div class="sep"></div>
     <h2 id="ajT">¿A quién se manda el SOS?</h2>
     <div class="seg" id="tipo" role="group" aria-label="Destino">
       <button type="button" data-v="persona"><b>Una persona</b><small>Se abre su chat directamente</small></button>
@@ -273,13 +308,15 @@ h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-h
         <input type="tel" id="pTel" inputmode="tel" placeholder="Ej.: 600 11 22 33">
         <p class="hint" id="pTelHint">Sin prefijo se pone el +34. Para otro país, escríbelo con + delante.</p>
       </div>
+      <p class="hint" id="pAutoHint">Con el envío solo, el destinatario es el que eliges en el atajo. Este teléfono se usa para la ubicación en tiempo real y para enviarlo a mano si el atajo falla.</p>
     </div>
     <div id="fGrupo" style="display:grid;gap:14px" hidden>
       <div class="field">
         <label for="gNom">Nombre del grupo</label>
         <input type="text" id="gNom" placeholder="Ej.: Familia" autocapitalize="sentences">
       </div>
-      <p class="warn">WhatsApp no deja abrir un grupo con el mensaje ya puesto. Al pulsar SOS se abre la lista de chats con el SOS escrito: tocas el grupo y luego Enviar.</p>
+      <p class="warn" id="gWarn">WhatsApp no deja abrir un grupo con el mensaje ya puesto. Al pulsar SOS se abre la lista de chats con el SOS escrito: tocas el grupo y luego Enviar.</p>
+      <p class="hint" id="gAutoHint">Con el envío solo, el grupo es el que eliges en el atajo y el SOS le llega directamente.</p>
     </div>
     <div class="field">
       <label for="miNom">Tu nombre (opcional)</label>
@@ -340,7 +377,7 @@ const Store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } }
 };
-const DEF = {tipo: 'persona', nombre: '', tel: '', grupo: '', miNombre: '', mensaje: 'Necesito ayuda urgente.', vivo: 'si', dur: '8 horas'};
+const DEF = {envio: 'auto', atajo: 'SOS', tipo: 'persona', nombre: '', tel: '', grupo: '', miNombre: '', mensaje: 'Necesito ayuda urgente.', vivo: 'si', dur: '8 horas'};
 let cfg = Object.assign({}, DEF, Store.get('sos:simple', null) || {});
 fixCfg(cfg);
 /* Si venía de la versión anterior, aprovecha el primer contacto y tu nombre. */
@@ -352,6 +389,8 @@ if (!Store.get('sos:simple', null)) {
   if (ocfg.nombre) cfg.miNombre = ocfg.nombre;
 }
 function fixCfg(c) {
+  if (c.envio !== 'manual') c.envio = 'auto';
+  c.atajo = String(c.atajo || '').trim() || DEF.atajo;
   if (c.tipo !== 'grupo') c.tipo = 'persona';
   if (c.vivo !== 'no') c.vivo = 'si';
   if (DURS.indexOf(c.dur) < 0) c.dur = DEF.dur;
@@ -397,6 +436,10 @@ function updMsg(c, pos) { const yo = yoOf(c); return '📍 Posición actualizada
 function liveMsg(c) { const yo = yoOf(c); return '📡 ' + (yo ? yo + ' comparte su' : 'Comparto mi') + ' ubicación en tiempo real.'; }
 function waApp(text) { const d = cfg.tipo === 'persona' ? digits(cfg.tel) : ''; return 'whatsapp://send?' + (d ? 'phone=' + d + '&' : '') + 'text=' + enc(text); }
 function waWeb(text) { const d = cfg.tipo === 'persona' ? digits(cfg.tel) : ''; return 'https://wa.me/' + d + '?text=' + enc(text); }
+/* Lanza el atajo de la app Atajos con el texto del aviso: el atajo lo envía por WhatsApp sin pulsar Enviar. */
+const scName = c => String((c && c.atajo) || '').trim() || DEF.atajo;
+function scUrl(text, c) { return 'shortcuts://run-shortcut?name=' + enc(scName(c || cfg)) + '&input=text&text=' + enc(text); }
+const auto = () => cfg.envio === 'auto';
 
 /* ---------- Ubicación ---------- */
 const Loc = {
@@ -459,6 +502,8 @@ function show(view) {
 const view = () => document.body.dataset.view;
 function renderHome() {
   if (!configured()) { $('#to').innerHTML = 'Primero elige a quién se manda en <b>Ajustes</b>.'; return; }
+  $('#sosBtn .sos-s').textContent = auto() ? 'Toca y se envía' : 'Toca';
+  if (auto()) { $('#to').innerHTML = 'Al tocar, el atajo <b>«' + esc(scName(cfg)) + '»</b> envía tu SOS por WhatsApp, sin pulsar Enviar.'; return; }
   if (cfg.tipo === 'grupo') $('#to').innerHTML = 'Abre WhatsApp con tu SOS para el grupo <b>' + esc(destName(cfg) || 'que elijas') + '</b>.';
   else $('#to').innerHTML = 'Abre WhatsApp con tu SOS para <b>' + esc(destName(cfg)) + '</b>.';
 }
@@ -480,8 +525,9 @@ function setCard(state) {
   const upd = run.kind === 'upd';
   $('#dot').className = 'dot' + (state === 'loc' ? ' busy' : state === 'nopos' ? ' bad' : ' ok');
   $('#noLocBtn').hidden = state !== 'loc';
-  $('#noLocBtn').textContent = upd ? 'Cancelar' : 'Abrir ya, sin ubicación';
+  $('#noLocBtn').textContent = upd ? 'Cancelar' : auto() ? 'Enviar ya, sin ubicación' : 'Abrir ya, sin ubicación';
   $('#waBtn').hidden = state === 'loc' || state === 'nopos';
+  $('#scBtn').hidden = !auto() || state !== 'stuck';
   $('#cardLiveBtn').hidden = upd || state !== 'open';
   $('#endRow').hidden = state === 'loc';
   $('#webBtn').hidden = state === 'loc' || state === 'nopos';
@@ -499,6 +545,18 @@ function setCard(state) {
   const msg = runMsg();
   $('#waBtn').href = waApp(msg);
   $('#webBtn').href = waWeb(msg);
+  if (auto() && !run.manual) {
+    const sc = '«' + scName(cfg) + '»';
+    $('#scBtn').href = scUrl(msg);
+    if (state === 'stuck') {
+      $('#stText').textContent = 'No se ha abierto Atajos. Toca «Enviar con el atajo» o envía ' + (upd ? 'tu posición' : 'el SOS') + ' a mano por WhatsApp.';
+      $('#waTx').textContent = 'Enviarlo a mano en WhatsApp';
+    } else {
+      $('#stText').textContent = 'El atajo ' + sc + ' está enviando ' + (upd ? 'tu posición actual' : 'el SOS ' + (run.pos ? 'con tu ubicación' : 'sin ubicación')) + ' por WhatsApp, sin pulsar Enviar. Si no llega, envíalo a mano con el botón verde.';
+      $('#waTx').textContent = '¿No ha llegado? Enviarlo a mano';
+    }
+    return;
+  }
   const g = String(cfg.grupo || '').trim();
   const dest = cfg.tipo === 'grupo' ? 'Elige el grupo ' + (g ? '«' + g + '» ' : '') + 'y pulsa Enviar.' : 'Pulsa Enviar en WhatsApp.';
   const what = upd ? 'tu posición actual' : 'el SOS ' + (run.pos ? 'con tu ubicación' : 'sin ubicación');
@@ -513,8 +571,9 @@ function openWa() {
   Loc.waiters = [];
   clearInterval(run.tick);
   setCard('open');
-  go(waApp(runMsg()));
-  /* Si a los 2,5 s seguimos aquí, el iPhone o iPad no lo ha abierto solo: se ofrece el botón verde. */
+  /* Con el envío solo se lanza el atajo (sale sin pulsar Enviar); si no, se abre WhatsApp con el texto puesto. */
+  go(auto() ? scUrl(runMsg()) : waApp(runMsg()));
+  /* Si a los 2,5 s seguimos aquí, el iPhone o iPad no lo ha abierto solo: se ofrecen los botones. */
   run.chk = setTimeout(() => { if (run && !run.left && document.visibilityState === 'visible') setCard('stuck'); }, 2500);
 }
 function noPos() { if (!run) return; Loc.waiters = []; clearInterval(run.tick); setCard('nopos'); }
@@ -563,7 +622,8 @@ $('#noLocBtn').addEventListener('click', () => {
   if (run.kind === 'upd') { endRun(); return; }
   run.pos = Loc.fresh() ? Loc.pos : null; openWa();
 });
-$('#waBtn').addEventListener('click', () => { if (run) { run.opened = true; clearTimeout(run.chk); setTimeout(() => setCard('open'), 300); } });
+$('#waBtn').addEventListener('click', () => { if (run) { run.opened = true; run.manual = true; clearTimeout(run.chk); setTimeout(() => setCard('open'), 300); } });
+$('#scBtn').addEventListener('click', () => { if (run) { run.opened = true; run.manual = false; clearTimeout(run.chk); setTimeout(() => setCard('open'), 300); } });
 $('#doneBtn').addEventListener('click', endRun);
 $('#cardLiveBtn').addEventListener('click', () => openLive(false));
 $('#liveBtn').addEventListener('click', () => openLive(false));
@@ -585,6 +645,10 @@ function openLive(fromSos) {
   if (!configured()) { openAj(); return; }
   show('live');
   $('#liveBanner').hidden = !fromSos;
+  const viaSc = fromSos && auto() && run && run.kind === 'sos' && !run.manual;
+  $('#liveBannerTx').textContent = viaSc ? '✓ SOS enviado con el atajo «' + scName(cfg) + '».' : '✓ SOS abierto en WhatsApp.';
+  $('#liveResend').hidden = !viaSc;
+  if (viaSc) $('#liveResend').href = waApp(buildMsg(cfg, run.pos));
   const n = destName(cfg);
   $('#liveTo').innerHTML = cfg.tipo === 'grupo' ? 'Con el grupo <b>' + esc(n || 'que elijas') + '</b>, por WhatsApp.' : 'Con <b>' + esc(n) + '</b>, por WhatsApp.';
   $('#steps').innerHTML = stepsHtml(cfg);
@@ -633,25 +697,31 @@ function openAj() {
   draft = Object.assign({}, cfg);
   show('aj');
   $('#pNom').value = draft.nombre; $('#pTel').value = draft.tel; $('#gNom').value = draft.grupo;
-  $('#miNom').value = draft.miNombre; $('#msg').value = draft.mensaje;
+  $('#miNom').value = draft.miNombre; $('#msg').value = draft.mensaje; $('#scNom').value = draft.atajo;
   $('#ajErr').hidden = true;
   renderAj(); telHint();
   scrollTo({top: 0});
 }
 function closeAj() { draft = null; show('home'); renderHome(); setCard(); scrollTo({top: 0}); }
 function renderAj() {
-  [['#tipo', 'tipo'], ['#vivo', 'vivo'], ['#dur', 'dur']].forEach(([sel, k]) => {
+  [['#envio', 'envio'], ['#tipo', 'tipo'], ['#vivo', 'vivo'], ['#dur', 'dur']].forEach(([sel, k]) => {
     document.querySelectorAll(sel + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === draft[k] ? 'true' : 'false'));
   });
+  const au = draft.envio === 'auto';
+  $('#fAuto').hidden = !au;
+  $('#scNomStep').textContent = scName(draft);
   $('#fPersona').hidden = draft.tipo !== 'persona';
   $('#fGrupo').hidden = draft.tipo !== 'grupo';
+  $('#pAutoHint').hidden = !au;
+  $('#gWarn').hidden = au;
+  $('#gAutoHint').hidden = !au;
   $('#prev').textContent = buildMsg(draft, null, true);
 }
 function telHint() { const d = digits($('#pTel').value); $('#pTelHint').textContent = d ? 'Se usará: ' + pretty($('#pTel').value) : 'Sin prefijo se pone el +34. Para otro país, escríbelo con + delante.'; }
-[['#tipo', 'tipo'], ['#vivo', 'vivo'], ['#dur', 'dur']].forEach(([sel, k]) => {
+[['#envio', 'envio'], ['#tipo', 'tipo'], ['#vivo', 'vivo'], ['#dur', 'dur']].forEach(([sel, k]) => {
   $(sel).addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || !draft) return; draft[k] = b.dataset.v; renderAj(); });
 });
-[['#pNom', 'nombre'], ['#pTel', 'tel'], ['#gNom', 'grupo'], ['#miNom', 'miNombre'], ['#msg', 'mensaje']].forEach(([sel, k]) => {
+[['#pNom', 'nombre'], ['#pTel', 'tel'], ['#gNom', 'grupo'], ['#miNom', 'miNombre'], ['#msg', 'mensaje'], ['#scNom', 'atajo']].forEach(([sel, k]) => {
   $(sel).addEventListener('input', e => { if (!draft) return; draft[k] = e.target.value; renderAj(); if (k === 'tel') telHint(); });
 });
 $('#saveBtn').addEventListener('click', () => {
@@ -665,6 +735,13 @@ $('#cancelBtn').addEventListener('click', () => {
   closeAj();
 });
 $('#gearBtn').addEventListener('click', openAj);
+/* Prueba: lanza el atajo con un mensaje que deja claro que no es una emergencia. */
+$('#scTest').addEventListener('click', () => {
+  if (!draft) return;
+  const yo = String(draft.miNombre || '').trim();
+  $('#scRes').textContent = 'Abriendo Atajos… Si el mensaje de prueba llega sin pulsar Enviar, ya está listo. Si pregunta, elige «Permitir siempre». Si dice que no encuentra el atajo, revisa que se llame «' + scName(draft) + '».';
+  go(scUrl('✅ Prueba del botón SOS' + (yo ? ' de ' + yo : '') + '. No es una emergencia.', draft));
+});
 $('#locTest').addEventListener('click', () => {
   if (!('geolocation' in navigator)) { $('#locRes').textContent = 'Este aparato no da la ubicación.'; return; }
   $('#locRes').textContent = 'Buscando…';
