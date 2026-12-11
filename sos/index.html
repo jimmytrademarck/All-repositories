@@ -62,7 +62,7 @@ h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-h
 
 /* Botón SOS */
 .home{display:grid;justify-items:center;gap:18px;padding-block:6px 0;text-align:center}
-.sosbtn{position:relative;width:min(78vw,50vh,380px);min-width:220px;aspect-ratio:1;border-radius:50%;border:0;padding:0;margin-block:14px 6px;cursor:pointer;
+.sosbtn{position:relative;width:min(78vw,50vh,380px);min-width:220px;aspect-ratio:1;border-radius:50%;border:0;padding:0;margin-block:14px 6px;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
   background:radial-gradient(circle at 50% 38%,var(--sos) 0 58%,var(--sos-deep) 100%);color:#FFFFFF;
   display:grid;place-content:center;gap:4px;
   box-shadow:0 0 0 12px var(--sos-soft),0 0 0 26px rgba(215,38,30,.06),0 14px 30px rgba(0,0,0,.25);
@@ -207,10 +207,10 @@ h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-h
 
   <!-- ============ Botón SOS ============ -->
   <main class="home" id="home">
-    <button type="button" class="sosbtn" id="sosBtn" aria-describedby="to">
+    <a class="sosbtn" id="sosBtn" href="#" role="button" aria-describedby="to">
       <span class="sos-t">SOS</span>
       <span class="sos-s">Toca</span>
-    </button>
+    </a>
     <p class="to" id="to"></p>
 
     <div class="slot" id="cardSlotHome">
@@ -287,7 +287,7 @@ h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-h
         </ol>
       </div>
       <div class="field">
-        <button type="button" class="btn sec" id="scTest">Probar el atajo (manda un mensaje de prueba)</button>
+        <a class="btn sec" id="scTest" href="#">Probar el atajo (manda un mensaje de prueba)</a>
         <p class="hint" id="scRes">Hazlo una vez: si Atajos pregunta si permites enviar el mensaje, elige «Permitir siempre» para que en una emergencia no pregunte.</p>
       </div>
     </div>
@@ -463,6 +463,7 @@ const Loc = {
     this.lastErr = 0;
     Store.set('sos:locOk', true);
     this.flush(true);
+    if (typeof refreshSos === 'function') refreshSos();
     if (this.onChange) this.onChange();
     if (!this.keep && this.pos.acc <= 20) this.stop();
   },
@@ -501,6 +502,7 @@ function show(view) {
 }
 const view = () => document.body.dataset.view;
 function renderHome() {
+  if (typeof refreshSos === 'function') refreshSos();
   if (!configured()) { $('#to').innerHTML = 'Primero elige a quién se manda en <b>Ajustes</b>.'; return; }
   $('#sosBtn .sos-s').textContent = auto() ? 'Toca y se envía' : 'Toca';
   if (auto()) { $('#to').innerHTML = 'Al tocar, el atajo <b>«' + esc(scName(cfg)) + '»</b> envía tu SOS por WhatsApp, sin pulsar Enviar.'; return; }
@@ -616,7 +618,28 @@ document.addEventListener('visibilitychange', () => {
   if (view() === 'live') { Loc.follow(true); renderReadout(); }
 });
 
-$('#sosBtn').addEventListener('click', () => startRun('sos'));
+/* El botón SOS es un enlace con el mensaje ya preparado: con la ubicación lista, el toque abre Atajos
+   (o WhatsApp) directamente, que es lo que el iPhone y el iPad dejan hacer con seguridad desde una app web.
+   Si aún no hay ubicación, se espera unos segundos y se ofrece el botón para enviarlo. */
+let sosPos = null;
+function refreshSos() {
+  const a = $('#sosBtn');
+  sosPos = configured() && Loc.fresh() ? Loc.pos : null;
+  if (!sosPos) { a.setAttribute('href', '#'); return; }
+  const msg = buildMsg(cfg, sosPos);
+  a.setAttribute('href', auto() ? scUrl(msg) : waApp(msg));
+}
+setInterval(refreshSos, 5000);
+$('#sosBtn').addEventListener('click', e => {
+  refreshSos();
+  if (!sosPos || view() !== 'home') { e.preventDefault(); startRun('sos'); return; }
+  /* El enlace abre la app por sí mismo: aquí solo se apunta el aviso en curso. */
+  if (run) { clearTimeout(run.chk); clearInterval(run.tick); }
+  run = {kind: 'sos', t: Date.now(), pos: sosPos, opened: true, left: false, state: 'open'};
+  try { if (navigator.vibrate) navigator.vibrate(120); } catch (err) { /* nada */ }
+  setCard('open');
+  run.chk = setTimeout(() => { if (run && !run.left && document.visibilityState === 'visible') setCard('stuck'); }, 2500);
+});
 $('#noLocBtn').addEventListener('click', () => {
   if (!run) return;
   if (run.kind === 'upd') { endRun(); return; }
@@ -710,6 +733,7 @@ function renderAj() {
   const au = draft.envio === 'auto';
   $('#fAuto').hidden = !au;
   $('#scNomStep').textContent = scName(draft);
+  $('#scTest').setAttribute('href', scUrl(testMsg(draft), draft));
   $('#fPersona').hidden = draft.tipo !== 'persona';
   $('#fGrupo').hidden = draft.tipo !== 'grupo';
   $('#pAutoHint').hidden = !au;
@@ -735,12 +759,12 @@ $('#cancelBtn').addEventListener('click', () => {
   closeAj();
 });
 $('#gearBtn').addEventListener('click', openAj);
-/* Prueba: lanza el atajo con un mensaje que deja claro que no es una emergencia. */
+/* Prueba: el enlace lanza el atajo con un mensaje que deja claro que no es una emergencia. */
+const testMsg = d => { const yo = String(d.miNombre || '').trim(); return '✅ Prueba del botón SOS' + (yo ? ' de ' + yo : '') + '. No es una emergencia.'; };
 $('#scTest').addEventListener('click', () => {
   if (!draft) return;
-  const yo = String(draft.miNombre || '').trim();
+  $('#scTest').setAttribute('href', scUrl(testMsg(draft), draft));
   $('#scRes').textContent = 'Abriendo Atajos… Si el mensaje de prueba llega sin pulsar Enviar, ya está listo. Si pregunta, elige «Permitir siempre». Si dice que no encuentra el atajo, revisa que se llame «' + scName(draft) + '».';
-  go(scUrl('✅ Prueba del botón SOS' + (yo ? ' de ' + yo : '') + '. No es una emergencia.', draft));
 });
 $('#locTest').addEventListener('click', () => {
   if (!('geolocation' in navigator)) { $('#locRes').textContent = 'Este aparato no da la ubicación.'; return; }
