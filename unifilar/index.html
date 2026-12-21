@@ -221,6 +221,7 @@ button.mtag{text-decoration:underline;text-underline-offset:3px;text-decoration-
 @media (min-width:901px) and (max-width:1140px){ .bar{gap:1px} .tb{min-width:38px;padding:4px 3px;font-size:.68rem} .tb .tl2{font-size:.62rem;max-width:4.8em} .docname{min-width:0;max-width:84px} .tb.exp{padding:4px 9px} .tb.home{padding:4px 8px} }
 @media (min-width:901px) and (max-width:1060px){ .docname{display:none} }
 @media (min-width:701px) and (max-width:900px){ .bar{gap:1px;padding:6px 5px} .tb{min-width:38px;padding:4px 2px;font-size:.64rem} .tb .tl2{font-size:.57rem;max-width:4.7em;line-height:1} .tb.exp .nl2{display:none} .tb.exp{padding:4px 9px} .tb.home{padding:4px 7px} }
+@media (min-width:701px) and (max-width:766px){ .tb{min-width:36px;padding:4px 1px} }
 @media (max-width:480px){ .tb{font-size:0;gap:0} .tb.home{padding:4px 8px} .tb .tl2{display:none} }
 
 /* Pantallas y ventanas */
@@ -301,6 +302,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
 @media (prefers-color-scheme: dark){ .rchip.warn{color:#F0B840} }
 /* Convertir a 2D: lista de lo leído */
 .v2box{padding-bottom:0}
+#b-conv2d .tl2{max-width:none;white-space:nowrap}
 .v2b{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .v2b .btn{white-space:nowrap}
 @media (max-width:700px){ .v2b{grid-column:2/-1;justify-content:flex-start} }
@@ -412,7 +414,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
     <button class="tb" data-tool="addsym" type="button" title="Añadir símbolos: toca un símbolo del plano para guardarlo en Mis símbolos con el nombre que quieras"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><path d="M17 13.5v7M13.5 17h7"/></svg><span class="tl2">Añadir símbolos</span></button>
     <button class="tb sim" id="b-sim" type="button" aria-pressed="false" title="Simular"><svg class="ico" viewBox="0 0 24 24"><path d="M13 2L5 13.5h6L10 22l8-11.5h-6z"/></svg>Simular</button>
     <button class="tb" id="b-rebt" type="button" title="Revisar REBT (viviendas, ITC-BT-25)"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/></svg>REBT</button>
-    <button class="tb" id="b-conv2d" type="button" title="Lee este unifilar (o uno en PDF) y lo convierte en un cuadro en 2D, cableado por colores" aria-label="Convertir a 2D"><svg class="ico" viewBox="0 0 24 24"><path d="M5 3v4M5 7v3M5 10l-2.2 4M5 14.4V21"/><path d="M8.5 12h4M10.8 9.8l2.2 2.2-2.2 2.2"/><rect x="15" y="4" width="6" height="16" rx="1"/><path d="M15 8.5h6M15 15.5h6M18 10.5v3"/></svg><span class="tl2">Convertir a 2D</span></button>
+    <button class="tb" id="b-conv2d" type="button" title="Lee este unifilar (o uno en PDF) y lo convierte en un cuadro en 2D, cableado por colores" aria-label="Convertir unifilar a 2D"><svg class="ico" viewBox="0 0 24 24"><path d="M5 3v4M5 7v3M5 10l-2.2 4M5 14.4V21"/><path d="M8.5 12h4M10.8 9.8l2.2 2.2-2.2 2.2"/><rect x="15" y="4" width="6" height="16" rx="1"/><path d="M15 8.5h6M15 15.5h6M18 10.5v3"/></svg><span class="tl2">Convertir<br>unifilar a 2D</span></button>
     <span class="sep"></span>
     <button class="tb" id="b-undo" type="button" title="Deshacer"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9"/><path d="M8 5L4 9l4 4"/></svg><span class="nl">Deshacer</span></button>
     <button class="tb" id="b-redo" type="button" title="Rehacer"><svg class="ico" viewBox="0 0 24 24"><path d="M20 9H9a5 5 0 0 0 0 10h6"/><path d="M16 5l4 4-4 4"/></svg><span class="nl">Rehacer</span></button>
@@ -478,14 +480,14 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       <header>
         <p class="kicker">Esquemas unifilares · funciona sin conexión</p>
         <h1>Mis esquemas</h1>
-        <p class="lede">Elige los símbolos en el menú «Símbolos» y une los bornes con cables, como en CADe SIMU. O genera el cuadro de una vivienda en un momento y retócalo. Con «Convertir a 2D», un unifilar tuyo o en PDF pasa a cuadro cableado.</p>
+        <p class="lede">Elige los símbolos en el menú «Símbolos» y une los bornes con cables, como en CADe SIMU. O genera el cuadro de una vivienda en un momento y retócalo. Con «Convertir unifilar a 2D», uno tuyo o en PDF pasa a cuadro cableado.</p>
       </header>
       <div class="acts">
         <button class="btn pri" type="button" id="h-gen">Generar cuadro de vivienda</button>
         <button class="btn" type="button" id="h-rebt" title="Tabla de circuitos de vivienda del REBT (ITC-BT-25)">REBT</button>
         <button class="btn dark" type="button" id="h-new">Esquema en blanco</button>
         <button class="btn" type="button" id="h-import">Abrir archivo o plano</button>
-        <button class="btn" type="button" id="h-conv2d" title="Lee un unifilar en PDF (o DXF, SVG, QElectroTech) y lo convierte en un cuadro en 2D">Convertir un PDF a 2D</button>
+        <button class="btn" type="button" id="h-conv2d" title="Lee un unifilar en PDF (o DXF, SVG, QElectroTech) y lo convierte en un cuadro en 2D">Convertir unifilar PDF a 2D</button>
         <button class="btn" type="button" id="h-backup">Copia de seguridad</button>
         <button class="btn" type="button" id="h-back" hidden>Volver al esquema</button>
       </div>
@@ -526,7 +528,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
   <!-- Convertir a 2D -->
   <div class="modal" id="m-conv" hidden>
     <div class="mbox wide v2box" role="dialog" aria-modal="true" aria-labelledby="mv-t">
-      <div class="mhead"><h2 id="mv-t">Convertir a 2D</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div class="mhead"><h2 id="mv-t">Convertir unifilar a 2D</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
       <div id="v2-body" style="display:grid;gap:14px"></div>
       <div class="v2foot" id="v2-foot"><p class="hint" id="v2-hint"></p><button class="btn pri" type="button" id="v2-go">Crear el 2D</button></div>
     </div>
@@ -9702,7 +9704,7 @@ function renderProps(){
         + fieldHTML('info', 'autor', 'Instalador / autor', I.autor)
         + `<div class="two"><div>${fieldHTML('info', 'fecha', 'Fecha', I.fecha)}</div><div>${fieldHTML('info', 'plano', 'Plano nº', I.plano)}</div></div>`
         + `<div class="two"><div>${fieldHTML('info', 'escala', 'Escala', I.escala, {ph:'S/E'})}</div><div>${fieldHTML('info', 'hoja', 'Hoja', I.hoja)}</div></div>`)
-      + `<p class="sect">Cómo se usa</p><p class="hint">Abre «Símbolos» arriba y toca uno para ponerlo en la hoja (o arrástralo a su sitio). Con «Convertir a 2D» la app lee este unifilar (o uno en PDF) y crea el cuadro en 2D, cableado por colores, en un esquema nuevo. Con «2D» pones aparatos vistos de frente (magnetotérmicos, diferenciales, cuadros…) para dibujar el cuadro tal como es. Con «Cable», arrastra de un borne a otro. Toca un elemento para cambiar sus datos y arrástralo para moverlo: va de milímetro en milímetro y una línea te avisa cuando queda alineado con otro borne; también puedes moverlo 1 mm con las flechas. El círculo de su esquina cambia el tamaño. Para escribir, usa «Texto» o toca dos veces un texto. La herramienta elegida sigue activa hasta que eliges otra. ${pencilOnly() && navigator.maxTouchPoints > 0 ? 'Se dibuja con el Apple Pencil; con dos dedos se amplía y se mueve el plano.' : 'Un dedo mueve la hoja; dos dedos hacen zoom.'}</p>`;
+      + `<p class="sect">Cómo se usa</p><p class="hint">Abre «Símbolos» arriba y toca uno para ponerlo en la hoja (o arrástralo a su sitio). Con «Convertir unifilar a 2D» la app lee el que tienes abierto (o uno en PDF) y crea el cuadro en 2D, cableado por colores, en un esquema nuevo. Con «2D» pones aparatos vistos de frente (magnetotérmicos, diferenciales, cuadros…) para dibujar el cuadro tal como es. Con «Cable», arrastra de un borne a otro. Toca un elemento para cambiar sus datos y arrástralo para moverlo: va de milímetro en milímetro y una línea te avisa cuando queda alineado con otro borne; también puedes moverlo 1 mm con las flechas. El círculo de su esquina cambia el tamaño. Para escribir, usa «Texto» o toca dos veces un texto. La herramienta elegida sigue activa hasta que eliges otra. ${pencilOnly() && navigator.maxTouchPoints > 0 ? 'Se dibuja con el Apple Pencil; con dos dedos se amplía y se mueve el plano.' : 'Un dedo mueve la hoja; dos dedos hacen zoom.'}</p>`;
   } else if (sel.size === 1) {
     const el = byId([...sel][0]);
     if (el.type === 'sym') {
@@ -11190,7 +11192,7 @@ function c2Row(nd, dep, C){
   return `<div class="v2r${ko ? ' ko' : mal.length ? ' warn' : ''}" data-row="${nd.id}" style="--d:${Math.min(dep, 6)}">${nd.bb ? `<div class="v2t">${c2Crop(nd.bb, 92, 74)}</div>` : ''}<div class="v2m"><div class="v2h">${sel}<b>${hesc(nd.et || '')}</b><button class="v2x" type="button" data-v2del="${nd.id}" title="Quitarlo de la lista" aria-label="Quitar">×</button></div><div class="v2c">${datos}${fase}${par}</div>${circ}${dud ? `<div class="row"><button class="btn" type="button" data-v2ok="${nd.id}">Está bien así</button></div>` : ''}</div></div>`;
 }
 /* Pase lo que pase al leer o al pintar, ni se pierde nada ni se queda la app a medias. */
-function c2Render(){ try { c2Pinta(); } catch (er) { $('#v2-go').disabled = true; toast('Ese cambio no se ha podido aplicar. Cierra esta ventana y vuelve a pulsar «Convertir a 2D»: tu unifilar está intacto.', 7000); } }
+function c2Render(){ try { c2Pinta(); } catch (er) { $('#v2-go').disabled = true; toast('Ese cambio no se ha podido aplicar. Cierra esta ventana y vuelve a pulsar «Convertir unifilar a 2D»: tu unifilar está intacto.', 7000); } }
 function c2Pinta(){
   if (!C2) return;
   const m = C2.m, top = c2Body.parentElement ? $('#m-conv .mbox').scrollTop : 0;
