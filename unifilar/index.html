@@ -215,6 +215,12 @@ button.mtag{text-decoration:underline;text-underline-offset:3px;text-decoration-
   .banner{top:6px;font-size:.85rem}
   .props{right:6px;width:calc(100% - 12px);bottom:calc(6px + env(safe-area-inset-bottom,0px))}
 }
+/* Con un botón más, la barra sigue cabiendo entera en cualquier iPad */
+@media (min-width:1401px) and (max-width:1520px){ .tb .nl{display:none} }
+@media (min-width:901px) and (max-width:1260px){ .bar{gap:3px} .tb{min-width:42px;padding:4px 4px;font-size:.73rem} .tb .tl2{font-size:.68rem;max-width:5em;line-height:1.02} .docname{min-width:64px;max-width:118px;padding:2px 4px} .tb.exp{padding:4px 11px} .sep{margin:6px 0} }
+@media (min-width:901px) and (max-width:1140px){ .bar{gap:1px} .tb{min-width:38px;padding:4px 3px;font-size:.68rem} .tb .tl2{font-size:.62rem;max-width:4.8em} .docname{min-width:0;max-width:84px} .tb.exp{padding:4px 9px} .tb.home{padding:4px 8px} }
+@media (min-width:901px) and (max-width:1060px){ .docname{display:none} }
+@media (min-width:701px) and (max-width:900px){ .bar{gap:1px;padding:6px 5px} .tb{min-width:38px;padding:4px 2px;font-size:.64rem} .tb .tl2{font-size:.57rem;max-width:4.7em;line-height:1} .tb.exp .nl2{display:none} .tb.exp{padding:4px 9px} .tb.home{padding:4px 7px} }
 @media (max-width:480px){ .tb{font-size:0;gap:0} .tb.home{padding:4px 8px} .tb .tl2{display:none} }
 
 /* Pantallas y ventanas */
@@ -293,6 +299,33 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
 .regm{margin:0;padding-left:1.2em;display:grid;gap:4px;font-size:.9rem}
 .reglink{justify-self:start;font-size:.85rem;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:2px;min-height:32px;display:inline-flex;align-items:center}
 @media (prefers-color-scheme: dark){ .rchip.warn{color:#F0B840} }
+/* Convertir a 2D: lista de lo leído */
+.v2box{padding-bottom:0}
+.v2b{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.v2b .btn{white-space:nowrap}
+@media (max-width:700px){ .v2b{grid-column:2/-1;justify-content:flex-start} }
+.v2l{display:grid;gap:8px}
+.v2r{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-left:calc(var(--d,0) * 16px);padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:12px;background:var(--bg)}
+.v2r.warn{border-left-color:#E0A100} .v2r.ko{border-left-color:var(--ko)}
+.v2r.flash{animation:okf 1.4s ease-out}
+.v2t{align-self:start}
+.v2crop{display:block;background:#fff;border:1px solid var(--line);border-radius:8px}
+.ri .v2crop{margin-top:6px}
+.v2m{display:grid;gap:8px;min-width:0;grid-column:-2/-1}
+.v2h{display:flex;align-items:center;gap:8px}
+.v2h b{font-family:var(--f-display);font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+.v2k{flex:0 1 270px;min-width:0;min-height:40px;border:1px solid var(--line-strong);border-radius:9px;background:var(--surface);padding:4px 8px;font-size:16px;font-weight:600}
+.v2x{flex:none;width:40px;height:40px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:1.4rem;line-height:1}
+.v2c{display:flex;flex-wrap:wrap;gap:6px 8px}
+.v2f{display:grid;gap:2px;max-width:100%}
+.v2f span{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2f input,.v2f select{width:100%;min-width:0;min-height:40px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);padding:4px 7px;font-size:16px}
+.v2f.falta input,.v2f.falta select{border-color:var(--ko);border-width:2px} .v2f.falta span{color:var(--ko);font-weight:600}
+.v2f.sup input,.v2f.sup select{border-color:#E0A100;border-width:2px} .v2f.sup span{color:#9A6400;font-weight:600}
+@media (prefers-color-scheme: dark){ .v2f.sup span{color:#F0B840} }
+.v2foot{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);border-radius:0 0 18px 18px}
+.v2foot .hint{flex:1 1 240px} .v2foot .btn{min-width:150px} .v2foot .btn:disabled{opacity:.45;cursor:default}
+@media (max-width:700px){ .v2r{margin-left:calc(var(--d,0) * 6px);grid-template-columns:minmax(0,1fr)} .v2m{grid-column:1} }
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.28);font-weight:600;max-width:calc(100% - 32px);text-align:center;display:flex;gap:12px;align-items:center}
 .toast button{min-height:40px;padding:4px 14px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700}
 .dragghost{position:fixed;z-index:60;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;background:#fff;border:2px solid var(--sel);border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
@@ -379,6 +412,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
     <button class="tb" data-tool="addsym" type="button" title="Añadir símbolos: toca un símbolo del plano para guardarlo en Mis símbolos con el nombre que quieras"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><path d="M17 13.5v7M13.5 17h7"/></svg><span class="tl2">Añadir símbolos</span></button>
     <button class="tb sim" id="b-sim" type="button" aria-pressed="false" title="Simular"><svg class="ico" viewBox="0 0 24 24"><path d="M13 2L5 13.5h6L10 22l8-11.5h-6z"/></svg>Simular</button>
     <button class="tb" id="b-rebt" type="button" title="Revisar REBT (viviendas, ITC-BT-25)"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/></svg>REBT</button>
+    <button class="tb" id="b-conv2d" type="button" title="Lee este unifilar (o uno en PDF) y lo convierte en un cuadro en 2D, cableado por colores" aria-label="Convertir a 2D"><svg class="ico" viewBox="0 0 24 24"><path d="M5 3v4M5 7v3M5 10l-2.2 4M5 14.4V21"/><path d="M8.5 12h4M10.8 9.8l2.2 2.2-2.2 2.2"/><rect x="15" y="4" width="6" height="16" rx="1"/><path d="M15 8.5h6M15 15.5h6M18 10.5v3"/></svg><span class="tl2">Convertir a 2D</span></button>
     <span class="sep"></span>
     <button class="tb" id="b-undo" type="button" title="Deshacer"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10H9"/><path d="M8 5L4 9l4 4"/></svg><span class="nl">Deshacer</span></button>
     <button class="tb" id="b-redo" type="button" title="Rehacer"><svg class="ico" viewBox="0 0 24 24"><path d="M20 9H9a5 5 0 0 0 0 10h6"/><path d="M16 5l4 4-4 4"/></svg><span class="nl">Rehacer</span></button>
@@ -444,13 +478,14 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       <header>
         <p class="kicker">Esquemas unifilares · funciona sin conexión</p>
         <h1>Mis esquemas</h1>
-        <p class="lede">Elige los símbolos en el menú «Símbolos» y une los bornes con cables, como en CADe SIMU. O genera el cuadro de una vivienda en un momento y retócalo.</p>
+        <p class="lede">Elige los símbolos en el menú «Símbolos» y une los bornes con cables, como en CADe SIMU. O genera el cuadro de una vivienda en un momento y retócalo. Con «Convertir a 2D», un unifilar tuyo o en PDF pasa a cuadro cableado.</p>
       </header>
       <div class="acts">
         <button class="btn pri" type="button" id="h-gen">Generar cuadro de vivienda</button>
         <button class="btn" type="button" id="h-rebt" title="Tabla de circuitos de vivienda del REBT (ITC-BT-25)">REBT</button>
         <button class="btn dark" type="button" id="h-new">Esquema en blanco</button>
         <button class="btn" type="button" id="h-import">Abrir archivo o plano</button>
+        <button class="btn" type="button" id="h-conv2d" title="Lee un unifilar en PDF (o DXF, SVG, QElectroTech) y lo convierte en un cuadro en 2D">Convertir un PDF a 2D</button>
         <button class="btn" type="button" id="h-backup">Copia de seguridad</button>
         <button class="btn" type="button" id="h-back" hidden>Volver al esquema</button>
       </div>
@@ -485,6 +520,15 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       <div class="mhead"><h2 id="mr-t">Revisión REBT · viviendas</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
       <div data-regbar style="display:grid;gap:8px;margin-bottom:14px"></div>
       <div id="rebt-body" style="display:grid;gap:12px"></div>
+    </div>
+  </div>
+
+  <!-- Convertir a 2D -->
+  <div class="modal" id="m-conv" hidden>
+    <div class="mbox wide v2box" role="dialog" aria-modal="true" aria-labelledby="mv-t">
+      <div class="mhead"><h2 id="mv-t">Convertir a 2D</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div id="v2-body" style="display:grid;gap:14px"></div>
+      <div class="v2foot" id="v2-foot"><p class="hint" id="v2-hint"></p><button class="btn pri" type="button" id="v2-go">Crear el 2D</button></div>
     </div>
   </div>
 
@@ -1745,6 +1789,7 @@ function printRCD(g, x, y, s, n){
 }
 /* Sinusoide del tipo de diferencial (AC, A, F, B). */
 function classMark(g, x, y, clase){
+  if (clase === '—') return;
   B2(g, x, y, 7.4, 4.4, K2.white, K2.mid, 0.4, 0.1);
   const pts = []; for (let i = 0; i <= 16; i++) pts.push([x + 0.8 + i * 0.36, y + 2.2 - 1.3 * Math.sin(i / 16 * Math.PI * 2)]);
   g.p(pts, {c:K2.line, w:0.12});
@@ -2466,7 +2511,8 @@ S2.d2repart = {n:'Repartidor (bloque de distribución)', cat:'d2mon', pre:'', no
 S2.d2peine = {n:'Peine de conexión', cat:'d2mon', pre:'', props:[P_POL('1P+N', ['1P', '1P+N', '2P', '3P', '3P+N', '4P']), P2_MODS('12', ['4', '6', '8', '12', '18', '24', '36', '57'])], bbf:p => [0, -6, clamp2(+(p.mods || 12) || 12, 1, 72) * MOD, 6],
   draw(g, p){
     const L = clamp2(+(p.mods || 12) || 12, 1, 72) * MOD, np = nPol(p.polos);
-    const cols = {'1':[K2.brown], '2':[K2.brown, K2.blue], '3':[K2.brown, '#2B2B2B', '#8C9196'], '4':[K2.brown, '#2B2B2B', '#8C9196', K2.blue]}[np] || [K2.brown];
+    const fas = p.fase === 'L2' ? '#2B2B2B' : p.fase === 'L3' ? '#8C9196' : K2.brown;
+    const cols = {'1':[fas], '2':[fas, K2.blue], '3':[K2.brown, '#2B2B2B', '#8C9196'], '4':[K2.brown, '#2B2B2B', '#8C9196', K2.blue]}[np] || [fas];
     B2(g, 0, -6, L, 12, '#D7D3C8', K2.line, 1.4, 0.18);
     cols.forEach((c, i) => F2(g, 1, -4.8 + i * (9.6 / cols.length), 2.2, 9.6 / cols.length - 0.4, c, 0.3));
     F2(g, 4, -5.2, L - 8, 1, '#EFEDE6', 0.4);
@@ -2477,13 +2523,13 @@ S2.d2peine = {n:'Peine de conexión', cat:'d2mon', pre:'', props:[P_POL('1P+N', 
       g.c(x, -1.6, 0.9, {fill:cols[pole] || K2.brown, w:0});
     }
   }};
-S2.d2pletina = {n:'Pletina de tierra (barra equipotencial)', cat:'d2mon', pre:'', layer:-1, props:[P2_L(120, ['60', '80', '120', '160', '200', '300']), {k:'n', l:'Tornillos', d:'8', chips:['4', '6', '8', '10', '12']}, {k:'tor', l:'Tornillos en (mm desde la izquierda)', d:'', ph:'Repartidos'}], bbf:p => [0, -9, clamp2(+(p.L || 120) || 120, 30, 1000), 9],
+S2.d2pletina = {n:'Pletina de tierra (barra equipotencial)', cat:'d2mon', pre:'', layer:-1, props:[P2_L(120, ['60', '80', '120', '160', '200', '300']), {k:'n', l:'Tornillos', d:'8', chips:['4', '6', '8', '10', '12']}, {k:'tor', l:'Tornillos en (mm desde la izquierda)', d:'', ph:'Repartidos'}], bbf:p => [0, -9, clamp2(+(p.L || 120) || 120, 30, 2500), 9],
   draw(g, p){
-    const L = clamp2(+(p.L || 120) || 120, 30, 1000), n = clamp2(+(p.n || 8) || 8, 2, 40);
+    const L = clamp2(+(p.L || 120) || 120, 30, 2500), n = clamp2(+(p.n || 8) || 8, 2, 40);
     [0, L - 12].forEach(x => { B2(g, x, -9, 12, 18, '#C9302C', '#7A1715', 1, 0.16); F2(g, x + 1, -8, 2, 16, '#E06560', 0.5); });
     B2(g, 10, -5, L - 20, 10, K2.copper, '#7A4A1E', 0.5, 0.16); F2(g, 11, -4.4, L - 22, 1.6, K2.copperL, 0.4);
     /* Los tornillos van repartidos, o donde diga «tor» (así el generador pone uno encima de cada salida de circuito). */
-    const tor = String(p.tor || '').split(/[;\s]+|,(?=\s)|,(?!\d)/).map(v => parseFloat(v.replace(',', '.'))).filter(v => isFinite(v) && v >= 12 && v <= L - 12).slice(0, 60);
+    const tor = String(p.tor || '').split(/[;\s]+|,(?=\s)|,(?!\d)/).map(v => parseFloat(v.replace(',', '.'))).filter(v => isFinite(v) && v >= 12 && v <= L - 12).slice(0, 200);
     const xs = tor.length ? tor : Array.from({length:n}, (_, i) => 14 + (L - 28) * (n > 1 ? i / (n - 1) : 0.5));
     xs.forEach(x => { screw2(g, x, 0.4, 2.6, false); t2(x, 0.4, 'n'); });
     earth2(g, 6, 0.2, 4.2, K2.white);
@@ -2506,11 +2552,13 @@ S2.d2tapa = {n:'Tapa ciega (cubrehuecos)', cat:'d2mon', pre:'', props:[P2_MODS('
   }};
 /* Medidas del cuadro: 30 mm a cada lado del carril y, entre carriles, la separación elegida (125 mm, o más si
    hace falta sitio para los cables). */
+/* mg, y0 e yb (margen a los lados, y sitio de más arriba y abajo) los pone «Convertir a 2D» cuando hay muchos cables. */
 function cuadroGeom(p){
-  const filas = clamp2(+(p.filas || 2) || 2, 1, 8), mods = clamp2(+(p.mods || 18) || 18, 4, 72), paso = clamp2(+(p.paso || 125) || 125, 100, 300);
-  const W = mods * MOD + 60, H = filas * paso + 70;
-  const axes = []; for (let i = 0; i < filas; i++) axes.push(-H / 2 + 35 + 62.5 + i * paso);
-  return {filas, mods, W, H, axes, x0:30, paso};
+  const filas = clamp2(+(p.filas || 2) || 2, 1, 8), mods = clamp2(+(p.mods || 18) || 18, 4, 72), paso = clamp2(+(p.paso || 125) || 125, 100, 500);
+  const mg = clamp2(+(p.mg || 30) || 30, 30, 800), y0 = clamp2(+(p.y0 || 0) || 0, 0, 800), yb = clamp2(+(p.yb || 0) || 0, 0, 800);
+  const W = mods * MOD + 2 * mg, H = filas * paso + 70 + y0 + yb;
+  const axes = []; for (let i = 0; i < filas; i++) axes.push(-H / 2 + 35 + 62.5 + y0 + i * paso);
+  return {filas, mods, W, H, axes, x0:mg, paso};
 }
 S2.d2cuadro = {n:'Cuadro de distribución (envolvente)', cat:'d2mon', pre:'', layer:-2, sc0:0.5,
   props:[{k:'filas', l:'Filas', d:'2', chips:['1', '2', '3', '4', '5']}, {k:'mods', l:'Módulos por fila', d:'18', chips:['8', '12', '14', '18', '24', '36']}, {k:'paso', l:'Separación entre filas', u:'mm', d:'125', chips:['125', '150', '175', '200']}, {k:'vista', l:'Vista', d:'Interior (sin tapa)', chips:['Interior (sin tapa)', 'Con tapa']}, {k:'puerta', l:'Puerta', d:'Sin puerta', chips:['Sin puerta', 'Transparente']}, {k:'nombre', l:'Rótulo', d:'CGMP', chips:['CGMP', 'Cuadro general', 'Subcuadro']}],
@@ -3002,6 +3050,27 @@ S2.d2inversor = {n:'Inversor fotovoltaico', cat:'d2fv', pre:'', sc0:0.2, props:[
     B2(g, 280, 120, 54, 54, '#2B2E32', K2.black, 6, 0.4); g.p(rotP(307, 147, 40, 10, 0), {close:true, fill:K2.red, c:K2.redD, w:0.3}); TX2(g, 307, 186, 'DC', 9, {bold:true});
     [40, 80, 120, 160].forEach((x, i) => { B2(g, x - 9, 196, 18, 30, i % 2 ? '#202225' : '#2E3134', K2.black, 4, 0.3); TX2(g, x, 192, i % 2 ? '−' : '+', 9, {bold:true}); });
     B2(g, 200, 200, 44, 26, '#2E3134', K2.black, 6, 0.3); TX2(g, 222, 194, 'AC', 8, {bold:true});
+  }};
+
+/* Cualquier aparato que no tenga su dibujo 2D: una caja con su nombre y sus bornes. */
+const EXT_N = p => clamp2(String((p && p.bor) == null ? 'L N' : p.bor).trim().split(/\s+/).filter(Boolean).length || 1, 1, 8);
+const extW = p => Math.max(2, EXT_N(p)) * MOD;
+S2.d2ext = {n:'Aparato genérico (caja con su nombre)', cat:'d2mon', pre:'', nofront:true, props:[P_REF(''), {k:'nombre', l:'Qué es', d:'Aparato', ph:'SAI, CGP, inversor…'}, {k:'txt', l:'Otra línea', d:''}, {k:'bor', l:'Bornes', d:'L N', chips:['L N', 'L1 L2 L3', 'L1 L2 L3 N']}, {k:'sal', l:'Salida', d:'Sí', chips:['Sí', 'No'], cl:['Con salida abajo', 'Sin salida']}, {k:'forma', l:'Forma', d:'Modular', chips:['Modular', 'Caja']}], bbf:p => [0, -45, extW(p), 47.5],
+  draw(g, p){
+    const W = extW(p), b = String(p.bor == null ? 'L N' : p.bor).trim().split(/\s+/).filter(Boolean).slice(0, 8), n = W / MOD, caja = p.forma === 'Caja';
+    const L = b.concat(Array(Math.max(0, n - b.length)).fill(null)), sal = p.sal !== 'No';
+    if (caja) {
+      B2(g, 0, -45, W, 90, K2.ral7035, K2.line, 3, 0.3); F2(g, 1.4, -43.8, W - 2.8, 1.6, K2.white, 0.8);
+      L.forEach((s, i) => { if (s == null) return; const x = i * MOD + 9; bay2(g, x, -35.5, 8.6, 8.6); lab2(g, x + 5.6, -29.1, s, 1.9, {bold:true}); if (sal) { bay2(g, x, 35.5, 8.6, 8.6); lab2(g, x + 5.6, 29.1, s, 1.9, {bold:true}); } });
+      [[3.4, -24], [W - 3.4, -24], [3.4, 24], [W - 3.4, 24]].forEach(([x, y]) => screw2(g, x, y, 1.5, true));
+    } else dinBody(g, n, {top:L, bot:sal ? L : [], noComb:true});
+    B2(g, 2.4, -20, W - 4.8, 40, K2.white, K2.mid, 1, 0.14);
+    const fit = (s, y, size, o) => { s = String(s || '').trim(); if (!s) return; const w = textW(s, size, !!(o && o.bold)), mx = W - 7.6; TX2(g, W / 2, y, s, w > mx ? Math.max(1.1, size * mx / w) : size, o); };
+    const pal = String(p.nombre || 'Aparato').trim().split(/\s+/), rg = []; pal.forEach(w => { const c = rg.length ? rg[rg.length - 1] + ' ' + w : w; if (rg.length && textW(c, 3, true) <= W - 8) rg[rg.length - 1] = c; else rg.push(w); });
+    const R3 = rg.length > 4 ? rg.slice(0, 3).concat([rg.slice(3).join(' ')]) : rg;
+    if (p.ref) fit(p.ref, -15.6, 2.8, {bold:true, c:K2.blue});
+    R3.forEach((s, i) => fit(s, (p.txt ? -2 : 1) + (i - (R3.length - 1) / 2) * 4, 3, {bold:true}));
+    if (p.txt) fit(p.txt, 13.6, 2, {c:K2.mid});
   }};
 
 const CATS2D = [
@@ -4479,7 +4548,20 @@ function readPage(P, pg, opt){
   let total = 0; parts.forEach(p => { total += p.length + 1; });
   const all = new Uint8Array(total); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; all[o++] = 10; });
   run(all, R(pg.Resources) || {}, 0);
-  return {W, H, items, texts, notes};
+  /* AutoCAD dibuja sus letras SHX a rayas y deja lo que dicen en unas notas ocultas del PDF: se leen para «Convertir a 2D». */
+  const shx = [];
+  try {
+    const A = R(node.Annots);
+    if (Array.isArray(A)) A.slice(0, 5000).forEach(r => {
+      const a = R(r); if (!a) return; const T = R(a.T), C = R(a.Contents), q = numArr(R(a.Rect), 4); if (!q || !C || !C.s || !T || !T.s || !/SHX/i.test(bstr(T.s))) return;
+      const u = C.s[0] === 254 && C.s[1] === 255; let s = ''; if (u) for (let i = 2; i + 1 < C.s.length; i += 2) s += String.fromCharCode(C.s[i] * 256 + C.s[i + 1]); else s = bstr(C.s);
+      s = s.replace(/[\r\n]+/g, ' ').trim(); if (!s) return;
+      const p = ap(PM, q[0], q[1]), z = ap(PM, q[2], q[3]), x0 = Math.min(p[0], z[0]), x1 = Math.max(p[0], z[0]), y0 = Math.min(p[1], z[1]), y1 = Math.max(p[1], z[1]), w = x1 - x0, h = y1 - y0;
+      const vert = h > 1.6 * w && s.length > 2, sz = Math.max(0.5, (vert ? w : h) / 1.05);
+      shx.push(vert ? [s, x1 - 0.2 * sz, y1, h, sz, -90] : [s, x0, y1 - 0.2 * sz, w, sz, 0]);
+    });
+  } catch (e) {}
+  return {W, H, items, texts, notes, shx};
 }
 
 /* ---------- Entrada: un PDF entero ---------- */
@@ -5668,6 +5750,19 @@ IMP.convert = function(dr, docName){
       }
     } else atoms.push({k:'f', it, i, bb:it._bb});
   });
+  /* Uniones del original: donde acaba una línea y hay al menos otras dos ramas. Se apuntan antes de juntar tramos,
+     porque después una unión en cruz se vería igual que dos cables que solo se cruzan. */
+  const uni = [];
+  (() => {
+    const L = atoms.filter(a => a.k === 's' && a.o && a.len >= 0.3); if (L.length > 60000) return;
+    const G = Grid(5), seen = new Set(); L.forEach(a => G.add([a.bb[0] - 0.1, a.bb[1] - 0.1, a.bb[2] + 0.1, a.bb[3] + 0.1], a));
+    L.forEach(a => [a.a, a.b].forEach(p => {
+      const k = Math.round(p[0] * 10) + ',' + Math.round(p[1] * 10); if (seen.has(k) || uni.length >= 4000) return; seen.add(k);
+      let n = 0, h = 0, v = 0; const hit = new Set();
+      G.near([p[0] - 0.1, p[1] - 0.1, p[0] + 0.1, p[1] + 0.1], b => { if (hit.has(b) || segD(p, b.a, b.b) > 0.12) return; hit.add(b); const e = Math.hypot(p[0] - b.a[0], p[1] - b.a[1]) < 0.15 || Math.hypot(p[0] - b.b[0], p[1] - b.b[1]) < 0.15; n += e ? 1 : 2; if (b.o === 'h') h++; else v++; });
+      if (n >= 3 && h && v) uni.push([r2(p[0]), r2(p[1])]);
+    }));
+  })();
   /* Tramos rectos seguidos en la misma línea (mismo trazo, sin nada más en la unión) se juntan en uno. */
   (() => {
     const ends = new Map(), key = p => Math.round(p[0] * 20) + ',' + Math.round(p[1] * 20);
@@ -5994,7 +6089,7 @@ IMP.convert = function(dr, docName){
   /* Hoja exacta del original, sin el marco ni el cajetín de la app (el original trae los suyos) */
   const pg = {fmt, orient, cajetin:false, marco:false};
   if (fmt === 'custom') { pg.w = PW; pg.h = PH; }
-  return {doc:{app:'unifilar', v:1, name:String(docName || 'Plano importado').slice(0, 120), page:pg,
+  return {doc:{app:'unifilar', v:1, name:String(docName || 'Plano importado').slice(0, 120), page:pg, uni, shx:(dr.shx || []).map(t => { const p = T(t[1], t[2]); return [t[0], r2(p[0]), r2(p[1]), r2(t[3] * s), r2(t[4] * s), t[5]]; }),
     info:{titulo:'', emplazamiento:'', titular:'', autor:'', fecha:today, plano:'', escala:'S/E', hoja:'1/1'}, els, lib}, stats};
 };
 IMP._mergeTexts = mergeTexts;
@@ -6003,6 +6098,1496 @@ IMP.exactText = exactText;
 IMP.slotLabel = slotLabel;
 IMP.wireKey = wireKey;
 IMP._textBB = textBB;
+})();
+
+/* ===================== Convertir a 2D: leer el unifilar =====================
+   Lee un esquema unifilar (dibujado con los símbolos de la app o abierto de un PDF, DXF, SVG…) siguiendo sus
+   cables desde la entrada, y lo deja como un árbol: cada aparato, sus datos y de cuál cuelga.
+   Nada se inventa: lo que no está escrito en el plano queda como dato que falta, y lo que se supone (por ejemplo,
+   los polos cuando no se indican) queda apuntado para que se confirme antes de dibujar el 2D. */
+const U2D = (function(){
+"use strict";
+const nz = s => String(s == null ? '' : s).trim();
+const plain = s => nz(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const numv = v => { const m = /\d+(?:[.,]\d+)?/.exec(nz(v)); return m ? parseFloat(m[0].replace(',', '.')) : NaN; };
+const es = v => String(v).replace('.', ',');
+
+/* ---------- Tipos de aparato ----------
+   f: datos que se ven (y se cambian) en la revisión. leaf: aparato del cuadro que no alimenta a nada.
+   load: lo que está al final de la línea (sale del cuadro como circuito). */
+const F_MT = ['ref', 'In', 'curva', 'polos', 'pdc'], F_ID = ['ref', 'In', 'sens', 'polos', 'clase'];
+const TY = {
+  iga:{n:'IGA (interruptor general)', f:F_MT, req:['In']},
+  pia:{n:'Magnetotérmico (PIA)', f:F_MT, req:['In']},
+  icp:{n:'ICP', f:['ref', 'In', 'polos'], req:['In']},
+  dif:{n:'Diferencial', f:F_ID, req:['In', 'sens']},
+  difr:{n:'Diferencial con rearme automático', f:F_ID, req:['In', 'sens']},
+  mtd:{n:'Magnetotérmico diferencial', f:['ref', 'In', 'curva', 'sens', 'polos', 'clase'], req:['In', 'sens']},
+  mccb:{n:'Automático de caja moldeada', f:['ref', 'In', 'polos', 'icu'], req:['In']},
+  fus:{n:'Fusible', f:['ref', 'In', 'tipo', 'polos'], req:['In']},
+  gm:{n:'Guardamotor', f:['ref', 'rango', 'polos'], req:['rango']},
+  term:{n:'Relé térmico', f:['ref', 'rango'], req:['rango']},
+  secc:{n:'Interruptor o seccionador', f:['ref', 'In', 'polos'], req:[]},
+  cont:{n:'Contactor', f:['ref', 'In', 'polos', 'bob'], req:[]},
+  tele:{n:'Telerruptor', f:['ref', 'In'], req:[]},
+  hora:{n:'Reloj, minutero o crepuscular', f:['ref', 'tipo'], req:[]},
+  chg:{n:'Conmutador de dos entradas', f:['ref', 'In', 'polos'], req:[]},
+  kwh:{n:'Contador', f:['ref', 'nombre'], req:[]},
+  bor:{n:'Bornas', f:['ref'], req:[]},
+  traf:{n:'Transformador de maniobra', f:['ref', 'va', 'us'], req:[]},
+  fte:{n:'Fuente de alimentación', f:['ref', 'v'], req:[]},
+  vf:{n:'Variador de frecuencia', f:['ref', 'kw'], req:[]},
+  arr:{n:'Arrancador suave', f:['ref', 'kw'], req:[]},
+  ti:{n:'Transformador de intensidad', f:['ref', 'rel'], req:[]},
+  rdif:{n:'Relé diferencial con toroidal', f:['ref', 'sens'], req:['sens']},
+  ext:{n:'Otro aparato (caja con su nombre)', f:['ref', 'nombre', 'polos'], req:['nombre']},
+  sob:{n:'Protector de sobretensiones', leaf:1, f:['ref', 'tipo', 'imax', 'up'], req:[]},
+  volt:{n:'Voltímetro', leaf:1, f:['ref'], req:[]},
+  horas:{n:'Contador de horas', leaf:1, f:['ref'], req:[]},
+  relu:{n:'Relé de tensión o de fases', leaf:1, f:['ref'], req:[]},
+  vig:{n:'Vigilante de aislamiento', leaf:1, f:['ref'], req:[]},
+  pil:{n:'Piloto', leaf:1, f:['ref', 'color'], req:[]},
+  extl:{n:'Otro aparato sin salida', leaf:1, f:['ref', 'nombre'], req:['nombre']},
+  circ:{n:'Circuito o receptor', load:1, f:['circ', 'desc', 'cable', 'pot'], req:[]},
+  tt:{n:'Toma de tierra', load:1, f:['desc'], req:[]},
+  no:{n:'No es un aparato: quitarlo', f:[], req:[]}
+};
+const PSET = {'1P':1, '1P+N':2, '2P':2, '3P':3, '3P+N':4, '4P':4};
+const normPol = v => { const t = nz(v).toUpperCase().replace(/\s+/g, ''); return PSET[t] ? t : ''; };
+
+/* ---------- Leer los textos de un aparato ----------
+   Reconoce intensidad, curva, polos, sensibilidad, tipo, poder de corte, cable, potencia, circuito y referencia
+   en las formas en que lo escriben los programas y los instaladores: «C16», «16 A curva C», «2x40A/30mA», «II 25 A»,
+   «40/2/30 mA», «In=16A», «2x2,5+T mm²»… */
+const AMPS = new Set([0.5, 1, 1.6, 2, 2.5, 3, 4, 5, 6, 6.3, 7.5, 8, 9, 10, 12, 13, 15, 16, 18, 20, 25, 30, 32, 35, 38, 40, 45, 50, 60, 63, 65, 70, 75, 80, 90, 95, 100, 115, 125, 150, 160, 200, 225, 250, 300, 315, 320, 350, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000]);
+const SECS = new Set([0.5, 0.75, 1, 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300]);
+const SENSV = new Set([6, 10, 30, 100, 300, 500, 1000, 3000, 5000, 10000, 30000]);
+const ROM = {I:1, II:2, III:3, IV:4, IIII:4};
+const fnum = s => parseFloat(String(s).replace(',', '.'));
+/* dev: el texto es de un aparato (así «2x16» son polos y amperios, no un cable). */
+function leerTextos(lines, dev){
+  const o = {ins:[], rest:[], raw:lines.slice()};
+  const set = (k, v) => { if (v != null && v !== '' && o[k] == null) o[k] = v; };
+  lines.forEach(raw => {
+    let s = ' ' + nz(raw).replace(/\s+/g, ' ') + ' ';
+    if (!s.trim()) return;
+    const take = (re, fn) => { const m = re.exec(s); if (!m) return false; if (fn(m) === false) return false; s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length); return true; };
+    /* Sensibilidad */
+    const hadS = take(/(?:I\s*(?:Δ|∆|d|D)\s*n?\s*[=:]?\s*)?(\d+(?:[.,]\d+)?)\s*m\s?A\b/, m => { const v = fnum(m[1]); if (!SENSV.has(v)) return false; set('sens', String(v)); })
+      || take(/(?:I\s*(?:Δ|∆|d|D)\s*n?\s*[=:]?\s*)?\b0[.,](0?[135]|01|03|05)0?\s*A\b/, m => { const v = Math.round(fnum('0.' + m[1]) * 1000); if (!SENSV.has(v)) return false; set('sens', String(v)); });
+    if (hadS) {
+      /* «40/2/30 mA», «2/40/30 mA», «2x40/30 mA» */
+      take(/\b(\d{1,3})\s*[\/x×]\s*(\d{1,3})\s*[\/-]?\s*(?=\s)/i, m => {
+        const a = +m[1], b = +m[2];
+        if ((a === 2 || a === 4) && AMPS.has(b) && b >= 10) { set('polos', a + 'P'); o.ins.push(b); return true; }
+        if ((b === 2 || b === 4) && AMPS.has(a) && a >= 10) { set('polos', b + 'P'); o.ins.push(a); return true; }
+        return false;
+      });
+    }
+    /* Poder de corte */
+    take(/(\d+(?:[.,]\d+)?)\s*k\s?A\b/, m => { set('pdc', es(fnum(m[1]))); });
+    take(/\b(3000|4500|6000|10000|15000|22000|25000)\s*A?\b/, m => { set('pdc', es(+m[1] / 1000)); });
+    /* Cable */
+    take(/\b\d\s?G\s?\d+(?:[.,]\d+)?(?:\s*mm\s*[²2]?)?/i, m => { const v = fnum(/G\s?(\d+(?:[.,]\d+)?)/i.exec(m[0])[1]); if (!SECS.has(v)) return false; set('cable', m[0].trim()); });
+    take(/\(?\b[1-5]\s?[x×]\s?\(?\s?(?:1\s?[x×]\s?)?(\d+(?:[.,]\d+)?)\)?(?:\s*mm\s*[²2]?)?(?:\s*\+\s*(?:\d\s?[x×]\s?)?(?:TT?x?|PE|CP|N)?\s*[x×]?\s*(?:\d+(?:[.,]\d+)?)?)*(?:\s*mm\s*[²2]?)?(?!\s*(?:A\b|A\/|\/|\d))/i, m => {
+      const v = fnum(m[1]), sure = /mm|\+|[.,]5/.test(m[0]);
+      if (!SECS.has(v) || (dev && !sure)) return false;
+      set('cable', m[0].trim());
+    });
+    take(/(\d+(?:[.,]\d+)?)\s*mm\s*[²2]/i, m => { if (!SECS.has(fnum(m[1]))) return false; set('cable', m[0].trim()); });
+    /* Polos e intensidad juntos: «2x16A» */
+    take(/\b([1-4])\s?[x×]\s?(\d+(?:[.,]\d+)?)\s?A?\b/i, m => { const v = fnum(m[2]); if (!AMPS.has(v) || (!dev && !/A\s*$/i.test(m[0]))) return false; set('polos', m[1] + 'P'); o.ins.push(v); });
+    /* Polos */
+    take(/\b([13])\s?P\s?\+\s?N\b/i, m => { set('polos', m[1] + 'P+N'); })
+      || take(/\b(3\s?F|3\s?L)\s?\+\s?N\b/i, () => { set('polos', '3P+N'); })
+      || take(/\b(F|L|1\s?F)\s?\+\s?N\b/, () => { set('polos', '1P+N'); })
+      || take(/\b(I{1,3})\s?\+\s?N\b/, m => { if (m[1] === 'II') return false; set('polos', ROM[m[1]] + 'P+N'); })
+      || take(/\b([1-4])\s?P(?:olos?)?\b\.?/i, m => { set('polos', m[1] + 'P'); })
+      || take(/\b([1-4])\s?polos?\b/i, m => { set('polos', m[1] + 'P'); })
+      || take(/\b(unipolar\s?\+\s?N|unipolar|bipolar|tripolar\s?\+\s?N|tripolar|tetrapolar|omnipolar)\b/i, m => { const t = m[1].toLowerCase().replace(/\s/g, ''); if (t === 'omnipolar') return true; set('polos', {'unipolar+n':'1P+N', unipolar:'1P', bipolar:'2P', 'tripolar+n':'3P+N', tripolar:'3P', tetrapolar:'4P'}[t]); })
+      || take(/(^|[\s(\/-])(II|III|IV|IIII)(?=[\s)\/,.-])/, m => { set('polos', ROM[m[2]] + 'P'); });
+    /* Curva, con o sin la intensidad pegada */
+    take(/\bcurva\s*[:=]?\s*["'«(]?\s*([BCDKZ])\b["'»)]?/i, m => { set('curva', m[1].toUpperCase()); });
+    take(/\b(\d{1,4}(?:[.,]\d)?)\s?A\s*[-\/,.· ]?\s*\(?([BCD])\)?(?=[\s,;.)\/-])/, m => { const v = fnum(m[1]); if (!AMPS.has(v)) return false; set('curva', m[2]); o.ins.push(v); });
+    take(/(^|[\s(\/])([BCD])\s?-?\s?(\d{1,3})\s?A\b/, m => { const v = +m[3]; if (!AMPS.has(v)) return false; set('curva', m[2]); o.ins.push(v); });
+    /* «C16» suelto: curva C de 16 A, o el circuito C16. Se decide luego, con lo demás que haya escrito. */
+    take(/(^|[\s(\/])([BCD])-?(\d{1,3})(?=[\s,;.)\/-])(?![.,]\d)/, m => { const v = +m[3]; (o.cx = o.cx || []).push({c:m[2], v}); });
+    /* Tipo de diferencial */
+    take(/\b(?:tipo|clase)\s*[:=]?\s*["'«(]?\s*(AC|A\s?-?\s?S\.?I|SI|HPI|A|F|B\+?)(?=[\s"'»),;.\/-])/i, m => { const t = m[1].toUpperCase().replace(/[\s.]/g, ''); set('clase', t === 'SI' || t === 'HPI' || t === 'ASI' || t === 'A-SI' ? 'A-SI' : t); });
+    if (hadS || o.sens) take(/(^|[\s(\/,-])(AC|SI)(?=[\s),;.\/-])/, m => { set('clase', m[2] === 'SI' ? 'A-SI' : 'AC'); }) || take(/superinmuni\w*/i, () => { set('clase', 'A-SI'); });
+    /* Margen de regulación: «4-6,3 A» */
+    take(/\b(\d+(?:[.,]\d+)?)\s?(?:-|–|\.\.\.|…|a)\s?(\d+(?:[.,]\d+)?)\s?A\b/, m => { if (fnum(m[1]) >= fnum(m[2])) return false; set('rango', es(fnum(m[1])) + '-' + es(fnum(m[2]))); });
+    take(/^\s*(\d+(?:[.,]\d+)?)\s?[-–]\s?(\d+(?:[.,]\d+)?)\s*$/, m => { const a = fnum(m[1]), b = fnum(m[2]); if (a >= b || b > 2500 || b > 3 * a) return false; set('rango', es(a) + '-' + es(b)); });
+    /* Potencia */
+    take(/(\d+(?:[.,]\d+)?)\s*(k\s?W|W|kVA|VA|CV)\b/i, m => { set('pot', m[1] + ' ' + m[2].replace(/\s/g, '')); });
+    /* Intensidad */
+    for (let i = 0; i < 4; i++) if (!take(/(?:\bI\s?n?\s*[=:]\s*)?(?:^|[\s(=:\/x×-])(\d{1,4}(?:[.,]\d+)?)\s?A(?:mp)?\b\.?/i, m => { const v = fnum(m[1]); if (!AMPS.has(v)) return false; o.ins.push(v); })) break;
+    take(/\bI\s?n?\s*[=:]\s*(\d{1,4}(?:[.,]\d+)?)\b/, m => { const v = fnum(m[1]); if (!AMPS.has(v)) return false; o.ins.push(v); });
+    take(/\bbobina\s*[:=]?\s*(\d{2,3})\s*V\b/i, m => { set('bob', m[1]); });
+    /* Circuito y referencia */
+    take(/(^|[\s(])C\s?[-.]?\s?(\d{1,2}(?:[.,]\d+)?)(?=[\s,;:.)\/-])/, m => { set('circ', 'C' + m[2].replace(',', '.')); });
+    take(/(^|\s)[-=+]?((?:Q|QF|QM|QA|QD|KM|KA|KT|K|F|FU|FR|FT|ID|IG|IM|PIA|MT|MG|S|SA|SB|T|TR|U|G|M|H|X|XT|P|TI|KWH|I|A|D|DI|CS|V|E|L|R|C|SC|CGD|EV|MO|FV|SF)\s?-?\d{1,3}(?:\.\d+)?)(?=[\s,;:.)-])/, m => { set('ref', m[2].replace(/\s/g, '')); });
+    /* Una B, C o D sola, junto a los datos del aparato, es la curva. */
+    if (dev) take(/(^|[\s,;\/(])([BCD])(?=[\s,;\/)])/, m => { const solo = nz(s) === m[2]; if (!solo && !o.ins.length && !o.pdc && !o.polos) return false; if (o.curva == null) o.curva = m[2]; });
+    s = s.replace(/\s+/g, ' ').replace(/^[\s\-·:;,\/|()]+|[\s\-·:;,\/|(]+$/g, '');
+    if (s) o.rest.push(s);
+  });
+  o.ins = [...new Set(o.ins)];
+  if (o.ins.length) o.In = es(o.ins[0]);
+  return o;
+}
+/* «C16» suelto: si ya hay una intensidad escrita aparte, es el nombre del circuito; si no la hay, es curva e intensidad. */
+function resolverC(a, dev){
+  (a.cx || []).forEach(x => {
+    const esAmp = AMPS.has(x.v) && x.v >= 1, nom = x.c + x.v;
+    if (!dev) { if (x.c === 'C' && !a.circ) a.circ = nom; else a.rest.push(nom); return; }
+    if (a.In == null && esAmp && !(x.c === 'C' && x.v < 6)) {
+      a.In = es(x.v); a.ins.push(x.v); a.curva = a.curva || x.c;
+      if (x.c === 'C') a.soloC = nom;
+      if (x.c === 'C' && x.v <= 13) a.dudaC = nom;
+    } else if (x.c === 'C' && !a.circ) a.circ = nom; else a.rest.push(nom);
+  });
+  delete a.cx;
+  return a;
+}
+/* Quita las palabras que solo dicen qué aparato es: lo que queda es un nombre de verdad («Alumbrado cocina»). */
+const sinTipo = t => nz(t).split(/\s+/).filter(w => !/^(i\.?g\.?a\.?|i\.?c\.?p\.?(-m)?|i\.?d\.?|i\.?a\.?|p\.?i\.?a\.?|i\.?\s?dif\.?|dif\.?|int\.?|interruptor|aut\.?|autom\S*|magnetot\S*|magn\.?|mag\.?|dif[ae]\S*|general|curva|tipo|clase|bipolar|unipolar|tripolar|tetrapolar|in|a|de|[-·,;:.|\/()]+)$/.test(plain(w))).join(' ').replace(/^[\s\-·,;:.]+|[\s\-·,;:]+$/g, '');
+/* Qué aparato dice el texto que es (o null). */
+function tipoDeTexto(lines, a){
+  const t = ' ' + lines.map(plain).join(' | ') + ' ';
+  const has = re => re.test(t), conA = a.In != null || a.curva;
+  if (has(/sobretens|limitador|descargador|\bspd\b|\bdps\b|\bpst\b|\bpcs\b/)) return 'sob';
+  if (has(/rele dif|toroid/)) return 'rdif';
+  if (a.sens != null || has(/diferencial|\bdif\b|\bi\.?d\.?[\s|]|\bid\d|\bddr\b/)) {
+    if (has(/magnetot[a-z]*[\s-]*dif|dif[a-z.]*[\s-]*magnetot|combinad|\brcbo\b/) || (a.curva && a.sens != null && a.In != null)) return 'mtd';
+    return has(/rearm|reconec/) ? 'difr' : 'dif';
+  }
+  if (has(/\bi\.?g\.?a\b\.?|interruptor general|general automatico|automatico general|\biag\b/)) return 'iga';
+  if (has(/\bicp(-m)?\b|\bi\.c\.p/)) return 'icp';
+  if (has(/\bcgp\b|caja general|\bcpm\b|caja de proteccion/)) return 'ext';
+  if (has(/guardamotor|disyuntor motor|\bdisy/)) return 'gm';
+  if (has(/rele termico|\btermico\b|relé term/)) return 'term';
+  if (has(/telerr/)) return 'tele';
+  if (has(/contactor|\bbobina\b/) || (/^-?KM\d/.test(nz(a.ref)) && !a.curva)) return 'cont';
+  if (has(/reloj|horari|astronom|minuter|crepuscul|fotocel|temporiz/)) return 'hora';
+  if (has(/fusible|\bfus\b|\bgg\b|\bgl\b|\bam\b.*\bnh|\bnh\s?\d/)) return 'fus';
+  if (has(/contador|\bkwh\b/)) return 'kwh';
+  if (has(/caja moldeada|\bregulable\b/)) return 'mccb';
+  if (has(/seccionador|corte en carga|interruptor secc/)) return 'secc';
+  if (has(/variador|\bvfd\b/)) return 'vf';
+  if (has(/arrancador suave|arrancador elec/)) return 'arr';
+  if (has(/conmutad|red.{0,3}grupo/)) return 'chg';
+  if (has(/transformador|\btrafo\b|\bsai\b|\bups\b|inversor/)) return 'ext';
+  if (has(/magnetot|\bpia\b|automatico|\bi\.a\b|\baut\b|\bmagn/) || a.curva || (a.pdc && conA)) return 'pia';
+  return null;
+}
+
+/* ---------- Geometría ---------- */
+const dSeg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; let t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]); };
+const dPoly = (p, pts) => { let d = 1e9; for (let i = 0; i + 1 < pts.length; i++) { const v = dSeg(p, pts[i], pts[i + 1]); if (v < d) d = v; } return d; };
+const bbOf = pts => pts.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [1e9, 1e9, -1e9, -1e9]);
+const inBB = (p, b, g) => p[0] >= b[0] - g && p[0] <= b[2] + g && p[1] >= b[1] - g && p[1] <= b[3] + g;
+const gapBB = (a, b) => Math.hypot(Math.max(0, a[0] - b[2], b[0] - a[2]), Math.max(0, a[1] - b[3], b[1] - a[3]));
+function UF(){ const p = new Map(); const f = x => { if (!p.has(x)) p.set(x, x); let r = x; while (p.get(r) !== r) r = p.get(r); while (p.get(x) !== r) { const n = p.get(x); p.set(x, r); x = n; } return r; }; return {f, u:(a, b) => { const x = f(a), y = f(b); if (x !== y) p.set(x, y); }}; }
+
+/* ---------- Símbolos de la app ---------- */
+const CSPOL = {'1':'1P', '1N':'1P+N', '2':'2P', '3':'3P', '3N':'3P+N', '4':'4P'};
+function natural(s){
+  const k = s.k, p = s.p || {}, d = SYM[k], nom = d.n.replace(/ \(.*\)$/, '');
+  const D = (kk, q, x) => Object.assign({cls:'dev', k:kk, p:q}, x || {}), L = (q, x) => Object.assign({cls:'load', k:'circ', p:q}, x || {});
+  const mt = kk => D(kk, {ref:nz(p.ref), In:nz(p.In), curva:nz(p.curva), polos:nz(p.polos), pdc:nz(p.pdc), nombre:/^(iga|pia|icp|ia)?$/i.test(nz(p.tipo)) ? '' : nz(p.tipo)});
+  const rg = v => { v = nz(v).replace(/\s*A$/i, '').replace(/[–—]/g, '-').replace(/\s/g, ''); return v; };
+  switch (k) {
+    case 'iga': return mt('iga');
+    case 'pia': case 'icp': return mt(/IGA/i.test(p.tipo || '') ? 'iga' : k === 'icp' || /ICP/i.test(p.tipo || '') ? 'icp' : 'pia');
+    case 'magnetico': return D('pia', {ref:nz(p.ref), In:nz(p.In), curva:'', polos:nz(p.polos), pdc:'', nota:'solo magnético'});
+    case 'mccb': return D('mccb', {ref:nz(p.ref), In:nz(p.In), polos:nz(p.polos), icu:nz(p.icu), nota:nz(p.ir) ? 'regulado a ' + un(p.ir, 'A') : ''});
+    case 'dif': case 'difrearme': return D(k === 'dif' ? 'dif' : 'difr', {ref:nz(p.ref), In:nz(p.In), sens:nz(p.sens), polos:nz(p.polos), clase:nz(p.clase)});
+    case 'mtdif': return D('mtd', {ref:nz(p.ref), In:nz(p.In), curva:nz(p.curva), sens:nz(p.sens), polos:nz(p.polos), clase:nz(p.clase)});
+    case 'fusible': case 'fusec': return D('fus', {ref:nz(p.ref), In:nz(p.In), tipo:nz(p.tipo), polos:nz(p.polos), nota:k === 'fusec' ? 'seccionable' : ''});
+    case 'guardamotor': return D('gm', {ref:nz(p.ref), rango:rg(p.In), polos:nz(p.polos)});
+    case 'termico': return D('term', {ref:nz(p.ref), rango:rg(p.In)});
+    case 'reledif': return D('rdif', {ref:nz(p.ref), sens:nz(p.sens), ret:nz(p.ret)});
+    case 'interruptor': case 'seccionador': case 'intsec': return D('secc', {ref:nz(p.ref), In:nz(p.In), polos:nz(p.polos), nota:nom.toLowerCase()});
+    case 'contactor': return D('cont', {ref:nz(p.ref), In:nz(p.In), polos:nz(p.polos), bob:nz(p.bobina)});
+    case 'telerruptor': return D('tele', {ref:nz(p.ref), In:nz(p.In)});
+    case 'horario': return D('hora', {ref:nz(p.ref), tipo:nz(p.tipo)});
+    case 'fotocelula': return D('hora', {ref:nz(p.ref), tipo:'Crepuscular'});
+    case 'conmutacion': case 'conmutador': return D('chg', {ref:nz(p.ref), In:nz(p.In), polos:'', nombre:nz(p.nombre)}, {groups:[[0], [1], [2]], chg:1});
+    case 'contador': return D('kwh', {ref:nz(p.ref), nombre:nz(p.nombre)});
+    case 'cgp': return D('ext', {ref:'', nombre:nz(p.nombre) || 'CGP', nota:nz(p.In) ? 'Fusibles ' + un(p.In, 'A') : '', polos:''}, {out:1});
+    case 'cpm': return D('ext', {ref:'', nombre:nz(p.nombre) || 'CPM', nota:nz(p.In) ? 'Fusibles ' + un(p.In, 'A') : '', polos:''}, {out:1});
+    case 'trafo': case 'trafo3': case 'autotrafo': case 'inversor': case 'sai': return D('ext', {ref:nz(p.ref), nombre:nom, nota:jn(un(p.pot, k === 'inversor' ? 'kW' : 'kVA'), p.rel, p.grupo), polos:''}, {out:k !== 'sai' && k !== 'inversor' ? 1 : 0});
+    case 'trafoseg': return D('traf', {ref:nz(p.ref), va:nz(p.pot), us:nz(p.rel)});
+    case 'fuente': return D('fte', {ref:nz(p.ref), v:nz(p.sal)});
+    case 'variador': return D('vf', {ref:nz(p.ref), kw:nz(p.pot)});
+    case 'arrsuave': return D('arr', {ref:nz(p.ref), kw:nz(p.pot)});
+    case 'estrella': return D('ext', {ref:nz(p.ref), nombre:nom, nota:un(p.pot, 'kW'), polos:''});
+    case 'ti': return D('ti', {ref:nz(p.ref), rel:nz(p.rel)});
+    case 'amperimetro': case 'vatimetro': case 'analizador': case 'rectificador': case 'inductancia': case 'resLinea': case 'diodo': case 'conector':
+      return D('ext', {ref:nz(p.ref), nombre:nz(p.nombre) || nom, nota:nz(p.rango || p.val), polos:''});
+    case 'borne': return D('bor', {ref:nz(p.ref)});
+    case 'sobret': return D('sob', {ref:nz(p.ref), tipo:'', imax:nz(p.imax), up:nz(p.up), nota:nz(p.tipo)});
+    case 'descargador': return D('sob', {ref:nz(p.ref), tipo:'1', imax:nz(p.iimp), up:'', nota:'descargador tipo 1'});
+    case 'voltimetro': return D('volt', {ref:nz(p.ref)});
+    case 'horas': return D('horas', {ref:nz(p.ref)});
+    case 'releU': return D('relu', {ref:nz(p.ref), nota:nz(p.tipo)});
+    case 'vigilante': return D('vig', {ref:nz(p.ref)});
+    case 'piloto': return D('pil', {ref:nz(p.ref), color:nz(p.color), nota:nz(p.nombre)});
+    case 'frecuencimetro': case 'cosfimetro': case 'tt': case 'batcond': case 'condensador': case 'led':
+      return D('extl', {ref:nz(p.ref), nombre:nom, nota:nz(p.kvar) ? un(p.kvar, 'kvar') : nz(p.val || p.rel)}, {groups:[[0]]});
+    case 'salida': return L({circ:nz(p.circ), desc:nz(p.desc), cable:nz(p.cable), pot:nz(p.pot), extra:nz(p.extra)}, {salida:1});
+    case 'derivacion': return {cls:'union'};
+    case 'tierra': case 'tierraPE': case 'masa': return {cls:'load', k:'tt', p:{desc:nz(p.nombre) || 'Toma de tierra', extra:nz(p.res) ? 'R ≤ ' + un(p.res, 'Ω') : ''}};
+    case 'barra': return /neutro/i.test(p.nombre || '') ? {cls:'skip', why:'la barra de neutro'} : {cls:'load', k:'tt', p:{desc:nz(p.nombre) || 'Barra de tierra'}};
+    case 'remision': return {cls:'rem', key:nz(p.txt).toUpperCase(), dest:nz(p.dest)};
+    case 'motor': return L({circ:nz(p.ref), desc:'Motor ' + (nz(p.fases) || '3~'), cable:'', pot:nz(p.pot) ? un(p.pot, 'kW') : ''}, {fases:/1/.test(p.fases || '') ? 1 : 3});
+  }
+  if (d.cs) return deCade(s, d, p);
+  if (d.kind === 'source') return {cls:'src', p:{nombre:nz(p.nombre) || nom, tension:nz(p.tension), sistema:nz(p.sistema), ref:nz(p.ref), pot:nz(p.pot)}, fv:k !== 'red'};
+  if (d.kind === 'coil') return D('extl', {ref:nz(p.ref), nombre:nom, nota:nz(p.nombre)}, {groups:[[0]]});
+  if (d.kind === 'switch' || d.kind === 'cond') return D('ext', {ref:nz(p.ref), nombre:nz(p.nombre) || nom, polos:d.cat === 'mando' ? '1P' : ''});
+  if (d.kind === 'earth') return {cls:'skip', why:nom};
+  /* Lo demás son receptores: el nombre que lleven y su potencia. */
+  const pot = nz(p.pot);
+  return L({circ:nz(p.ref), desc:nz(p.nombre) || jn(nom, p.tipo), cable:'', pot:pot ? un(pot, /k/i.test(((d.props || []).find(q => q.k === 'pot') || {}).u || 'W') ? 'kW' : 'W') : ''});
+}
+/* Símbolos de CADe SIMU (una raya por hilo): los de fuerza valen igual, con todos sus hilos juntos; los de mando no son del unifilar. */
+function deCade(s, d, p){
+  const k = s.k, n = d.t.length, names = nz(((d.props || []).find(q => q.k === 'b') || {}).d).split(/\s+/);
+  const ti = d.t.map((t, i) => [t, i]), top = ti.filter(q => q[0][2] === 'n').map(q => q[1]), bot = ti.filter(q => q[0][2] !== 'n').map(q => q[1]);
+  const m = /(1N|3N|1|2|3|4)$/.exec(k), pol = m ? CSPOL[m[1]] : '', a = resolverC(leerTextos([nz(p.fn)].filter(Boolean), true), true);
+  const q = {ref:nz(p.ref), In:a.In || '', curva:a.curva || '', polos:pol, sens:a.sens || '', clase:a.clase || '', pdc:a.pdc || '', nombre:a.rest.join(' ')};
+  const D = (kk, x) => ({cls:'dev', k:kk, p:Object.assign(q, x || {}), groups:[top, bot], multi:1});
+  if (/^csAut/.test(k)) return D(/IGA/i.test(p.ref + ' ' + p.fn) ? 'iga' : 'pia');
+  if (/^csDif/.test(k)) return D('dif', {polos:/3N/.test(k) ? '4P' : '2P'});
+  if (/^cs(Fus|Sec)/.test(k)) return D('fus', {tipo:''});
+  if (/^csDis/.test(k)) return D('gm', {rango:a.rango || a.In || ''});
+  if (k === 'csTerm3') return D('term', {rango:a.rango || a.In || ''});
+  if (/^csLim/.test(k)) return {cls:'dev', k:'sob', p:{ref:nz(p.ref), tipo:'', imax:'', up:'', nota:nz(p.fn)}, groups:[top], multi:1};
+  if (/^csKM/.test(k)) return D('cont', {bob:''});
+  if (/^csInt\d/.test(k)) return D('secc', {nota:'interruptor'});
+  if (/^csVar[23]/.test(k)) return D('vf', {kw:(/([\d.,]+)\s*kW/i.exec(a.pot || '') || [])[1] || ''});
+  if (k === 'csArr') return D('arr', {kw:(/([\d.,]+)\s*kW/i.exec(a.pot || '') || [])[1] || ''});
+  if (k === 'csFuente') return D('fte', {v:''});
+  if (/^csMang/.test(k)) return {cls:'union', groups:[ti.map(z => z[1])]};
+  if (/^csReg/.test(k)) return D('bor');
+  if (d.rem) return {cls:'rem', key:nz(p.txt).toUpperCase(), dest:nz(p.dest)};
+  if (k === 'csTierra') return {cls:'skip', why:''};
+  if (d.kind === 'source' && k !== 'csBateria') { const L = nz(((d.props || []).find(z => z.k === 'txt') || {}).d).split(/\s+/), g = L.map((x, i) => [x, i]).filter(z => z[0] !== 'PE').map(z => z[1]); return g.length ? {cls:'src', cade:L, p:{nombre:'Red', tension:'', sistema:L.includes('L3') ? (L.includes('N') ? '3L+N+PE' : '3L+PE') : 'L+N+PE'}, groups:[g], multi:1} : {cls:'skip', why:''}; }
+  if (/^csM/.test(k)) { const g = top.filter(i => names[i] !== 'PE'); return {cls:'load', k:'circ', p:{circ:nz(p.ref), desc:jn(d.n, p.fn), cable:'', pot:''}, groups:[g], fases:/3/.test(d.n) || top.length >= 3 ? 3 : 1, multi:1}; }
+  if (/^cs(Cto|Man|Sen|Bob)$/.test(d.cat)) return {cls:'ctrl'};
+  if (d.kind === 'load') return {cls:'load', k:'circ', p:{circ:nz(p.ref), desc:jn(d.n, p.fn), cable:'', pot:''}, groups:[top], multi:1};
+  return D('ext', {nombre:d.n, polos:pol});
+}
+
+/* ---------- Símbolos de otros programas: qué son por su dibujo ---------- */
+const blanco = c => !c || /^#f[a-f0-9]f[a-f0-9]f[a-f0-9]$/i.test(c);
+/* Quita del dibujo de un símbolo las rayitas que son letras (textos SHX de AutoCAD). */
+function sinLetras(d, e, shx){
+  const c = q => { if (q[0] === 'p') { let x = 0, y = 0; const n = q[1].length / 2; for (let i = 0; i < q[1].length; i += 2) { x += q[1][i]; y += q[1][i + 1]; } return [x / n, y / n]; } return typeof q[1] === 'number' ? [q[1], q[2]] : null; };
+  return Object.assign({}, d, {g:d.g.filter(q => { const p = c(q); if (!p) return true; const a = [e.x + p[0], e.y + p[1]]; return !shx.some(t => inBB(a, t.bb, 0.15)); })});
+}
+function forma(def, K){
+  let segs = [], rects = []; const rond = [], fills = []; let arcs = 0;
+  def.g.forEach(q => {
+    if (q[0] === 'c') { (blanco(q[6]) ? rond : fills).push({x:q[1], y:q[2], rx:q[3], ry:q[3], round:1}); return; }
+    if (q[0] === 'e') { (blanco(q[7]) ? rond : fills).push({x:q[1], y:q[2], rx:q[3], ry:q[4], round:1}); return; }
+    if (q[0] === 'a') { arcs++; return; }
+    if (q[0] !== 'p') { arcs++; return; }
+    const pts = []; for (let i = 0; i + 1 < q[1].length; i += 2) pts.push([q[1][i], q[1][i + 1]]);
+    const n = pts.length, b = bbOf(pts), end = pts[n - 1], close = q[2] || Math.hypot(end[0] - pts[0][0], end[1] - pts[0][1]) < 0.05, fill = !blanco(q[5]);
+    if (close && n >= 8) {
+      const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, rx = (b[2] - b[0]) / 2, ry = (b[3] - b[1]) / 2;
+      if (rx > 0.1 && ry > 0.1 && pts.every(p => Math.abs(Math.hypot((p[0] - cx) / rx, (p[1] - cy) / ry) - 1) < 0.12)) { (fill ? fills : rond).push({x:cx, y:cy, rx, ry, round:1}); return; }
+    }
+    if (fill) { fills.push({x:(b[0] + b[2]) / 2, y:(b[1] + b[3]) / 2, rx:(b[2] - b[0]) / 2, ry:(b[3] - b[1]) / 2, n}); return; }
+    if (close && n >= 4 && n <= 5 && pts.every(p => (Math.abs(p[0] - b[0]) < 0.06 || Math.abs(p[0] - b[2]) < 0.06) && (Math.abs(p[1] - b[1]) < 0.06 || Math.abs(p[1] - b[3]) < 0.06))) { rects.push(b); return; }
+    if (n > 14) { arcs++; return; }
+    const m = close ? n : n - 1;
+    for (let i = 0; i < m; i++) { const a = pts[i], c = pts[(i + 1) % n], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 0.08) continue; segs.push({a, b:c, L, o:Math.abs(a[1] - c[1]) < 0.06 ? 'h' : Math.abs(a[0] - c[0]) < 0.06 ? 'v' : 'd'}); }
+  });
+  /* Cajas dibujadas con cuatro líneas sueltas */
+  const hs = segs.filter(s => s.o === 'h'), vs = segs.filter(s => s.o === 'v'), gone = new Set(), e = 0.15;
+  hs.forEach(h => hs.forEach(h2 => {
+    if (h2.a[1] - h.a[1] < 0.8 || gone.has(h) || gone.has(h2)) return;
+    const x0 = Math.min(h.a[0], h.b[0]), x1 = Math.max(h.a[0], h.b[0]);
+    if (Math.abs(Math.min(h2.a[0], h2.b[0]) - x0) > e || Math.abs(Math.max(h2.a[0], h2.b[0]) - x1) > e) return;
+    const side = x => vs.find(v => !gone.has(v) && Math.abs(v.a[0] - x) < e && Math.min(v.a[1], v.b[1]) < h.a[1] + e && Math.max(v.a[1], v.b[1]) > h2.a[1] - e);
+    const v1 = side(x0), v2 = side(x1); if (!v1 || !v2 || v1 === v2) return;
+    [h, h2, v1, v2].forEach(s => gone.add(s)); rects.push([x0, h.a[1], x1, h2.a[1]]);
+  }));
+  segs = segs.filter(s => !gone.has(s));
+  const diag = segs.filter(s => s.o === 'd'), mid = s => [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2], pend = s => (s.b[1] - s.a[1]) / (s.b[0] - s.a[0]);
+  const enX = new Set(); let cross = 0;
+  for (let i = 0; i < diag.length; i++) for (let j = i + 1; j < diag.length; j++) {
+    const p = diag[i], q = diag[j]; if (enX.has(p) || enX.has(q) || p.L > 5 * K || q.L > 5 * K || p.L / q.L > 1.7 || q.L / p.L > 1.7) continue;
+    const a = mid(p), b = mid(q); if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.4 * K || pend(p) * pend(q) >= 0) continue;
+    enX.add(p); enX.add(q); cross++;
+  }
+  const solo = diag.filter(s => !enX.has(s)), blade = solo.filter(s => s.L >= 2.8 * K), hor = segs.filter(s => s.o === 'h');
+  const toro = rond.some(c => Math.max(c.rx, c.ry) >= 0.6 * K && Math.max(c.rx, c.ry) <= 5 * K);
+  const par = diag.length && diag.every(s => pend(s) * pend(diag[0]) > 0 && s.L <= 5.5 * K);
+  /* Rayitas paralelas cortas dentro del propio símbolo: sus polos. */
+  const ray = solo.filter(s => s.L < 2.8 * K && s.L > 1.2 * K), marks = ray.length >= 2 && ray.length <= 4 && ray.every(s => pend(s) * pend(ray[0]) > 0) ? ray.length : 0;
+  const dentroCaja = blade.length && rects.some(r => blade.every(s => [s.a, s.b].every(p => inBB(p, r, 0.35))));
+  const o = {marks, cross, toro, blade:blade.length, diag:diag.length, nr:rects.length, rond, rects, arcs, c:'?'};
+  const none = !segs.length && !rects.length && !rond.length && !arcs;
+  if (none && fills.length && fills.every(f => f.round && f.rx <= 1.5 * K)) o.c = 'dot';
+  else if (none && fills.length) o.c = 'arrow';
+  else if (par && !cross && diag.length === segs.length && !rects.length && !rond.length && !fills.length && !arcs && diag.length <= 5) o.c = 'marks';
+  else if (rects.length && diag.length && hor.length >= 3) o.c = 'sob';
+  else if (!rects.length && !rond.length && !diag.length && !fills.length && hor.length >= 3 && new Set(hor.map(h => h.L.toFixed(1))).size >= 3) o.c = 'earth';
+  else if (blade.length && !dentroCaja && !(rects.length && Math.max(rects[0][2] - rects[0][0], rects[0][3] - rects[0][1]) > 1.6 * blade[0].L)) o.c = 'sw';
+  else if (rects.length === 1 && !rond.length && !diag.length && !arcs && (() => { const r = rects[0], w = r[2] - r[0], h = r[3] - r[1], a = Math.max(w, h) / Math.min(w, h); return a >= 1.7 && a <= 6 && Math.max(w, h) <= 18 * K && Math.min(w, h) <= 6 * K; })()) o.c = 'fuse';
+  else if (rects.length) o.c = 'box';
+  else if (rond.length) o.c = 'circ';
+  else if (fills.length && !blade.length) o.c = 'arrow';
+  return o;
+}
+
+/* ---------- Textos sueltos: sitio, tamaño y giro ---------- */
+function textoPieza(x, y, w, size, rot, s){
+  const th = (rot || 0) * Math.PI / 180, u = [Math.cos(th), Math.sin(th)], up = [Math.sin(th), -Math.cos(th)];
+  const pts = [[0, 0.75], [w, 0.75], [w, -0.22], [0, -0.22]].map(q => [x + u[0] * q[0] + up[0] * q[1] * size, y + u[1] * q[0] + up[1] * q[1] * size]);
+  const r = ((Math.round((rot || 0) / 90) % 4) + 4) % 4;
+  return {s, size, rot:r, bb:bbOf(pts)};
+}
+/* Renglones que van juntos (mismo giro, alineados y seguidos) → un bloque. */
+function bloques(tx){
+  const loc = t => t.rot === 3 ? [-t.bb[3], t.bb[0], -t.bb[1], t.bb[2]] : t.rot === 1 ? [t.bb[1], -t.bb[2], t.bb[3], -t.bb[0]] : t.bb;
+  const L = tx.map(t => ({t, b:loc(t)})), uf = UF();
+  L.forEach((a, i) => { uf.f(i); L.forEach((c, j) => {
+    if (j <= i || a.t.rot !== c.t.rot) return;
+    const sz = Math.max(a.t.size, c.t.size), mn = Math.min(a.t.size, c.t.size); if (sz / mn > 1.6) return;
+    const al = Math.abs(a.b[0] - c.b[0]) < 0.8 * sz || Math.abs(a.b[2] - c.b[2]) < 0.5 * sz || Math.abs((a.b[0] + a.b[2]) - (c.b[0] + c.b[2])) < 1.2 * sz;
+    const cy = Math.abs((a.b[1] + a.b[3]) - (c.b[1] + c.b[3])) / 2;
+    if (al && cy > 0.4 * mn && cy < 1.95 * sz) uf.u(i, j);
+    /* En el mismo renglón, muy seguidos */
+    else if (cy < 0.3 * mn) { const g = Math.max(a.b[0] - c.b[2], c.b[0] - a.b[2]); if (g > -0.2 * mn && g < 1.1 * sz) uf.u(i, j); }
+  }); });
+  const m = new Map(); L.forEach((a, i) => { const r = uf.f(i); if (!m.has(r)) m.set(r, []); m.get(r).push(a); });
+  return [...m.values()].map(g => {
+    g.sort((p, q) => { const d = (p.b[1] + p.b[3]) - (q.b[1] + q.b[3]); return Math.abs(d) < 0.6 * p.t.size ? p.b[0] - q.b[0] : d; });
+    const out = []; let last = null;
+    g.forEach(a => { const cy = (a.b[1] + a.b[3]) / 2; if (last && Math.abs(cy - last.cy) < 0.3 * a.t.size) last.s += ' ' + a.t.s; else { last = {cy, s:a.t.s}; out.push(last); } });
+    return {lines:out.map(o => o.s), bb:g.reduce((b, a) => [Math.min(b[0], a.t.bb[0]), Math.min(b[1], a.t.bb[1]), Math.max(b[2], a.t.bb[2]), Math.max(b[3], a.t.bb[3])], [1e9, 1e9, -1e9, -1e9]), rot:g[0].t.rot};
+  });
+}
+
+/* ======================= Leer el esquema ======================= */
+function leer(doc){
+  const out = {nodes:[], issues:[], notes:[], sys:null, di:'', red:null, imp:false, d2:0, cuadros:[], vacio:false};
+  const issue = (lvl, msg, id, en) => out.issues.push({lvl, msg, id:id || null, en:en ? [en[0] - 3, en[1] - 3, en[0] + 3, en[1] + 3] : null});
+  const els = (doc && doc.els) || [], pieces = [], textos = [], frames = [];
+  /* ---- 1. Piezas: símbolos, cables y textos ---- */
+  let W = els.filter(e => e.type === 'wire' && Array.isArray(e.pts) && e.pts.length >= 2).map(e => ({id:e.id, pts:e.pts.map(p => [p[0], p[1]]), txt:nz(e.txt), nd:!!e.nd, imp:e.nd || e.lw != null}));
+  els.forEach(e => {
+    if (e.type === 'frame') { frames.push({bb:[e.x, e.y, e.x + e.w, e.y + e.h], s:nz(e.s), a:e.w * e.h}); return; }
+    if (e.type === 'text') {
+      if (e.ang != null) textLines(e).forEach(L => { if (nz(L.s)) textos.push(textoPieza(L.x, L.y, L.w, +e.size || 2.5, +e.ang || 0, nz(L.s))); });
+      else { const size = +e.size || 3.5, lh = size * 1.25; nz(e.s).split('\n').forEach((s, i) => { if (!nz(s)) return; const w = textW(s, size, !!e.b); textos.push(e.rot === -90 ? textoPieza(e.x + lh * (i + 0.5) + size * 0.15, e.y, w, size, -90, nz(s)) : textoPieza(e.x, e.y + lh * (i + 0.5) + size * 0.35, w, size, 0, nz(s))); }); }
+    }
+  });
+  const shx = (doc.shx || []).map(t => textoPieza(t[1], t[2], t[3], t[4], t[5], nz(t[0]))); shx.forEach(t => textos.push(t));
+  const syms = els.filter(e => e.type === 'sym' && SYM[e.k]);
+  const impS = syms.filter(e => e.k.slice(0, 2) === 'u:');
+  const slot = new Map();
+  impS.forEach(e => {
+    const d = IMP.lib.ULIB[e.k]; if (!d || d.bg || /^Marco y cajet/.test(d.n || '')) return;
+    const L = []; symPrims(e, null, []).forEach(p => { if (p.t === 'x' && nz(p.s)) L.push(textoPieza(p.x, p.y, p.fw || textW(p.s, p.size, p.bold, p.ff), p.size, p.rot || 0, nz(p.s))); });
+    slot.set(e, L);
+  });
+  const medT = (() => { const a = [...slot.values()].flat().concat(impS.length ? textos : []).map(t => t.size).sort((p, q) => p - q); return a.length ? a[Math.floor(a.length / 2)] : 2.5; })();
+  const K = impS.length ? Math.max(0.5, Math.min(1.6, medT / 2.5)) : 1;
+  syms.forEach(e => {
+    const T = symTerms(e).map(t => [t.x, t.y]);
+    if (SYM[e.k].d2) { out.d2++; return; }
+    if (e.k.slice(0, 2) === 'u:') {
+      const d = IMP.lib.ULIB[e.k]; if (!slot.has(e)) return;
+      const k = symScale(e), gb = IMP.lib.bb(d.g, [], []), g = d.g.length ? [gb[0] + 0.3, gb[1] + 0.3, gb[2] - 0.3, gb[3] - 0.3] : null;
+      const L = slot.get(e);
+      if (!g) { L.forEach(t => textos.push(t)); return; }
+      const a = rotPt(g[0] * k, g[1] * k, e.r || 0), c = rotPt(g[2] * k, g[3] * k, e.r || 0);
+      const bb = bbOf([[e.x + a[0], e.y + a[1]], [e.x + c[0], e.y + c[1]]]), sl = shx.length ? sinLetras(d, e, shx) : d, f = forma(sl, K), big = Math.hypot(bb[2] - bb[0], bb[3] - bb[1]) > 46 * K;
+      if (!sl.g.length && !T.length) return; /* eran solo letras */
+      const pc = {i:pieces.length, el:e, imp:true, T, bb, f, dentro:[], lines:[], big, cls:'?'};
+      if (big && !T.length) { L.forEach(t => textos.push(t)); return; }
+      /* Los textos que caen dentro del dibujo son suyos; los de al lado se reparten después mirando todo el plano. */
+      L.forEach(t => { const m = [(t.bb[0] + t.bb[2]) / 2, (t.bb[1] + t.bb[3]) / 2]; if (inBB(m, bb, 0.2) && t.bb[2] - t.bb[0] <= (bb[2] - bb[0]) * 1.25 + 1) pc.dentro.push(t.s); else textos.push(t); });
+      pieces.push(pc); return;
+    }
+    const nat = natural(e);
+    if (!nat) return;
+    const g = nat.groups || (nat.cls === 'union' ? [T.map((_, i) => i)] : T.map((_, i) => [i]));
+    pieces.push(Object.assign({i:pieces.length, el:e, T, bb:symBox(e), lines:[], dentro:[]}, nat, {g}));
+  });
+  out.imp = impS.length > 0;
+  /* Textos que caen dentro de un símbolo importado aunque estuvieran sueltos (o en otro símbolo) */
+  if (impS.length) for (let i = textos.length - 1; i >= 0; i--) {
+    const t = textos[i], m = [(t.bb[0] + t.bb[2]) / 2, (t.bb[1] + t.bb[3]) / 2];
+    const pc = pieces.find(p => p.imp && !p.big && /^(box|circ|fuse|\?)$/.test(p.f.c) && inBB(m, p.bb, 0) && t.bb[2] - t.bb[0] <= (p.bb[2] - p.bb[0]) * 1.1 + 0.6);
+    if (pc) { pc.dentro.push(t.s); textos.splice(i, 1); }
+  }
+
+  /* ---- 2. Dibujos sobre un cable que no lo cortan (fusible, toroidal, contador…), puntos y rayitas de polos ---- */
+  const TOLI = 0.45;
+  const pasa = (w, pc) => { /* ¿el cable cruza la pieza de lado a lado por su centro? */
+    const c = [(pc.bb[0] + pc.bb[2]) / 2, (pc.bb[1] + pc.bb[3]) / 2], b = pc.bb;
+    for (let i = 0; i + 1 < w.pts.length; i++) {
+      const p = w.pts[i], q = w.pts[i + 1], h = Math.abs(p[1] - q[1]) < 0.05, v = Math.abs(p[0] - q[0]) < 0.05;
+      if (v && Math.abs(p[0] - c[0]) < 1.1 * K && Math.min(p[1], q[1]) < b[1] - 0.05 && Math.max(p[1], q[1]) > b[3] + 0.05) return {i, v:true};
+      if (h && Math.abs(p[1] - c[1]) < 1.1 * K && Math.min(p[0], q[0]) < b[0] - 0.05 && Math.max(p[0], q[0]) > b[2] + 0.05) return {i, v:false};
+    }
+    return null;
+  };
+  /* La raya de esquina a esquina de una caja (un variador, un inversor…) no es un cable. */
+  pieces.filter(p => p.imp && p.T.length && p.f.nr).forEach(pc => {
+    const dentro = W.filter(w => w.pts.every(q => inBB(q, pc.bb, 0.4)) && w.pts.some((q, i) => i && Math.abs(q[0] - w.pts[i - 1][0]) > 0.2 && Math.abs(q[1] - w.pts[i - 1][1]) > 0.2)); if (!dentro.length) return;
+    W = W.filter(w => !dentro.includes(w));
+    pc.T = pc.T.filter(t => W.some(w => dPoly(t, w.pts) <= TOLI) || !dentro.some(w => dPoly(t, w.pts) <= TOLI));
+  });
+  /* En un contacto abierto, la punta de la palanca no toca el cable de enfrente: ese cable también es suyo. */
+  pieces.filter(p => p.imp && p.f.c === 'sw' && p.T.length && p.T.length <= 2).forEach(pc => {
+    const t = pc.T[0], b = pc.bb; if (pc.T.some(q => Math.hypot(q[0] - t[0], q[1] - t[1]) > 1.2 * K)) return;
+    const cs = []; W.forEach(w => [[w.pts[0], w.pts[1]], [w.pts[w.pts.length - 1], w.pts[w.pts.length - 2]]].forEach(([p, q]) => {
+      [[0, 1], [1, 0]].forEach(([c, m]) => { /* c: eje transversal, m: el de la línea */
+        if (Math.abs(p[c] - t[c]) > 0.7 * K || Math.abs(q[c] - p[c]) > 0.05) return;
+        const dir = Math.sign(p[m] - t[m]); if (!dir || Math.sign(q[m] - p[m]) !== dir) return;
+        const borde = dir < 0 ? b[m] : b[m + 2], d = (p[m] - borde) * dir; if (d < -2 * K || d > 2.8 * K || Math.abs(p[m] - t[m]) < 2 * K) return;
+        cs.push({p, d:Math.abs(d)});
+      });
+    }));
+    cs.sort((x, y) => x.d - y.d); if (cs.length) pc.T.push(cs[0].p.slice());
+  });
+  const marcas = [];
+  pieces.filter(p => p.imp && !p.T.length).forEach(pc => {
+    const cl = pc.f.c;
+    if (cl === 'dot') { pc.cls = 'dot'; return; }
+    if (cl === 'marks') { const c = [(pc.bb[0] + pc.bb[2]) / 2, (pc.bb[1] + pc.bb[3]) / 2]; pc.cls = 'skip'; marcas.push({c, n:pc.f.diag, w:W.find(w => dPoly(c, w.pts) < 0.8 * K)}); return; }
+    const w = W.find(x => pasa(x, pc)); if (!w) { pc.cls = 'suelta'; return; }
+    /* Un toroidal suelto justo encima o debajo de un interruptor es parte de ese diferencial. */
+    if (cl === 'circ' && !pc.dentro.length) {
+      const cx = (pc.bb[0] + pc.bb[2]) / 2, cy = (pc.bb[1] + pc.bb[3]) / 2, sw = pieces.filter(p => p.imp && p.f.c === 'sw' && !p.f.toro && p.T.length && gapBB(p.bb, pc.bb) < 9 * K && (Math.abs(p.T[0][0] - cx) < 1.5 * K || Math.abs(p.T[0][1] - cy) < 1.5 * K)).sort((a, b) => gapBB(a.bb, pc.bb) - gapBB(b.bb, pc.bb))[0];
+      if (sw) { sw.f.toro = true; pc.cls = 'skip'; return; }
+    }
+    if (cl === 'arrow' || cl === 'earth') { pc.cls = 'suelta'; pc.deco = true; return; }
+    const s = pasa(w, pc), p = w.pts[s.i], q = w.pts[s.i + 1], up = s.v ? p[1] < q[1] : p[0] < q[0];
+    const e1 = s.v ? [p[0], pc.bb[1]] : [pc.bb[0], p[1]], e2 = s.v ? [p[0], pc.bb[3]] : [pc.bb[2], p[1]];
+    const A = w.pts.slice(0, s.i + 1).concat([up ? e1 : e2]), B = [up ? e2 : e1].concat(w.pts.slice(s.i + 1));
+    W = W.filter(x => x !== w).concat([Object.assign({}, w, {pts:A}), Object.assign({}, w, {pts:B, txt:''})]);
+    pc.T = [e1, e2];
+  });
+  pieces.filter(p => p.imp && p.T.length).forEach(pc => { if (pc.f.c === 'dot') pc.cls = 'dot'; else if (pc.f.c === 'marks') { pc.cls = 'skip'; const c = [(pc.bb[0] + pc.bb[2]) / 2, (pc.bb[1] + pc.bb[3]) / 2]; marcas.push({c, n:pc.f.diag, w:null}); pc.une = true; } });
+
+  /* ---- 3. Qué está unido con qué ---- */
+  const uf = UF(), wk = i => 'w' + i, tk = (pc, j) => 'p' + pc.i + '.' + j;
+  W.forEach((w, i) => uf.f(wk(i)));
+  const tol = (a, b) => a || b ? TOLI : 0.02;
+  const libre = [];
+  const vivas = pieces.filter(p => p.cls !== 'suelta' && p.cls !== 'ctrl' && !(p.cls === 'skip' && !p.une));
+  vivas.forEach(pc => {
+    if (pc.cls === 'dot') { const c = [(pc.bb[0] + pc.bb[2]) / 2, (pc.bb[1] + pc.bb[3]) / 2]; W.forEach((w, i) => { if (dPoly(c, w.pts) < 0.5 * K) uf.u('d' + pc.i, wk(i)); }); return; }
+    pc.T.forEach((p, j) => { uf.f(tk(pc, j)); W.forEach((w, i) => { if (dPoly(p, w.pts) <= tol(pc.imp, w.imp)) uf.u(tk(pc, j), wk(i)); }); });
+    if (pc.une) pc.T.forEach((_, j) => uf.u(tk(pc, 0), tk(pc, j)));
+  });
+  for (let a = 0; a < vivas.length; a++) for (let b = a + 1; b < vivas.length; b++) { const p = vivas[a], q = vivas[b]; if (gapBB(bbOf(p.T.length ? p.T : [[1e6, 1e6]]), bbOf(q.T.length ? q.T : [[-1e6, -1e6]])) > 1) continue; p.T.forEach((s, i) => q.T.forEach((t, j) => { if (Math.hypot(s[0] - t[0], s[1] - t[1]) <= tol(p.imp, q.imp)) uf.u(tk(p, i), tk(q, j)); })); }
+  const toca = (p, self) => { let hit = false; W.forEach((v, j) => { if (j !== self && dPoly(p, v.pts) <= tol(W[self].imp, v.imp)) { uf.u(wk(self), wk(j)); hit = true; } }); if (!hit) hit = vivas.some(pc => pc.cls === 'dot' ? inBB(p, pc.bb, 0.2) : pc.T.some(t => Math.hypot(t[0] - p[0], t[1] - p[1]) <= tol(pc.imp, W[self].imp))); return hit; };
+  W.forEach((w, i) => [0, 1].forEach(k => { const p = w.pts[k ? w.pts.length - 1 : 0]; if (!toca(p, i)) libre.push({p, i, a:w.pts[k ? w.pts.length - 2 : 1]}); }));
+  /* Uniones apuntadas al abrir el plano (una línea que acaba sobre otra, aunque el programa no pinte el punto) */
+  (doc.uni || []).forEach(q => { const L = []; W.forEach((w, i) => { if (w.imp && dPoly(q, w.pts) <= 0.25) L.push(i); }); L.forEach(i => uf.u(wk(L[0]), wk(i))); });
+  /* Cables que se quedan a un pelo del borne o de otro cable: se dan por unidos y se avisa. */
+  for (let n = libre.length - 1; n >= 0; n--) {
+    const q = libre[n], lim = W[q.i].imp ? 1.0 * K : 1.2; let best = null, bd = lim;
+    vivas.forEach(pc => pc.cls !== 'dot' && pc.T.forEach((t, j) => { const d = Math.hypot(t[0] - q.p[0], t[1] - q.p[1]); if (d < bd) { bd = d; best = tk(pc, j); } }));
+    W.forEach((w, j) => { if (j === q.i) return; const d = dPoly(q.p, w.pts); if (d < bd) { bd = d; best = wk(j); } });
+    if (best) { uf.u(wk(q.i), best); libre.splice(n, 1); issue('warn', `Un cable se queda a ${es(Math.max(0.1, Math.round(bd * 10) / 10))} mm de donde tendría que llegar: se ha dado por unido.`, W[q.i].id, q.p); }
+  }
+  /* Llegadas y salidas a otra hoja con el mismo texto: son el mismo cable. */
+  const rem = {};
+  vivas.filter(p => p.cls === 'rem' && p.key).forEach(p => (rem[p.key] = rem[p.key] || []).push(p));
+  Object.keys(rem).forEach(k => { if (rem[k].length > 1) rem[k].forEach(p => { uf.u(tk(rem[k][0], 0), tk(p, 0)); p.cls = 'skip'; }); });
+  vivas.filter(p => p.cls === 'union').forEach(p => p.g.forEach(g => g.forEach(j => uf.u(tk(p, g[0]), tk(p, j)))));
+
+  /* ---- 4. Entrada y salida de cada aparato, y por dónde se alimenta el esquema ---- */
+  const cand = vivas.filter(p => p.T.length && (p.imp ? p.cls === '?' : p.cls === 'dev' || p.cls === 'load' || p.cls === 'src' || p.cls === 'rem'));
+  const span = p => { const b = bbOf(p.T); return [b[2] - b[0], b[3] - b[1]]; };
+  const dos = cand.filter(p => p.T.length >= 2 && (p.imp || p.cls === 'dev'));
+  const nV = dos.filter(p => { const s = span(p); return s[1] >= s[0]; }).length, V = dos.length ? nV * 2 >= dos.length : true;
+  const mn = V ? p => p[1] : p => p[0], cr = V ? p => p[0] : p => p[1];
+  cand.filter(p => p.imp).forEach(p => {
+    if (p.T.length <= 1) { p.g = p.T.map((_, i) => [i]); return; }
+    const m = p.T.map(mn), lo = Math.min(...m), hi = Math.max(...m), size = Math.max(1, (V ? p.bb[3] - p.bb[1] : p.bb[2] - p.bb[0]));
+    if (hi - lo < 0.3 * size) {
+      /* Los cables le llegan de lado: si son dos, uno por cada costado. */
+      const c = p.T.map(cr), a = Math.min(...c), b = Math.max(...c);
+      p.g = b - a > 0.6 * K ? [p.T.map((_, i) => i).filter(i => c[i] < (a + b) / 2), p.T.map((_, i) => i).filter(i => c[i] >= (a + b) / 2)] : [p.T.map((_, i) => i)]; p.lado = p.g.length > 1; return;
+    }
+    p.g = [p.T.map((_, i) => i).filter(i => m[i] < (lo + hi) / 2), p.T.map((_, i) => i).filter(i => m[i] >= (lo + hi) / 2)];
+  });
+  /* Hilos de un mismo aparato multifilar (y bornes del mismo lado): van juntos. */
+  const traza = trazaHilos(cand, uf, tk);
+  cand.forEach(p => p.g.forEach(g => g.forEach(j => uf.u(tk(p, g[0]), tk(p, j)))));
+  const net = (p, gi) => uf.f(tk(p, p.g[gi][0]));
+  /* Sentido en que baja (o va hacia la derecha) la corriente */
+  const calcP = () => cand.filter(p => p.g.length === 2 && (p.imp || p.cls === 'dev') && p.g.every(g => g.length)).map(p => { const c = p.g.map(g => mn(p.T[g[0]])); const a = c[0] <= c[1] ? 0 : 1; return [net(p, a), net(p, 1 - a)]; }).filter(q => q[0] !== q[1]);
+  let pares = calcP();
+  const raices = (i, j) => { const fin = new Set(pares.map(q => q[j])); return [...new Set(pares.map(q => q[i]))].filter(n => !fin.has(n)); };
+  let rMas = raices(0, 1), rMenos = raices(1, 0); const mas = rMas.length <= rMenos.length;
+  /* Planos abiertos con una versión anterior (sin las uniones apuntadas): si dos líneas se cruzan sin punto y una de
+     ellas se queda sin alimentación, es que ahí van unidas. Se da por bueno y se avisa. */
+  if (out.imp && !doc.uni) for (let it = 0; it < 200; it++) {
+    const R = mas ? rMas : rMenos; if (R.length < 2) break;
+    const H = [], Ve = []; W.forEach((w, i) => { if (!w.imp) return; for (let j = 0; j + 1 < w.pts.length; j++) { const a = w.pts[j], b = w.pts[j + 1]; if (Math.abs(a[1] - b[1]) < 0.05) H.push([i, a, b]); else if (Math.abs(a[0] - b[0]) < 0.05) Ve.push([i, a, b]); } });
+    let hecho = false; const S = new Set(R);
+    for (const h of H) { for (const v of Ve) { const x = v[1][0], y = h[1][1]; if (x < Math.min(h[1][0], h[2][0]) - 0.1 || x > Math.max(h[1][0], h[2][0]) + 0.1 || y < Math.min(v[1][1], v[2][1]) - 0.1 || y > Math.max(v[1][1], v[2][1]) + 0.1) continue; const a = uf.f(wk(h[0])), b = uf.f(wk(v[0])); if (a === b || S.has(a) === S.has(b)) continue; uf.u(a, b); issue('warn', 'Dos líneas se cruzan sin punto de unión y una se quedaba sin alimentación: se han dado por unidas.', W[h[0]].id); hecho = true; break; } if (hecho) break; }
+    if (!hecho) break; pares = calcP(); rMas = raices(0, 1); rMenos = raices(1, 0);
+  }
+  const sg = mas ? 1 : -1, M = p => sg * mn(p);
+
+  /* ---- 5. Repartir los textos: cuál es de cada aparato, de cada circuito y de cada cable ---- */
+  const tieneSrc = cand.some(p => p.cls === 'src');
+  const posDe = p => Math.min(...p.T.map(M));
+  const raizNets = new Set(tieneSrc ? cand.filter(p => p.cls === 'src').map(p => net(p, 0)) : (mas ? rMas : rMenos));
+  const finales = [];
+  cand.forEach(p => { if (p.imp && p.g.length === 1 && p.f.c !== 'sw') { const n = net(p, 0); const primera = raizNets.has(n) && !tieneSrc && M(p.T[0]) <= Math.min(...cand.filter(q => q !== p && q.g.length > 1 && (net(q, 0) === n || net(q, 1) === n)).map(posDe).concat([1e9])) - 0.5 && p.f.c !== 'sob' && p.f.c !== 'earth'; if (primera) { p.cls = 'src'; p.p = {nombre:'Red', tension:'', sistema:''}; } finales.push({pc:p, n, c:cr([(p.bb[0] + p.bb[2]) / 2, (p.bb[1] + p.bb[3]) / 2]), m:Math.max(M([p.bb[0], p.bb[1]]), M([p.bb[2], p.bb[3]])), lines:p.lines, src:primera}); } });
+  libre.forEach(q => { const n = uf.f(wk(q.i)); const cabeza = raizNets.has(n) && M(q.p) < M(q.a) - 0.2; finales.push({fin:q, n, c:cr(q.p), m:M(q.p), lines:[], src:cabeza, hacia:M(q.p) >= M(q.a) - 0.05}); });
+  cand.filter(p => !p.imp && p.cls === 'src').forEach(p => finales.push({pc:p, n:net(p, 0), c:cr(p.T[0]), m:-1e9, lines:[], src:true, nat:true}));
+  const devs = cand.filter(p => (p.imp && p.cls !== 'src' && (p.g.length >= 2 || p.f.c !== 'arrow')) || (!p.imp && p.cls === 'dev'));
+  const cbb = b => V ? [b[0], b[2]] : [b[1], b[3]], mbb = b => { const q = V ? [b[1], b[3]] : [b[0], b[2]]; return sg > 0 ? q : [-q[1], -q[0]]; };
+  const bl = bloques(textos), wtx = new Map();
+  bl.forEach(b => { b.a = resolverC(leerTextos(b.lines, true), true); b.t = tipoDeTexto(b.lines, b.a); b.el = !!(b.a.ins.length || b.a.sens != null || b.a.pdc || b.a.curva || b.a.polos || (b.t && b.t !== 'ext')); /* «C6», «C10» o «C13» con un cable o una descripción es el nombre de un circuito, no una curva; si va solo, puede ser las dos cosas. */
+    if (b.a.soloC && !b.a.polos && !b.a.pdc && b.a.sens == null && b.a.ins.length === 1) { if (b.a.dudaC ? b.a.cable || b.a.rest.length : b.a.cable && b.a.rest.length) b.el = false; else if (b.a.dudaC) b.amb = true; }
+    b.c = cbb(b.bb); b.m = mbb(b.bb); });
+  const lat = (b, p) => { const c = cbb(p.bb), m = mbb(p.bb), ov = Math.min(b.m[1], m[1] + 3 * K) - Math.max(b.m[0], m[0] - 3 * K); if (ov <= 0) return null; const cen = (b.c[0] + b.c[1]) / 2, dc = (c[0] + c[1]) / 2, der = cen >= dc; return {der, g:Math.max(0, der ? b.c[0] - c[1] : c[0] - b.c[1])}; };
+  const LIM = 24 * K;
+  const mejor = (b, der) => { let r = null; devs.forEach(p => { const l = lat(b, p); if (!l || l.der !== der || l.g > LIM) return; if (!r || l.g < r.g) r = {p, g:l.g}; }); return r; };
+  let votoD = 0, votoI = 0;
+  [true, false].forEach(der => { const got = new Map(); let sum = 0; bl.filter(b => b.el).forEach(b => { const r = mejor(b, der); if (!r) return; got.set(r.p, (got.get(r.p) || 0) + 1); sum += r.g; }); let sc = 0; got.forEach(n => { sc += 1 - 0.35 * (n - 1); }); sc -= 0.03 * sum / K; if (der) votoD = sc; else votoI = sc; });
+  const ladoD = votoD >= votoI;
+  const vivos = finales.filter(f => !f.nat);
+  bl.forEach(b => {
+    const cs = [];
+    [true, false].forEach(der => { const r = mejor(b, der); if (r) cs.push({q:'d', p:r.p, k:der === ladoD ? r.g : r.g * 1.7 + 2.5}); });
+    devs.forEach(p => { const g = gapBB(b.bb, p.bb); if (g < 9 * K && !lat(b, p)) cs.push({q:'d', p, k:g * 1.6 + 3}); });
+    if (!b.el || b.amb || !cs.length) {
+      vivos.forEach(f => {
+        if (!f.src && f.fin && !f.hacia) return;
+        const off = Math.max(0, b.c[0] - f.c, f.c - b.c[1]), al = f.src ? f.m - b.m[1] : b.m[0] - f.m;
+        if (al < -7 * K || al > 90 * K || off > 14 * K) return;
+        const otro = vivos.some(g => g !== f && g.src === f.src && Math.abs(g.m - f.m) < 25 * K && Math.max(0, b.c[0] - g.c, g.c - b.c[1]) < off - 0.05); if (otro) return;
+        const enMedio = devs.some(p => { const c = cbb(p.bb), m = mbb(p.bb); return f.pc !== p && c[0] - 1 < f.c && c[1] + 1 > f.c && m[0] > f.m + 1 && m[1] < b.m[0]; }); if (enMedio) return;
+        cs.push({q:'f', f, k:off + 0.12 * Math.max(0, al) + 0.6});
+      });
+      W.forEach((w, i) => { for (let j = 0; j + 1 < w.pts.length; j++) { const g = gapBB(b.bb, bbOf([w.pts[j], w.pts[j + 1]])); if (g < 5 * K) cs.push({q:'w', i, k:g + 1.1}); } });
+    } else if (b.a.sens == null && !b.t && !b.a.curva && !b.a.pdc && b.a.cable) W.forEach((w, i) => { for (let j = 0; j + 1 < w.pts.length; j++) { const g = gapBB(b.bb, bbOf([w.pts[j], w.pts[j + 1]])); if (g < 5 * K) cs.push({q:'w', i, k:g + 1.1}); } });
+    if (!cs.length) return;
+    cs.sort((p, q) => p.k - q.k);
+    const z = cs[0]; b.z = z;
+    if (z.q === 'd') { if (z.p.imp || !nz(z.p.p && z.p.p.In)) z.p.lines.push(...b.lines); }
+    else if (z.q === 'f') z.f.lines.push(...b.lines);
+    else { const n = uf.f(wk(z.i)); if (!wtx.has(n)) wtx.set(n, []); wtx.get(n).push({lines:b.lines, i:z.i}); }
+  });
+  W.forEach((w, i) => { if (!w.txt) return; const n = uf.f(wk(i)); if (!wtx.has(n)) wtx.set(n, []); wtx.get(n).push({lines:w.txt.split('\n'), i}); });
+
+  /* ---- 6. Qué es cada símbolo importado ---- */
+  const FN = {cont:'un contactor', pia:'un magnetotérmico', dif:'un diferencial', mtd:'un magnetotérmico diferencial', fus:'un fusible', sob:'un protector de sobretensiones', secc:'un interruptor'};
+  const OK = {cont:['cont'], pia:['pia', 'iga', 'icp', 'mccb', 'gm', 'mtd'], dif:['dif', 'difr', 'mtd'], mtd:['mtd', 'dif', 'pia', 'difr'], fus:['fus', 'sob'], sob:['sob'], secc:['secc', 'pia', 'iga', 'icp', 'dif', 'difr', 'mtd', 'cont', 'hora', 'tele', 'gm', 'mccb', 'fus']};
+  cand.filter(p => p.imp && p.cls !== 'src').forEach(p => {
+    const all = p.dentro.concat(p.lines), a = resolverC(leerTextos(all, true), true), f = p.f, den = p.dentro.map(plain).join(' '), t = tipoDeTexto(all, a) || (f.nr && /^(tr|tl)$/.test(den) ? 'tele' : f.nr && /f\s?~|^~.*~$|vfd/.test(den) ? 'vf' : null);
+    p.a = a; p.duda = [];
+    let s = f.c === 'sw' ? (f.cross && f.toro ? 'mtd' : f.toro ? 'dif' : f.cross ? 'pia' : f.arcs && f.arcs <= 2 ? 'cont' : 'secc') : f.c === 'fuse' && !p.dentro.length ? 'fus' : f.c === 'sob' ? 'sob' : null;
+    if (s === 'mtd' && a.sens != null && !a.curva && a.ins.length < 2) s = 'dif';
+    const solo = p.g.length === 1;
+    if (solo && f.c === 'circ' && /^(v|hz|cos.*)$/.test(den)) { p.cls = 'dev'; p.k = den === 'v' ? 'volt' : 'extl'; p.p = {ref:a.ref || '', nombre:den === 'v' ? '' : den === 'hz' ? 'Frecuencímetro' : 'Cosfímetro'}; return; }
+    /* Al final de la línea: un receptor, una toma de tierra o un protector de sobretensiones. */
+    if (solo && f.c !== 'sw' && t !== 'sob' && s !== 'sob' && !(t && !TY[t].leaf && t !== 'ext' && t !== 'kwh' && f.c === 'box')) {
+      if (f.c === 'earth' || /toma de tierra|puesta a tierra/.test(plain(all.join(' ')))) { p.cls = 'load'; p.k = 'tt'; p.p = {desc:all.join(' ') || 'Toma de tierra'}; return; }
+      p.cls = 'load'; p.k = 'circ'; p.motor = /^m\b|motor/.test(den); p.sigla = p.dentro.join(' '); p.fases = p.motor ? (/1\s*[~∼]/.test(den) ? 1 : /3/.test(den) ? 3 : 0) : 0; p.lin = p.motor ? p.lines : p.lines.length ? p.lines : all; return;
+    }
+    let k = null;
+    if (t && s) { k = t; if (!(OK[s] || []).includes(t)) p.duda.push(`Por el dibujo parece ${FN[s] || 'otra cosa'}, pero el texto dice «${all.join(' · ').slice(0, 60)}».`); }
+    else k = t || s;
+    if (s === 'secc' && !t) { if (a.In != null) { k = 'pia'; p.duda.push('El símbolo es un interruptor y no dice si es magnetotérmico.'); } else p.duda.push('El símbolo es un interruptor sin datos escritos.'); }
+    if (!t && f.c === 'circ' && /^(kwh|wh|w)\b/.test(den)) k = 'kwh';
+    if (!t && !solo && f.c === 'box') { if (a.rango && !p.dentro.length) k = 'term'; }
+    if (k === 'dif' && den === 'r') k = 'difr';
+    if (k === 'mtd' && a.ins.length > 1) p.duda.push(`Aquí hay escritas dos intensidades (${a.ins.map(es).join(' A y ')} A): puede que sean dos aparatos pegados, un diferencial y un magnetotérmico.`);
+    else if (a.ins.length > 1) p.duda.push(`Hay escritas varias intensidades (${a.ins.map(es).join(' A, ')} A). Se ha cogido ${a.In} A.`);
+    if (a.dudaC && k !== 'dif' && !hermanosCurva(cand, p)) p.duda.push(`«${a.dudaC}» se ha leído como curva C de ${a.In} A. Si es el nombre del circuito, corrígelo.`);
+    if (!k) { k = solo ? 'extl' : 'ext'; p.nose = true; }
+    p.cls = 'dev'; p.k = k;
+    const nom = sinTipo(a.rest.join(' '));
+    if (k === 'sob') { const z = plain(all.join(' ')), tp = /tipo\s*(1\s?\+\s?2|2\s?\+\s?3|1|2|3)/.exec(z); p.cls = 'dev'; p.k = k; p.p = {ref:a.ref || '', tipo:tp ? tp[1].replace(/\s/g, '') : '', imax:a.pdc || '', up:(/([\d.,]+)\s*kv/.exec(z) || [])[1] || '', nota:/perman/.test(z) && !/trans/.test(z) ? 'Permanentes' : ''}; return; }
+    p.p = {ref:a.ref || (k === 'iga' ? 'IGA' : ''), In:a.In || '', curva:a.curva || '', polos:normPol(a.polos), pdc:a.pdc || '', sens:a.sens || '', clase:a.clase || '', rango:a.rango || (k === 'gm' || k === 'term' ? a.In || '' : ''), tipo:/\bgg\b/i.test(all.join(' ')) ? 'gG' : '', nombre:k === 'ext' || k === 'extl' ? (all.join(' ').slice(0, 60)) : nom, bob:a.bob || ''};
+    if (k === 'ext' && p.p.In) { p.p.nota = (/fus/.test(plain(all.join(' '))) ? 'Fusibles ' : '') + p.p.In + ' A'; p.p.nombre = (/\b(CGP|CPM)\b/i.exec(all.join(' ')) || [p.p.nombre])[0]; p.p.In = ''; }
+    if (k === 'hora') p.p.tipo = /minut/.test(plain(all.join(' '))) ? 'Minutero' : /astro/.test(plain(all.join(' '))) ? 'Astronómico' : /crep|foto/.test(plain(all.join(' '))) ? 'Crepuscular' : 'Horario';
+    if (k === 'vf' || k === 'arr') p.p.kw = (/([\d.,]+)\s*kW/i.exec(a.pot || '') || [])[1] || '';
+    if (k === 'ext' && /\b(cgp|cpm|caja general|caja de proteccion)\b/.test(plain(all.join(' ')))) p.out = 1;
+    if (a.cable) p.cable = a.cable; if (a.circ) p.circ = a.circ; if (a.pot) p.pot = a.pot; p.nom = ['hora', 'tele', 'cont', 'kwh', 'ext', 'ti', 'rdif', 'chg', 'term'].includes(k) ? '' : nom;
+    /* Rayitas sobre el cable: el número de polos, si no está escrito. */
+    if (!p.p.polos && f.marks) p.p.polos = f.marks + 'P';
+    if (!p.p.polos) { const m = marcas.filter(q => q.n >= 2 && q.n <= 4).map(q => ({q, d:gapBB([q.c[0], q.c[1], q.c[0], q.c[1]], p.bb)})).filter(z => z.d < 9 * K).sort((x, y) => x.d - y.d)[0]; if (m) p.p.polos = m.q.n + 'P'; }
+  });
+  cand.filter(p => !p.imp && p.cls === 'dev' && p.lines.length).forEach(p => { const a = resolverC(leerTextos(p.lines, true), true); p.duda = p.duda || []; ['In', 'curva', 'sens', 'polos', 'clase', 'pdc'].forEach(k => { if (a[k] && k in p.p && !nz(p.p[k])) { p.p[k] = k === 'polos' ? normPol(a[k]) : a[k]; p.duda.push(`${{In:'La intensidad', curva:'La curva', sens:'La sensibilidad', polos:'Los polos', clase:'El tipo', pdc:'El poder de corte'}[k]} (${a[k]}) se ha leído de un texto que está al lado.`); } }); if (a.cable) p.cable = a.cable; if (a.circ) p.circ = a.circ; p.nom = sinTipo(a.rest.join(' ')); });
+
+  /* ---- 7. Seguir los cables desde la entrada ---- */
+  const at = new Map(); const ponN = (n, x) => { if (!at.has(n)) at.set(n, []); at.get(n).push(x); };
+  cand.forEach(p => { if (p.cls === 'dev' || p.cls === 'load' || p.cls === 'src' || p.cls === 'rem') p.g.forEach((g, gi) => { if (g.length) ponN(net(p, gi), {p, gi}); }); });
+  const visto = new Set(), dueno = new Map(), nodos = out.nodes, usada = new Set();
+  let nid = 0;
+  const cpos = p => cr([(p.bb[0] + p.bb[2]) / 2, (p.bb[1] + p.bb[3]) / 2]);
+  const bajar = (n, par, raiz) => {
+    if (dueno.has(n)) return; dueno.set(n, {par, raiz});
+    const L = (at.get(n) || []).filter(x => !visto.has(x.p) || x.p.chg).sort((x, y) => cpos(x.p) - cpos(y.p) || M(x.p.T[0]) - M(y.p.T[0]));
+    const hijos = [], cargas = [];
+    L.forEach(({p, gi}) => {
+      if (p.cls === 'src') { visto.add(p); if (raiz.src !== p) cargas.push({p, fuente:true}); return; }
+      if (p.chg) { if (gi === 2 || visto.has(p)) return; }
+      if (p.cls === 'rem') { visto.add(p); if (raiz.src !== p) cargas.push({p, rem:true}); return; }
+      if (p.cls === 'load') { visto.add(p); cargas.push({p}); return; }
+      visto.add(p);
+      const nd = {id:'n' + (++nid), k:p.k, par:par ? par.id : null, raiz:raiz.i, p:Object.assign({}, p.p), sup:{}, duda:(p.duda || []).slice(), el:[p.el.id], imp:!!p.imp, nose:!!p.nose, cable:p.cable || '', pcirc:p.circ || '', pnom:p.nom || '', ppot:p.pot || '', out:p.out || 0, bb:p.bb, fases:p.fases || 0};
+      if (traza && traza.get(p)) nd.ph = traza.get(p);
+      nodos.push(nd); hijos.push({nd, p, gi});
+    });
+    /* Los rótulos del cable que alimenta a cada uno */
+    const wt = wtx.get(n) || [];
+    wt.forEach(t => {
+      const w = W[t.i], cab = resolverC(leerTextos(t.lines, false), false);
+      const toc = hijos.filter(h => h.p.g[h.gi].some(j => w && dPoly(h.p.T[j], w.pts) <= TOLI)), txt = t.lines.join(' ');
+      const dst = toc.length === 1 ? toc[0].nd : hijos.length === 1 ? hijos[0].nd : null;
+      if (!par && !dst || (!par && hijos.length <= 1)) { raiz.di = jn(raiz.di, txt); return; }
+      if (dst && !cargas.length) { if (cab.cable && !dst.cable) dst.cable = cab.cable; else if (!cab.cable) dst.rot = jn(dst.rot, txt); return; }
+      t.libre = true;
+    });
+    const sueltos = wt.filter(t => t.libre).flatMap(t => t.lines);
+    ponCargas(n, par, raiz, hijos, cargas, sueltos);
+    hijos.forEach(({nd, p, gi}) => { if (p.chg) { bajar(net(p, 2), nd, raiz); return; } p.g.forEach((g, j) => { if (j === gi || !g.length) return; const m = net(p, j); if (m === n) { issue('ko', `${nombre(nd)}: tiene la entrada y la salida unidas por un cable (está puenteado). En el 2D no se puede cablear así.`, nd.id); return; } if (dueno.has(m)) { nd.bucle = true; issue('ko', `${nombre(nd)}: su salida vuelve a un cable que ya viene de otro sitio (hay un bucle en el esquema). Revisa esa unión.`, nd.id); return; } bajar(m, nd, raiz); }); });
+  };
+  const ponCargas = (n, par, raiz, hijos, cargas, sueltos) => {
+    const deLineas = L => { const a = resolverC(leerTextos(L, false), false); const tubo = a.rest.filter(x => /\btubo\b|Ø|\bbajo\b|\bpvc\b|\bxlpe\b|\brz1|\bh07|\bes07|\blong|\bl\s?=/i.test(x)), de = a.rest.filter(x => !tubo.includes(x)); return {circ:a.circ || a.ref || '', desc:jn(...de).slice(0, 80), cable:a.cable || '', pot:a.pot || '', extra:jn(...tubo).slice(0, 80)}; };
+    const mk = (p, x) => { const nd = Object.assign({id:'n' + (++nid), k:'circ', par:par ? par.id : null, raiz:raiz.i, p, sup:{}, duda:[], el:[], cable:'', fases:0}, x || {}); nodos.push(nd); return nd; };
+    const otros = [];
+    cargas.forEach(({p, fuente, rem}) => {
+      const x = {el:[p.el.id], bb:p.bb, imp:!!p.imp, fases:p.fases || 0};
+      if (fuente) { mk({circ:p.p.ref || '', desc:p.p.nombre, cable:'', pot:p.p.pot || ''}, Object.assign(x, {gen:1})); return; }
+      if (rem) { mk({circ:'', desc:'A ' + (p.dest || 'otra hoja') + (p.key ? ' (' + p.key + ')' : ''), cable:'', pot:''}, x); return; }
+      if (p.k === 'tt') { mk(Object.assign({}, p.p), Object.assign(x, {k:'tt'})); return; }
+      if (p.lin) { const q = deLineas(p.lin); if (p.motor) q.desc = jn('Motor' + (p.fases ? ' ' + p.fases + '~' : ''), q.desc); if (!q.circ && !q.desc && !q.cable && !q.pot) q.vacio = 1; otros.push([q, x]); return; }
+      if (p.salida) { mk(Object.assign({}, p.p), Object.assign(x, {salida:1})); return; }
+      otros.push([Object.assign({}, p.p), x]);
+    });
+    /* Extremos de cable sin nada dibujado: es un circuito si cuelga de un aparato y no hay más debajo, o si lleva su rótulo. */
+    finales.filter(f => f.fin && f.n === n && !f.src && f.hacia).forEach(f => { const q = f.lines.length ? deLineas(f.lines) : null; if (q && (q.circ || q.cable || q.desc) && par) mk(q, {bb:[f.fin.p[0] - 1, f.fin.p[1] - 1, f.fin.p[0] + 1, f.fin.p[1] + 1], imp:true}); else if (!q && par && !hijos.length && !cargas.length) f.suelto = true; });
+    const nuevos = nodos.filter(x => x.par === (par ? par.id : null) && x.k === 'circ' && x.raiz === raiz.i);
+    if (otros.length && otros.every(o => o[0].vacio)) mk({circ:'', desc:'', cable:'', pot:''}, otros[0][1]);
+    else if (otros.length) {
+      const con = otros.filter(o => !o[0].vacio), tieneN = con.filter(o => o[0].circ && /^C\d/.test(o[0].circ));
+      /* Varios receptores en el mismo cable son un solo circuito; si cada uno trae su nombre de circuito, van aparte. */
+      if (con.length === 1 || tieneN.length === con.length) con.forEach(o => mk(o[0], o[1]));
+      else mk({circ:'', desc:con.map(o => jn(o[0].circ, o[0].desc)).join(', ').slice(0, 80), cable:(con.find(o => o[0].cable) || [{}])[0].cable || '', pot:''}, Object.assign({}, con[0][1], {el:con.flatMap(o => o[1].el), fases:con.some(o => o[1].fases === 3) ? 3 : 0}));
+    } else if (par && !hijos.length && !cargas.length && !nuevos.length && finales.some(f => f.n === n && f.fin && f.suelto)) mk({circ:'', desc:'', cable:'', pot:''}, {});
+    if (sueltos.length && par) {
+      const mios = nodos.filter(x => x.par === par.id && x.k === 'circ'), q = deLineas(sueltos);
+      if (mios.length === 1) { ['circ', 'desc', 'cable', 'pot'].forEach(k => { if (q[k] && !nz(mios[0].p[k])) mios[0].p[k] = q[k]; }); }
+      else if (!mios.length && !hijos.length) mk(q, {});
+    }
+  };
+  const nombre = nd => nz(nd.p.ref) ? nd.p.ref + ' (' + TY[nd.k].n.toLowerCase().replace(/ \(.*\)$/, '') + ')' : TY[nd.k].n.replace(/ \(.*\)$/, '');
+  out.raices = [];
+  const abrir = (n, src) => { const r = {i:out.raices.length, src:src || null, di:'', red:src && src.p ? src.p : null}; const antes = nodos.length; out.raices.push(r); bajar(n, null, r); if (src && (at.get(n) || []).some(x => x.p.chg)) return true; if (nodos.length === antes || !nodos.slice(antes).some(x => !TY[x.k].load)) { nodos.length = antes; out.raices.pop(); return false; } return true; };
+  const alcance = n => { const v = new Set(), q = [n]; let c = 0; while (q.length) { const x = q.pop(); if (v.has(x)) continue; v.add(x); (at.get(x) || []).forEach(({p, gi}) => { if (p.cls !== 'dev') return; c++; p.g.forEach((g, j) => { if (j !== gi && g.length) q.push(net(p, j)); }); }); } return c; };
+  const srcs = cand.filter(p => p.cls === 'src').sort((a, b) => (a.fv ? 1 : 0) - (b.fv ? 1 : 0) || alcance(net(b, 0)) - alcance(net(a, 0)));
+  const srcSolas = [];
+  srcs.forEach(p => { if (!visto.has(p)) { visto.add(p); if (!abrir(net(p, 0), p)) srcSolas.push(p); } });
+  /* Lo que no cuelga de ninguna alimentación dibujada: se entra por arriba del todo (o por la izquierda). */
+  for (let i = 0; i < 40; i++) {
+    const rest = cand.filter(p => p.cls === 'dev' && !visto.has(p) && p.g.length); if (!rest.length) break;
+    const R = (mas ? rMas : rMenos).filter(n => !dueno.has(n) && rest.some(p => p.g.some((g, gi) => g.length && net(p, gi) === n)));
+    const cs = (R.length ? R : [...new Set(rest.map(p => net(p, 0)))].filter(n => !dueno.has(n))).map(n => ({n, a:alcance(n), m:Math.min(...rest.filter(p => p.g.some((g, gi) => g.length && net(p, gi) === n)).map(posDe))})).sort((x, y) => y.a - x.a || x.m - y.m);
+    if (!cs.length) break;
+    const rm = (at.get(cs[0].n) || []).find(x => x.p.cls === 'rem' && !visto.has(x.p));
+    abrir(cs[0].n, rm ? rm.p : null);
+    if (rm) { visto.add(rm.p); const r = out.raices[out.raices.length - 1]; if (r) r.di = 'Viene de ' + (rm.p.dest || 'otra hoja'); }
+  }
+  /* Segunda entrada de los conmutadores red - grupo */
+  cand.filter(p => p.chg && visto.has(p)).forEach(p => { const nd = nodos.find(x => x.el[0] === p.el.id); if (!nd) return; [0, 1].forEach(gi => { const d = dueno.get(net(p, gi)); const a = d ? {par:d.par ? d.par.id : null, raiz:d.raiz.i} : null; if (gi === 0) nd.e1 = a; else nd.e2 = a; }); if (!nd.e1 || !nd.e2) issue('warn', `${nombre(nd)}: solo tiene alimentada una de sus dos entradas.`, nd.id); });
+  finales.filter(f => f.src && f.lines.length).forEach(f => { const d = dueno.get(f.n), r = d && !d.par ? d.raiz : null; if (r) r.txt = jn(r.txt, ...f.lines); });
+
+  /* ---- 8. Lo que no se ha podido seguir ---- */
+  const sinUnir = cand.filter(p => p.cls === 'dev' && !visto.has(p));
+  if (sinUnir.length) issue('ko', `${sinUnir.length === 1 ? 'Hay un aparato que no está unido' : 'Hay ' + sinUnir.length + ' aparatos que no están unidos'} por cable a la alimentación: ${sinUnir.length === 1 ? 'no saldrá' : 'no saldrán'} en el 2D.`, sinUnir[0].el.id);
+  const rot = p => jn(p.p && p.p.circ, p.p && (p.p.desc || p.p.nombre || p.p.ref), p.lin ? p.lin.join(' ') : '', p.dest).slice(0, 60);
+  if (nodos.length) cand.filter(p => (p.cls === 'load' || p.cls === 'rem') && !visto.has(p)).slice(0, 25).forEach((p, i) => issue(p.imp ? 'warn' : 'ko', `${p.cls === 'rem' ? 'Una llamada a otra hoja' : 'Un final de línea'}${rot(p) ? ' («' + rot(p) + '»)' : ' (el ' + (i + 1) + 'º)'} no está unido por cable a ningún aparato: no saldrá en el 2D.`, p.el.id));
+  if (nodos.length) finales.filter(f => f.fin && !f.src && !f.lines.length && !f.suelto && dueno.has(f.n) && Math.hypot(f.fin.p[0] - f.fin.a[0], f.fin.p[1] - f.fin.a[1]) > 3 * K).slice(0, 12).forEach((f, i) => issue('warn', `Un cable${i ? ' más' : ''} acaba sin llegar a ningún sitio${i ? ' (' + (i + 1) + ')' : ''}. Si ahí falta algo, no saldrá en el 2D.`, W[f.fin.i].id, f.fin.p));
+  if (nodos.length && out.d2) issue('warn', `${out.d2 === 1 ? 'Hay un símbolo que ya está dibujado en 2D: no se lee' : 'Hay ' + out.d2 + ' símbolos que ya están dibujados en 2D: no se leen'} como parte del unifilar.`);
+  if (nodos.length) srcSolas.forEach((p, i) => issue('warn', `El símbolo de entrada${rot(p) ? ' («' + rot(p) + '»)' : i ? ' (el ' + (i + 1) + 'º)' : ''} no está unido por cable a ningún aparato.`, p.el.id));
+  const nCtrl = pieces.filter(p => p.cls === 'ctrl').length;
+  if (nCtrl) out.notes.push(`${nCtrl === 1 ? 'Un símbolo de mando (pulsador, bobina, contacto…) no se pasa' : nCtrl + ' símbolos de mando (pulsadores, bobinas, contactos…) no se pasan'}: no son del unifilar de fuerza.`);
+  pieces.filter(p => p.cls === 'skip' && p.why).forEach(p => out.notes.push(`No se pasa ${p.why}.`));
+  if (nodos.length === 1 && out.raices.length === 1 && !nodos.some(n => !TY[n.k].load)) nodos.length = 0;
+  /* Recuadros con nombre que rodean aparatos: cada uno es un cuadro. */
+  nodos.forEach(nd => { if (TY[nd.k].load || !nd.bb) return; const c = [(nd.bb[0] + nd.bb[2]) / 2, (nd.bb[1] + nd.bb[3]) / 2]; const f = frames.filter(q => inBB(c, q.bb, 0)).sort((a, b) => a.a - b.a)[0]; nd.fr = f ? frames.indexOf(f) : -1; });
+  out.frames = frames.map(f => f.s);
+  out.K = K;
+  /* Textos del plano que no se han podido asignar a nada: se enseñan, por si alguno importa. */
+  out.sobran = impS.length ? bl.filter(b => !b.z).map(b => b.lines.join(' · ').slice(0, 90)).filter(s => s.length > 1).slice(0, 30) : [];
+  if (impS.length && nodos.length) {
+    /* En un plano de fuera, lo que parece un aparato o los datos de un circuito y no se ha usado, se avisa. */
+    const zb = nodos.filter(n => n.bb).map(n => n.bb).reduce((a, b) => a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : b.slice(), null), dentro = (b, G) => zb && b[0] < zb[2] + G && b[2] > zb[0] - G && b[1] < zb[3] + G && b[3] > zb[1] - G;
+    const sl = pieces.filter(p => p.cls === 'suelta' && !p.deco && p.f && !['dot', 'marks', 'earth'].includes(p.f.c) && dentro(p.bb, 30 * K));
+    if (sl.length > 3) issue('warn', `Hay ${sl.length} dibujos que no están unidos por cable a ningún aparato: no saldrán en el 2D.`, sl[0].el.id);
+    else sl.forEach((p, i) => issue('warn', `Hay un dibujo suelto${i ? ' (' + (i + 1) + ')' : ''}, sin unir por cable a ningún aparato: no saldrá en el 2D.`, p.el.id));
+    const dat = bl.filter(b => { if (b.z || !dentro(b.bb, 60 * K)) return false; const a = resolverC(leerTextos(b.lines, false), false); return /^C\d/.test(a.circ || '') || a.cable || (a.In && (a.curva || a.polos || a.sens)); }).map(b => b.lines.join(' · ').slice(0, 70));
+    if (dat.length) issue('warn', `${dat.length === 1 ? 'Hay un texto con datos que no se ha podido asignar' : 'Hay ' + dat.length + ' textos con datos que no se han podido asignar'} a ningún aparato ni circuito: ${dat.slice(0, 6).map(s => '«' + s + '»').join(', ')}${dat.length > 6 ? '…' : ''}.`);
+  }
+  afinar(out);
+  return out;
+}
+/* «C10» como curva: segura si a sus vecinos también se les ha leído la curva y la intensidad en la misma forma. */
+function hermanosCurva(cand, p){ return cand.some(q => q !== p && q.a && q.a.curva && q.a.In != null && (!q.a.dudaC || q.a.In !== p.a.In) && AMPS.has(numv(q.a.In)) && numv(q.a.In) > 13); }
+/* En los esquemas multifilares, de qué fase es cada polo: se sigue hilo a hilo desde la alimentación. */
+function trazaHilos(cand, uf, tk){
+  const src = cand.filter(p => p.cade); if (!src.length) return null;
+  const lab = new Map(), m = new Map(), q = [];
+  src.forEach(p => p.T.forEach((_, i) => { const n = uf.f(tk(p, i)); if (!lab.has(n) && p.cade[i]) { lab.set(n, p.cade[i]); q.push(n); } }));
+  const pares = []; cand.filter(p => p.multi && p.cls === 'dev' && p.g.length === 2 && p.g[0].length === p.g[1].length).forEach(p => p.g[0].forEach((a, i) => pares.push([uf.f(tk(p, a)), uf.f(tk(p, p.g[1][i]))])));
+  while (q.length) { const n = q.pop(); pares.forEach(([a, b]) => { [[a, b], [b, a]].forEach(([x, y]) => { if (x === n && !lab.has(y)) { lab.set(y, lab.get(n)); q.push(y); } }); }); }
+  cand.forEach(p => { if (p.cls !== 'dev' && p.cls !== 'load') return; const L = [...new Set(p.T.map((_, i) => lab.get(uf.f(tk(p, i)))).filter(x => /^L[123]$/.test(x || '')))]; if (L.length === 1) m.set(p, L[0]); });
+  return m;
+}
+
+/* ---------- Completar lo leído: circuitos, tipo de red ---------- */
+const hijosDe = (m, id) => m.nodes.filter(n => n.par === id);
+const CORTE = new Set(['iga', 'pia', 'icp', 'dif', 'difr', 'mtd', 'mccb', 'fus', 'gm', 'secc', 'cont', 'tele', 'hora']);
+function afinar(m){
+  /* La tierra que lleva dibujada el protector de sobretensiones ya va con él. */
+  m.nodes = m.nodes.filter(n => { const p = n.par && m.nodes.find(x => x.id === n.par); return !(p && TY[p.k].leaf && n.k === 'tt'); });
+  m.nodes.slice().forEach(nd => {
+    if (TY[nd.k].load || TY[nd.k].leaf) return;
+    const H = hijosDe(m, nd.id), C = H.filter(h => h.k === 'circ');
+    const pc = {circ:nz(nd.pcirc), desc:nz(nd.pnom), cable:nz(nd.cable), pot:nz(nd.ppot)};
+    if (!H.length && (pc.circ || pc.cable || (pc.desc && nd.imp))) { m.nodes.push({id:nd.id + 'c', k:'circ', par:nd.id, raiz:nd.raiz, p:{circ:pc.circ, desc:pc.desc, cable:pc.cable, pot:pc.pot, extra:''}, sup:{}, duda:[], el:[], cable:'', fases:0}); nd.cable = ''; }
+    else if (C.length === 1 && H.length === 1) { Object.keys(pc).forEach(k => { if (pc[k] && !nz(C[0].p[k])) C[0].p[k] = pc[k]; }); if (nd.cable && C[0].p.cable === nd.cable) nd.cable = ''; }
+  });
+  /* Monofásico o trifásico: por la alimentación y, si no lo dice, por los polos y los receptores. */
+  const T = m.raices.map(r => [r.red ? [r.red.sistema, r.red.tension].join(' ') : '', r.di || '', r.txt || ''].join(' ')).join(' ');
+  const dicho = /3\s?[LF]\s?\+|3\s?[LF]\b|trif|\b400\b|\b380\b|3\s?[x×]\s?(400|380)|\b[45]\s?[x×G]\s?\d/i.test(T) ? 1 : /\bL\s?\+\s?N|\bF\s?\+\s?N|monof|\b230\b|\b220\b|\b2\s?[x×]\s?\d|\b3\s?G\s?\d/i.test(T) ? -1 : 0;
+  const pol = m.nodes.map(n => PSET[normPol(n.p.polos)] || 0), hay3 = pol.some(n => n >= 3) || m.nodes.some(n => n.fases === 3), hay2 = pol.some(n => n > 0);
+  const deRed = m.raices.some(r => r.red && nz(r.red.sistema));
+  const tri = deRed ? dicho === 1 : hay3 || (dicho === 1 && !hay2);
+  m.sys = {tri, n:!(tri && m.raices.some(r => r.red && /3L\+PE/i.test(r.red.sistema || ''))), sup:!deRed && !hay3 && !hay2 && !dicho};
+}
+
+/* ======================= Conductores de cada tramo =======================
+   Con el árbol y los polos se sabe qué conductores entran y salen de cada aparato. Se llama cada vez que se cambia
+   algo en la revisión y devuelve los avisos: «ko» no deja dibujar, «warn» pide que se mire, «info» solo informa. */
+const esF = c => c[0] === 'L' || c === '+' || c === 'a', esN = c => c === 'N' || c === '-' || c === 'b';
+const NOMC = {L:'fase', N:'neutro', L1:'L1', L2:'L2', L3:'L3', '+':'+', '-':'−', a:'secundario', b:'secundario'};
+/* Hilos activos que dice el rótulo del cable: 2 (fase y neutro), 3 (tres fases) o 4 (tres fases y neutro); 0 si no lo dice. */
+function hilosCable(t, tri, n){
+  t = nz(t); let m = /\b([2-5])\s?G\s?\d/i.exec(t); if (m) return +m[1] - 1;
+  m = /\b([1-5])\s?[x×]\s?\(?\s?(?:1\s?[x×]\s?)?\d/i.exec(t); if (!m) return 0;
+  const k = +m[1], conT = /\+\s*(\d\s?[x×]\s?)?(T|PE|CP|\d)/i.test(t);
+  if (k === 1) return 0;
+  if (!tri) return 2;
+  if (k === 2) return 2;
+  if (k === 3) return conT ? 3 : 2;
+  if (k === 4) return conT || n ? 4 : 3;
+  return 4;
+}
+const nomTipo = nd => { if (nd.k === 'hora') { const t = plain(nd.p.tipo); return /minut/.test(t) ? 'Minutero' : /astro/.test(t) ? 'Reloj astronómico' : /crep|foto/.test(t) ? 'Interruptor crepuscular' : 'Reloj horario'; } return TY[nd.k].n.replace(/ \(.*\)$/, ''); };
+function nombreDe(m, nd){
+  const t = TY[nd.k], base = nomTipo(nd);
+  if (t.load) return nd.k === 'tt' ? base : jn(nd.p.circ, nd.p.desc) || 'Circuito sin nombre';
+  if (nz(nd.p.ref)) return nd.k === 'iga' && /^IGA$/i.test(nz(nd.p.ref)) ? 'IGA' : nd.p.ref + ' (' + base.toLowerCase() + ')';
+  const h = hijosDe(m, nd.id).filter(x => x.k === 'circ' && nz(x.p.circ)), d = nd.k === 'ext' || nd.k === 'extl' ? nz(nd.p.nombre) : '';
+  if (d) return d;
+  if (h.length === 1 && hijosDe(m, nd.id).length === 1) return base + ' de ' + h[0].p.circ;
+  return base + (nz(nd.p.In) ? ' de ' + inA(nd.p.In) : '');
+}
+function hojasDe(m, i){ return m.nodes.filter(n => n.raiz === i).length; }
+function resolver(m){
+  const av = [], by = new Map(m.nodes.map(n => [n.id, n])), tri = !!m.sys.tri;
+  const A = (lvl, msg, id, tag) => av.push({lvl, msg, id:id || null, tag:tag || ''});
+  const base = m.sys.base ? m.sys.base.slice() : tri ? ['L1', 'L2', 'L3'].concat(m.sys.n === false ? [] : ['N']) : ['L', 'N'];
+  const peso = {L1:0, L2:0, L3:0}, supPol = [], supFase = [];
+  const hojas = nd => { const H = hijosDe(m, nd.id); return H.length ? H.reduce((s, h) => s + (TY[h.k].load ? 1 : hojas(h)), 0) || 1 : 1; };
+  const tres = nd => hijosDe(m, nd.id).some(h => TY[h.k].load ? (h.fases === 3 || hilosCable(h.p.cable, true, true) >= 3) : (PSET[normPol(h.p.polos)] || 0) >= 3 || tres(h));
+  const conN = nd => hijosDe(m, nd.id).some(h => TY[h.k].load ? h.k === 'circ' && h.fases !== 3 && hilosCable(h.p.cable, true, true) !== 3 : !['gm', 'term', 'vf', 'arr'].includes(h.k) && (normPol(h.p.polos) !== '3P' || conN(h)) && (h.k !== 'cont' || conN(h)));
+  const fase = (nd, F, w) => {
+    if (F.length === 1) { nd.phE = F[0]; return F[0]; }
+    let p = F.includes(nd.ph) ? nd.ph : null;
+    if (!p) { p = F.slice().sort((a, b) => (peso[a] || 0) - (peso[b] || 0) || F.indexOf(a) - F.indexOf(b))[0]; nd.sup.ph = true; supFase.push(nd); }
+    if (peso[p] != null) peso[p] += w;
+    nd.phE = p; return p;
+  };
+  const ver = (nd, cin) => {
+    const t = TY[nd.k], F = cin.filter(esF), N = cin.find(esN);
+    nd.sup = {}; nd.cin = cin.slice(); nd.phE = null; nd.pol = ''; nd.err = false;
+    if (!cin.length) {
+      /* Cuelga de algo que no tiene salida (un protector, un piloto…): hay que decir de dónde sale de verdad. */
+      const p = by.get(nd.par); nd.cs = []; nd.cout = []; nd.err = true; nd.pol = normPol(nd.p.polos);
+      if (p && !p.err) A('ko', `${nombreDe(m, nd)}: cuelga de ${nombreDe(m, p)}, que no tiene salida. Di de qué cuelga.`, nd.id, 'suelto');
+      else if (!p) A('ko', `${nombreDe(m, nd)}: no le llega corriente de ningún sitio.`, nd.id, 'suelto');
+      ordenHijos(m, nd.id).forEach(h => ver(h, [])); return;
+    }
+    if (t.load) {
+      if (nd.k === 'tt') { nd.cs = []; nd.cout = []; return; }
+      const h = F.length > 1 ? (nd.fases === 1 ? 2 : nd.fases === 3 && !hilosCable(nd.p.cable, true, !!N) ? 3 : hilosCable(nd.p.cable, true, !!N)) : 2;
+      if (F.length > 1 && h === 2) { const p = fase(nd, F, 1); nd.cs = [p].concat(N ? [N] : F.filter(x => x !== p).slice(0, 1)); }
+      else nd.cs = h === 3 ? F.slice() : cin.slice();
+      if (nd.fases === 3 && F.length < 3) { A('ko', `${nombreDe(m, nd)}: es trifásico, pero le llega una línea monofásica. Cambia los polos de lo que lo alimenta o el tipo de red.`, nd.id); nd.err = true; }
+      nd.cout = []; return;
+    }
+    let pol = normPol(nd.p.polos), n = PSET[pol] || 0;
+    const full = cin.length >= 4 ? '4P' : cin.length === 3 ? '3P' : '2P';
+    const cp = t.f.includes('polos');
+    if (nd.k === 'tele' || nd.k === 'hora') { pol = '1P'; n = 1; }
+    else if (['kwh', 'ti', 'rdif', 'bor', 'traf', 'fte'].includes(nd.k) || t.leaf) { pol = full; n = cin.length; }
+    else if (['term', 'vf', 'arr'].includes(nd.k)) { pol = F.length >= 3 ? '3P' : '2P'; n = PSET[pol]; }
+    else if (!n) {
+      if (nd.k === 'ext') pol = full;
+      else if (nd.k === 'pia' || nd.k === 'mtd') pol = F.length < 3 ? '1P+N' : tres(nd) ? (N && conN(nd) ? '3P+N' : '3P') : '1P+N';
+      else if (nd.k === 'fus') pol = F.length < 3 ? '1P' : '3P';
+      else if (nd.k === 'gm') pol = F.length < 3 ? '2P' : '3P';
+      else if (nd.k === 'cont') pol = F.length < 3 ? '2P' : N && conN(nd) ? '4P' : '3P';
+      else pol = full;
+      n = PSET[pol]; nd.sup.polos = true; if (cp && nd.k !== 'ext' && nd.k !== 'gm') supPol.push(nd);
+    }
+    nd.pol = pol;
+    if (n >= 3 && F.length < 3) { nd.err = true; A('ko', `${nombreDe(m, nd)}: es de ${pol}, pero le llega una línea ${tri ? 'de una sola fase' : 'monofásica'}. ${tri ? 'Cambia sus polos o los del aparato que lo alimenta.' : 'Cambia sus polos o pon la red en trifásica.'}`, nd.id); n = 2; }
+    else if ((pol === '3P+N' || pol === '4P') && !N) { nd.err = true; A('ko', `${nombreDe(m, nd)}: es de ${pol}, pero la red no lleva neutro.`, nd.id); n = 3; }
+    if (['traf', 'fte'].includes(nd.k)) { const p = fase(nd, F, 1); nd.cs = [p].concat(N ? [N] : F.filter(x => x !== p).slice(0, 1)); nd.cout = nd.k === 'fte' ? ['+', '-'] : ['a', 'b']; }
+    else if (n === 1 || n === 2) {
+      const p = fase(nd, F, hojas(nd));
+      nd.cs = n === 1 ? [p] : [p].concat(N ? [N] : F.filter(x => x !== p).slice(0, 1));
+      nd.cout = [p].concat(N ? [N] : n === 2 ? nd.cs.slice(1) : []);
+    } else if (n === 3) { nd.cs = F.slice(0, 3); nd.cout = cin.slice(); }
+    else { nd.cs = cin.slice(); nd.cout = cin.slice(); }
+    if (nd.k === 'ti') { nd.cs = F.slice(); nd.cout = cin.slice(); }
+    if (t.leaf) { if (['volt', 'horas', 'pil', 'extl'].includes(nd.k) && F.length > 1) nd.cs = nd.k === 'extl' ? cin.slice() : [F[0]].concat(N ? [N] : [F[1]]); nd.cout = []; }
+    (t.req || []).forEach(k => { if (!nz(nd.p[k])) A('warn', `${nombreDe(m, nd)}: no pone ${{In:'la intensidad', sens:'la sensibilidad', rango:'la regulación', nombre:'qué aparato es'}[k] || k}.`, nd.id, k); });
+    if (nd.nose) A('ko', `Hay un símbolo que no se reconoce${nz(nd.p.nombre) ? ' («' + nz(nd.p.nombre).slice(0, 40) + '»)' : ''}: di qué aparato es.`, nd.id, 'k');
+    if (!nd.visto) (nd.duda || []).forEach(d => A('warn', (/^(Por|Aqui|Aquí|Hay|El |La |Los )/.test(d) || d[0] === '«' ? nombreDe(m, nd) + ': ' + d.charAt(0).toLowerCase() + d.slice(1) : d), nd.id, 'duda'));
+    ordenHijos(m, nd.id).forEach(h => ver(h, nd.cout));
+  };
+  m.raices.forEach(r => ordenHijos(m, null, r.i).forEach(h => ver(h, base)));
+  /* Conmutador: la segunda entrada tiene que traer los mismos conductores. */
+  m.nodes.filter(n => n.k === 'chg' && n.e2).forEach(n => { const p = n.e2.par ? by.get(n.e2.par) : null, c = p ? p.cout || [] : base; n.cs2 = n.cs.map((x, i) => c.includes(x) ? x : c[i]).filter(Boolean); });
+  /* Trozos sueltos: solo una parte puede empezar sin que se vea de dónde le llega la corriente. */
+  const enc = i => m.nodes.filter(n => !n.par && n.raiz === i && !TY[n.k].load), deV = r => !!(r.desde || (r.src && !r.src.imp)), sinE = m.raices.filter(r => !deV(r) && enc(r.i).length), conE = m.raices.some(r => deV(r) && enc(r.i).length);
+  if (!conE && sinE.length > 1) sinE.sort((a, b) => hojasDe(m, b.i) - hojasDe(m, a.i)).shift();
+  if (sinE.length && (conE || m.raices.some(r => !deV(r) && !sinE.includes(r) && enc(r.i).length))) sinE.forEach(r => { const L = enc(r.i); A('warn', `${L.length === 1 ? nombreDe(m, L[0]) : L.length + ' aparatos (' + L.map(n => nombreDe(m, n)).join(', ').slice(0, 90) + ')'}: no ${L.length === 1 ? 'le' : 'les'} llega ningún cable del resto del esquema. Di de qué ${L.length === 1 ? 'cuelga' : 'cuelgan'}, o «Vale así» si ${L.length === 1 ? 'tiene' : 'tienen'} su propia entrada.`, L[0].id, 'suelto'); });
+  if (m.sys.sup) A('warn', `El plano no dice si la red es monofásica o trifásica: se ha supuesto ${tri ? 'trifásica' : 'monofásica'}.`, null, 'sys');
+  if (supPol.length) A('warn', `${supPol.length === 1 ? nombreDe(m, supPol[0]) + ' no pone' : supPol.length + ' aparatos no ponen'} cuántos polos ${supPol.length === 1 ? 'tiene' : 'tienen'}: se ${supPol.length === 1 ? 'ha' : 'han'} supuesto por la línea que ${supPol.length === 1 ? 'le' : 'les'} llega (están marcados).`, supPol[0].id, 'polos');
+  const sinN = m.nodes.filter(n => n.k === 'circ' && !nz(n.p.circ) && !nz(n.p.desc));
+  if (sinN.length) A('warn', sinN.length === 1 ? 'Hay un circuito sin nombre.' : `Hay ${sinN.length} circuitos sin nombre.`, sinN[0].id, 'circ');
+  if (supFase.length) A('info', `El unifilar no dice de qué fase sale cada circuito monofásico: se han repartido entre L1, L2 y L3. Puedes cambiarlas.`, supFase[0].id, 'ph');
+  if (!m.nodes.some(n => !TY[n.k].load)) A('ko', 'No hay ningún aparato que pasar a 2D.');
+  /* Nombre que llevará cada aparato en su etiqueta: el suyo; si no tiene, el de su circuito; si no, uno correlativo. */
+  const usados = new Set(m.nodes.map(n => nz(n.p.ref).toUpperCase()).filter(Boolean)), cnt = {};
+  const auto = pre => { let i = cnt[pre] || 0, r; do { i++; r = pre + i; } while (usados.has(r)); cnt[pre] = i; usados.add(r); return r; };
+  recorrer(m, nd => {
+    const t = TY[nd.k]; if (t.load) return;
+    if (nz(nd.p.ref)) { nd.et = nz(nd.p.ref).replace(/^-/, ''); return; }
+    const H = hijosDe(m, nd.id), c = H.length === 1 && H[0].k === 'circ' ? nz(H[0].p.circ) : '';
+    if (c && c.length <= 10 && (nd.k === 'pia' || nd.k === 'mtd')) { nd.et = c; return; }
+    const f = {iga:'IGA', icp:'ICP', sob:'SPD'}[nd.k];
+    if (f) { nd.et = usados.has(f) ? auto(f) : f; usados.add(f); return; }
+    nd.et = nd.k === 'ext' || nd.k === 'extl' || nd.k === 'bor' ? '' : auto({dif:'ID', difr:'ID', cont:'KM', tele:'KT', hora:'KH', fus:'F', gm:'QM', term:'FR', kwh:'P', traf:'T', fte:'G', vf:'U', arr:'U', ti:'TI', rdif:'RD', volt:'P', horas:'P', relu:'KU', vig:'KA', pil:'H'}[nd.k] || 'Q');
+  });
+  m.av = av;
+  return av;
+}
+/* Los hijos en su orden: el protector de sobretensiones primero (como se monta) y los demás de izquierda a derecha. */
+function ordenHijos(m, id, raiz){ const H = m.nodes.filter(n => n.par === id && (id !== null || n.raiz === raiz)); return H.filter(h => h.k === 'sob').concat(H.filter(h => h.k !== 'sob' && !TY[h.k].load), H.filter(h => TY[h.k].load)); }
+function recorrer(m, fn){ const f = (nd, d) => { fn(nd, d); ordenHijos(m, nd.id).forEach(h => f(h, d + 1)); }; m.raices.forEach(r => ordenHijos(m, null, r.i).forEach(h => f(h, 0))); }
+/* Quitar algo que no es un aparato: lo que colgaba de él pasa a colgar del de arriba. */
+function quitar(m, id){ const nd = m.nodes.find(n => n.id === id); if (!nd) return; m.nodes.forEach(n => { if (n.par === id) { n.par = nd.par; n.raiz = nd.raiz; } ['e1', 'e2'].forEach(k => { if (n[k] && n[k].par === id) n[k] = {par:nd.par, raiz:nd.raiz}; }); }); m.nodes = m.nodes.filter(n => n.id !== id); }
+const desciende = (m, id, de) => { let n = m.nodes.find(x => x.id === id), k = 0; while (n && k++ < 999) { if (n.id === de) return true; n = m.nodes.find(x => x.id === n.par); } return false; };
+
+/* ======================= Dibujar el 2D =======================
+   Cada aparato pasa a su aparato 2D, montado en su fila del cuadro, y se cablea hilo a hilo tal como manda el
+   unifilar: de los bornes de salida de cada uno a los de entrada de los que cuelgan de él. Los cables van por los
+   huecos entre filas y por los lados, cada uno por su carril: nunca se pisan dos conductores distintos. */
+const PASO = 2.6;               /* separación entre cables (mm reales) */
+const COLC = {L:'marron', L1:'marron', L2:'negro', L3:'gris', N:'azul', PE:'pe', '+':'rojo', '-':'azuloscuro', a:'naranja', b:'violeta'};
+const GUION = '—';
+const oN = (v, d) => nz(v) || (d == null ? GUION : d);
+/* Aparato 2D de cada nodo, con el sitio de sus bornes: ins (entradas), outs (salidas), pe (tierra). */
+function unidad(m, nd, hijoTerm){
+  const p = nd.p, cs = nd.cs || [], et = nd.et || '', V = {vista:'Completa'};
+  const U = {parts:[], w:0, up:45, dn:47.5, ins:{}, outs:{}, ins2:null, pe:[], lazos:[], nota:[]};
+  const part = (k, q, dx, dy, r) => { const o = {k, p:Object.assign(defaults(k), SYM[k].din ? V : {}, q), dx:dx || 0, dy:dy || 0, r:r || 0}; Object.keys(o.p).forEach(z => { o.p[z] = String(o.p[z]); }); U.parts.push(o); return o; };
+  const bor = o => { const T = SYM[o.k].tf(o.p).map(t => [t[0] + o.dx, t[1] + o.dy, t[2]]); return [T.filter(t => t[2] === 'n').sort((a, b) => a[0] - b[0]), T.filter(t => t[2] === 's').sort((a, b) => a[0] - b[0])]; };
+  const add = (o, c, t, s) => { if (t) (o[c] = o[c] || []).push([t[0], t[1], s || t[2]]); };
+  const ancho = o => { const b = SYM[o.k].bbf(o.p); return b[2] - b[0]; };
+  const modular = (k, q, idx) => { const o = part(k, q), [T, B] = bor(o); U.w = ancho(o); cs.forEach((c, i) => { const j = idx ? idx[i] : i; add(U.ins, c, T[j]); add(U.outs, c, B[j]); }); return o; };
+  const n = cs.length, pol = n === 1 ? '1P' : n === 2 ? (nd.pol === '2P' ? '2P' : '1P+N') : n === 3 ? '3P' : nd.pol === '3P+N' ? '3P+N' : '4P';
+  const F = cs.filter(esF), N = cs.find(esN), In = nz(p.In);
+  switch (nd.k) {
+    case 'iga': case 'pia': modular(nd.k === 'iga' ? 'd2iga' : 'd2pia', {ref:et, polos:pol, In, curva:nz(p.curva), pdc:nz(p.pdc)}); U.peine = true; break;
+    case 'icp': modular('d2icp', {ref:et, polos:pol, In, curva:''}); break;
+    case 'dif': case 'difr': modular(nd.k === 'dif' ? 'd2dif' : 'd2rearme', {ref:et, polos:n >= 3 ? '4P' : '2P', In:oN(In), sens:oN(p.sens), clase:oN(p.clase)}); U.peine = nd.k === 'dif' && n !== 3; break;
+    case 'mtd': modular('d2mtd', {ref:et, polos:n >= 3 ? '4P' : '1P+N', In:oN(In), curva:nz(p.curva) || ' ', sens:oN(p.sens), clase:oN(p.clase)}); U.peine = n !== 3; break;
+    case 'secc': modular('d2secc', {ref:et, polos:pol === '1P+N' ? '2P' : pol === '3P+N' ? '4P' : pol, In:oN(In)}); break;
+    case 'fus': {
+      const a = numv(In);
+      if (!(a > 32)) { modular('d2fus', {ref:et, polos:pol, In:oN(In), tipo:oN(p.tipo)}); break; }
+      const tam = a <= 160 ? '00' : a <= 250 ? '1' : a <= 400 ? '2' : '3';
+      cs.forEach((c, i) => { const o = part('d2nh', {ref:et, tam, In, tipo:oN(p.tipo)}, i * 36); const [T, B] = bor(o); add(U.ins, c, T[0]); add(U.outs, c, B[0]); });
+      U.w = n * 36 - 2; U.up = 62; U.dn = 62; break;
+    }
+    case 'mccb': {
+      const o = part('d2cajamol', {ref:et, polos:n >= 4 ? '4P' : '3P', In:oN(In), icu:oN(p.icu)}), W = ancho(o), k = n >= 4 ? 4 : 3;
+      cs.forEach((c, i) => { const x = W / k * (i + 0.5); add(U.ins, c, [x, -63, 'n']); add(U.outs, c, [x, 65, 's']); });
+      U.w = W; U.up = 80; U.dn = 80; break;
+    }
+    case 'gm': modular('d2guardamotor', {ref:et, rango:oN(p.rango), In:''}, n === 2 ? [0, 2] : null); if (n === 2) U.nota.push('en monofásico, puentea su polo central según indique el fabricante'); break;
+    case 'cont': {
+      const bob = nz(p.bob) ? (isNum(p.bob) ? p.bob + ' V~' : nz(p.bob)) : GUION;
+      if (n === 3) {
+        const o = part('d2contind', {ref:et, kw:In ? inA(In) : GUION, bob}), [T, B] = bor(o);
+        cs.forEach((c, i) => { add(U.ins, c, T[i + 1]); if (!hijoTerm) add(U.outs, c, B[i + 1]); });
+        U.w = 45; U.up = 42.5; U.dn = 44;
+        if (hijoTerm) {
+          /* Relé térmico enchufado debajo de su contactor */
+          const r = part('d2termico', {ref:hijoTerm.et || '', rango:oN(hijoTerm.p.rango)}, 0, 72.5), [, R] = bor(r);
+          cs.forEach((c, i) => { add(U.outs, c, R[i]); U.lazos.push({c, pts:[[B[i + 1][0], B[i + 1][1]], [B[i + 1][0], 43.6]], de:B[i + 1], a:'t' + i}); });
+          U.dn = 102.5; U.term = hijoTerm;
+        }
+      } else {
+        const o = part('d2contmod', {ref:et, cont:n >= 4 ? '4NA' : '2NA', In:oN(In), bob}), [T, B] = bor(o); U.w = ancho(o);
+        cs.forEach((c, i) => { add(U.ins, c, T[i + 1]); add(U.outs, c, B[i + 1]); });
+      }
+      U.nota.push('bobina A1-A2 sin cablear: el unifilar no dibuja su mando'); break;
+    }
+    case 'term': {
+      const o = part('d2termico', {ref:et, rango:oN(p.rango)}), [, B] = bor(o), ix = n === 2 ? [0, 2] : [0, 1, 2];
+      cs.forEach((c, i) => { add(U.ins, c, [7.5 + 15 * ix[i], -30, 'n']); add(U.outs, c, B[ix[i]]); }); U.w = 45; U.up = 30; U.dn = 30; break;
+    }
+    case 'tele': { const o = part('d2tele', {ref:et, In:oN(In), bob:'230 V~'}), [T, B] = bor(o); U.w = MOD; add(U.ins, cs[0], T[1]); add(U.outs, cs[0], B[1]); U.nota.push('bobina A1-A2 sin cablear: el unifilar no dibuja los pulsadores'); break; }
+    case 'hora': {
+      const t = plain(p.tipo), Ne = (nd.cin || []).find(esN);
+      if (/minut/.test(t)) { const o = part('d2minut', {ref:et}), [T, B] = bor(o); U.w = MOD; add(U.ins, cs[0], T[0]); if (Ne) add(U.ins, Ne, T[1]); add(U.outs, cs[0], B[1]); break; }
+      const k = /astro|digital/.test(t) ? 'd2relojd' : /crepus|fotoc/.test(t) ? 'd2crep' : 'd2reloj', o = part(k, k === 'd2relojd' ? {ref:et, astro:/astro/.test(t) ? 'Sí' : 'No'} : {ref:et}), [T, B] = bor(o);
+      U.w = ancho(o); add(U.ins, cs[0], T[0]); add(U.ins, cs[0], B[0]); if (Ne) add(U.ins, Ne, T[1]); add(U.outs, cs[0], B[1]); break;
+    }
+    case 'chg': {
+      const o = part('d2conmut', {ref:et, polos:n >= 3 ? '4P' : '2P', In:oN(In)}), [T, B] = bor(o), k = n >= 3 ? 4 : 2; U.w = ancho(o); U.ins2 = {};
+      cs.forEach((c, i) => { add(U.ins, c, T[i]); add(U.ins2, (nd.cs2 || cs)[i], T[k + i]); add(U.outs, c, B[i]); }); break;
+    }
+    case 'kwh': { const o = part(n >= 3 ? 'd2contri' : 'd2contmono', {ref:et}), [T, B] = bor(o), ix = c => c === 'N' && n >= 3 ? 3 : cs.indexOf(c); U.w = ancho(o); cs.forEach(c => { add(U.ins, c, T[ix(c)]); add(U.outs, c, B[ix(c)]); }); break; }
+    case 'bor': {
+      let x = 0; const s = nz(nd.sec), sec = ['2,5', '4', '6', '10', '16', '35'].includes(s) ? s : '2,5'; part('d2tope', {}, x); x += 9;
+      cs.forEach((c, i) => { const o = part(esN(c) ? 'd2bornen' : 'd2borne', {num:String(i + 1), sec}, x), [T, B] = bor(o); add(U.ins, c, T[0]); add(U.outs, c, B[0]); x += ancho(o); });
+      part('d2tope', {}, x); U.w = x + 9; U.up = 29; U.dn = 29; break;
+    }
+    case 'traf': { const us = nz(p.us).replace(/^\s*230\s*\/\s*/, ''), o = part('d2trafo', {ref:et, va:oN(p.va), us:us || GUION}), [T, B] = bor(o); U.w = ancho(o); add(U.ins, cs[0], T[0]); if (cs[1]) add(U.ins, cs[1], T[1]); add(U.outs, 'a', B[2]); add(U.outs, 'b', B[0]); break; }
+    case 'fte': { const o = part('d2fuente', {ref:et, v:(nz(p.v) || '24 V').replace(/\s*(DC|CC)$/i, ''), w:nz(p.w) || GUION}), [T, B] = bor(o); U.w = ancho(o); add(U.ins, cs[0], T[0]); if (cs[1]) add(U.ins, cs[1], T[1]); U.pe.push(T[2]); add(U.outs, '+', B[0]); add(U.outs, '-', B[2]); break; }
+    case 'vf': { part('d2vf', {ref:et, kw:oN(p.kw)}); U.w = 100; U.up = 90; U.dn = 90; const xi = n === 2 ? [22, 33] : [22, 33, 44]; cs.forEach((c, i) => { add(U.ins, c, [xi[i], 67, 's']); add(U.outs, c, [[56, 67, 78][i], 67, 's']); }); break; }
+    case 'arr': { const o = part('d2arr', {ref:et, kw:oN(p.kw)}), [T, B] = bor(o), ix = n === 2 ? [0, 2] : [0, 1, 2]; U.w = 45; U.up = 62; U.dn = 62; cs.forEach((c, i) => { add(U.ins, c, T[ix[i]]); add(U.outs, c, B[ix[i]]); }); break; }
+    case 'ti': cs.forEach((c, i) => { part('d2ti', {ref:n > 1 ? et + '.' + (i + 1) : et, rel:oN(p.rel)}, i * 62); const x = i * 62 + 30; add(U.ins, c, [x, -40, 'n']); add(U.outs, c, [x, 40, 's']); U.lazos.push({c, pts:[[x, -40], [x, 40]], de:[x, -40], a:[x, 40]}); }); U.w = n * 62 - 2; U.up = 40; U.dn = 40; U.nota.push('secundario S1-S2 sin cablear: el unifilar no dibuja a qué aparato de medida va'); break;
+    case 'rdif': {
+      part('d2toro', {ref:''}, 40, -40, 1); const o = part('d2reldif', {ref:et, idn:nz(p.sens) && isNum(p.sens) ? es(numv(p.sens) / 1000) : GUION, t:nz(p.ret) && isNum(p.ret) ? es(numv(p.ret) / 1000) : GUION}, 84), [T] = bor(o); U.w = 120;
+      cs.forEach((c, i) => { const x = 40 + (i - (n - 1) / 2) * 5.5; add(U.ins, c, [x, -40, 'n']); add(U.outs, c, [x, 40, 's']); U.lazos.push({c, pts:[[x, -40], [x, 40]], de:[x, -40], a:[x, 40]}); });
+      add(U.ins, F[0], T[0]); if (N || F[1]) add(U.ins, N || F[1], T[1]); U.nota.push('conexión del toroidal al relé y disparo sin cablear: el unifilar no los dibuja'); break;
+    }
+    case 'sob': {
+      if (/^perman/.test(plain(p.nota))) { const o = part('d2pop', {ref:et}), [T, B] = bor(o); U.w = MOD; add(U.ins, F[0], T[0]); if (N) add(U.ins, N, B[0]); break; }
+      const o = part('d2sobret', {ref:et, polos:n >= 3 ? '3P+N' : '1P+N', tipo:oN(p.tipo), imax:oN(p.imax), up:oN(p.up)}), [T, B] = bor(o); U.w = ancho(o);
+      cs.forEach((c, i) => add(U.ins, c, T[c === 'N' ? T.length - 1 : i])); U.pe.push(B[B.length - 1]); break;
+    }
+    case 'volt': { const o = part('d2digmod', {ref:et, mag:'V', val:n && cs.every(esF) ? '400' : '230'}), [T] = bor(o); U.w = ancho(o); cs.forEach((c, i) => add(U.ins, c, T[i])); break; }
+    case 'horas': { const o = part('d2horas', {ref:et}), [T] = bor(o); U.w = MOD; cs.forEach((c, i) => add(U.ins, c, T[i])); break; }
+    case 'relu': { const o = part('d2cvolt', {ref:et, tipo:n >= 3 ? 'Trifásico' : 'Monofásico'}), [T] = bor(o); U.w = ancho(o); cs.forEach((c, i) => add(U.ins, c, T[c === 'N' && n >= 3 ? 3 : i])); break; }
+    case 'vig': { const o = part('d2vigil', {ref:et}), [T] = bor(o); U.w = ancho(o); cs.slice(0, 2).forEach((c, i) => add(U.ins, c, T[i])); U.pe.push(T[2]); break; }
+    case 'pil': { const o = part('d2pilmod', {ref:et, col:LAMPC[nz(p.color)] ? p.color : 'verde'}), [T, B] = bor(o); U.w = MOD; add(U.ins, cs[0], T[0]); if (cs[1]) add(U.ins, cs[1], B[0]); break; }
+    default: { const o = part('d2ext', {ref:et, nombre:nz(p.nombre) || 'Aparato', txt:nz(p.nota), bor:cs.map(c => c === 'a' || c === 'b' ? '~' : c).join(' '), sal:nd.k === 'extl' ? 'No' : 'Sí', forma:nd.out ? 'Caja' : 'Modular'}), [T, B] = bor(o); U.w = ancho(o); cs.forEach((c, i) => { add(U.ins, c, T[i]); if (nd.k !== 'extl') add(U.outs, c, B[i]); }); }
+  }
+  return U;
+}
+
+/* Reparte valores en una línea respetando separaciones mínimas y lo más cerca posible de donde se quieren. */
+function repartir(L, lo, hi, borde){
+  const n = L.length; if (!n) return [];
+  const off = [0]; for (let i = 1; i < n; i++) off.push(off[i - 1] + L[i - 1].h + L[i].h + 1.5);
+  const blk = [];
+  L.forEach((s, i) => { let b = {s:s.x - off[i], n:1}; while (blk.length && blk[blk.length - 1].s / blk[blk.length - 1].n >= b.s / b.n) { const a = blk.pop(); b = {s:a.s + b.s, n:a.n + b.n}; } blk.push(b); });
+  const x = []; blk.forEach(b => { for (let i = 0; i < b.n; i++) x.push(b.s / b.n); });
+  /* lo y hi: por dónde puede ir el centro (tornillos de la pletina); borde: lo que sobresale de cada lado. */
+  const mx = Math.min(...L.map((s, i) => Math.min(hi, hi + borde - s.h) - off[i])), mi = Math.max(...L.map((s, i) => Math.max(lo, lo - borde + s.h) - off[i]));
+  return x.map((v, i) => Math.max(mi, Math.min(mx, v)) + off[i]);
+}
+
+/* ---------- Montaje para un ancho de cuadro dado ---------- */
+function disponer(m, mods){
+  const by = new Map(m.nodes.map(n => [n.id, n])), ancho = mods * MOD;
+  const dev = n => !TY[n.k].load, H = id => ordenHijos(m, id).filter(dev);
+  /* Relé térmico justo debajo de su contactor: va enchufado a él. */
+  const conTerm = new Map(); m.nodes.forEach(n => { if (n.k !== 'cont' || n.cs.length !== 3) return; const h = m.nodes.filter(x => x.par === n.id); if (h.length === 1 && h[0].k === 'term') conTerm.set(n.id, h[0]); });
+  const sub = new Set([...conTerm.values()].map(n => n.id));
+  const US = new Map();
+  m.nodes.filter(dev).forEach(n => { if (sub.has(n.id)) return; const u = unidad(m, n, conTerm.get(n.id)); u.nd = n; u.gap = 0; US.set(n.id, u); });
+  conTerm.forEach((t, id) => US.set(t.id, US.get(id)));
+  /* Lo que está antes del cuadro (CGP, contador, transformador…) va fuera, encima. */
+  const fuera = [], hayMarco = m.nodes.some(n => dev(n) && n.fr >= 0);
+  m.raices.forEach(r => {
+    const ch = []; let L = ordenHijos(m, null, r.i).filter(dev), nd = L.length === 1 ? L[0] : null, k = 0;
+    while (nd && k++ < 40) { ch.push(nd); const h = m.nodes.filter(x => x.par === nd.id); nd = h.length === 1 && dev(h[0]) ? h[0] : null; }
+    let last = -1; ch.forEach((n, i) => { const prot = ch.slice(0, i).some(x => ['iga', 'pia', 'dif', 'difr', 'mtd', 'icp'].includes(x.k)); if (hayMarco ? n.fr === -1 && ch.slice(i).some(x => x.fr >= 0) : (n.out || (n.k === 'kwh' && !prot && i < ch.length - 1))) last = i; });
+    /* Una cadena que no llega a ningún cuadro se queda dentro. */
+    if (last >= 0 && m.nodes.filter(n => dev(n) && !sub.has(n.id)).length > last + 1) ch.slice(0, last + 1).forEach(n => { if (US.has(n.id) && !sub.has(n.id)) fuera.push(US.get(n.id)); });
+  });
+  const enFuera = new Set(fuera);
+  /* ---- Filas ---- */
+  const filas = [];
+  const gapDe = u => { const id = u.term ? u.term.id : u.nd.id; return H(id).some(h => !sub.has(h.id)) ? Object.keys(u.outs).length * PASO + 1 : 0; };
+  const tam = id => H(id).reduce((s, h) => s + (sub.has(h.id) ? tam(h.id) : US.get(h.id).w + gapDe(US.get(h.id)) + tam(h.id)), 0);
+  let fila = null, usado = 0;
+  const nueva = () => { fila = {us:[]}; filas.push(fila); usado = 0; };
+  const mete = u => { if (!fila || (usado > 0 && usado + u.w > ancho + 0.01)) nueva(); fila.us.push(u); usado += u.w + gapDe(u); };
+  const pon = nd => {
+    const u = US.get(nd.id), dentro = !enFuera.has(u) && !sub.has(nd.id), T = (dentro ? u.w + gapDe(u) : 0) + tam(nd.id);
+    /* Un grupo (un diferencial con sus circuitos) no se parte si cabe entero en la fila siguiente. */
+    if (dentro && fila && usado > 0 && usado + T > ancho && T <= ancho && H(nd.id).length) nueva();
+    if (dentro) mete(u);
+    H(nd.id).forEach(pon);
+  };
+  m.raices.forEach(r => ordenHijos(m, null, r.i).filter(dev).forEach(pon));
+  const maxW = Math.max(...filas.map(f => Math.max(...f.us.map(u => u.w))));
+  if (maxW > ancho + 0.01) return null;
+  const rows = (fuera.length ? [{us:fuera, out:true}] : []).concat(filas), r0 = fuera.length ? 1 : 0, R = rows.length;
+  if (filas.length > 8) return null;
+  rows.forEach((f, r) => { f.us.forEach(u => { u.r = r; }); f.up = Math.max(...f.us.map(u => u.up)); f.dn = Math.max(...f.us.map(u => u.dn)); });
+
+  /* ---- Cargas: por dónde sale cada circuito ---- */
+  const loads = m.nodes.filter(n => TY[n.k].load);
+  /* ---- De qué red (tramo) es cada borne ---- */
+  const pinU = (u, t) => ({u, px:t[0], y:t[1], s:t[2], r:u.r});
+  const redes = new Map();
+  const red = (par, raiz, c) => {
+    let id = par, k = 0;
+    while (id && k++ < 999) { const n = by.get(id), u = US.get(id); if (!(sub.has(id)) && conTerm.has(id)) { if (n.cs.includes(c)) break; id = n.par; continue; } if (u.outs[c]) { const key = id + ':' + c; if (!redes.has(key)) redes.set(key, {key, c, src:u.outs[c].map(t => pinU(u, t)), sinks:[], exits:[]}); return redes.get(key); } if (!(n.cout || []).includes(c)) break; id = n.par; }
+    if (id) throw new Error('hilo sin origen: ' + c);
+    const key = 'E' + raiz + ':' + c; if (!redes.has(key)) redes.set(key, {key, c, ent:raiz, src:[], sinks:[], exits:[]}); return redes.get(key);
+  };
+  const pes = [];
+  m.nodes.filter(n => dev(n) && !sub.has(n.id)).forEach(n => {
+    const u = US.get(n.id), e1 = n.e1 || {par:n.par, raiz:n.raiz};
+    if (n.k !== 'chg' || n.e1 || !n.e2) Object.keys(u.ins).forEach(c => { const q = red(e1.par, e1.raiz, c); u.ins[c].forEach(t => q.sinks.push(pinU(u, t))); });
+    if (u.ins2 && n.e2) Object.keys(u.ins2).forEach(c => { const q = red(n.e2.par, n.e2.raiz, c); u.ins2[c].forEach(t => q.sinks.push(pinU(u, t))); });
+    u.pe.forEach(t => pes.push(pinU(u, t)));
+  });
+  loads.forEach(n => { n.sal = n.cs.map(c => ({c, q:red(n.par, n.raiz, c)})); });
+
+  /* ---- Peines: magnetotérmicos seguidos, alimentados del mismo sitio ---- */
+  const peines = [];
+  const clave = u => u.ent = u.ent || Object.keys(u.ins).map(c => { for (const [k, q] of redes) if (q.sinks.some(p => p.u === u)) if (q.c === c) return k; return '?'; }).join('|');
+  rows.forEach((f, r) => {
+    let run = null; const fin = () => { if (run && run.length > 1) peines.push({r, us:run, n:run[0].nd.cs.length, fase:run[0].nd.cs[0]}); run = null; };
+    f.us.forEach(u => { const ok = u.peine && (u.nd.cs.length === 2 || u.nd.cs.length === 4) && u.nd.cs.includes('N') && !f.out; if (!ok) { fin(); return; } if (run && clave(run[0]) === clave(u) && run[0].nd.cs.length === u.nd.cs.length) run.push(u); else { fin(); run = [u]; } if (H(u.nd.id).some(h => US.get(h.id).r === r)) fin(); });
+    fin();
+  });
+  const porPeine = new Set(peines.flatMap(p => p.us.slice(1)));
+  peines.forEach(p => p.us.forEach((u, i) => { u.enPeine = i ? 2 : 1; }));
+
+  /* ---- Trazado ---- */
+  const colocar = () => rows.forEach((f, r) => { let x = 0; f.us.forEach(u => { u.x = x; x += u.w + u.gap; }); f.wu = x; f.w = x + (r ? 0 : anchoSu); });
+  const X = p => p.fx != null ? p.fx : p.u.x + p.px, canal = p => p.canal != null ? p.canal : p.s === 'n' ? p.r : p.r + 1;
+  /* Entradas cuyo primer aparato no está en la fila de arriba: bajan a la derecha de esa fila, cada conductor en su sitio. */
+  const SU = new Map(); let anchoSu = 0, raizSu = null;
+  for (const q of redes.values()) if (q.ent != null && !q.sinks.some(p => !(porPeine.has(p.u) && p.s === 'n') && canal(p) === 0)) { anchoSu += raizSu === null ? 8 : raizSu !== q.ent ? 24 : 5.5; raizSu = q.ent; SU.set(q, anchoSu); }
+  if (anchoSu) anchoSu += 4;
+  let G = null;
+  const planear = (mg, W) => {
+    const enl = [], mL = [], mR = [], costuras = new Map(), slots = [];
+    const mid = W / 2 - mg;
+    for (const q of redes.values()) q.src.concat(q.sinks).forEach(p => { p.n = 0; }); pes.forEach(p => { p.n = 0; });
+    const cose = (a, b) => { const s = a.s === 's' ? a : b, u = s.u; if (!costuras.has(u)) costuras.set(u, []); const z = {u, x:0, k:X(a), a, b}; costuras.get(u).push(z); return z; };
+    const margen = (lado, c1, c2, key) => { const z = {lado, c1:Math.min(c1, c2), c2:Math.max(c1, c2), key, x:0}; (lado === 'L' ? mL : mR).push(z); return z; };
+    const ladoT = p => p.canal != null && p.ent ? 'T' : p.s === 's' ? 'T' : 'B';
+    const unir = (q, a, b, lado) => {
+      a.n = (a.n || 0) + 1; b.n = (b.n || 0) + 1;
+      const ca = canal(a), cb = canal(b), L = {q, a, b, h:[]};
+      if (ca === cb) L.h.push({c:ca, a:{x:() => X(a), t:ladoT(a)}, b:{x:() => X(b), t:ladoT(b)}});
+      else if (Math.abs(ca - cb) === 1 && a.u && b.u && a.r === b.r) { const z = cose(a, b), f = canal(a) > canal(b); L.h.push({c:ca, a:{x:() => X(a), t:ladoT(a)}, b:{x:() => z.x, t:f ? 'T' : 'B'}}, {c:cb, a:{x:() => z.x, t:f ? 'B' : 'T'}, b:{x:() => X(b), t:ladoT(b)}}); }
+      else { const ld = lado || (((a.fx != null ? a.fx : X(a)) + (b.fx != null ? b.fx : X(b))) / 2 < mid ? 'L' : 'R'), z = margen(ld, ca, cb, X(a)); L.h.push({c:ca, a:{x:() => X(a), t:ladoT(a)}, b:{x:() => z.x, t:'M', z, v:ca < cb ? 'B' : 'T'}}, {c:cb, a:{x:() => z.x, t:'M', z, v:ca < cb ? 'T' : 'B'}, b:{x:() => X(b), t:ladoT(b)}}); L.z = z; }
+      enl.push(L); return L;
+    };
+    /* Entradas: bajan derechas a los bornes del primer aparato. */
+    for (const q of redes.values()) {
+      const S = q.sinks.filter(p => !(porPeine.has(p.u) && p.s === 'n'));
+      if (q.ent != null && (S.length || q.exits.length || loads.some(l => l.sal.some(z => z.q === q)))) {
+        const f = S.filter(p => canal(p) === 0).sort((a, b) => X(a) - X(b))[0];
+        q.src = [{ent:true, canal:0, s:'s', fx:f ? null : 0, get r(){ return -1; }, de:f, q}];
+        if (f) Object.defineProperty(q.src[0], 'fx', {get:() => X(f)}); else Object.defineProperty(q.src[0], 'fx', {get:() => rows[0].wu + (SU.get(q) || 8)});
+      }
+      if (!S.length) continue;
+      const s0 = q.src[0], hechos = [s0], gr = new Map();
+      S.forEach(p => { const c = canal(p); if (!gr.has(c)) gr.set(c, []); gr.get(c).push(p); });
+      const cs = canal(s0), mism = s0.u ? s0.u.r : -9;
+      const orden = [...gr.keys()].sort((a, b) => { const k = c => c === cs ? 0 : c === mism ? 1 : c > cs ? 2 + c : 500 - c; return k(a) - k(b); });
+      orden.forEach(c => {
+        const P = gr.get(c).sort((a, b) => X(a) - X(b));
+        const cadena = (de, L) => { let z = de; L.forEach(p => { unir(q, z, p); hechos.push(p); z = p; }); };
+        if (c === cs) { const xs = X(s0); cadena(s0, P.filter(p => X(p) < xs - 0.01).reverse()); cadena(s0, P.filter(p => X(p) >= xs - 0.01)); return; }
+        /* Otra fila: se sale del borne ya cableado que esté más a mano (y con menos cables). */
+        const vec = hechos.filter(h => Math.abs(canal(h) - c) === 1 && h.u && P.some(p => p.r === h.r && p.u === h.u));
+        if (s0.u && c === mism) { cadena(s0, P); return; }
+        if (vec.length) { cadena(vec[0], P); return; }
+        const best = hechos.map(h => { const d = Math.abs(canal(h) - c), l = X(h) + mg, e = Math.min(l, W - l); return {h, k:d * 1000 + (h.n || 0) * 120 + e}; }).sort((a, b) => a.k - b.k)[0].h;
+        const izq = X(best) < mid, L = izq ? P : P.slice().reverse(); cadena(best, L);
+      });
+    }
+    /* Salidas de los circuitos y tierras, en la parte de abajo */
+    const RC = R;
+    loads.forEach(n => {
+      if (n.k === 'tt') { slots.push({nd:n, tt:true, h:6, x:0, cs:[]}); return; }
+      const P = n.sal.map(z => z.q.src[0]), last = P.every(p => canal(p) === RC && p.u && p.u === P[0].u), xs = P.map(X), cen = (Math.min(...xs) + Math.max(...xs)) / 2;
+      const nat = last && P.length > 1 && xs.every(x => Math.abs(x - cen) >= 5 && Math.abs(x - cen) < 40);
+      const k = P.length, comp = k === 1 ? [-5.5] : k === 2 ? [-5.5, 5.5] : k === 3 ? [-11, -5.5, 5.5] : [-11, -5.5, 5.5, 11];
+      const o = nat ? xs.map(x => x - cen) : comp, h = Math.max(...o.map(Math.abs)) + 3.2;
+      const r = Math.max(...P.map(p => p.u ? p.u.r : -1));
+      slots.push({nd:n, P, o, comp, nat, h:Math.max(h, 8.2), x:cen, last:P.some(p => canal(p) === RC), r, xs, lado:cen < mid ? 'L' : 'R'});
+    });
+    pes.forEach(p => slots.push({pe:p, h:4.6, x:X(p), last:canal(p) === RC, r:p.u.r, lado:X(p) < mid ? 'L' : 'R', cs:[]}));
+    m.raices.forEach(r => slots.push({pe:{ent:true, canal:0, s:'s', fx:-1e4, r:-1}, h:4.6, x:-1e4, last:false, r:-2, lado:'L', cs:[], di:r.i}));
+    const key = s => [s.r, s.lado === 'L' ? s.x : -s.x];
+    const cmp = (a, b) => { const p = key(a), q = key(b); return p[0] - q[0] || p[1] - q[1]; };
+    const Ls = slots.filter(s => !s.tt && !s.last && s.lado === 'L').sort(cmp), Rs = slots.filter(s => !s.tt && !s.last && s.lado === 'R').sort(cmp), Cs = slots.filter(s => !s.tt && s.last).sort((a, b) => a.x - b.x), Ts = slots.filter(s => s.tt);
+    const ord = Ls.concat(Cs, Rs.slice().reverse(), Ts); let xa = -mg + 12;
+    Ls.forEach(s => { s.want = xa + s.h; xa += 2 * s.h + 1.5; }); Cs.forEach(s => { s.want = s.x; });
+    let xb = W - mg - 12; Ts.slice().reverse().concat(Rs).forEach(s => { s.want = xb - s.h; xb -= 2 * s.h + 1.5; });
+    const pos = repartir(ord.map(s => ({x:s.want, h:s.h})), -mg + 26, W - mg - 26, 16);
+    ord.forEach((s, i) => { s.cx = Math.round(pos[i] * 100) / 100; if (s.nat) { if (Math.abs(s.cx - s.x) < 0.4) s.cx = s.x; else { s.o = s.comp; } } });
+    /* Que la salida natural de uno no roce a la de al lado, si aquella se ha movido */
+    ord.forEach(s => {
+      if (s.tt) return;
+      if (s.pe) { const B = {ex:true, canal:RC, s:'n', fx:s.cx, r:RC}; s.fin = B; unir({c:'PE', key:'PE'}, s.pe, B, s.lado); return; }
+      s.fin = s.P.map((p, i) => { const B = {ex:true, canal:RC, s:'n', fx:s.cx + s.o[i], r:RC}; const z = s.nd.sal[i]; unir(z.q, p, B, p.ent ? s.lado : s.lado); return B; });
+    });
+    /* Costuras: el hueco a la derecha de cada aparato por donde suben sus cables a la fila */
+    costuras.forEach((L, u) => { L.sort((p, q) => p.k - q.k); const k = L.length, g = k * PASO + 1; L.forEach((z, j) => { z.x = u.x + u.w + g / 2 + ((k - 1) / 2 - j) * PASO; }); });
+    return {enl, mL, mR, costuras, slots:ord, W, mg};
+  };
+  /* El hueco de cada costura depende de cuántos cables pasan: se repite hasta que cuadra. */
+  let mg = 30, W = ancho + 60;
+  const anchoSal = () => G.slots.reduce((s, z) => s + 2 * z.h + 1.5, 0) + 46;
+  for (let it = 0; it < 8; it++) {
+    colocar(); G = planear(mg, W);
+    let cambia = false;
+    rows.forEach(f => f.us.forEach(u => { const k = (G.costuras.get(u) || []).length, g = k ? k * PASO + 1 : 0; if (Math.abs(u.gap - g) > 0.01) { u.gap = g; cambia = true; } }));
+    const pistas = L => { const T = []; L.slice().sort((a, b) => a.c1 - b.c1 || b.c2 - a.c2 || a.key - b.key).forEach(z => { let t = T.find(x => x.fin < z.c1); if (!t) { t = {}; T.push(t); } t.fin = z.c2; z.t = T.indexOf(t); }); return T.length; };
+    const nl = pistas(G.mL), nr = pistas(G.mR), wf = Math.max(...rows.map(f => f.w));
+    const need = Math.max(30, 27 + Math.max(nl, nr) * PASO, (anchoSal() - ancho) / 2, (wf - ancho) / 2 + 30);
+    const mgN = Math.ceil(need / 5) * 5; if (mgN !== mg) { mg = mgN; W = ancho + 2 * mg; cambia = true; }
+    G.nl = nl; G.nr = nr;
+    if (!cambia) break;
+  }
+  /* Pistas de los lados: las que vienen de más arriba, por fuera. */
+  const pista = (L, n, lado) => {
+    const T = []; L.slice().sort((a, b) => a.c1 - b.c1 || b.c2 - a.c2 || (lado === 'L' ? a.key - b.key : b.key - a.key)).forEach(z => { let t = T.find(x => x.fin < z.c1); if (!t) { t = {}; T.push(t); } t.fin = z.c2; z.t = T.indexOf(t); });
+    L.forEach(z => { z.x = lado === 'L' ? -12 - (T.length - 1 - z.t) * PASO : Math.max(ancho, ...rows.map(f => f.w)) + 12 + (T.length - 1 - z.t) * PASO; });
+  };
+  pista(G.mL, G.nl, 'L'); pista(G.mR, G.nr, 'R');
+
+  /* ---- Carriles de cada hueco entre filas ---- */
+  const CAN = [];
+  for (let c = 0; c <= R; c++) CAN.push(carriles(G.enl.flatMap(L => L.h.filter(h => h.c === c).map(h => ({h, L})))));
+  if (CAN.some(c => !c)) return null;
+
+  /* ---- Alturas ---- */
+  const nec = c => CAN[c].n ? (CAN[c].n - 1) * PASO + 6 : 2;
+  let paso = 125;
+  for (let c = r0 + 1; c < R; c++) paso = Math.max(paso, rows[c - 1].dn + nec(c) + rows[c].up);
+  paso = Math.ceil(paso / 5) * 5;
+  /* Con algo fuera del cuadro: del carril kIn en adelante solo hay puentes de la primera fila, y van ya por dentro. */
+  let kIn = 0; if (r0) { kIn = CAN[1].n; while (kIn > 0 && CAN[1].seg.filter(s => s.k === kIn - 1).every(s => !s.T && !s.M)) kIn--; }
+  const nIn = r0 ? CAN[1].n - kIn : CAN[0].n;
+  const y0 = Math.max(0, Math.ceil(rows[r0].up + (nIn ? (nIn - 1) * PASO + 6 : 2) + 26 - 97.5));
+  const yb = Math.max(0, Math.ceil(rows[R - 1].dn + nec(R) + 30 - (paso - 27.5)));
+  if (paso > 500 || mg > 800 || y0 > 800 || yb > 800) return null;
+  const F = R - r0, cp = {filas:String(F), mods:String(mods), paso:String(paso), mg:String(mg), y0:String(y0), yb:String(yb)};
+  const geo = cuadroGeom(cp), top = -geo.H / 2, bot = geo.H / 2;
+  for (let r = r0; r < R; r++) rows[r].y = geo.axes[r - r0];
+  let yEnt = top - 16;
+  if (r0) { const nOut = kIn; rows[0].y = top - 8 - (nOut ? (nOut - 1) * PASO + 6 : 2) - rows[0].dn; yEnt = rows[0].y - rows[0].up - 14 - (CAN[0].n ? CAN[0].n * PASO : 0); }
+  const pletY = bot - 16, ySal = bot + 14;
+  /* Altura de cada carril */
+  CAN.forEach((C, c) => {
+    if (!C.n) { C.y = []; return; }
+    if (c === 1 && r0) {
+      /* Entre lo de fuera y el cuadro: los que cruzan, fuera; los puentes de la primera fila, dentro. */
+      const a = rows[0].y + rows[0].dn + 3, b = rows[1].y - rows[1].up - 3;
+      C.y = Array.from({length:C.n}, (_, k) => k < kIn ? a + k * PASO : b - (C.n - 1 - k) * PASO); return;
+    }
+    const a = c === 0 ? (r0 ? yEnt + 8 : top + 26) : rows[c - 1].y + rows[c - 1].dn + 3, b = c === R ? pletY - 11 : rows[c].y - rows[c].up - 3;
+    const ult = Math.max(-1, ...C.seg.filter(s => s.T && !s.B).map(s => s.k)), pri = Math.min(C.n, ...C.seg.filter(s => s.B && !s.T).map(s => s.k));
+    C.y = Array.from({length:C.n}, (_, k) => k <= ult && ult < pri ? a + k * PASO : k >= pri && ult < pri ? b - (C.n - 1 - k) * PASO : null);
+    const mid = C.y.map((v, k) => v == null ? k : -1).filter(k => k >= 0); const u0 = ult < pri ? a + (ult + 1) * PASO : a, u1 = ult < pri ? b - (C.n - pri) * PASO : b, st = mid.length ? (u0 + u1) / 2 - (mid.length - 1) * PASO / 2 : 0;
+    mid.forEach((k, i) => { C.y[k] = st + i * PASO; });
+  });
+  /* ---- Recorrido de cada cable ---- */
+  const YP = p => p.ent ? yEnt : p.ex ? null : rows[p.r].y + p.y;
+  const cab = [];
+  G.enl.forEach(L => {
+    const pts = [], fin = L.b.ex ? (L.q.c === 'PE' ? pletY + 0.4 : ySal) : YP(L.b); let ini = YP(L.a);
+    const xa = L.a.ent && L.q.c === 'PE' ? L.z.x : X(L.a);
+    pts.push([xa, ini]);
+    L.h.forEach(h => { if (h.recto) return; const y = CAN[h.c].y[h.seg.k]; if (h.via) { const y2 = CAN[h.c].y[h.seg2.k]; pts.push([h.a.x(), y], [h.via, y], [h.via, y2], [h.b.x(), y2]); } else pts.push([h.a.x() < -5000 ? xa : h.a.x(), y], [h.b.x(), y]); });
+    pts.push([X(L.b), fin]);
+    cab.push({c:L.q.c, key:L.q.key, pts});
+  });
+  G.slots.forEach(s => { if (s.pe) return; cab.push({c:'PE', key:'PE', pts:[[s.cx, pletY + 0.4], [s.cx, ySal]]}); });
+  /* Internos de cada aparato (el conductor que pasa por un toroidal, el térmico bajo su contactor) */
+  rows.forEach(f => f.us.forEach(u => u.lazos.forEach(z => cab.push({c:z.c, key:'i', int:true, pts:z.pts.map(q => [u.x + q[0], f.y + q[1]])}))));
+  return {m, mods, rows, r0, R, geo, cp, mg, paso, cab, peines, slots:G.slots, pletY, ySal, yEnt, top, bot, W, ancho, redes, by, US, sub, conTerm, pes, nMax:Math.max(...CAN.map(c => c.n))};
+}
+
+/* Reparto de los tramos horizontales de un hueco en carriles. Donde un cable baja de la fila de arriba y otro sube
+   a la de abajo por la misma vertical, el primero tiene que ir por encima; si eso no se puede cumplir para todos,
+   el cable se parte en dos carriles con un salto por un sitio libre. */
+function carriles(list){
+  const CLR = 2.3; let seg = [];
+  const hs = [];
+  list.forEach(({h, L}) => { const xa = h.a.x() < -5000 ? (h.b.z ? h.b.x() : h.a.x()) : h.a.x(), xb = h.b.x(); if (h.a.t !== h.b.t && h.a.t !== 'M' && h.b.t !== 'M' && Math.abs(xa - xb) < 0.02) { h.recto = true; return; } if (h.a.t === 'T' && h.a.x() < -5000) { /* tierra de la entrada: baja por el lateral, sin tramo horizontal */ h.recto = true; return; } hs.push({h, L, xa, xb}); });
+  const todos = []; list.forEach(({h}) => [h.a, h.b].forEach(e => { if (e.t !== 'M' && e.x() > -5000) todos.push(e.x()); }));
+  const hacer = () => {
+    seg = [];
+    const g = new Map();
+    hs.forEach(o => {
+      const k = o.L.q.key + (o.L.q.key === 'PE' ? '#' + hs.indexOf(o) : ''); if (!g.has(k)) g.set(k, []);
+      if (o.via == null) g.get(k).push({o, x0:Math.min(o.xa, o.xb), x1:Math.max(o.xa, o.xb), pins:[[o.xa, o.h.a.t, o.h.a.v || o.h.a.t], [o.xb, o.h.b.t, o.h.b.v || o.h.b.t]], q:o.L.q.key, w:1});
+      else { seg.push({os:[{o, w:1}], x0:Math.min(o.xa, o.via), x1:Math.max(o.xa, o.via), pins:[[o.xa, o.h.a.t, o.h.a.t], [o.via, 'V', 'V']], q:o.L.q.key}); seg.push({os:[{o, w:2}], x0:Math.min(o.xb, o.via), x1:Math.max(o.xb, o.via), pins:[[o.xb, o.h.b.t, o.h.b.t], [o.via, 'V', 'V']], q:o.L.q.key}); }
+    });
+    for (const L of g.values()) { L.sort((a, b) => a.x0 - b.x0); let cur = null; L.forEach(s => { if (cur && s.x0 <= cur.x1 + 0.05) { cur.x1 = Math.max(cur.x1, s.x1); cur.pins.push(...s.pins); cur.os.push({o:s.o, w:1}); } else { cur = {os:[{o:s.o, w:1}], x0:s.x0, x1:s.x1, pins:s.pins.slice(), q:s.q}; seg.push(cur); } }); }
+    seg.forEach(s => { s.T = s.pins.some(p => p[1] === 'T'); s.B = s.pins.some(p => p[1] === 'B'); s.M = s.pins.some(p => p[1] === 'M'); s.sobre = []; s.k = -1; });
+    /* a tiene que ir por encima de b */
+    seg.forEach(a => a.pins.forEach(p => { if (p[2] !== 'T') return; seg.forEach(b => { if (a === b || a.q === b.q && a.q !== 'PE') return; if (b.pins.some(q => q[2] === 'B' && Math.abs(q[0] - p[0]) < CLR) && !b.sobre.includes(a)) b.sobre.push(a); }); }));
+  };
+  for (let it = 0; it < 60; it++) {
+    hacer();
+    let k = 0, rest = seg.slice(), roto = null;
+    const clase = s => s.T && !s.B ? 0 : s.B && !s.T ? 2 : 1;
+    const turno = s => { const M = s.pins.find(p => p[1] === 'M'), c = clase(s); if (!M || c === 1) return (c === 2 ? 1e6 : -1e6) + s.x0; const izq = Math.abs(M[0] - s.x0) < 0.01, p = izq ? s.x1 : s.x0; return (izq ? 1 : -1) * (c === 0 ? 1 : -1) * p; };
+    while (rest.length) {
+      const ok = rest.filter(s => s.sobre.every(a => a.k >= 0 && a.k < k)); if (!ok.length) { if (!rest.some(s => s.sobre.every(a => a.k >= 0))) { roto = rest; break; } k++; continue; }
+      const cl = Math.min(...ok.map(clase)), pista = [];
+      ok.sort((a, b) => clase(a) - clase(b) || turno(a) - turno(b)).forEach(s => { if (clase(s) !== cl && clase(s) === 2 && cl !== 2) return; if (pista.some(t => s.x0 < t.x1 + 3 && s.x1 > t.x0 - 3)) return; pista.push(s); });
+      pista.forEach(s => { s.k = k; }); rest = rest.filter(s => s.k < 0); k++;
+    }
+    if (!roto) { seg.forEach(s => s.os.forEach(z => { if (z.w === 2) z.o.h.seg2 = s; else z.o.h.seg = s; })); hs.forEach(o => { o.h.via = o.via != null ? o.via : null; }); return {n:k, seg}; }
+    /* Nudo: se parte en dos el tramo más corto de los que lo forman, por una vertical libre. */
+    const c = roto.flatMap(s => s.os.map(z => z.o)).filter(o => o.via == null && o.h.a.t !== 'M' && o.h.b.t !== 'M').sort((a, b) => Math.abs(a.xa - a.xb) - Math.abs(b.xa - b.xb))[0] || roto.flatMap(s => s.os.map(z => z.o)).find(o => o.via == null);
+    if (!c) return null;
+    const usados = todos.concat(hs.filter(o => o.via != null).map(o => o.via)), x0 = Math.min(c.xa, c.xb), x1 = Math.max(c.xa, c.xb); let v = null;
+    for (let d = 0; d < 600 && v == null; d++) for (const x of [(x0 + x1) / 2 + d, (x0 + x1) / 2 - d]) if (usados.every(u => Math.abs(u - x) >= CLR + 0.3)) { v = x; break; }
+    if (v == null) return null;
+    c.via = v;
+  }
+  return null;
+}
+
+/* ---------- Leyenda: cada aparato y cada circuito, con sus datos ---------- */
+function leyenda(m){
+  const L = [], mA = v => sensTxt(v);
+  recorrer(m, (nd, d) => {
+    const p = nd.p, t = TY[nd.k], H = hijosDe(m, nd.id);
+    const cc = n => [nz(n.p.circ), nz(n.p.desc), nz(n.p.cable), nz(n.p.pot), nz(n.p.extra)].filter(Boolean).join('  ·  ');
+    if (t.load) {
+      const par = m.nodes.find(x => x.id === nd.par);
+      if (par && hijosDe(m, par.id).length === 1 && nd.k === 'circ') return;
+      L.push({d, s:nd.k === 'tt' ? 'Tierra  ·  ' + jn(p.desc, p.extra) : (cc(nd) || 'Circuito sin nombre') + (nd.phE && m.sys.tri && nd.cs.filter(esF).length === 1 ? '  ·  fase ' + nd.phE : '')}); return;
+    }
+    const v = [];
+    if (nz(p.In)) v.push(nz(p.curva) ? 'curva ' + p.curva + ', ' + inA(p.In) : inA(p.In)); else if (t.f.includes('In') && t.req.includes('In')) v.push('intensidad sin indicar');
+    if (nz(p.rango)) v.push('regulación ' + p.rango + ' A');
+    if (t.f.includes('sens')) v.push(nz(p.sens) ? mA(p.sens) : 'sensibilidad sin indicar');
+    if (nz(p.clase)) v.push('tipo ' + p.clase);
+    if (t.f.includes('polos') && nd.k !== 'ext') v.push(nd.pol + (nd.sup.polos ? ' (supuesto)' : ''));
+    if (nz(p.pdc)) v.push(un(p.pdc, 'kA')); if (nz(p.icu)) v.push(un(p.icu, 'kA'));
+    if (nd.k === 'sob' && nz(p.imax)) v.push('Imax ' + un(p.imax, 'kA')); if (nd.k === 'sob' && nz(p.up)) v.push('Up ' + un(p.up, 'kV'));
+    if (nz(p.kw)) v.push(un(p.kw, 'kW')); if (nz(p.va)) v.push(un(p.va, 'VA')); if (nz(p.us)) v.push(p.us); if (nz(p.v)) v.push(p.v); if (nz(p.rel)) v.push(p.rel);
+    if (nz(p.nota) && plain(p.nota) !== 'sobretensiones') v.push(p.nota);
+    if (m.sys.tri && nd.phE && nd.cs.filter(esF).length === 1) v.push('fase ' + nd.phE);
+    const nom = nd.k === 'ext' || nd.k === 'extl' ? nz(p.nombre) || 'Aparato' : nd.k === 'iga' ? 'Interruptor general automático' : nomTipo(nd);
+    let s = [nd.et, nom, v.join(', ')].filter(Boolean).join('  ·  ');
+    if (nz(nd.cable)) s += '  ·  cable ' + nd.cable;
+    if (H.length === 1 && H[0].k === 'circ') { const c = cc(H[0]), c2 = nd.et === nz(H[0].p.circ) ? c.replace(/^[^·]*·\s*/, x => H[0].p.circ && c.indexOf('·') > 0 ? '' : x) : c; if (c2 && c2 !== nd.et) s += '  →  ' + c2; }
+    L.push({d, s});
+  });
+  return L;
+}
+
+/* ---------- Del montaje al esquema: hoja, escala, aparatos, cables y rótulos ---------- */
+function montar(m, base, uid){
+  resolver(m);
+  if (m.av.some(a => a.lvl === 'ko')) throw Object.assign(new Error('faltan datos'), {ko:true});
+  m.nodes.forEach(nd => { if (nd.k !== 'bor') return; const c = [nd.cable].concat(m.nodes.filter(x => x.par === nd.id).map(x => x.p.cable || x.cable)).map(secTxt2).filter(Boolean)[0]; nd.sec = c || ''; });
+  const L = leyenda(m), notas = [];
+  const tri = m.sys.tri;
+  notas.push('Cables (ITC-BT-19)  ·  ' + (tri ? 'marrón L1, negro L2, gris L3' : 'marrón fase') + (m.sys.n === false ? '' : ', azul neutro') + ', amarillo-verde tierra');
+  const LS = 2.3;
+  let bien = null;
+  /* Se prueban varios anchos de cuadro y se queda el que se ve más grande en la hoja sin pisar el cajetín. */
+  const CANDS = [['a4', 'l', 0.5], ['a4', 'p', 0.5], ['a4', 'l', 0.4], ['a4', 'p', 0.4], ['a3', 'l', 0.5], ['a3', 'p', 0.5], ['a3', 'l', 0.4], ['a3', 'p', 0.4], ['a3', 'l', 0.333], ['a3', 'p', 0.333], ['a3', 'l', 0.25], ['a3', 'p', 0.25], ['a3', 'l', 0.2], ['a3', 'p', 0.2], ['a3', 'l', 0.167], ['a3', 'p', 0.167], ['a3', 'l', 0.125], ['a3', 'p', 0.125], ['a3', 'l', 0.1], ['a3', 'p', 0.1]];
+  const dis = []; [12, 18, 24, 36, 48].forEach(k => { if (base && base.sinMods && base.sinMods.includes(k)) return; const D = disponer(m, k); if (D) dis.push(D); });
+  if (!dis.length) throw Object.assign(new Error('no cabe'), {grande:true});
+  const rot = D => D.slots.filter(s => !s.pe).map(s => { const n = s.nd, p = n.p, par = m.nodes.find(x => x.id === n.par); if (s.tt) return {s, a:nz(p.desc) || 'Tierra', b:nz(p.extra), largo:true}; const c = nz(p.circ), nom = c || (par ? par.et : ''); return {s, c:nom, a:jn(nom, p.desc) || 'Circuito', b:jn(p.cable, p.pot), sec:secTxt2(p.cable)}; });
+  const prueba = (D, fmt, orient, sc) => {
+    const [PW, PH] = pageSize({fmt, orient}), R = rot(D), corto = R.every(r => !r.largo && r.c && r.c.length <= 6);
+    const fs = corto ? Math.max(1.2, Math.min(3.2, 4.4 * sc)) : Math.max(1.2, Math.min(2.6, 4.6 * sc)), fs2 = corto ? Math.max(1, Math.min(2.6, 3.4 * sc)) : fs * 0.92;
+    /* Rótulos de las salidas: cortos (circuito y sección, uno al lado de otro) o en vertical con el nombre entero */
+    const lev = []; let ext = 0;
+    const labs = R.slice().sort((a, b) => a.s.cx - b.s.cx).map(r => {
+      if (corto) { const w1 = textW(r.c, fs, true), w2 = r.sec ? textW(r.sec, fs2, false) : 0, hw = Math.max(w1, w2) / 2, x = r.s.cx * sc; let k = lev.findIndex(e => x - hw > e + 0.8); if (k < 0) { lev.push(-1e9); k = lev.length - 1; } lev[k] = x + hw; ext = Math.max(ext, (k + 1) * (fs + fs2) * 1.35 + 1); return Object.assign(r, {k, w1, w2}); }
+      const cut = t => { t = String(t); while (t.length > 4 && textW(t, fs, true) > 58) t = t.slice(0, -2).trimEnd() + '…'; return t; };
+      const o = Object.assign(r, {a:cut(r.a), b:cut(r.b)}); ext = Math.max(ext, textW(o.a, fs, true) + 1.5, textW(o.b, fs2, false) + 1.5); return o;
+    });
+    const X0 = 18, topY = Math.min(D.top, D.yEnt - 0), entTxt = 2 * 3.8, Y0 = 16 + entTxt;
+    const bx = [X0, 14, X0 + D.W * sc, Y0 + (D.ySal - topY) * sc + 1 + ext];
+    const anchoFuera = D.r0 ? (D.mg + D.rows[0].w) * sc : 0; bx[2] = Math.max(bx[2], X0 + anchoFuera);
+    const cb = base && base.sinCaj ? null : [PW - 10 - Math.min(170, PW - 20), PH - 36, PW - 10, PH - 10];
+    const hit = (a, b) => b && a[0] < b[2] + 3 && a[2] > b[0] - 3 && a[1] < b[3] + 3 && a[3] > b[1] - 3;
+    if (bx[2] > PW - 12 || bx[3] > PH - 12 || hit(bx, cb)) return null;
+    /* Leyenda: a la derecha o debajo, en una, dos o tres columnas */
+    const tx = L.map(l => '\u00a0\u00a0\u00a0\u00a0'.repeat(l.d) + l.s).concat('', notas);
+    for (const ls of [LS, 2, 1.8]) for (const nc of [1, 2, 3]) {
+      const per = Math.ceil(tx.length / nc), cols = Array.from({length:nc}, (_, i) => tx.slice(i * per, (i + 1) * per)).filter(c => c.length), ws = cols.map(c => Math.max(...c.map(t => textW(t, ls, false))) + 5), h = per * ls * 1.25 + 7, w = ws.reduce((a, b) => a + b, 0);
+      for (const q of [[bx[2] + 8, 16], [X0, bx[3] + 7]]) { const r = [q[0], q[1], q[0] + w, q[1] + h]; if (r[2] <= PW - 12 && r[3] <= PH - 12 && !hit(r, cb)) return {D, fmt, orient, sc, X0, Y0:Y0 - topY * sc, labs, fs, fs2, corto, ley:{x:q[0], y:q[1], cols, ws, ls}}; }
+    }
+    return null;
+  };
+  for (const [f, o, sc] of CANDS) { const ok = dis.map(D => prueba(D, f, o, sc)).filter(Boolean).sort((a, b) => a.D.W * a.D.geo.H - b.D.W * b.D.geo.H); if (ok.length) { bien = ok[0]; break; } }
+  if (!bien) throw Object.assign(new Error('no cabe en la hoja'), {grande:true});
+  const {D, sc, X0, Y0} = bien, els = [], r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
+  const cx0 = r2(X0), cy0 = r2(Y0), SX = x => cx0 + (x + D.mg) * sc, SY = y => cy0 + y * sc;
+  const pon = (k, x, y, p, r) => { const e = {type:'sym', id:uid(), k, x:r3(SX(x)), y:r3(SY(y)), r:r || 0, p}; if (sc !== 1) e.sc = sc; els.push(e); return e; };
+  pon('d2cuadro', -D.mg, 0, Object.assign(defaults('d2cuadro'), D.cp, {vista:'Interior (sin tapa)', nombre:nz(m.cuadro).slice(0, 22) || 'CGMP'}));
+  const apar = [];
+  D.rows.forEach(f => f.us.forEach(u => u.parts.forEach(q => { const e = pon(q.k, u.x + q.dx, f.y + q.dy, q.p, q.r); apar.push({id:e.id, nd:u.nd.id, u}); })));
+  D.peines.forEach(q => { const a = q.us[0], l = q.us[q.us.length - 1]; pon('d2peine', a.x, D.rows[q.r].y - 33, Object.assign(defaults('d2peine'), {polos:q.n === 4 ? '3P+N' : '1P+N', mods:String(Math.round((l.x + l.w - a.x) / MOD))}, /^L[23]$/.test(q.fase) && q.n === 2 ? {fase:q.fase} : {})); });
+  const pl = {x:-D.mg + 12, L:D.W - 24};
+  pon('d2pletina', pl.x, D.pletY, Object.assign(defaults('d2pletina'), {L:String(r2(pl.L)), tor:D.slots.map(s => r2(s.cx - pl.x)).sort((a, b) => a - b).map(String).join('; ')}));
+  /* Cables, cada uno con su color; los extremos, justo en el centro del tornillo */
+  const cw = Math.max(0.15, r2(Math.min(2.2, 0.75 * PASO) * sc)), TS = els.filter(e => e.type === 'sym').flatMap(e => symTerms(e));
+  const justo = p => { const t = TS.find(t => Math.abs(t.x - p[0]) < 0.05 && Math.abs(t.y - p[1]) < 0.05); return t ? [t.x, t.y] : p; };
+  D.cab.forEach(c => { let pts = c.pts.map(p => [r3(SX(p[0])), r3(SY(p[1]))]); pts[0] = justo(pts[0]); pts[pts.length - 1] = justo(pts[pts.length - 1]); if (pts.length > 2) { const n = pts.length, i0 = Math.abs(c.pts[0][0] - c.pts[1][0]) < 1e-6, i1 = Math.abs(c.pts[n - 1][0] - c.pts[n - 2][0]) < 1e-6; if (i0) pts[1][0] = pts[0][0]; if (i1) pts[n - 2][0] = pts[n - 1][0]; } pts = simplify(pts); if (pts.length >= 2) els.push({type:'wire', id:uid(), pts, k:'cable', n:'', txt:'', col:COLC[c.c] || 'negro', cw}); });
+  /* Rótulos: la entrada arriba y cada salida debajo */
+  const T = (x, y, s, size, b, rr) => els.push({type:'text', id:uid(), x:r2(x), y:r2(y), s:String(s), size:r2(size), b:!!b, rot:rr ? -90 : 0});
+  const ent = [];
+  m.raices.forEach(r => {
+    const q = [...D.redes.values()].filter(z => z.ent === r.i && z.src.length && z.src[0].ent), xs = q.map(z => z.src[0].fx).filter(v => v != null && isFinite(v)); if (!xs.length) return;
+    const x = SX(Math.min(...xs)), y = SY(D.yEnt), red = r.red ? jn(r.red.ref, r.red.nombre, r.red.tension) : (nz(r.txt) || (r.desde ? 'Desde ' + r.desde : '')), di = nz(r.di);
+    ent.push({x:x - 1, y, L:[[red.slice(0, 70), true], [di.slice(0, 90), false]].filter(z => z[0])});
+  });
+  /* Si hay varias entradas, cada rótulo se queda en el hueco que tiene hasta la siguiente. */
+  ent.sort((a, b) => a.x - b.x).forEach((z, i) => { const sig = ent[i + 1], hueco = sig ? sig.x - z.x - 2 : 1e9, n = z.L.length; z.L.forEach(([s, b], j) => { let t = s, sz = 2.4; while (sz > 1.5 && textW(t, sz, b) > hueco) sz -= 0.1; while (t.length > 3 && textW(t, sz, b) > hueco) t = t.slice(0, -2).trimEnd() + '…'; T(z.x, z.y - 4.2 - (n - 1 - j) * 3.4, t, sz, b); }); });
+  const yL = SY(D.ySal) + 1;
+  bien.labs.forEach(l => {
+    const x = SX(l.s.cx);
+    if (bien.corto) { const y = yL + l.k * (bien.fs + bien.fs2) * 1.35; T(x - l.w1 / 2, y, l.c, bien.fs, true); if (l.sec) T(x - l.w2 / 2, y + bien.fs * 1.2, l.sec, bien.fs2, false); return; }
+    const wA = textW(l.a, bien.fs, true), wB = textW(l.b, bien.fs2, false), two = !!l.b, a = bien.fs * 1.25, b = bien.fs2 * 1.25;
+    T(x - (two ? (a + b) / 2 : a / 2) + bien.fs * 0.2, yL + wA, l.a, bien.fs, true, true); if (two) T(x - (a + b) / 2 + a + bien.fs2 * 0.2, yL + wB, l.b, bien.fs2, false, true);
+  });
+  const ly = bien.ley; T(ly.x, ly.y, nz(m.titulo) || 'Cuadro en 2D, según el unifilar', 3.2, true);
+  let lx = ly.x; ly.cols.forEach((c, i) => { T(lx, ly.y + 6, c.join('\n'), ly.ls, false); lx += ly.ws[i]; });
+  return {els, page:{fmt:bien.fmt, orient:bien.orient, cajetin:true}, escala:'1:' + es(Math.round(10 / sc) / 10), D, sc, SX, SY, apar};
+}
+function secTxt2(c){ c = nz(c); const m = /[x×G]\s*\(?\s*(?:1\s*[x×]\s*)?(\d+(?:[.,]\d+)?)/i.exec(c) || /(\d+(?:[.,]\d+)?)\s*mm/i.exec(c); return m ? m[1].replace('.', ',') + ' mm²' : ''; }
+
+/* ======================= Comprobación =======================
+   Con el dibujo ya hecho se vuelve a leer desde cero, tornillo a tornillo y cable a cable, y se compara con lo que
+   manda el unifilar: cada borne tiene que estar unido a los que le tocan y a ninguno más, con su color, y dos
+   conductores distintos no se pueden pisar. Si algo no cuadra, el 2D no se da por bueno. */
+function comprobar(m, r, doc){
+  const mal = [], E = new Map(doc.els.map(e => [e.id, e])), sc = r.sc, uf = UF(), P = [];
+  const by = new Map(m.nodes.map(n => [n.id, n])), D = r.D;
+  /* De qué viene cada conductor de cada aparato, mirando solo el árbol */
+  const viene = (par, raiz, c) => { let id = par, k = 0; while (id && k++ < 999) { const n = by.get(id); if (n.k === 'traf' || n.k === 'fte') return n.id + ':' + c; if (n.cs.includes(c)) return n.id + ':' + c; id = n.par; } return 'E' + raiz + ':' + c; };
+  const punto = (x, y, key, c, que) => { P.push({x, y, key, c, que, i:P.length}); uf.f(P.length - 1); };
+  const parte = new Map(); r.apar.forEach(a => { if (!parte.has(a.u)) parte.set(a.u, []); parte.get(a.u).push(E.get(a.id)); });
+  let nAp = 0;
+  D.rows.forEach(f => f.us.forEach(u => {
+    const els = parte.get(u) || []; if (els.length !== u.parts.length || els.some(e => !e)) { mal.push('falta un aparato'); return; }
+    nAp++; u.parts.forEach((q, i) => { if (els[i].k !== q.k) mal.push('aparato cambiado'); });
+    const o = els[0], q0 = u.parts[0], ox = o.x - q0.dx * sc, oy = o.y - q0.dy * sc, W = t => [ox + t[0] * sc, oy + t[1] * sc];
+    const TT = els.flatMap(e => symTerms(e)), nd = u.nd, e1 = nd.e1 || {par:nd.par, raiz:nd.raiz};
+    const real = (w, t) => { if (['d2cajamol', 'd2vf', 'd2termico', 'd2ti', 'd2toro'].some(k => u.parts.some(z => z.k === k))) return; if (!TT.some(z => Math.abs(z.x - w[0]) < 0.06 && Math.abs(z.y - w[1]) < 0.06)) mal.push(nombreDe(m, nd) + ': un cable no llega a su tornillo'); void t; };
+    if (nd.k !== 'chg' || nd.e1 || !nd.e2) Object.keys(u.ins).forEach(c => u.ins[c].forEach(t => { const w = W(t); real(w, t); punto(w[0], w[1], viene(e1.par, e1.raiz, c), c, nombreDe(m, nd)); }));
+    if (u.ins2 && nd.e2) Object.keys(u.ins2).forEach(c => u.ins2[c].forEach(t => { const w = W(t); real(w, t); punto(w[0], w[1], viene(nd.e2.par, nd.e2.raiz, c), c, nombreDe(m, nd)); }));
+    const dueno = u.term ? u.term.id : nd.id;
+    Object.keys(u.outs).forEach(c => u.outs[c].forEach(t => { const w = W(t); real(w, t); punto(w[0], w[1], dueno + ':' + c, c, nombreDe(m, nd)); }));
+    u.pe.forEach(t => { const w = W(t); real(w, t); punto(w[0], w[1], 'PE', 'PE', nombreDe(m, nd)); });
+  }));
+  if (nAp + D.sub.size !== m.nodes.filter(n => !TY[n.k].load).length) mal.push('no están todos los aparatos');
+  const plet = doc.els.find(e => e.k === 'd2pletina'); if (!plet) mal.push('falta la pletina de tierra'); else symTerms(plet).forEach(t => punto(t.x, t.y, 'PE', 'PE', 'pletina'));
+  const nP = P.length; for (let i = 0; i < nP; i++) if (P[i].que === 'pletina') uf.u(i, P.findIndex(z => z.que === 'pletina'));
+  /* Salidas de cada circuito (las puntas de abajo) y entradas (las de arriba) */
+  const SX = r.SX, SY = r.SY;
+  D.slots.forEach(s => { if (s.pe) return; punto(SX(s.cx), SY(D.ySal), 'PE', 'PE', nombreDe(m, s.nd)); if (s.tt) return; s.nd.cs.forEach((c, i) => punto(SX(s.fin[i].fx), SY(D.ySal), viene(s.nd.par, s.nd.raiz, c), c, nombreDe(m, s.nd))); });
+  if (D.slots.filter(s => !s.pe).length !== m.nodes.filter(n => TY[n.k].load).length) mal.push('no están todos los circuitos');
+  for (const q of D.redes.values()) if (q.ent != null && q.src.length && q.src[0].ent) punto(SX(q.src[0].fx), SY(D.yEnt), q.key, q.c, 'la entrada');
+  const w = doc.els.filter(e => e.type === 'wire'), nInt = D.cab.filter(c => c.int).length;
+  if (w.length !== D.cab.length) mal.push('falta algún cable');
+  const en = p => { const L = P.filter(z => Math.abs(z.x - p[0]) < 0.07 && Math.abs(z.y - p[1]) < 0.07); return L; };
+  const comp = new Array(w.length).fill(null); let sueltos = 0;
+  w.forEach((e, i) => {
+    const c = D.cab[i]; if (c.int) { comp[i] = 'int' + i; return; }
+    const a = en(e.pts[0]), b = en(e.pts[e.pts.length - 1]), ent = c.c === 'PE' && !a.length && Math.abs(e.pts[0][1] - SY(D.yEnt)) < 0.07;
+    if ((!a.length && !ent) || !b.length) { sueltos++; return; }
+    if (e.col !== COLC[c.c]) mal.push('un cable con el color cambiado');
+    a.concat(b).forEach(z => { if (z.c !== c.c && COLC[z.c] !== COLC[c.c]) mal.push(z.que + ': le llega un cable que no es el suyo'); uf.u((a[0] || b[0]).i, z.i); });
+    comp[i] = (a[0] || b[0]).i;
+  });
+  void nInt; if (sueltos) mal.push(sueltos + ' cables sin llegar a su borne');
+  /* Peines: unen los bornes de arriba que tienen debajo, polo a polo */
+  doc.els.filter(e => e.k === 'd2peine').forEach(e => { const n = nPol(e.p.polos), M = Math.round(+e.p.mods), pr = []; for (let k = 0; k < M; k++) { const x = e.x + (k * MOD + MOD / 2) * sc, z = P.find(q => Math.abs(q.x - x) < 0.07 && Math.abs(q.y - (e.y - 2.156 * sc)) < 0.2 && q.c !== 'PE'); if (!z) { mal.push('un diente del peine no cae en ningún borne'); continue; } if (pr[k % n] == null) pr[k % n] = z.i; else uf.u(pr[k % n], z.i); } });
+  const porKey = new Map(), porComp = new Map();
+  P.forEach(z => { if (z.que === 'pletina' && false) return; const c = uf.f(z.i); if (!porKey.has(z.key)) porKey.set(z.key, new Set()); porKey.get(z.key).add(c); if (!porComp.has(c)) porComp.set(c, new Set()); porComp.get(c).add(z.key); });
+  let conex = 0;
+  porKey.forEach((s, k) => { conex += 1; if (s.size > 1) { const z = P.filter(q => q.key === k).map(q => q.que); mal.push('sin unir: ' + [...new Set(z)].slice(0, 3).join(', ')); } });
+  porComp.forEach((s, c) => { if (s.size > 1) mal.push('unidos por error: ' + [...new Set(P.filter(q => uf.f(q.i) === c).map(q => q.que))].slice(0, 3).join(', ')); });
+  /* Dos conductores distintos no pueden ir uno encima de otro */
+  const S = []; w.forEach((e, i) => { if (comp[i] == null) return; const id = typeof comp[i] === 'number' ? uf.f(comp[i]) : comp[i]; for (let j = 0; j + 1 < e.pts.length; j++) { const a = e.pts[j], b = e.pts[j + 1], h = Math.abs(a[1] - b[1]) < 0.005, v = Math.abs(a[0] - b[0]) < 0.005; if (!h && !v) { mal.push('un cable torcido'); continue; } S.push(h ? {h, c:a[1], a:Math.min(a[0], b[0]), b:Math.max(a[0], b[0]), id} : {h, c:a[0], a:Math.min(a[1], b[1]), b:Math.max(a[1], b[1]), id}); } });
+  let pisados = 0; const lim = 1.9 * sc;
+  [true, false].forEach(h => { const L = S.filter(s => s.h === h).sort((a, b) => a.c - b.c); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length && L[j].c - L[i].c < lim; j++) if (L[i].id !== L[j].id && Math.min(L[i].b, L[j].b) - Math.max(L[i].a, L[j].a) > 0.12 * sc * 10) pisados++; });
+  return {ok:!mal.length && !pisados, mal:[...new Set(mal)], pisados, aparatos:nAp + D.sub.size, circuitos:m.nodes.filter(n => n.k === 'circ').length, cables:w.length, conexiones:P.length, redes:conex};
+}
+/* Si en el unifilar hay varios recuadros con aparatos dentro (cuadro general, subcuadro…), cada uno es un cuadro
+   aparte: el de arriba lleva la salida hacia el otro, y el otro dice de dónde le llega. */
+function partir(m){
+  resolver(m);
+  const dev = n => !TY[n.k].load, by = new Map(m.nodes.map(n => [n.id, n])), F = [...new Set(m.nodes.filter(n => dev(n) && n.fr >= 0).map(n => n.fr))];
+  if (F.length === 1) m.cuadro = nz(m.frames[F[0]]);
+  if (F.length < 2) return [m];
+  const de = new Map();
+  recorrer(m, n => { const p = n.par ? de.get(n.par) : null; de.set(n.id, dev(n) && n.fr >= 0 ? n.fr : p != null && p >= 0 ? p : -1); });
+  const primera = n => { if (de.get(n.id) >= 0) return de.get(n.id); for (const h of ordenHijos(m, n.id)) { const f = primera(h); if (f >= 0) return f; } return -1; };
+  recorrer(m, n => { if (de.get(n.id) < 0) de.set(n.id, primera(n)); });
+  const resto = m.nodes.filter(n => de.get(n.id) < 0); resto.forEach(n => { const p = n.par && de.get(n.par); de.set(n.id, p >= 0 ? p : F[0]); });
+  const nomF = f => nz(m.frames[f]) || 'Cuadro ' + (F.indexOf(f) + 1);
+  return F.map(f => {
+    const s = {nodes:[], raices:[], sys:Object.assign({}, m.sys), frames:m.frames, cuadro:nomF(f), notes:[], issues:[], varios:true}, rz = new Map();
+    m.nodes.forEach(n => {
+      if (de.get(n.id) !== f) return;
+      const c = Object.assign({}, n, {p:Object.assign({}, n.p), sup:{}}); if (n.phE && n.phE !== 'L') c.ph = n.phE;
+      if (!n.par) { const k = 'r' + n.raiz; if (!rz.has(k)) { rz.set(k, s.raices.length); s.raices.push(Object.assign({}, m.raices[n.raiz], {i:s.raices.length})); } c.raiz = rz.get(k); }
+      else if (de.get(n.par) !== f) { const p = by.get(n.par), k = 'n' + n.par; if (!rz.has(k)) { rz.set(k, s.raices.length); s.raices.push({i:s.raices.length, src:null, red:null, di:nz(n.cable), txt:'', desde:jn(p.et, nomF(de.get(n.par)))}); s.sys.base = (p.cout || []).slice(); } c.par = null; c.raiz = rz.get(k); c.cable = ''; }
+      s.nodes.push(c);
+    });
+    /* Un aparato que alimenta a otro cuadro: en este sale como un circuito hacia él. */
+    const ya = new Set();
+    m.nodes.forEach(n => { if (!n.par || de.get(n.par) !== f || de.get(n.id) === f) return; const k = n.par + '>' + de.get(n.id); if (ya.has(k)) return; ya.add(k); s.nodes.push({id:n.id + 'x', k:'circ', par:n.par, raiz:0, p:{circ:'', desc:nomF(de.get(n.id)), cable:nz(n.cable), pot:'', extra:''}, sup:{}, duda:[], el:[], cable:'', fases:0}); });
+    const fix = (id, r) => s.nodes.forEach(n => { if (n.par === id) { n.raiz = r; fix(n.id, r); } }); s.nodes.filter(n => !n.par).forEach(n => fix(n.id, n.raiz));
+    return s;
+  });
+}
+
+return {TY, PSET, leer, resolver, nombreDe, hijosDe, ordenHijos, recorrer, quitar, desciende, leerTextos, resolverC, tipoDeTexto, normPol, disponer, montar, leyenda, comprobar, partir, nomTipo};
 })();
 
 /* ===================== Editor ===================== */
@@ -6131,7 +7716,7 @@ function newDoc(name){
 }
 /* Comprueba y limpia un esquema leído del iPad o de un archivo: lo que esté roto se descarta en vez de romper la app. */
 const isNum = v => typeof v === 'number' && isFinite(v);
-const cleanP = p => { const o = {}; if (p && typeof p === 'object') Object.keys(p).forEach(k => { const v = p[k]; if (v == null || typeof v === 'object') return; o[k] = String(v).slice(0, 300); }); return o; };
+const cleanP = p => { const o = {}; if (p && typeof p === 'object') Object.keys(p).forEach(k => { const v = p[k]; if (v == null || typeof v === 'object') return; o[k] = String(v).slice(0, k === 'tor' ? 3000 : 300); }); return o; };
 function normDoc(d){
   if (!d || typeof d !== 'object' || !Array.isArray(d.els)) return null;
   d.app = 'unifilar'; d.v = 1;
@@ -6149,6 +7734,9 @@ function normDoc(d){
   const inf = d.info && typeof d.info === 'object' ? d.info : {};
   d.info = {};
   ['titulo', 'emplazamiento', 'titular', 'autor', 'fecha', 'plano', 'escala', 'hoja'].forEach(k => { d.info[k] = inf[k] == null || typeof inf[k] === 'object' ? (k === 'hoja' ? '1/1' : k === 'escala' ? 'S/E' : '') : String(inf[k]).slice(0, 300); });
+  /* Puntos donde el plano original une cables (para leerlo sin confundir una unión con un cruce) */
+  if (Array.isArray(d.uni)) d.uni = d.uni.slice(0, 4000).filter(q => Array.isArray(q) && isNum(+q[0]) && isNum(+q[1])).map(q => [+q[0], +q[1]]); else delete d.uni;
+  if (Array.isArray(d.shx) && d.shx.length) d.shx = d.shx.slice(0, 5000).filter(q => Array.isArray(q) && q[0] && q.slice(1, 6).every(v => isNum(+v))).map(q => [String(q[0]).slice(0, 300)].concat(q.slice(1, 6).map(Number))); else delete d.shx;
   /* Símbolos importados de otros programas, guardados dentro del propio esquema */
   d.lib = IMP.lib.fromDoc(d.lib);
   const ids = new Set(), out = [];
@@ -8114,7 +9702,7 @@ function renderProps(){
         + fieldHTML('info', 'autor', 'Instalador / autor', I.autor)
         + `<div class="two"><div>${fieldHTML('info', 'fecha', 'Fecha', I.fecha)}</div><div>${fieldHTML('info', 'plano', 'Plano nº', I.plano)}</div></div>`
         + `<div class="two"><div>${fieldHTML('info', 'escala', 'Escala', I.escala, {ph:'S/E'})}</div><div>${fieldHTML('info', 'hoja', 'Hoja', I.hoja)}</div></div>`)
-      + `<p class="sect">Cómo se usa</p><p class="hint">Abre «Símbolos» arriba y toca uno para ponerlo en la hoja (o arrástralo a su sitio). Con «2D» pones aparatos vistos de frente (magnetotérmicos, diferenciales, cuadros…) para dibujar el cuadro tal como es. Con «Cable», arrastra de un borne a otro. Toca un elemento para cambiar sus datos y arrástralo para moverlo: va de milímetro en milímetro y una línea te avisa cuando queda alineado con otro borne; también puedes moverlo 1 mm con las flechas. El círculo de su esquina cambia el tamaño. Para escribir, usa «Texto» o toca dos veces un texto. La herramienta elegida sigue activa hasta que eliges otra. ${pencilOnly() && navigator.maxTouchPoints > 0 ? 'Se dibuja con el Apple Pencil; con dos dedos se amplía y se mueve el plano.' : 'Un dedo mueve la hoja; dos dedos hacen zoom.'}</p>`;
+      + `<p class="sect">Cómo se usa</p><p class="hint">Abre «Símbolos» arriba y toca uno para ponerlo en la hoja (o arrástralo a su sitio). Con «Convertir a 2D» la app lee este unifilar (o uno en PDF) y crea el cuadro en 2D, cableado por colores, en un esquema nuevo. Con «2D» pones aparatos vistos de frente (magnetotérmicos, diferenciales, cuadros…) para dibujar el cuadro tal como es. Con «Cable», arrastra de un borne a otro. Toca un elemento para cambiar sus datos y arrástralo para moverlo: va de milímetro en milímetro y una línea te avisa cuando queda alineado con otro borne; también puedes moverlo 1 mm con las flechas. El círculo de su esquina cambia el tamaño. Para escribir, usa «Texto» o toca dos veces un texto. La herramienta elegida sigue activa hasta que eliges otra. ${pencilOnly() && navigator.maxTouchPoints > 0 ? 'Se dibuja con el Apple Pencil; con dos dedos se amplía y se mueve el plano.' : 'Un dedo mueve la hoja; dos dedos hacen zoom.'}</p>`;
   } else if (sel.size === 1) {
     const el = byId([...sel][0]);
     if (el.type === 'sym') {
@@ -8864,7 +10452,7 @@ $('#h-backup').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify({app:'unifilar', v:1, backup:true, date:d.toISOString(), docs:all, mis:IMP.lib.MIS})], {type:'application/json'});
   deliver(blob, `Esquemas unifilares - copia ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.json`, 'application/json', 'Copia');
 });
-$('#h-import').addEventListener('click', () => { const f = $('#file-in'); f.value = ''; f.click(); });
+$('#h-import').addEventListener('click', () => { c2File = false; const f = $('#file-in'); f.value = ''; f.click(); });
 /* ---------- Abrir archivos: los de esta app y planos de otros programas ----------
    PDF (de cualquier programa: AutoCAD, CADe SIMU impreso a PDF, EPLAN, dmELECT, QElectroTech…), DXF, SVG y
    QElectroTech (.qet) se convierten en un esquema de la app con todo editable. */
@@ -8931,7 +10519,7 @@ function importDrawing(kind, u8, fname){
     else if (kind === 'qet') res = IMP.qet(bytesText(u8));
   } catch (er) { res = {error:'roto'}; }
   if (!res) { toast(IMP_MSG.otro, 5000); return; }
-  if (res.native) { openSchemaFile(res.native); return; }
+  if (res.native) { openSchemaFile(res.native); return doc ? [doc] : null; }
   if (res.error) { toast(IMP_MSG[res.error] || IMP_MSG.otro, 6500); return; }
   const pages = res.pages || [res];
   const made = [], tot = {sym:0, wire:0, text:0, img:0, cut:false};
@@ -8961,9 +10549,11 @@ function importDrawing(kind, u8, fname){
   if (tot.cut) msg += ' El plano era enorme: se ha abierto una parte.';
   if (failed) msg = 'Abierto, pero no cabe todo en ' + DEVN + ': borra esquemas viejos o guarda una copia antes de seguir. ' + msg;
   toast(msg, 7000);
+  return made;
 }
 $('#file-in').addEventListener('change', e => {
-  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const f = e.target.files && e.target.files[0], a2d = c2File; c2File = false; if (!f) return;
+  const tras = L => { if (!a2d) return; if (L && L.length) { $('#toast').hidden = true; conv2d(L); } };
   if (f.size > 40 * 1024 * 1024) { toast('Ese archivo es demasiado grande (más de 40 MB).', 5000); return; }
   if (!f.size) { toast('Ese archivo está vacío.', 4000); return; }
   const rd = new FileReader();
@@ -8971,13 +10561,15 @@ $('#file-in').addEventListener('change', e => {
   rd.onload = () => {
     const u8 = new Uint8Array(rd.result);
     const kind = sniff(u8, f.name);
-    if (kind === 'json') { let o; try { o = JSON.parse(bytesText(u8).replace(/^﻿/, '')); } catch (er) { toast('Ese archivo no es un esquema de esta app.', 4000); return; } openSchemaFile(o); return; }
+    if (kind === 'json') { let o; try { o = JSON.parse(bytesText(u8).replace(/^﻿/, '')); } catch (er) { toast('Ese archivo no es un esquema de esta app.', 4000); return; } const antes = doc; openSchemaFile(o); if (doc && doc !== antes) tras([doc]); return; }
     if (NOIMP.includes(kind)) { toast(IMP_MSG[kind], 6500); return; }
     toast('Leyendo el plano…', 20000);
     /* Se deja pintar el aviso antes de ponerse a trabajar. */
     setTimeout(() => {
-      try { importDrawing(kind, u8, f.name); }
+      let L = null;
+      try { L = importDrawing(kind, u8, f.name); }
       catch (er) { toast('No se pudo convertir ese archivo. Si es un PDF, prueba a imprimirlo otra vez a PDF desde el programa original.', 7000); }
+      try { tras(L); } catch (er) { toast('No se pudo leer ese unifilar para pasarlo a 2D. El plano queda abierto como esquema.', 6500); }
     }, 60);
   };
   rd.readAsArrayBuffer(f);
@@ -9556,6 +11148,155 @@ function generate(cfg){
   return d;
 }
 
+/* ---------- Convertir a 2D ----------
+   Lee el unifilar que está abierto (dibujado aquí o abierto de un PDF), enseña lo que ha leído para revisarlo y
+   crea el cuadro en 2D en un esquema nuevo. Antes de darlo por bueno, el 2D se vuelve a leer cable a cable y se
+   compara con el unifilar (U2D.comprobar): si algo no coincide, no se guarda. El unifilar no se toca. */
+let C2 = null, c2File = false;
+const c2Body = $('#v2-body');
+/* Un aviso deja de salir cuando se corrige o cuando se dice que está bien: hasta entonces no se crea el 2D. */
+const c2Ok = a => !!(C2 && C2.m.okav && C2.m.okav.has(a.msg));
+const c2Opt = {
+  curva:['', 'B', 'C', 'D'], polos:['', '1P', '1P+N', '2P', '3P', '3P+N', '4P'], sens:['', '10', '30', '100', '300', '500', '1000', '3000'], clase:['', 'AC', 'A', 'A-SI', 'F', 'B', 'B+'],
+  tipo:{hora:['Horario', 'Astronómico', 'Minutero', 'Crepuscular'], sob:['', '1', '1+2', '2', '3'], fus:['', 'gG', 'aM', 'gPV']}
+};
+const c2Lab = {ref:'Referencia', In:'Intensidad (A)', curva:'Curva', polos:'Polos', pdc:'Corte (kA)', sens:'Sensibilidad', clase:'Tipo', icu:'Corte (kA)', tipo:'Tipo', rango:'Regulación (A)', bob:'Bobina (V)', nombre:'Qué es', va:'Potencia (VA)', us:'Tensiones', v:'Salida', kw:'Potencia (kW)', rel:'Relación', imax:'Imax (kA)', up:'Up (kV)', color:'Color', circ:'Circuito', desc:'Descripción', cable:'Cable', pot:'Potencia', ph:'Fase', par:'Cuelga de'};
+const c2W = {ref:84, In:92, curva:76, polos:96, pdc:84, sens:112, clase:86, icu:84, tipo:128, rango:112, bob:84, nombre:190, circ:84, desc:190, cable:140, pot:92, ph:78, par:170};
+/* Trocito del plano original donde está cada cosa */
+function c2Crop(bb, w, h){
+  if (!bb || !C2) return '';
+  const g = 7, b = [bb[0] - g, bb[1] - g, bb[2] + g * 2.2, bb[3] + g], k = w / h; let W = b[2] - b[0], H = b[3] - b[1];
+  if (W / H < k) { const n = H * k; b[0] -= (n - W) / 2; W = n; } else { const n = W / k; b[1] -= (n - H) / 2; H = n; }
+  const pr = []; C2.doc.els.forEach(e => { const q = elBox(e); if (q[0] > b[0] + W || q[2] < b[0] || q[1] > b[1] + H || q[3] < b[1] || (q[2] - q[0]) * (q[3] - q[1]) > 9e4) return; if (pr.length < 900) elPrims(e, null, pr); });
+  return `<svg class="v2crop" viewBox="${f2(b[0])} ${f2(b[1])} ${f2(W)} ${f2(H)}" width="${w}" height="${h}" font-family="Helvetica,Arial,sans-serif" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svgOf(pr)}<rect x="${f2(bb[0] - 1.2)}" y="${f2(bb[1] - 1.2)}" width="${f2(bb[2] - bb[0] + 2.4)}" height="${f2(bb[3] - bb[1] + 2.4)}" fill="none" stroke="#1F6FEB" stroke-width="0.5" stroke-dasharray="1.6 1"/></svg>`;
+}
+function c2Field(nd, f, warnF){
+  const T = U2D.TY[nd.k], v = String(nd.p[f] == null ? '' : nd.p[f]), id = nd.id;
+  const op = f === 'tipo' ? c2Opt.tipo[nd.k] : c2Opt[f], sup = f === 'polos' && nd.sup && nd.sup.polos, falta = !v.trim() && (T.req || []).includes(f), cls = falta ? ' falta' : sup || warnF ? ' sup' : '';
+  const lab = `<span>${hesc(c2Lab[f] || f)}${falta ? ' · falta' : sup ? ' · supuesto' : ''}</span>`;
+  if (op) { const vals = v && !op.includes(v) ? op.concat([v]) : op; return `<label class="v2f${cls}" style="width:${c2W[f] || 100}px">${lab}<select data-v2="${id}" data-f="${f}">${vals.map(x => `<option value="${hesc(x)}"${x === v ? ' selected' : ''}>${x === '' ? (sup ? hesc(nd.pol) : '—') : f === 'sens' ? hesc(sensTxt(x)) : hesc(x)}</option>`).join('')}</select></label>`; }
+  return `<label class="v2f${cls}" style="width:${c2W[f] || 100}px"><span>${hesc(c2Lab[f] || f)}${falta ? ' · falta' : ''}</span><input type="text" data-v2="${id}" data-f="${f}" value="${hesc(v)}" autocomplete="off" autocorrect="off" spellcheck="false"${/^(In|pdc|icu|va|kw|imax|up|bob)$/.test(f) ? ' inputmode="decimal"' : ''}></label>`;
+}
+function c2Row(nd, dep, C){
+  const m = C2.m, T = U2D.TY[nd.k], tri = m.sys.tri, mal = m.av.filter(a => a.id === nd.id && (a.lvl === 'ko' || a.lvl === 'warn') && !c2Ok(a));
+  const dud = mal.some(a => a.tag === 'duda' || a.tag === 'k'), ko = mal.some(a => a.lvl === 'ko');
+  const grupos = [['Aparatos del cuadro', Object.keys(U2D.TY).filter(k => !U2D.TY[k].load && k !== 'no')], ['Final de línea', ['circ', 'tt']], ['', ['no']]];
+  const sel = `<select class="v2k" data-v2="${nd.id}" data-f="k" aria-label="Qué aparato es">${nd.nose ? '<option value="" selected>¿Qué es? Elige…</option>' : ''}${grupos.map(([t, ks]) => { const o = ks.map(k => `<option value="${k}"${!nd.nose && nd.k === k ? ' selected' : ''}>${hesc(U2D.TY[k].n)}</option>`).join(''); return t ? `<optgroup label="${t}">${o}</optgroup>` : o; }).join('')}</select>`;
+  const padres = m.nodes.filter(x => !U2D.TY[x.k].load && !U2D.TY[x.k].leaf && x.id !== nd.id && !U2D.desciende(m, x.id, nd.id));
+  const par = `<label class="v2f" style="width:${c2W.par}px"><span>${c2Lab.par}</span><select data-v2="${nd.id}" data-f="par"><option value=""${!nd.par ? ' selected' : ''}>La entrada</option>${padres.map(x => `<option value="${x.id}"${x.id === nd.par ? ' selected' : ''}>${hesc(jn(x.et, x.k === 'iga' ? 'interruptor general' : (x.k === 'ext' ? x.p.nombre || 'aparato' : U2D.nomTipo(x).toLowerCase())).slice(0, 42))}</option>`).join('')}</select></label>`;
+  const fase = tri && nd.phE && (nd.cs || []).filter(c => /^L\d/.test(c)).length === 1 && nd.cin.filter(c => /^L\d/.test(c)).length > 1 ? `<label class="v2f" style="width:${c2W.ph}px"><span>Fase</span><select data-v2="${nd.id}" data-f="ph">${['L1', 'L2', 'L3'].map(x => `<option${x === nd.phE ? ' selected' : ''}>${x}</option>`).join('')}</select></label>` : '';
+  const datos = T.f.map(f => c2Field(nd, f)).join('');
+  const circ = C ? `<div class="v2c">${['circ', 'desc', 'cable', 'pot'].map(f => c2Field(C, f)).join('')}</div>` : '';
+  return `<div class="v2r${ko ? ' ko' : mal.length ? ' warn' : ''}" data-row="${nd.id}" style="--d:${Math.min(dep, 6)}">${nd.bb ? `<div class="v2t">${c2Crop(nd.bb, 92, 74)}</div>` : ''}<div class="v2m"><div class="v2h">${sel}<b>${hesc(nd.et || '')}</b><button class="v2x" type="button" data-v2del="${nd.id}" title="Quitarlo de la lista" aria-label="Quitar">×</button></div><div class="v2c">${datos}${fase}${par}</div>${circ}${dud ? `<div class="row"><button class="btn" type="button" data-v2ok="${nd.id}">Está bien así</button></div>` : ''}</div></div>`;
+}
+/* Pase lo que pase al leer o al pintar, ni se pierde nada ni se queda la app a medias. */
+function c2Render(){ try { c2Pinta(); } catch (er) { $('#v2-go').disabled = true; toast('Ese cambio no se ha podido aplicar. Cierra esta ventana y vuelve a pulsar «Convertir a 2D»: tu unifilar está intacto.', 7000); } }
+function c2Pinta(){
+  if (!C2) return;
+  const m = C2.m, top = c2Body.parentElement ? $('#m-conv .mbox').scrollTop : 0;
+  if (!m) { c2Body.innerHTML = c2Vacio(); $('#v2-go').disabled = true; $('#v2-foot').hidden = true; return; }
+  U2D.resolver(m);
+  const lect = m.issues.map((x, i) => Object.assign({li:i}, x)), av = lect.concat(m.av).filter(a => !c2Ok(a)), ko = av.filter(a => a.lvl === 'ko'), wa = av.filter(a => a.lvl === 'warn'), inf = av.filter(a => a.lvl === 'info');
+  const nA = m.nodes.filter(n => !U2D.TY[n.k].load).length, nC = m.nodes.filter(n => n.k === 'circ').length;
+  const ico = {ko:'✕', warn:'!', info:'i'};
+  const li = a => { const nd = a.li == null && a.id ? m.nodes.find(n => n.id === a.id) : null, el = a.li != null && a.id ? C2.doc.els.find(e => e.id === a.id) || null : null, box = a.en || (el ? elBox(el) : null);
+    return `<li class="ri ${a.lvl === 'info' ? '' : a.lvl}"><span class="rico">${ico[a.lvl]}</span><div><p>${hesc(a.msg)}</p>${box ? c2Crop(box, 150, 84) : ''}</div><div class="v2b">${nd ? `<button class="btn" type="button" data-v2go="${nd.id}">Ver</button>` : ''}${a.lvl === 'warn' || a.li != null ? `<button class="btn" type="button" data-v2is="${hesc(a.msg)}">Vale así</button>` : ''}</div></li>`; };
+  const filas = [];
+  U2D.recorrer(m, (nd, d) => {
+    if (U2D.TY[nd.k].load) { const h = nd.par ? U2D.hijosDe(m, nd.par) : []; if (h.length === 1 && nd.k === 'circ') return; }
+    const H = U2D.hijosDe(m, nd.id), C = H.length === 1 && H[0].k === 'circ' ? H[0] : null;
+    filas.push(c2Row(nd, d, C));
+  });
+  const hojas = C2.docs.length > 1 ? `<div class="f"><span class="fl">Hoja del plano</span><div class="chips">${C2.docs.map((d, i) => `<button class="chip" type="button" data-v2hoja="${i}" aria-pressed="${d.id === C2.doc.id}">${hesc(d.name.slice(-28))}</button>`).join('')}</div></div>` : '';
+  c2Body.innerHTML = `<div class="regbar info"><div class="regtx"><span>Leído de «${hesc(C2.doc.name)}»</span><small>El unifilar se queda como está: el 2D se crea en un esquema nuevo.</small></div><button class="btn" type="button" data-v2file>Leer un PDF u otro plano</button></div>${hojas}
+    <p class="rsum ${ko.length ? 'ko' : wa.length ? '' : 'ok'}">${nA === 1 ? '1 aparato' : nA + ' aparatos'} y ${nC === 1 ? '1 circuito' : nC + ' circuitos'} leídos${ko.length ? ' · hay que corregir ' + (ko.length === 1 ? 'una cosa' : ko.length + ' cosas') : wa.length ? ' · revisa ' + (wa.length === 1 ? 'un aviso' : wa.length + ' avisos') : ' · todo cuadra'}</p>
+    <div class="f"><span class="fl">Red</span><div class="chips"><button class="chip" type="button" data-v2red="1" aria-pressed="${!m.sys.tri}">Monofásica (fase y neutro)</button><button class="chip" type="button" data-v2red="3" aria-pressed="${m.sys.tri && m.sys.n !== false}">Trifásica con neutro</button><button class="chip" type="button" data-v2red="0" aria-pressed="${m.sys.tri && m.sys.n === false}">Trifásica sin neutro</button></div></div>
+    ${av.length ? `<ul class="rl">${ko.concat(wa, inf).map(li).join('')}</ul>` : ''}${wa.length > 2 && !ko.length ? `<div class="row"><button class="btn" type="button" data-v2todo>Lo he revisado: los ${wa.length} avisos están bien</button></div>` : ''}
+    <p class="sect">Comprueba que coincide con tu unifilar</p><div class="v2l">${filas.join('')}</div>
+    <div class="row"><button class="btn" type="button" data-v2add>+ Añadir un aparato que falte</button></div>
+    ${m.sobran && m.sobran.length ? `<p class="hint">Textos del plano que no se han usado: ${m.sobran.map(s => '«' + hesc(s) + '»').join(', ')}.</p>` : ''}${m.notes.length ? `<p class="hint">${m.notes.map(hesc).join(' ')}</p>` : ''}`;
+  $('#v2-foot').hidden = false; $('#v2-go').disabled = !!(ko.length || wa.length);
+  $('#v2-hint').textContent = ko.length ? 'Corrige lo que está en rojo para poder crear el 2D.' : wa.length ? 'Antes de crearlo, corrige cada aviso o di «Vale así».' : 'Al crearlo se comprueba cable a cable que el 2D es igual que el unifilar.';
+  $('#m-conv .mbox').scrollTop = top;
+}
+function c2Vacio(){
+  const d = C2.doc, m = C2.vacio || {}, foto = d && d.els.some(e => e.type === 'sym' && e.k.slice(0, 2) === 'u:' && IMP.lib.ULIB[e.k] && IMP.lib.ULIB[e.k].g.some(q => q[0] === 'i')) && d.els.filter(e => e.type === 'wire').length < 3;
+  const msg = !d || !d.els.length ? 'Este esquema está en blanco. Dibuja el unifilar o lee uno de un PDF.'
+    : m.d2 && !d.els.some(e => e.type === 'sym' && SYM[e.k] && !SYM[e.k].d2) ? 'Este esquema ya está en 2D. Abre un unifilar o lee uno de un PDF.'
+    : foto ? 'Ese plano es una foto o un escaneado: no lleva dentro líneas ni letras que se puedan leer. Hace falta el PDF original, el que guarda el programa con el que se dibujó.'
+    : 'No se han encontrado aparatos unidos por cables en este esquema. Comprueba que los cables llegan a los bornes, o lee el unifilar de un PDF.';
+  return `<p class="note" style="max-width:none">${msg}</p><div class="row"><button class="btn pri" type="button" data-v2file>Leer un PDF u otro plano</button></div>`;
+}
+function c2Leer(d){ let m = null; try { m = U2D.leer(d); U2D.resolver(m); } catch (er) { m = null; } const ok = m && m.nodes.some(n => !U2D.TY[n.k].load); return {m:ok ? m : null, vacio:ok ? null : m || {}}; }
+/* docs: las hojas leídas de un archivo; sin nada, el esquema que está abierto. */
+function conv2d(docs){
+  if (sim) setSim(false); if (wireDraft) finishDraft(); edClose(true); ddClose();
+  const L = docs && docs.length ? docs : doc ? [doc] : []; if (doc) commit();
+  let best = null; L.forEach(d => { const r = c2Leer(d), n = r.m ? r.m.nodes.length : 0; if (!best || n > best.n) best = Object.assign({d, n}, r); });
+  C2 = {docs:L, doc:best ? best.d : null, m:best ? best.m : null, vacio:best ? best.vacio : null};
+  const m = C2.m;
+  /* Dibujado con los símbolos de la app y sin ninguna duda: se crea directamente. */
+  if (m && !m.imp && !docs && !m.issues.length && !m.av.some(a => a.lvl !== 'info')) { c2Crear(); return; }
+  closeModals(); openModal('#m-conv'); c2Render(); $('#m-conv .mbox').scrollTop = 0;
+}
+function c2Nombre(base){ const L = new Set(Store.all().map(d => d.name)); let n = base, i = 2; while (L.has(n)) n = base + ' (' + i++ + ')'; return n; }
+function c2Crear(){
+  if (!C2 || !C2.m) return;
+  const src = C2.doc, hechos = [], tot = {a:0, c:0, w:0}; let fallo = '';
+  try {
+    const P = U2D.partir(C2.m);
+    P.forEach(m => {
+      const nom = src.name + (P.length > 1 ? ' · ' + (m.cuadro || 'cuadro') : '') + ' · 2D'; m.titulo = 'Cuadro en 2D · ' + src.name + (P.length > 1 && m.cuadro ? ' · ' + m.cuadro : '');
+      const sin = []; let r = null, d = null, c = null;
+      /* Si con un ancho de cuadro la comprobación no saliera perfecta, se prueba con otro. */
+      for (let i = 0; i < 5; i++) {
+        r = U2D.montar(m, {sinMods:sin}, uid);
+        const n = newDoc(nom), I = src.info || {}; n.page = r.page; n.els = r.els;
+        n.info = Object.assign({}, n.info, {titulo:(I.titulo || src.name) + ' · ' + (P.length > 1 && m.cuadro ? m.cuadro + ' en 2D' : 'cuadro en 2D'), emplazamiento:I.emplazamiento || '', titular:I.titular || '', autor:I.autor || '', plano:I.plano || '', escala:r.escala, hoja:(hechos.length + 1) + '/' + P.length});
+        d = normDoc(clone(n)); c = U2D.comprobar(m, r, d); if (c.ok) break; sin.push(r.D.mods); d = null;
+      }
+      if (!d) throw Object.assign(new Error('no cuadra'), {mal:c && c.mal});
+      tot.a += c.aparatos; tot.c += c.circuitos; tot.w += c.cables; hechos.push(d);
+    });
+  } catch (er) { fallo = er && er.grande ? 'Son demasiados aparatos para un solo cuadro. Rodéalos con recuadros en el unifilar (uno por cuadro) y saldrá un 2D de cada uno.' : er && er.ko ? 'Falta corregir lo que está en rojo.' : 'El 2D no ha pasado la comprobación' + (er && er.mal && er.mal.length ? ' (' + er.mal[0] + ')' : '') + ', así que no se ha creado. Tu unifilar está intacto.'; }
+  if (fallo) { if ($('#m-conv').hidden) { openModal('#m-conv'); c2Render(); } toast(fallo, 9000); return; }
+  let bien = true; hechos.forEach(d => { d.name = c2Nombre(d.name); if (!Store.save(d)) bien = false; });
+  const m0 = C2; closeModals(); openDoc(hechos[0]);
+  if (!bien) { toast('El 2D está creado, pero no cabe en ' + DEVN + ': borra esquemas viejos o guarda una copia antes de seguir.', 8000); return; }
+  toast(`${hechos.length > 1 ? hechos.length + ' cuadros en 2D creados y comprobados' : 'Cuadro en 2D creado y comprobado'} cable a cable: ${tot.a === 1 ? '1 aparato' : tot.a + ' aparatos'}, ${tot.c === 1 ? '1 circuito' : tot.c + ' circuitos'} y ${tot.w} cables, igual que el unifilar.`, 9000, {label:'Ver lo leído', fn:() => { C2 = m0; closeModals(); openModal('#m-conv'); c2Render(); }});
+}
+$('#b-conv2d').addEventListener('click', () => conv2d());
+$('#h-conv2d').addEventListener('click', () => { c2File = true; const f = $('#file-in'); f.value = ''; f.click(); });
+$('#v2-go').addEventListener('click', c2Crear);
+c2Body.addEventListener('change', e => {
+  const t = e.target, id = t.dataset && t.dataset.v2; if (!id || !C2 || !C2.m) return;
+  const m = C2.m, nd = m.nodes.find(n => n.id === id), f = t.dataset.f, v = String(t.value).trim().slice(0, 120); if (!nd) return;
+  if (f === 'k') {
+    if (!v) return; if (v === 'no') { U2D.quitar(m, id); c2Render(); return; }
+    const T = U2D.TY[v]; nd.k = v; nd.nose = false; nd.duda = [];
+    /* De un final de línea no puede colgar nada: lo que hubiera pasa al de arriba. */
+    if (T.load || T.leaf) m.nodes.forEach(n => { if (n.par === id) n.par = nd.par; });
+    T.f.forEach(q => { if (nd.p[q] == null) nd.p[q] = ''; }); if (v === 'hora' && !nd.p.tipo) nd.p.tipo = 'Horario';
+    if (v === 'gm' || v === 'term') nd.p.rango = nd.p.rango || nd.p.In || ''; if (v === 'circ' && !nd.p.desc) nd.p.desc = nd.p.nombre || '';
+  } else if (f === 'par') { const p = m.nodes.find(n => n.id === v); nd.par = p ? p.id : null; const r = p ? p.raiz : 0; const baja = x => { x.raiz = r; U2D.hijosDe(m, x.id).forEach(baja); }; baja(nd); if (nd.e1) nd.e1 = {par:nd.par, raiz:r}; }
+  else if (f === 'ph') nd.ph = v;
+  else { nd.p[f] = /^(In|pdc|sens|icu|va|kw|imax|up)$/.test(f) ? v.replace(/\s*(k?A|mA|kW|VA|kV)$/i, '').replace('.', ',') : v; }
+  c2Render();
+});
+c2Body.addEventListener('click', e => {
+  const t = e.target, q = s => t.closest && t.closest(s); if (!C2) return; const m = C2.m;
+  if (q('[data-v2file]')) { c2File = true; const f = $('#file-in'); f.value = ''; f.click(); return; }
+  if (!m) return; let b;
+  if ((b = q('[data-v2hoja]'))) { const d = C2.docs[+b.dataset.v2hoja]; if (d) { const r = c2Leer(d); C2.doc = d; C2.m = r.m; C2.vacio = r.vacio; c2Render(); } return; }
+  if ((b = q('[data-v2red]'))) { const v = b.dataset.v2red; m.sys.tri = v !== '1'; m.sys.n = v !== '0'; m.sys.sup = false; c2Render(); return; }
+  if ((b = q('[data-v2del]'))) { const nd = m.nodes.find(n => n.id === b.dataset.v2del); if (nd) { const h = U2D.hijosDe(m, nd.id); if (h.length === 1 && h[0].k === 'circ') U2D.quitar(m, h[0].id); U2D.quitar(m, nd.id); c2Render(); } return; }
+  if ((b = q('[data-v2ok]'))) { const nd = m.nodes.find(n => n.id === b.dataset.v2ok); if (nd) { nd.visto = true; c2Render(); } return; }
+  if ((b = q('[data-v2is]'))) { (m.okav = m.okav || new Set()).add(b.dataset.v2is); c2Render(); return; }
+  if (q('[data-v2todo]')) { m.okav = m.okav || new Set(); m.issues.concat(m.av).forEach(a => { if (a.lvl === 'warn') m.okav.add(a.msg); }); c2Render(); return; }
+  if ((b = q('[data-v2go]'))) { const nd = m.nodes.find(n => n.id === b.dataset.v2go), r = c2Body.querySelector(`[data-row="${b.dataset.v2go}"]`) || (nd && c2Body.querySelector(`[data-row="${nd.par}"]`)); if (r) { r.scrollIntoView({block:'center', behavior:'smooth'}); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); } return; }
+  if (q('[data-v2add]')) { const p = m.nodes.find(n => /^(dif|difr|iga)$/.test(n.k)), id = 'x' + uid(); m.nodes.push({id, k:'pia', par:p ? p.id : null, raiz:p ? p.raiz : 0, p:{ref:'', In:'', curva:'', polos:'', pdc:'', nombre:''}, sup:{}, duda:[], el:[], cable:'', fases:0}, {id:id + 'c', k:'circ', par:id, raiz:p ? p.raiz : 0, p:{circ:'', desc:'', cable:'', pot:'', extra:''}, sup:{}, duda:[], el:[], cable:'', fases:0}); c2Render(); const r = c2Body.querySelector(`[data-row="${id}"]`); if (r) { r.scrollIntoView({block:'center'}); r.classList.add('flash'); } }
+});
+
 /* ---------- Versión nueva de la app ---------- */
 try {
   if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
@@ -9579,7 +11320,7 @@ else {
   if (any && normDoc(any)) openDoc(any);
   else { doc = newDoc('Esquema 1'); lastSnap = snapOf(); renderAll(); renderProps(); showHome(); }
 }
-window.__unifilar = {get doc(){ return doc; }, get sel(){ return [...sel]; }, toScreen(x, y){ const r = stage.getBoundingClientRect(); return [r.left + (x - view.x) * view.s, r.top + (y - view.y) * view.s]; }, generate, generate2d, normDoc, Store, simulate, junctions, exportPDF, docSVG, pdfOf, docPrims, pageSize,
+window.__unifilar = {conv2d, c2Crear, get c2(){ return C2; }, get doc(){ return doc; }, get sel(){ return [...sel]; }, toScreen(x, y){ const r = stage.getBoundingClientRect(); return [r.left + (x - view.x) * view.s, r.top + (y - view.y) * view.s]; }, generate, generate2d, normDoc, Store, simulate, junctions, exportPDF, docSVG, pdfOf, docPrims, pageSize,
   get view(){ return Object.assign({}, view); }, get editing(){ return ed ? Object.assign({}, ed) : null; }, edOpen, edClose, insertSym, onlyCajetin, ddShow, ddClose, cajetinFields, symScale, symTerms, elBox, select(ids){ sel = new Set((ids || []).filter(id => byId(id))); renderOverlay(); renderProps(); }, redraw(){ commit(); renderAll(); renderProps(); }};
 })();
 
