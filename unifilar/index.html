@@ -365,6 +365,22 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
 .ied{position:absolute;z-index:6;margin:0;padding:3px 5px;box-sizing:border-box;border:0;border-radius:4px;outline:2px solid var(--sel);outline-offset:0;background:#fff;color:#000;font-family:Helvetica,Arial,sans-serif;resize:none;overflow:hidden;white-space:pre;overflow-wrap:normal;box-shadow:0 4px 16px rgba(0,0,0,.22);-webkit-user-select:text;user-select:text;touch-action:manipulation;caret-color:var(--sel)}
 .ied[hidden],.ied-tip[hidden],.szbadge[hidden]{display:none}
 .ied::placeholder{color:#9AA19C}
+.tbar{position:absolute;z-index:7;display:flex;align-items:center;gap:4px;flex-wrap:wrap;max-width:calc(100% - 8px);box-sizing:border-box;padding:4px;border-radius:12px;background:var(--ink);color:var(--surface);box-shadow:0 6px 20px rgba(0,0,0,.25);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tbar[hidden]{display:none}
+.tx{min-width:40px;min-height:40px;padding:2px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;font:600 .95rem/1 var(--f-body);display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;flex:none}
+.tx[aria-pressed="true"]{background:var(--surface);color:var(--ink);border-color:var(--surface)}
+.tx.tx-b{font-weight:800}
+.tx.tx-i{font-style:italic;font-family:Georgia,'Times New Roman',serif;font-size:1.05rem}
+.tx.tx-u{text-decoration:underline;text-underline-offset:3px}
+.tx.tx-sz{min-width:58px;padding:2px 4px;border-color:transparent;cursor:default;font-variant-numeric:tabular-nums}
+.tx-dot{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.tx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tx.mic.on{background:#C62828;border-color:#C62828;color:#fff;animation:micp 1.2s ease-in-out infinite}
+@keyframes micp{50%{box-shadow:0 0 0 6px rgba(198,40,40,.35)}}
+.tx.ok{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:700;padding:2px 14px}
+.tx-sep{width:1px;align-self:stretch;margin:4px 2px;background:rgba(255,255,255,.25);flex:none}
+.tbar .bpal,.banner .bpal{flex:1 0 100%}
+.btn .ico-mic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:4px}
 .ied-tip{position:absolute;z-index:6;max-width:calc(100% - 8px);box-sizing:border-box;padding:3px 8px;border-radius:7px;background:var(--ink);color:var(--surface);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:.92}
 .szbadge{position:absolute;z-index:6;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:var(--ink);color:var(--surface);font-weight:700;pointer-events:none}
 </style>
@@ -448,6 +464,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       </svg>
       <textarea id="ied" class="ied" hidden rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Texto"></textarea>
       <div class="ied-tip" id="ied-tip" hidden></div>
+      <div class="tbar" id="tbar" hidden role="toolbar" aria-label="Letra y dictado"></div>
       <div class="szbadge" id="szbadge" hidden></div>
       <div class="banner" id="banner" hidden></div>
       <div class="zoom" role="group" aria-label="Zoom">
@@ -3220,7 +3237,7 @@ function Pen(ox, oy, r, out, base, k, ws){
     q(subs, o){ out.push({t:'q', subs:subs.map(sb => ({pts:sb.pts.map(v => tf(v[0], v[1])), close:!!sb.close})), ...st(o)}); },
     /* Imagen (el logotipo de un cajetín): m lleva el cuadrado unidad de la imagen a la hoja */
     i(m, src){ const e = tf(m[4], m[5]), u = rotPt(m[0] * k, m[1] * k, r), v = rotPt(m[2] * k, m[3] * k, r); out.push({t:'i', m:[u[0], u[1], v[0], v[1], e[0], e[1]], src}); },
-    t(x, y, s, o){ const a = tf(x, y); out.push({t:'x', x:a[0], y:a[1], s:String(s), size:((o && o.size) || FS) * k, anchor:(o && o.anchor) || 'middle', bold:!!(o && o.bold), rot:(o && +o.rot) || 0, ...(o && o.fw > 0 ? {fw:o.fw * k} : {}), ...(o && o.ff ? {ff:o.ff} : {}), base:(o && o.base) || 'mid', c:(o && o.c) || base.c || '#000'}); }
+    t(x, y, s, o){ const a = tf(x, y); out.push({t:'x', x:a[0], y:a[1], s:String(s), size:((o && o.size) || FS) * k, anchor:(o && o.anchor) || 'middle', bold:!!(o && o.bold), rot:(o && +o.rot) || 0, ...(o && o.fw > 0 ? {fw:o.fw * k} : {}), ...(o && o.ff ? {ff:o.ff} : {}), ...(o && o.it ? {it:1} : {}), base:(o && o.base) || 'mid', c:(o && o.c) || base.c || '#000'}); }
   };
 }
 
@@ -3358,7 +3375,7 @@ function textBox(el){
     textLines(el).forEach(L => [[0, 0.75], [Math.max(1, L.w), 0.75], [Math.max(1, L.w), -0.22], [0, -0.22]].forEach(q => { const x = L.x + u[0] * q[0] + up[0] * q[1] * size, y = L.y + u[1] * q[0] + up[1] * q[1] * size; b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; }));
     return b;
   }
-  const lines = String(el.s || '').split('\n'), size = +el.size || 3.5, w = Math.max(1, ...lines.map(s => textW(s, size, !!el.b))), H = lines.length * size * 1.25;
+  const lines = String(el.s || '').split('\n'), size = +el.size || 3.5, w = Math.max(1, ...lines.map(s => textW(s, size, !!el.b, el.ff))), H = lines.length * size * 1.25;
   if (el.rot === -90) return [el.x - size * 0.2, el.y - w, el.x - size * 0.2 + H, el.y];
   return [el.x, el.y, el.x + w, el.y + H];
 }
@@ -3368,15 +3385,25 @@ function textLines(el){
   const fit = el.fw > 0 && el.fws === el.s && lines.length === 1 ? el.fw : 0;
   return lines.map((s, i) => ({s, x:el.x - Math.sin(th) * lh * i, y:el.y + Math.cos(th) * lh * i, w:fit || textW(s, size, !!el.b, el.ff), fit}));
 }
+/* Color del texto: el elegido (#rrggbb) o negro. */
+const txtCol = el => typeof el.col === 'string' && /^#[0-9a-f]{6}$/i.test(el.col) ? el.col : '#000';
 function textPrims(el, out){
+  const size = +el.size || 3.5, col = txtCol(el), ff = el.ff ? {ff:el.ff} : {}, it = el.it ? {it:1} : {};
+  /* Subrayado: una raya fina bajo cada línea, del mismo color que la letra (sale igual en pantalla y en el PDF). */
+  const ul = (x0, y0, ux, uy, w) => { if (el.u && w > 0) out.push({t:'p', pts:[[x0, y0], [x0 + ux * w, y0 + uy * w]], w:size * (el.b ? 0.085 : 0.065), c:col, dash:null}); };
   if (el.ang != null) {
-    textLines(el).forEach(L => out.push(Object.assign({t:'x', x:L.x, y:L.y, s:L.s, size:+el.size || 3.5, anchor:'start', bold:!!el.b, rot:+el.ang || 0, base:'alpha', c:el.col || '#000'}, L.fit ? {fw:L.fit} : {}, el.ff ? {ff:el.ff} : {})));
+    const th = (+el.ang || 0) * Math.PI / 180, co = Math.cos(th), si = Math.sin(th), d = size * 0.13;
+    textLines(el).forEach(L => {
+      out.push(Object.assign({t:'x', x:L.x, y:L.y, s:L.s, size, anchor:'start', bold:!!el.b, rot:+el.ang || 0, base:'alpha', c:col}, L.fit ? {fw:L.fit} : {}, ff, it));
+      if (String(L.s).trim()) ul(L.x - si * d, L.y + co * d, co, si, L.w);
+    });
     return out;
   }
-  const lines = String(el.s || '').split('\n'), size = +el.size || 3.5, lh = size * 1.25;
+  const lines = String(el.s || '').split('\n'), lh = size * 1.25;
   lines.forEach((s, i) => {
-    if (el.rot === -90) out.push({t:'x', x:el.x + lh * (i + 0.5) - size * 0.2, y:el.y, s, size, anchor:'start', bold:!!el.b, rot:-90, base:'mid', c:'#000'});
-    else out.push({t:'x', x:el.x, y:el.y + lh * (i + 0.5), s, size, anchor:'start', bold:!!el.b, rot:0, base:'mid', c:'#000'});
+    const w = el.u && s.trim() ? textW(s, size, !!el.b, el.ff) : 0;
+    if (el.rot === -90) { const x = el.x + lh * (i + 0.5) - size * 0.2; out.push(Object.assign({t:'x', x, y:el.y, s, size, anchor:'start', bold:!!el.b, rot:-90, base:'mid', c:col}, ff, it)); ul(x + size * 0.48, el.y, 0, -1, w); }
+    else { const y = el.y + lh * (i + 0.5); out.push(Object.assign({t:'x', x:el.x, y, s, size, anchor:'start', bold:!!el.b, rot:0, base:'mid', c:col}, ff, it)); ul(el.x, y + size * 0.48, 1, 0, w); }
   });
   return out;
 }
@@ -3494,7 +3521,7 @@ function svgOf(prims){
       const dy = p.base === 'mid' ? p.size * 0.355 : 0;
       const tr = p.rot ? ` transform="rotate(${p.rot} ${f2(p.x)} ${f2(p.y)})"` : '';
       const fit = p.fw > 0 && String(p.s).trim() ? ` textLength="${f2(p.fw)}" lengthAdjust="spacingAndGlyphs"` : '', fam = FFAM[p.ff] ? ` font-family="${FFAM[p.ff]}"` : '';
-      return `<text x="${f2(p.x)}" y="${f2(p.y + dy)}" font-size="${f2(p.size)}"${p.bold ? ' font-weight="700"' : ''}${fam} text-anchor="${p.anchor}" fill="${p.c}"${fit}${tr}>${xesc(p.s)}</text>`;
+      return `<text x="${f2(p.x)}" y="${f2(p.y + dy)}" font-size="${f2(p.size)}"${p.bold ? ' font-weight="700"' : ''}${p.it ? ' font-style="italic"' : ''}${fam} text-anchor="${p.anchor}" fill="${p.c}"${fit}${tr}>${xesc(p.s)}</text>`;
     }
     return '';
   };
@@ -3579,6 +3606,8 @@ function pdfOf(pagesPrims, W, H, meta){
   const X = x => n(x * K), Y = y => n(PH - y * K);
   const n3 = v => { const r = Math.round(v * 1000) / 1000; return !isFinite(r) || Object.is(r, -0) ? '0' : String(r); };
   const CAP = {butt:0, round:1, square:2}, JOIN = {miter:0, round:1, bevel:2};
+  /* Letras del PDF: normal, negrita, cursiva y negrita cursiva de Helvetica (h), Times (s) y Courier (m). */
+  const PFONT = {h:'/F1', hb:'/F2', s:'/F4', sb:'/F5', m:'/F6', mb:'/F7', hi:'/F8', hbi:'/F9', si:'/F10', sbi:'/F11', mi:'/F12', mbi:'/F13'};
   /* Imágenes (logotipos de los planos importados): JPEG tal cual; PNG con sus datos comprimidos tal cual
      o, si lleva transparencia, separando color y transparencia. */
   const imgs = [], imgKey = new Map();
@@ -3628,7 +3657,7 @@ function pdfOf(pagesPrims, W, H, meta){
         let ox = p.x + dx * co - dy * si, oy = p.y + dx * si + dy * co;
         let s = 'BT ' + rgb(p.c) + ' rg ' + n(hz) + ' Tz';
         rs.forEach(r => {
-          const f = r.sym ? '/F3' : p.ff === 'serif' ? (p.bold ? '/F5' : '/F4') : p.ff === 'mono' ? (p.bold ? '/F7' : '/F6') : (p.bold ? '/F2' : '/F1');
+          const f = r.sym ? '/F3' : PFONT[(p.ff === 'serif' ? 's' : p.ff === 'mono' ? 'm' : 'h') + (p.bold ? 'b' : '') + (p.it ? 'i' : '')] || '/F1';
           s += ` ${f} ${n(p.size * K)} Tf ${n(co)} ${n(-si)} ${n(si)} ${n(co)} ${X(ox)} ${Y(oy)} Tm (${esc(r.codes)}) Tj`;
           const adv = runW(r, p.bold, p.ff) * p.size * hz / 100; ox += adv * co; oy += adv * si;
         });
@@ -3663,7 +3692,7 @@ function pdfOf(pagesPrims, W, H, meta){
   const obj = (k, body) => { offs[k] = len; push(`${k} 0 obj\n${body}\nendobj\n`); };
   const str = s => { let o = ''; for (const ch of String(s || '')) { const c = ch.codePointAt(0); if (c === 40 || c === 41 || c === 92) o += '\\' + ch; else if (c >= 32 && c < 127) o += ch; else if (c >= 160 && c <= 255) o += '\\' + c.toString(8).padStart(3, '0'); else o += '?'; } return '(' + o + ')'; };
   push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-  const np = contents.length, first = 10, info = first + np * 2;
+  const np = contents.length, first = 16, info = first + np * 2;
   /* El esquema de la app va dentro del PDF (sin que se vea): al abrir ese PDF en la app sale editable tal cual. */
   let bin = '';
   if (meta && meta.data) { try { const u8 = new TextEncoder().encode(meta.data); for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); } catch (e) { bin = ''; } }
@@ -3676,12 +3705,13 @@ function pdfOf(pagesPrims, W, H, meta){
   obj(7, '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>');
   obj(8, '<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>');
   obj(9, '<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>');
+  ['Helvetica-Oblique', 'Helvetica-BoldOblique', 'Times-Italic', 'Times-BoldItalic', 'Courier-Oblique', 'Courier-BoldOblique'].forEach((f, i) => obj(10 + i, `<< /Type /Font /Subtype /Type1 /BaseFont /${f} /Encoding /WinAnsiEncoding >>`));
   /* Números de las imágenes (después de la información y de los datos del esquema) */
   let nextObj = info + (bin ? 2 : 1);
   imgs.forEach(im => { im.num = nextObj++; if (im.smask) im.snum = nextObj++; });
   const xres = imgs.length ? ` /XObject << ${imgs.map(im => `${im.name} ${im.num} 0 R`).join(' ')} >>` : '';
   contents.forEach((c, i) => {
-    obj(first + i * 2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(PW)} ${n(PH)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R /F7 9 0 R >>${xres} >> /Contents ${first + i * 2 + 1} 0 R >>`);
+    obj(first + i * 2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(PW)} ${n(PH)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R /F7 9 0 R /F8 10 0 R /F9 11 0 R /F10 12 0 R /F11 13 0 R /F12 14 0 R /F13 15 0 R >>${xres} >> /Contents ${first + i * 2 + 1} 0 R >>`);
     obj(first + i * 2 + 1, `<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
   });
   const d = new Date(), p2 = v => String(v).padStart(2, '0');
@@ -5423,7 +5453,7 @@ function cleanDef(d){
   if (!d || typeof d !== 'object' || !Array.isArray(d.g)) return null;
   const g = d.g.slice(0, 30000).map(cleanPrim).filter(Boolean);
   const s = (Array.isArray(d.s) ? d.s : []).slice(0, 120).filter(x => x && fin(x.x) && fin(x.y) && fin(x.z) && x.z > 0).map(x => Object.assign({x:r2(x.x), y:r2(x.y), z:Math.max(0.2, Math.min(300, Math.round(x.z * 1000) / 1000)), r:fin(x.r) ? r2(x.r) : 0, b:x.b ? 1 : 0, c:colOk(x.c), l:String(x.l == null ? '' : x.l).slice(0, 40), d:String(x.d == null ? '' : x.d).slice(0, 300)},
-    fin(x.fw) && x.fw > 0 ? {fw:Math.round(x.fw * 1000) / 1000} : {}, x.ff === 'serif' || x.ff === 'mono' ? {ff:x.ff} : {}));
+    fin(x.fw) && x.fw > 0 ? {fw:Math.round(x.fw * 1000) / 1000} : {}, x.ff === 'serif' || x.ff === 'mono' ? {ff:x.ff} : {}, x.it ? {it:1} : {}));
   if (!g.length && !s.length) return null;
   const t = (Array.isArray(d.t) ? d.t : []).slice(0, 200).filter(q => Array.isArray(q) && fin(q[0]) && fin(q[1])).map(q => [r2(q[0]), r2(q[1]), 'nsew'.indexOf(q[2]) >= 0 && q[2] ? q[2] : 's']);
   let bb = Array.isArray(d.bb) && d.bb.length === 4 && d.bb.every(fin) && d.bb[2] >= d.bb[0] && d.bb[3] >= d.bb[1] ? d.bb.map(r2) : null;
@@ -5475,7 +5505,7 @@ function register(k, d){
         const v = p && p['t' + i] != null ? String(p['t' + i]) : x.d; if (!v || !v.trim()) return;
         /* Ancho exacto: el de este símbolo en el original (f, o) o el del dibujo, mientras el texto no se cambie. */
         const fw = p && p['f' + i] && v === p['o' + i] ? +p['f' + i] : x.fw && v === x.d && !(p && p['f' + i]) ? x.fw : 0;
-        g.t(x.x, x.y, v, Object.assign({size:x.z, anchor:'start', base:'alpha', bold:!!x.b, c:x.c || '#000000', rot:x.r}, fw > 0 ? {fw} : {}, x.ff ? {ff:x.ff} : {}));
+        g.t(x.x, x.y, v, Object.assign({size:x.z, anchor:'start', base:'alpha', bold:!!x.b, c:x.c || '#000000', rot:x.r}, fw > 0 ? {fw} : {}, x.ff ? {ff:x.ff} : {}, x.it ? {it:1} : {}));
       });
     }
   };
@@ -5606,6 +5636,7 @@ function exactText(t){
   const o = {type:'text', x:r2(t.x), y:r2(t.y), s:t.s, size:Math.round(t.size * 1000) / 1000, b:!!t.bold, rot:0, ang:Math.round((t.rot || 0) * 1000) / 1000};
   if (t.c && /^#[0-9a-f]{6}$/i.test(t.c) && t.c.toLowerCase() !== '#000000') o.col = t.c.toLowerCase();
   if (t.ff) o.ff = t.ff;
+  if (t.it) o.it = true;
   if (w > 0 && t.s.trim()) { o.fw = Math.round(w * 1000) / 1000; o.fws = t.s; }
   if (t.o != null) o.zo = t.o;
   return o;
@@ -7766,6 +7797,11 @@ function normDoc(d){
       }
     } else if (e.type === 'text' && isNum(x) && isNum(y)) {
       n = {type:'text', id, x, y, s:e.s == null || typeof e.s === 'object' ? 'Texto' : String(e.s).slice(0, 2000), size:clamp(+e.size || 3.5, 1, 40), b:!!e.b, rot:e.rot === -90 ? -90 : 0};
+      /* Color, tipo de letra, cursiva y subrayado (los de la app y los de los planos importados) */
+      if (typeof e.col === 'string' && /^#[0-9a-f]{6}$/i.test(e.col) && e.col.toLowerCase() !== '#000000') n.col = e.col.toLowerCase();
+      if (e.ff === 'serif' || e.ff === 'mono') n.ff = e.ff;
+      if (e.it === true || e.it === 1) n.it = true;
+      if (e.u === true || e.u === 1) n.u = true;
       /* Texto de un plano importado: en su sitio exacto (línea base), con su giro, color, letra y ancho originales. */
       if (e.ang != null && isNum(+e.ang)) {
         n.ang = Math.round(+e.ang * 1000) / 1000; n.size = clamp(+e.size || 3.5, 0.2, 300);
@@ -8424,7 +8460,8 @@ function placeSymbol(k, w){
 }
 function addText(w){
   /* Donde se toca queda el centro de la primera línea, y se escribe ahí mismo. */
-  const el = {type:'text', id:uid(), x:snapG(w[0], 1), y:snapG(w[1] - 3.5 * 0.625, 0.5), s:'', size:3.5, b:false, rot:0};
+  const T = txtDef();
+  const el = Object.assign({type:'text', id:uid(), x:snapG(w[0], 1), y:snapG(w[1] - T.size * 0.625, 0.5), s:'', size:T.size, b:T.b, rot:0}, T.it ? {it:true} : {}, T.u ? {u:true} : {}, T.ff ? {ff:T.ff} : {}, T.col ? {col:T.col} : {});
   doc.els.push(el); sel = new Set([el.id]);
   rerenderEl(el); renderOverlay();
   edOpen('text', el.id, {isNew:true});
@@ -8447,7 +8484,7 @@ function edSpec(){
     return {x:f.tx, cy:f.ty, size:f.size, bold:f.bold, minW:f.box[2] - f.tx - 1};
   }
   const el = byId(ed.id); if (!el) return null;
-  if (el.type === 'text') { const z = +el.size || 3.5; return {x:el.rot === -90 ? el.x - z * 0.2 : el.x, cy:el.y + z * 0.625, size:z, bold:!!el.b, minW:z * 4}; }
+  if (el.type === 'text') { const z = +el.size || 3.5; return {x:el.rot === -90 ? el.x - z * 0.2 : el.x, cy:el.y + z * 0.625, size:z, bold:!!el.b, it:!!el.it, u:!!el.u, ff:el.ff || '', col:txtCol(el), minW:z * 4}; }
   if (el.type === 'frame') return {x:el.x + 1.6, cy:el.y + 3.2, size:2.8, bold:true, minW:Math.min(Math.max(10, el.w - 3), 50)};
   return null;
 }
@@ -8458,16 +8495,28 @@ function edPlace(){
   /* Si la letra en pantalla es muy pequeña, el cuadro se agranda para que se lea bien al escribir. */
   const fpx = Math.max(15, sp.size * view.s), lh = Math.round(fpx * 1.25);
   const lines = ied.value.split('\n'), shown = ied.value ? lines : [ied.placeholder || ''];
-  const tw = Math.max(...shown.map(l => textW(l, fpx, sp.bold)));
+  const tw = Math.max(...shown.map(l => textW(l, fpx, sp.bold, sp.ff)));
   const w = Math.ceil(Math.max(sp.minW * view.s, tw + fpx * 1.2, 56)) + 10, h = Math.max(1, lines.length) * lh + 8;
   const left = clamp(r.left - sr.left + (sp.x - view.x) * view.s - 5, 4, Math.max(4, sr.width - w - 4));
   const top = clamp(r.top - sr.top + (sp.cy - view.y) * view.s - lh / 2 - 4, 4, Math.max(4, sr.height - h - 4));
   const st = ied.style;
   st.left = left + 'px'; st.top = top + 'px'; st.width = w + 'px'; st.height = h + 'px';
   st.fontSize = fpx + 'px'; st.lineHeight = lh + 'px'; st.fontWeight = sp.bold ? '700' : '400';
+  /* Lo que se escribe se ve con su letra: cursiva, tipo de letra, color y subrayado. */
+  st.fontStyle = sp.it ? 'italic' : 'normal'; st.fontFamily = FFCSS[sp.ff || ''] || FFCSS['']; st.color = sp.col || '#000'; st.textDecoration = sp.u ? 'underline' : 'none';
+  /* Barra de la letra y del dictado: encima del cuadro, o debajo si arriba no cabe. La ayuda va al otro lado. */
+  let barAbove = null;
+  if (!tbar.hidden) {
+    const bw = tbar.offsetWidth, bh = tbar.offsetHeight;
+    tbar.style.left = clamp(left, 4, Math.max(4, sr.width - bw - 4)) + 'px';
+    barAbove = top - bh - 8 >= 4;
+    tbar.style.top = (barAbove ? top - bh - 8 : top + h + 8) + 'px';
+  }
   const tw2 = iedTip.offsetWidth || 0, below = top + h + 4 + 26 < sr.height;
+  const tipTop = barAbove === null ? (below ? top + h + 4 : Math.max(4, top - 26)) : barAbove ? (below ? top + h + 4 : null) : (top - 26 >= 4 ? top - 26 : null);
+  iedTip.style.visibility = tipTop == null ? 'hidden' : '';
   iedTip.style.left = clamp(left, 4, Math.max(4, sr.width - tw2 - 4)) + 'px';
-  iedTip.style.top = (below ? top + h + 4 : Math.max(4, top - 26)) + 'px';
+  iedTip.style.top = (tipTop == null ? 4 : tipTop) + 'px';
 }
 /* En el iPad, si el teclado tapa lo que se escribe (el cajetín está abajo), la hoja se desplaza para verlo. */
 function edEnsureVisible(){
@@ -8506,12 +8555,14 @@ function edOpen(kind, ref, o){
   ied.setAttribute('aria-label', kind === 'info' ? 'Cajetín: ' + CAJ_NAMES[ref] : kind === 'frame' ? 'Nombre del recuadro' : 'Texto');
   iedTip.textContent = kind === 'info' ? 'Cajetín · ' + CAJ_NAMES[ref] + ' — Enter para terminar · Tab, siguiente casilla' : kind === 'text' ? 'Enter para terminar · Mayús+Enter, otra línea' : 'Enter para terminar';
   ied.hidden = false; iedTip.hidden = false;
+  txtPal = false; tbar.hidden = false; tbar.innerHTML = tbarHTML();
   if (o.append != null) edApply(ied.value);
   edPlace();
   renderOverlay(); renderProps();
   try { ied.focus({preventScroll:true}); } catch (er) { ied.focus(); }
   if (o.selectAll) ied.select(); else { const n = ied.value.length; try { ied.setSelectionRange(n, n); } catch (er) {} }
   edEnsureVisible();
+  updateBanner();
   return true;
 }
 function edApply(v){
@@ -8522,8 +8573,10 @@ function edApply(v){
 /* soft: se sigue escribiendo el mismo texto en el panel de propiedades; no se quita aunque esté vacío ni se rehace el panel. */
 function edClose(keep, soft){
   if (!ed) return;
+  dictStop(true);
   const e = ed; ed = null;
-  ied.hidden = true; iedTip.hidden = true;
+  ied.hidden = true; iedTip.hidden = true; tbar.hidden = true; txtPal = false;
+  updateBanner();
   if (document.activeElement === ied) ied.blur();
   if (e.kind === 'info') { if (!keep) doc.info[e.k] = e.orig; }
   else {
@@ -8546,6 +8599,7 @@ ied.addEventListener('input', () => {
 ied.addEventListener('keydown', e => {
   e.stopPropagation();
   if (!ed || e.isComposing || e.keyCode === 229) return;
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && ed.kind === 'text' && /^[biu]$/i.test(e.key)) { e.preventDefault(); const k = e.key.toLowerCase(); txtAct(k === 'i' ? 'it' : k); return; }
   if (e.key === 'Enter' && !(ed.multi && (e.shiftKey || e.altKey))) { e.preventDefault(); edClose(true); }
   else if (e.key === 'Escape') { e.preventDefault(); edClose(true); }
   else if (e.key === 'Tab' && ed.kind === 'info') {
@@ -8558,17 +8612,147 @@ ied.addEventListener('blur', e => {
   if (!ed) return;
   /* Si el navegador quita el foco justo al abrir (sin ir a ningún otro sitio), se devuelve: así siempre se puede escribir. */
   if (performance.now() - ed.t0 < 450 && (!e.relatedTarget || e.relatedTarget === document.body) && !ied.hidden) { setTimeout(() => { if (ed && document.activeElement !== ied) { try { ied.focus({preventScroll:true}); } catch (er) { ied.focus(); } } }, 0); return; }
+  if ((e.relatedTarget && tbar.contains(e.relatedTarget)) || performance.now() - tbarHold < 600) { setTimeout(() => { if (ed && document.activeElement !== ied) { try { ied.focus({preventScroll:true}); } catch (er) { ied.focus(); } } }, 0); return; }
   edClose(true, samePropField(e.relatedTarget));
 });
 /* Un clic en la hoja no debe llevarse el foco del cuadro de escritura ni seleccionar nada de la página. */
 svg.addEventListener('mousedown', e => e.preventDefault());
 /* Tocar o hacer clic en cualquier otro sitio termina la escritura (Safari no quita el foco al pulsar un botón). */
 document.addEventListener('pointerdown', e => {
-  if (!ed || e.target === ied) return;
+  if (!ed || e.target === ied || tbar.contains(e.target)) return;
   /* Con «Solo Apple Pencil», un dedo o la palma sobre el plano no cortan lo que se está escribiendo. */
   if (e.pointerType === 'touch' && svg.contains(e.target) && pencilOnly()) return;
   edClose(true, samePropField(e.target));
 }, true);
+/* ---------- Letra de los textos: tamaño, negrita, cursiva, subrayado, tipo de letra y color ----------
+   Se cambia en la barra que sale encima del texto al escribir, en el aviso de la herramienta Texto (para los
+   textos nuevos) y en el panel del texto elegido. Lo último elegido al escribir se usa en los textos nuevos. */
+const tbar = $('#tbar');
+const TSIZES = [1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 12, 14, 16, 20, 25, 30, 40];
+const TCOLS = [['#000000', 'Negro'], ['#c62828', 'Rojo'], ['#1f3a93', 'Azul oscuro'], ['#2f80ed', 'Azul'], ['#2e9e44', 'Verde'], ['#7b4a26', 'Marrón'], ['#f57c00', 'Naranja'], ['#7e3fb8', 'Violeta'], ['#8c9196', 'Gris']];
+const FFN = {'':'Normal', serif:'Clásica', mono:'Máquina'};
+const FFCSS = {'':'Helvetica,Arial,sans-serif', serif:"'Times New Roman',Times,serif", mono:"'Courier New',Courier,monospace"};
+const MIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>';
+let txtPal = false, tbarHold = -1e9;
+function txtDef(){
+  const t = prefs.txt && typeof prefs.txt === 'object' ? prefs.txt : {};
+  const size = isFinite(+t.size) && +t.size >= 1 && +t.size <= 40 ? +t.size : 3.5;
+  const col = typeof t.col === 'string' && /^#[0-9a-f]{6}$/i.test(t.col) && t.col.toLowerCase() !== '#000000' ? t.col.toLowerCase() : '';
+  return {size, b:!!t.b, it:!!t.it, u:!!t.u, ff:t.ff === 'serif' || t.ff === 'mono' ? t.ff : '', col};
+}
+function txtSaveDef(st){ prefs.txt = {size:st.size, b:!!st.b, it:!!st.it, u:!!st.u, ff:st.ff || '', col:st.col || ''}; savePrefs(); }
+function txtStyleOf(el){ const c = txtCol(el).toLowerCase(); return {size:+el.size || 3.5, b:!!el.b, it:!!el.it, u:!!el.u, ff:el.ff === 'serif' || el.ff === 'mono' ? el.ff : '', col:c === '#000' || c === '#000000' ? '' : c}; }
+function stepSize(z, dir){
+  if (dir > 0) { const n = TSIZES.find(v => v > z + 0.01); return n || 40; }
+  const n = TSIZES.slice().reverse().find(v => v < z - 0.01); return n || 1;
+}
+const fmtMm = v => String(Math.round(v * 100) / 100).replace('.', ',');
+function txtCtlHTML(st, edit){
+  const col = st.col || '#000000', cn = (TCOLS.find(c => c[0] === col) || [0, 'Otro color'])[1];
+  return `<button class="tx" type="button" data-tx="sz-" aria-label="Letra más pequeña" title="Letra más pequeña"${st.size <= 1 ? ' disabled' : ''}>A−</button>`
+    + `<span class="tx tx-sz" title="Tamaño de la letra">${fmtMm(st.size)} mm</span>`
+    + `<button class="tx" type="button" data-tx="sz+" aria-label="Letra más grande" title="Letra más grande"${st.size >= 40 ? ' disabled' : ''}>A+</button><span class="tx-sep"></span>`
+    + `<button class="tx tx-b" type="button" data-tx="b" aria-pressed="${!!st.b}" aria-label="Negrita" title="Negrita (⌘B)">N</button>`
+    + `<button class="tx tx-i" type="button" data-tx="it" aria-pressed="${!!st.it}" aria-label="Cursiva" title="Cursiva (⌘I)">K</button>`
+    + `<button class="tx tx-u" type="button" data-tx="u" aria-pressed="${!!st.u}" aria-label="Subrayado" title="Subrayado (⌘U)">S</button>`
+    + `<button class="tx" type="button" data-tx="ff" aria-label="Tipo de letra: ${FFN[st.ff || '']}. Toca para cambiarlo" title="Tipo de letra"><span style="font-family:${FFCSS[st.ff || ''].replace(/"/g, '&quot;')}">Aa</span> ${FFN[st.ff || '']}</button>`
+    + `<button class="tx" type="button" data-tx="col" aria-expanded="${txtPal}" aria-label="Color: ${hesc(cn)}" title="Color"><span class="tx-dot" style="background:${col}"></span></button>`
+    + (edit ? `<span class="tx-sep"></span>${micBtnHTML()}<button class="tx ok" type="button" data-tx="ok">OK</button>` : '')
+    + (txtPal ? `<div class="bpal">${TCOLS.map(c => `<button type="button" class="sw${col === c[0] ? ' on' : ''}" data-tx="c" data-v="${c[0]}" style="background:${c[0]}" title="${hesc(c[1])}" aria-label="${hesc(c[1])}"></button>`).join('')}</div>` : '');
+}
+const micBtnHTML = () => `<button class="tx mic${dict ? ' on' : ''}" type="button" data-tx="mic" aria-pressed="${!!dict}" aria-label="${dict ? 'Parar el dictado' : 'Dictar por voz'}" title="${dict ? 'Parar el dictado' : 'Dictar por voz'}">${MIC_SVG}<span>${dict ? 'Escuchando…' : 'Dictar'}</span></button>`;
+function tbarHTML(){
+  if (!ed) return '';
+  if (ed.kind === 'text') { const el = byId(ed.id); if (el) return txtCtlHTML(txtStyleOf(el), true); }
+  /* Cajetín y recuadros: su letra es fija; solo dictar y terminar. */
+  return micBtnHTML() + '<button class="tx ok" type="button" data-tx="ok">OK</button>';
+}
+function refreshTxtUI(){
+  if (ed && !tbar.hidden) { tbar.innerHTML = tbarHTML(); edPlace(); }
+  if (tool === 'text') updateBanner();
+}
+function txtAct(a, v){
+  if (a === 'mic') { dictToggle(); return; }
+  if (a === 'ok') { dictStop(); edClose(true); return; }
+  if (a === 'col') { txtPal = !txtPal; refreshTxtUI(); return; }
+  const el = ed && ed.kind === 'text' ? byId(ed.id) : null;
+  const st = el ? txtStyleOf(el) : txtDef(), was = Object.assign({}, st);
+  if (a === 'sz-' || a === 'sz+') st.size = stepSize(st.size, a === 'sz+' ? 1 : -1);
+  else if (a === 'b' || a === 'it' || a === 'u') st[a] = !st[a];
+  else if (a === 'ff') st.ff = st.ff === '' ? 'serif' : st.ff === 'serif' ? 'mono' : '';
+  else if (a === 'c') { const c = String(v || '').toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(c)) return; st.col = c === '#000000' ? '' : c; txtPal = false; }
+  else return;
+  if (el) {
+    el.size = st.size; el.b = st.b;
+    ['it', 'u'].forEach(k => { if (st[k]) el[k] = true; else delete el[k]; });
+    if (st.ff) el.ff = st.ff; else delete el.ff;
+    if (st.col) el.col = st.col; else delete el.col;
+    /* Un texto importado que cambia de letra o tamaño deja de ir estirado al ancho del original. */
+    if (st.size !== was.size || st.b !== was.b || st.it !== was.it || st.ff !== was.ff) { delete el.fw; delete el.fws; }
+    rerenderEl(el); renderOverlay();
+    if (sel.size === 1 && sel.has(el.id)) renderProps();
+  }
+  txtSaveDef(st);
+  refreshTxtUI();
+}
+/* Los botones van al apoyar el dedo, el Pencil o el ratón, sin quitar el foco al cuadro: el teclado del iPad no se
+   cierra y se sigue escribiendo. Con el teclado del Mac (Tab y espacio) van con el clic. */
+function txtWire(box){
+  box.addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-tx]'); if (!b) { if (box === tbar) { e.preventDefault(); tbarHold = performance.now(); } return; }
+    e.preventDefault(); tbarHold = performance.now();
+    if (e.button > 0 || b.disabled) return;
+    txtAct(b.dataset.tx, b.dataset.v);
+  });
+  box.addEventListener('click', e => { const b = e.target.closest('[data-tx]'); if (b && !e.detail && !b.disabled) txtAct(b.dataset.tx, b.dataset.v); });
+}
+txtWire(tbar); txtWire($('#banner'));
+
+/* ---------- Dictado por voz ----------
+   Lo dicho se escribe donde está el cursor del texto que se está escribiendo (también en el cajetín y en los
+   recuadros). Usa el reconocimiento de voz del navegador; si no lo hay o no se deja, se puede dictar con el
+   micrófono del teclado del iPad, que funciona sin conexión. */
+let dict = null;
+const SRec = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const DICT_ERR = {'not-allowed':'No hay permiso para el micrófono. Actívalo en Ajustes, o dicta con el micrófono del teclado del iPad.', 'service-not-allowed':'El dictado de la app no está disponible aquí. Dicta con el micrófono del teclado del iPad (funciona sin internet) o, en el Mac, pulsando dos veces la tecla Control.', 'network':'El dictado de la app necesita internet. Dicta con el micrófono del teclado del iPad, que funciona sin conexión.', 'no-speech':'No te he oído. Vuelve a tocar «Dictar».', 'audio-capture':'No encuentro el micrófono.', 'aborted':'', 'language-not-supported':'El dictado en español no está disponible en este aparato. Usa el micrófono del teclado.'};
+function dictToggle(){
+  if (dict) { dictStop(); return; }
+  if (!ed) return;
+  const SR = SRec();
+  if (!SR) { toast('Para dictar, pulsa el micrófono del teclado del iPad. En el Mac, pulsa dos veces la tecla Control (o Fn).', 6000); try { ied.focus({preventScroll:true}); } catch (er) { ied.focus(); } return; }
+  const v = ied.value, a = typeof ied.selectionStart === 'number' ? ied.selectionStart : v.length, b = typeof ied.selectionEnd === 'number' ? ied.selectionEnd : a;
+  const d = {pre:v.slice(0, a), post:v.slice(b), ed};
+  try {
+    const rec = new SR(); d.rec = rec;
+    rec.lang = 'es-ES'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+    rec.onresult = ev => {
+      if (dict !== d || ed !== d.ed) return;
+      let said = '';
+      for (let i = 0; i < ev.results.length; i++) said += ev.results[i][0].transcript + ' ';
+      said = said.replace(/\s+/g, ' ').trim();
+      if (!said) return;
+      const sep = d.pre && !/\s$/.test(d.pre) ? ' ' : '', after = d.post && !/^\s/.test(d.post) ? ' ' : '';
+      if (!d.pre.trim()) said = said.charAt(0).toUpperCase() + said.slice(1);
+      let nv = d.pre + sep + said + after + d.post;
+      if (!ed.multi) nv = nv.replace(/[\r\n]+/g, ' ');
+      ied.value = nv;
+      const caret = (d.pre + sep + said).length;
+      try { ied.setSelectionRange(caret, caret); } catch (er) {}
+      edApply(nv); edPlace();
+    };
+    rec.onerror = ev => { const m = DICT_ERR[ev.error]; if (m !== '') toast(m || 'El dictado se ha parado (' + ev.error + ').', 6000); };
+    rec.onend = () => { if (dict === d) { dict = null; refreshTxtUI(); } };
+    rec.start();
+    dict = d;
+  } catch (er) { dict = null; toast('No se ha podido empezar a dictar. Usa el micrófono del teclado del iPad.', 5000); }
+  refreshTxtUI();
+}
+/* quiet: al terminar de escribir no hace falta volver a pintar la barra. */
+function dictStop(quiet){
+  const d = dict; dict = null;
+  if (d && d.rec) { try { d.rec.stop(); } catch (er) {} }
+  if (d && !quiet) refreshTxtUI();
+}
 /* Muestra el tamaño mientras se arrastra el asa. */
 let sizeT = 0;
 function showSize(txt){ const t = $('#szbadge'); t.textContent = txt; t.hidden = false; clearTimeout(sizeT); }
@@ -8702,7 +8886,7 @@ function copySel(){ clip = doc.els.filter(e => sel.has(e.id)).map(clone); pasteN
 function textRun(p){
   const w = p.fw > 0 ? p.fw : textW(p.s, p.size, p.bold, p.ff), dx = p.anchor === 'end' ? -w : p.anchor === 'middle' ? -w / 2 : 0, dy = p.base === 'mid' ? p.size * 0.355 : 0;
   const th = (p.rot || 0) * Math.PI / 180, co = Math.cos(th), si = Math.sin(th);
-  return {s:p.s, x:p.x + dx * co - dy * si, y:p.y + dx * si + dy * co, size:p.size, rot:p.rot || 0, bold:!!p.bold, c:p.c, w};
+  return {s:p.s, x:p.x + dx * co - dy * si, y:p.y + dx * si + dy * co, size:p.size, rot:p.rot || 0, bold:!!p.bold, it:!!p.it, ff:p.ff, c:p.c, w};
 }
 /* «Añadir símbolos»: tocar un símbolo del plano lo guarda en Mis símbolos con el nombre que se le ponga. */
 function addSymAt(t){
@@ -8730,7 +8914,7 @@ function groupSel(){
   const ox = Math.round((b[0] + b[2])) / 2, oy = Math.round((b[1] + b[3])) / 2;
   const g = [], sl = [], vals = [], used = new Set();
   sorted(S).forEach(e => elPrims(e, null, []).forEach(p => {
-    if (p.t === 'x') { if (!String(p.s).trim()) return; const t = textRun(p); sl.push(Object.assign({x:t.x - ox, y:t.y - oy, z:t.size, r:t.rot, b:t.bold ? 1 : 0, c:p.c && !/^#0{3}(0{3})?$/.test(p.c) ? p.c : '', l:IMP.slotLabel(t.s, used), d:t.s}, p.fw ? {fw:p.fw} : {}, p.ff ? {ff:p.ff} : {})); vals.push(t.s); return; }
+    if (p.t === 'x') { if (!String(p.s).trim()) return; const t = textRun(p); sl.push(Object.assign({x:t.x - ox, y:t.y - oy, z:t.size, r:t.rot, b:t.bold ? 1 : 0, c:p.c && !/^#0{3}(0{3})?$/.test(p.c) ? p.c : '', l:IMP.slotLabel(t.s, used), d:t.s}, p.fw ? {fw:p.fw} : {}, p.ff ? {ff:p.ff} : {}, p.it ? {it:1} : {})); vals.push(t.s); return; }
     const q = IMP.primToDef(p, ox, oy); if (q) g.push(q);
   }));
   /* Bornes: donde le llega un cable (o un borne) de fuera, los bornes libres de sus símbolos
@@ -9312,6 +9496,8 @@ function updateBanner(){
     if (wireDraft) h = `<span class="mtag">Cable: toca para hacer esquinas</span><button class="bb pri" data-b="wfinish" type="button">Terminar</button><button class="bb" data-b="wcancel" type="button">Cancelar</button>`;
     else h = `<button class="bb${wireKind === 'linea' ? ' on' : ''}" data-b="wk-linea" type="button">Línea</button><button class="bb${wireKind === 'barra' ? ' on' : ''}" data-b="wk-barra" type="button">Barra</button><button class="bb${wireKind === 'cable' ? ' on' : ''}" data-b="wk-cable" type="button" title="Cable grueso con su color, para cablear aparatos 2D">Cable 2D</button><button class="bb${wirePal ? ' on' : ''}" data-b="wcol" type="button" aria-label="Color del cable">${dot}Color</button>${stepBtns}`
       + (wirePal ? `<div class="bpal">${Object.keys(WCOL).map(k => `<button type="button" class="sw${(prefs.wireCol || 'negro') === k ? ' on' : ''}" data-b="wc-${k}" style="${swStyle(k)}" title="${hesc(wireColName(k))}" aria-label="${hesc(wireColName(k))}"></button>`).join('')}<label class="sw sw-any" title="Otro color"><input type="color" id="wc-any" value="${/^#/.test(prefs.wireCol || '') ? prefs.wireCol : '#ff00aa'}" aria-label="Otro color"></label><span class="bpal-n">${hesc(wireColName(prefs.wireCol || 'negro'))}</span></div>` : '');
+  } else if (tool === 'text' && !(ed && ed.kind === 'text')) {
+    h = `<span class="mtag">Toca el plano para escribir</span>` + txtCtlHTML(txtDef(), false);
   } else if (tool === 'addsym') {
     h = `<span class="mtag">Toca un símbolo del plano para añadirlo a Mis símbolos</span><button class="bb pri" data-b="addsym-off" type="button">Terminar</button>`;
   } else if (tool === 'place' && SYM[placeKind]) {
@@ -9745,10 +9931,17 @@ function renderProps(){
         + NUDGE + '<div class="row"><button class="btn del grow1" type="button" data-act="del">Borrar cable</button></div>';
     } else if (el.type === 'text') {
       title.textContent = 'Texto';
+      const tcol = txtCol(el).toLowerCase() === '#000' ? '#000000' : txtCol(el).toLowerCase(), tcolIn = TCOLS.some(c => c[0] === tcol);
       h = fieldHTML('el', 's', 'Texto', el.s, {area:true})
-        + '<p class="hint" style="margin-top:-4px">O escribe en el plano: toca otra vez el texto, o selecciónalo y escribe.</p>'
-        + fieldHTML('el', 'size', 'Tamaño de letra', String(el.size), {u:'mm', num:true}) + chipsHTML('el', 'size', String(el.size), ['2', '2.5', '3.5', '5', '7'], ['2', '2,5', '3,5', '5', '7'])
-        + segHTML('Negrita', 'el', 'b', String(!!el.b), ['false', 'true'], ['No', 'Sí'])
+        + `<div class="row" style="margin-top:-4px"><button class="btn grow1" type="button" data-act="tdict">${MIC_SVG.replace('<svg ', '<svg class="ico-mic" ')}Dictar</button></div>`
+        + '<p class="hint" style="margin-top:-4px">O escribe en el plano: toca otra vez el texto, o selecciónalo y escribe. Al escribir en el plano sale encima una barra para cambiar la letra y dictar.</p>'
+        + fieldHTML('el', 'size', 'Tamaño de letra', String(el.size), {u:'mm', num:true}) + chipsHTML('el', 'size', String(el.size), ['2', '2.5', '3.5', '5', '7', '10'], ['2', '2,5', '3,5', '5', '7', '10'])
+        + `<div class="f"><span class="fl">Estilo</span><div class="chips">`
+          + `<button class="chip" type="button" data-scope="el" data-k="b" data-v="${!el.b}" aria-pressed="${!!el.b}" style="font-weight:800">Negrita</button>`
+          + `<button class="chip" type="button" data-scope="el" data-k="it" data-v="${!el.it}" aria-pressed="${!!el.it}" style="font-style:italic">Cursiva</button>`
+          + `<button class="chip" type="button" data-scope="el" data-k="u" data-v="${!el.u}" aria-pressed="${!!el.u}" style="text-decoration:underline;text-underline-offset:3px">Subrayado</button></div></div>`
+        + segHTML('Tipo de letra', 'el', 'ff', el.ff === 'serif' || el.ff === 'mono' ? el.ff : '', ['', 'serif', 'mono'], ['Normal', 'Clásica', 'Máquina'])
+        + `<div class="f"><span class="fl">Color</span><div class="pal">${TCOLS.map(c => `<button type="button" class="sw${tcol === c[0] ? ' on' : ''}" data-scope="el" data-k="col" data-v="${c[0]}" style="background:${c[0]}" title="${hesc(c[1])}" aria-label="${hesc(c[1])}"></button>`).join('')}<label class="sw sw-any${tcolIn ? '' : ' on'}" title="Otro color"${tcolIn ? '' : ` style="background:${tcol}"`}><input type="color" data-scope="el" data-k="col" value="${tcol}" aria-label="Otro color"></label></div><p class="hint" style="margin:0">${hesc((TCOLS.find(c => c[0] === tcol) || [0, 'Otro color'])[1])} · <button type="button" class="linkbtn" data-act="tdef">Usar esta letra en los textos nuevos</button></p></div>`
         + segHTML('Dirección', 'el', 'rot', String(el.rot || 0), ['0', '-90'], ['Horizontal', 'Vertical'])
         + ACTS(false);
     } else if (el.type === 'frame') {
@@ -9774,7 +9967,7 @@ function renderProps(){
   updatePanels();
 }
 /* Al elegir a mano un tipo de línea o un giro, lo importado deja de llevar su estilo exacto y toma el de la app. */
-function dropExact(e){ ['lw', 'dash', 'dp', 'cap', 'join', 'ang', 'fw', 'fws', 'col', 'ff'].forEach(k => { if (k === 'col' && e.type === 'wire') return; delete e[k]; }); }
+function dropExact(e){ ['lw', 'dash', 'dp', 'cap', 'join', 'ang', 'fw', 'fws', 'col', 'ff'].forEach(k => { if (k === 'col' && e.type === 'wire') return; if ((k === 'col' || k === 'ff') && e.type === 'text') return; delete e[k]; }); }
 function setVal(scope, k, v, el){
   if (scope === 'p') el.p[k] = v;
   else if (scope === 'el') {
@@ -9788,6 +9981,9 @@ function setVal(scope, k, v, el){
     else if (k === 'ls' || k === 'rot') el[k] = +v;
     else if (k === 'size' || k === 'w' || k === 'h') { const n = parseFloat(String(v).replace(',', '.')); if (!isNaN(n) && n > 0) { el[k] = k === 'size' ? clamp(n, 1, 40) : Math.min(2000, Math.max(5, n)); if (k === 'size') { delete el.fw; delete el.fws; } } }
     else if (k === 'k' && el.type === 'wire') { el.k = v; dropExact(el); }
+    else if (el.type === 'text' && (k === 'b' || k === 'it' || k === 'u')) { const on = v === true || v === 'true'; if (k === 'b') el.b = on; else if (on) el[k] = true; else delete el[k]; if (k !== 'u') { delete el.fw; delete el.fws; } }
+    else if (el.type === 'text' && k === 'ff') { if (v === 'serif' || v === 'mono') el.ff = v; else delete el.ff; delete el.fw; delete el.fws; }
+    else if (el.type === 'text' && k === 'col') { const c = String(v || '').toLowerCase(); if (/^#[0-9a-f]{6}$/.test(c) && c !== '#000000') el.col = c; else if (c === '#000000' || !c) delete el.col; }
     else if (k === 'b' || k === 'dash') el[k] = v === 'true';
     else el[k] = v;
   }
@@ -9841,6 +10037,8 @@ $('#props-body').addEventListener('click', e => {
   if (a === 'selin') { const c = byId([...sel][0]); if (c && c.type === 'sym') { selectInside(c); renderOverlay(); renderProps(); toast(sel.size + ' elementos seleccionados'); } return; }
   if (a === 'wcdef') { const w = byId([...sel][0]); if (w) { prefs.wireCol = w.col || 'negro'; savePrefs(); toast('Los cables nuevos serán ' + wireColName(prefs.wireCol).toLowerCase()); } return; }
   if (a === 'grp') { groupSel(); return; }
+  if (a === 'tdict') { const t = byId([...sel][0]); if (t && t.type === 'text' && edOpen('text', t.id)) dictToggle(); return; }
+  if (a === 'tdef') { const t = byId([...sel][0]); if (t && t.type === 'text') { txtSaveDef(txtStyleOf(t)); if (tool === 'text') updateBanner(); toast('Los textos nuevos saldrán con esta letra.'); } return; }
   if (a === 'u-sep') { explodeSel(); return; }
   if (a === 'u-mis' || a === 'u-unmis') {
     const el = byId([...sel][0]); if (!el || !SYM[el.k] || !SYM[el.k].u) return;
