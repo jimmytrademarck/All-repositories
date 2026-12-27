@@ -25,7 +25,7 @@ jobs:
       matrix:
         include:
           - nombre: Mac
-            os: macos-14
+            os: macos-latest
             orden: dist:mac
             archivo: escritorio/unifilar/dist/Esquemas-unifilares-Mac.dmg
           - nombre: Windows
