@@ -519,7 +519,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       <div class="mhead"><h2 id="mx-t">Exportar</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
       <button class="opt" type="button" id="x-pdf"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><div><b>PDF</b><span>Para imprimir o enviar. Vectorial, con el cajetín.</span></div></button>
       <button class="opt" type="button" id="x-png"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg><div><b>Imagen PNG</b><span>Para WhatsApp o para pegarla en un documento.</span></div></button>
-      <button class="opt" type="button" id="x-json"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M5 19h14"/></svg><div><b>Archivo del esquema</b><span>Para abrirlo en otro iPad y seguir editándolo.</span></div></button>
+      <button class="opt" type="button" id="x-json"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M5 19h14"/></svg><div><b>Archivo del esquema</b><span>Para abrirlo en otro aparato (iPad, Mac o PC) y seguir editándolo.</span></div></button>
       <p class="hint" id="x-msg" hidden></p>
     </div>
   </div>
@@ -7664,6 +7664,15 @@ function toast(msg, ms, btn){
   toastT = setTimeout(() => { t.hidden = true; }, ms || 2600);
 }
 
+/* ---------- App de escritorio (Mac y Windows) ----------
+   La versión instalada en el Mac o en Windows avisa con window.unifilarNative. Allí no hay Apple Pencil ni palma:
+   el ratón, el trackpad y una pantalla táctil dibujan siempre, y los archivos se guardan con la ventana del sistema. */
+const NATIVE = (() => { try { const n = window.unifilarNative; return n && typeof n === 'object' ? n : null; } catch (e) { return null; } })();
+const NATIVE_WIN = !!(NATIVE && NATIVE.platform === 'win32');
+const ON_MAC = NATIVE ? NATIVE.platform === 'darwin' : /Mac|iPad|iPhone/.test(navigator.platform || navigator.userAgent);
+const MODK = ON_MAC ? '⌘' : 'Ctrl+';
+if (NATIVE) window.__unifilarNote = msg => { try { toast(String(msg).slice(0, 300), 9000); } catch (e) {} };
+
 /* ---------- Guardar o compartir archivos (en iPad abre el menú Compartir) ---------- */
 const FileOut = (function(){
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -7675,6 +7684,14 @@ const FileOut = (function(){
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   async function save(blob, name, mime){
+    /* En la app de escritorio: ventana «Guardar» del Mac o de Windows. Si algo falla, se descarga como siempre. */
+    if (NATIVE && typeof NATIVE.saveFile === 'function') {
+      try {
+        const r = await NATIVE.saveFile(String(name), new Uint8Array(await blob.arrayBuffer()), String(mime || blob.type || ''));
+        if (r && r.ok) return 'saved:' + (r.name || name);
+        if (r && r.cancelled) return 'cancelled';
+      } catch (e) {}
+    }
     if (isIOS && navigator.canShare && navigator.share) {
       let file = null;
       try { file = new File([blob], name, {type: mime || blob.type || 'application/octet-stream'}); } catch (e) { file = null; }
@@ -7696,6 +7713,7 @@ const FileOut = (function(){
 function deliver(blob, name, mime, what){
   FileOut.save(blob, name, mime).then(r => {
     if (r === 'downloaded') toast(what + ' guardado: ' + name, 3500);
+    else if (typeof r === 'string' && r.indexOf('saved:') === 0) toast(what + ' guardado: ' + r.slice(6), 3500);
     else if (r === 'needs-tap') toast(what + ' listo', 15000, {label:'Compartir', fn:() => deliver(blob, name, mime, what)});
   });
 }
@@ -7739,7 +7757,7 @@ const savePrefs = () => { try { localStorage.setItem(K_PREF, JSON.stringify(pref
    para dejar más sitio a la hoja (se puede volver a fijar desde el mismo menú). */
 if (!prefs.dd1) { prefs.dd1 = 1; prefs.lib = false; savePrefs(); }
 /* Dónde se guarda: el texto dice el aparato real (iPad, iPhone o Mac). */
-const DEVN = /iPhone|iPod/.test(navigator.userAgent) ? 'este iPhone' : (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'este iPad' : /Mac/.test(navigator.platform || navigator.userAgent) ? 'este Mac' : 'este equipo';
+const DEVN = NATIVE ? (NATIVE.platform === 'darwin' ? 'este Mac' : 'este ordenador') : /iPhone|iPod/.test(navigator.userAgent) ? 'este iPhone' : (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'este iPad' : /Mac/.test(navigator.platform || navigator.userAgent) ? 'este Mac' : 'este equipo';
 
 function newDoc(name){
   return {app:'unifilar', v:1, id:uid(), name:name || 'Esquema sin título', created:Date.now(), updated:Date.now(),
@@ -8652,9 +8670,9 @@ function txtCtlHTML(st, edit){
   return `<button class="tx" type="button" data-tx="sz-" aria-label="Letra más pequeña" title="Letra más pequeña"${st.size <= 1 ? ' disabled' : ''}>A−</button>`
     + `<span class="tx tx-sz" title="Tamaño de la letra">${fmtMm(st.size)} mm</span>`
     + `<button class="tx" type="button" data-tx="sz+" aria-label="Letra más grande" title="Letra más grande"${st.size >= 40 ? ' disabled' : ''}>A+</button><span class="tx-sep"></span>`
-    + `<button class="tx tx-b" type="button" data-tx="b" aria-pressed="${!!st.b}" aria-label="Negrita" title="Negrita (⌘B)">N</button>`
-    + `<button class="tx tx-i" type="button" data-tx="it" aria-pressed="${!!st.it}" aria-label="Cursiva" title="Cursiva (⌘I)">K</button>`
-    + `<button class="tx tx-u" type="button" data-tx="u" aria-pressed="${!!st.u}" aria-label="Subrayado" title="Subrayado (⌘U)">S</button>`
+    + `<button class="tx tx-b" type="button" data-tx="b" aria-pressed="${!!st.b}" aria-label="Negrita" title="Negrita (${MODK}B)">N</button>`
+    + `<button class="tx tx-i" type="button" data-tx="it" aria-pressed="${!!st.it}" aria-label="Cursiva" title="Cursiva (${MODK}I)">K</button>`
+    + `<button class="tx tx-u" type="button" data-tx="u" aria-pressed="${!!st.u}" aria-label="Subrayado" title="Subrayado (${MODK}U)">S</button>`
     + `<button class="tx" type="button" data-tx="ff" aria-label="Tipo de letra: ${FFN[st.ff || '']}. Toca para cambiarlo" title="Tipo de letra"><span style="font-family:${FFCSS[st.ff || ''].replace(/"/g, '&quot;')}">Aa</span> ${FFN[st.ff || '']}</button>`
     + `<button class="tx" type="button" data-tx="col" aria-expanded="${txtPal}" aria-label="Color: ${hesc(cn)}" title="Color"><span class="tx-dot" style="background:${col}"></span></button>`
     + (edit ? `<span class="tx-sep"></span>${micBtnHTML()}<button class="tx ok" type="button" data-tx="ok">OK</button>` : '')
@@ -8718,6 +8736,11 @@ const DICT_ERR = {'not-allowed':'No hay permiso para el micrófono. Actívalo en
 function dictToggle(){
   if (dict) { dictStop(); return; }
   if (!ed) return;
+  if (NATIVE) {
+    toast(NATIVE_WIN ? 'Para dictar, pulsa la tecla Windows + H y habla: lo que digas se escribe aquí.' : 'Para dictar, pulsa dos veces la tecla Control (o la tecla del micrófono 🎤) y habla: lo que digas se escribe aquí.', 8000);
+    try { ied.focus({preventScroll:true}); } catch (er) { ied.focus(); }
+    return;
+  }
   const SR = SRec();
   if (!SR) { toast('Para dictar, pulsa el micrófono del teclado del iPad. En el Mac, pulsa dos veces la tecla Control (o Fn).', 6000); try { ied.focus({preventScroll:true}); } catch (er) { ied.focus(); } return; }
   const v = ied.value, a = typeof ied.selectionStart === 'number' ? ied.selectionStart : v.length, b = typeof ied.selectionEnd === 'number' ? ied.selectionEnd : a;
@@ -9108,7 +9131,7 @@ function onDown(e){
   }
   if (target) {
     base.wasSel = sel.size === 1 && sel.has(target.id);
-    if (multi || e.shiftKey || e.metaKey) { act = Object.assign(base, {type:'toggle'}); return; }
+    if (multi || e.shiftKey || e.metaKey || (e.ctrlKey && !ON_MAC)) { act = Object.assign(base, {type:'toggle'}); return; }
     /* Pinchar en el extremo de un cable (aunque no esté seleccionado) lo estira desde ahí. */
     if (target.type === 'wire') {
       const tolE = (e.pointerType === 'touch' ? 16 : 10) / view.s, p0 = target.pts[0], p1 = target.pts[target.pts.length - 1];
@@ -9317,7 +9340,7 @@ const safe = fn => e => { try { fn(e); } catch (er) { recover(); } };
    y la palma apoyada mientras se dibuja se ignora: mientras el lápiz está en la pantalla (y un momento después)
    cualquier contacto de la mano se descarta, igual que los contactos grandes. */
 const IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const pencilOnly = () => (prefs.input || (IPAD ? 'pencil' : 'touch')) === 'pencil';
+const pencilOnly = () => !NATIVE && (prefs.input || (IPAD ? 'pencil' : 'touch')) === 'pencil';
 const zt = new Map(), palm = new Set(), penIds = new Set();
 let zoomG = null, penUpAt = -1e9;
 /* La palma da un contacto mucho más grande que un dedo (un dedo en el iPad mide unos 40–50 px). */
@@ -9377,7 +9400,7 @@ function pDown(e){
   if (byTouch(e)) {
     if (pencilOnly()) { tDown(e); return; }
     /* Con «Pencil y dedo», la palma también se ignora mientras se dibuja con el lápiz. */
-    if (penBusy() || performance.now() - penUpAt < 400 || isPalm(e)) { e.preventDefault(); palm.add(e.pointerId); return; }
+    if (!NATIVE && (penBusy() || performance.now() - penUpAt < 400 || isPalm(e))) { e.preventDefault(); palm.add(e.pointerId); return; }
   }
   if (e.pointerType === 'pen') {
     penIds.add(e.pointerId); penSeen = performance.now();
@@ -9538,7 +9561,7 @@ $('#b-caj').addEventListener('click', () => { if (sim) setSim(false); openCajeti
 /* Botón «Mano»: activar o desactivar el uso de la mano (los dedos) en el plano. Solo en pantallas táctiles. */
 function updateHand(){
   const b = $('#b-hand'); if (!b) return;
-  b.hidden = !(navigator.maxTouchPoints > 0);
+  b.hidden = !!NATIVE || !(navigator.maxTouchPoints > 0);
   const on = !pencilOnly();
   b.setAttribute('aria-pressed', String(on));
   b.setAttribute('aria-label', on ? 'Mano activada' : 'Mano desactivada');
@@ -9878,7 +9901,7 @@ function renderProps(){
       + segHTML('Marco de la hoja', 'page', 'marco', String(P.marco !== false), ['true', 'false'], ['Sí', 'No'])
       + segHTML('Rejilla en pantalla', 'pref', 'grid', String(prefs.grid), ['true', 'false'], ['Sí', 'No'])
       + segHTML('Paso al dibujar y mover', 'pref', 'wstep', String(wstep()), ['1', '5'], ['1 mm', '5 mm'])
-      + (navigator.maxTouchPoints > 0 ? segHTML('Dibujar en el plano con', 'pref', 'input', pencilOnly() ? 'pencil' : 'touch', ['pencil', 'touch'], ['Solo Apple Pencil', 'Pencil y dedo']) + '<p class="hint" style="margin-top:-4px">Con «Solo Apple Pencil», los dedos solo amplían y mueven el plano (con dos dedos) y la palma no hace nada.</p>' : '')
+      + (!NATIVE && navigator.maxTouchPoints > 0 ? segHTML('Dibujar en el plano con', 'pref', 'input', pencilOnly() ? 'pencil' : 'touch', ['pencil', 'touch'], ['Solo Apple Pencil', 'Pencil y dedo']) + '<p class="hint" style="margin-top:-4px">Con «Solo Apple Pencil», los dedos solo amplían y mueven el plano (con dos dedos) y la palma no hace nada.</p>' : '')
       + `<p class="sect" id="sect-caj">Cajetín</p>`
       + segHTML('Cajetín en el esquema', 'page', 'cajetin', String(P.cajetin !== false), ['true', 'false'], ['Sí, ponerlo', 'No, quitarlo'])
       + (P.cajetin === false
@@ -11510,7 +11533,9 @@ window.addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persist(); });
 buildLib('');
 $('#docsave').textContent = 'Guardado en ' + DEVN;
-$('#home .note').textContent = 'Los esquemas se guardan solos en ' + DEVN + '. Para pasarlos a otro aparato, ábrelo y pulsa «Exportar» → «Archivo del esquema» y mándalo (por AirDrop, por ejemplo); en el otro pulsa «Abrir archivo». Haz de vez en cuando una «Copia de seguridad»: si borras el icono de la app o los datos del navegador, se borran sus esquemas.';
+$('#home .note').textContent = NATIVE
+  ? 'Los esquemas se guardan solos en ' + DEVN + '. Para pasarlos a otro aparato (iPad, Mac o PC), ábrelo y pulsa «Exportar» → «Archivo del esquema»; en el otro pulsa «Abrir archivo». Los del iPad pasan igual: expórtalos allí y ábrelos aquí. Haz de vez en cuando una «Copia de seguridad»: si desinstalas la app, se borran sus esquemas.'
+  : 'Los esquemas se guardan solos en ' + DEVN + '. Para pasarlos a otro aparato, ábrelo y pulsa «Exportar» → «Archivo del esquema» y mándalo (por AirDrop, por ejemplo); en el otro pulsa «Abrir archivo». Haz de vez en cuando una «Copia de seguridad»: si borras el icono de la app o los datos del navegador, se borran sus esquemas.';
 updatePanels();
 const lastId = (() => { try { return localStorage.getItem(K_LAST); } catch (e) { return null; } })();
 const first = lastId && Store.load(lastId);
