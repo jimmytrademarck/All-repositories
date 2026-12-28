@@ -148,9 +148,14 @@ function smokeTest(win) {
         E.mandoSet('numCab', true); E.mandoSet('xref', true); U.redraw();
         r.numeros = new Set(E.ANNO.wn.values()).size; r.referencias = E.ANNO.xl.size;
         r.regleta = E.regOf([U.doc]).total === 0;
+        /* Cálculos de caída de tensión y cortocircuito, y el generador de fotovoltaica y condensadores */
+        const cv = E.calcOf(dv); r.calculos = cv.rows.length; r.cortocircuito = cv.rows.filter(x => x.prot).length;
+        E.fvReset('ac2'); r.fotovoltaica = E.fvGenerate(E.FG).els.filter(e => e.type === 'sym').length;
+        E.fvReset('cond'); r.condensadores = E.fvGenerate(E.FG).els.filter(e => e.type === 'sym').length;
         E.addSheet(); r.hojas = E.projSheets(U.doc.proj.id).length;
         r.ok = r.nativo && r.inicio === 5 && r.aviso && r.recarga > 20 && r.motor > 20 && r.guardado && r.pdf > 5000 && r.simulacion
-          && r.dxf > 10000 && r.materiales > 5 && r.boletin > 0 && r.hojas === 2 && r.numeros === 12 && r.referencias > 10 && r.regleta;
+          && r.dxf > 10000 && r.materiales > 5 && r.boletin > 0 && r.hojas === 2 && r.numeros === 12 && r.referencias > 10 && r.regleta
+          && r.calculos > 0 && r.cortocircuito > 0 && r.fotovoltaica >= 7 && r.condensadores > 8;
         return JSON.stringify(r);
       })()`));
       clearTimeout(timer); done(r.ok ? 0 : 1, r);
