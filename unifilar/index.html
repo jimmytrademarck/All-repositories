@@ -269,6 +269,36 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
 @keyframes okf{from{background:color-mix(in srgb,var(--accent) 35%,transparent)}to{background:transparent}}
 .rebt-b{min-height:44px;padding:4px 12px;font-family:var(--f-display);letter-spacing:.04em}
 #m-circ{z-index:31}
+.hojas{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.14);z-index:2;max-width:calc(100% - 20px)}
+.hojas button{min-width:44px;height:44px;border:0;border-radius:10px;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:600;font-size:.9rem;padding:0 8px;color:var(--ink)}
+.hojas button:disabled{opacity:.35}
+.hojas .hj-cur{flex-direction:column;align-items:flex-start;gap:0;line-height:1.1;padding:0 10px;min-width:0;max-width:230px}
+.hojas .hj-cur b{font-size:.86rem}
+.hojas .hj-name{font-size:.78rem;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+#app.dragging .hojas{opacity:.12;pointer-events:none}
+@media (max-width:1000px){.hojas .hj-name{max-width:110px}.hojas .lbl-long{display:none}}
+.hj-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hj-list li{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.hj-list li.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.hj-list .hj-go{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);font-weight:700}
+.hj-list input{min-height:44px;width:100%;font:inherit;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.hj-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hj-acts .btn{min-height:44px;min-width:44px}
+.hj-foot{display:flex;gap:8px;flex-wrap:wrap}
+.hj-foot .btn{min-height:44px}
+@media (max-width:700px){.hj-list li{grid-template-columns:44px 1fr}.hj-acts{grid-column:1/-1}}
+.dcard .pj{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--ink);color:var(--surface);border-radius:6px;padding:2px 6px;margin-right:6px;vertical-align:2px}
+.dcard .pjs{display:block;margin-top:2px;color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
+.bom-wrap{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table.bom{width:100%;border-collapse:collapse;font-size:.92rem}
+table.bom th{text-align:left;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);background:var(--sunk);position:sticky;top:0}
+table.bom td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.bom tr:last-child td{border-bottom:0}
+table.bom .n{text-align:right;width:3.6em;font-variant-numeric:tabular-nums;font-weight:700}
+table.bom .mute{color:var(--muted)}
+.bom-h{margin:16px 0 8px;font-size:1rem}
+.bom-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.bom-acts .btn{min-height:44px}
 #m-norma{z-index:31}
 .gtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}
 .gtab{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 .92rem/1.1 var(--f-body);cursor:pointer}
@@ -489,6 +519,12 @@ dl.norma dd{margin:0;color:var(--ink)}
       <div class="tbar" id="tbar" hidden role="toolbar" aria-label="Letra y dictado"></div>
       <div class="szbadge" id="szbadge" hidden></div>
       <div class="banner" id="banner" hidden></div>
+      <div class="hojas" id="hojas" role="group" aria-label="Hojas" hidden>
+        <button type="button" id="hj-prev" aria-label="Hoja anterior"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" id="hj-cur" class="hj-cur"></button>
+        <button type="button" id="hj-next" aria-label="Hoja siguiente"><svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" id="hj-add" title="Añadir una hoja (el esquema pasa a ser un proyecto con varias hojas)"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl-long">Hoja</span></button>
+      </div>
       <div class="zoom" role="group" aria-label="Zoom">
         <button type="button" id="z-out" aria-label="Alejar"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
         <button type="button" class="zl" id="z-fit" title="Ajustar la hoja a la pantalla">100 %</button>
@@ -542,9 +578,31 @@ dl.norma dd{margin:0;color:var(--ink)}
     <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mx-t">
       <div class="mhead"><h2 id="mx-t">Exportar</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
       <button class="opt" type="button" id="x-pdf"><svg class="ico" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><div><b>PDF</b><span>Para imprimir o enviar. Vectorial, con el cajetín.</span></div></button>
+      <button class="opt" type="button" id="x-pdfp" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M8 3h8l4 4v12H8z"/><path d="M4 7v14h12"/></svg><div><b>PDF del proyecto</b><span id="x-pdfp-n">Todas las hojas en un solo PDF.</span></div></button>
       <button class="opt" type="button" id="x-png"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg><div><b>Imagen PNG</b><span>Para WhatsApp o para pegarla en un documento.</span></div></button>
+      <button class="opt" type="button" id="x-dxf"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20L20 4"/><path d="M4 20h16"/><path d="M4 20V4"/><circle cx="12" cy="12" r="2.2"/></svg><div><b>DXF (AutoCAD)</b><span>Para abrirlo en AutoCAD, LibreCAD u otro programa de CAD, en milímetros y por capas.</span></div></button>
       <button class="opt" type="button" id="x-json"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M5 19h14"/></svg><div><b>Archivo del esquema</b><span>Para abrirlo en otro aparato (iPad, Mac o PC) y seguir editándolo.</span></div></button>
+      <button class="opt" type="button" id="x-jsonp" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M5 19h14"/><path d="M3 21h18"/></svg><div><b>Archivo del proyecto</b><span id="x-jsonp-n">Todas las hojas en un archivo.</span></div></button>
+      <button class="opt" type="button" id="x-bol"><svg class="ico" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 13l2 2 3-4"/></svg><div><b>Datos para el Boletín</b><span>IGA, diferenciales y circuitos para la app «Boletín eléctrico»: se abren con «Importar copia o esquema».</span></div></button>
+      <button class="opt" type="button" id="x-bom"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg><div><b>Lista de materiales</b><span>Los aparatos y cables del esquema, con cantidades y referencias. En PDF o para Excel.</span></div></button>
       <p class="hint" id="x-msg" hidden></p>
+    </div>
+  </div>
+
+  <!-- Hojas del proyecto -->
+  <div class="modal" id="m-hojas" hidden>
+    <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mh-t">
+      <div class="mhead"><h2 id="mh-t">Hojas del proyecto</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div id="hj-body" style="display:grid;gap:12px"></div>
+    </div>
+  </div>
+
+  <!-- Lista de materiales -->
+  <div class="modal" id="m-bom" hidden>
+    <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mb-t">
+      <div class="mhead"><h2 id="mb-t">Lista de materiales</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div id="bom-body"></div>
+      <div class="bom-acts"><button class="btn" type="button" id="bom-copy">Copiar</button><button class="btn" type="button" id="bom-csv">Excel (CSV)</button><button class="btn pri" type="button" id="bom-pdf">PDF</button></div>
     </div>
   </div>
 
@@ -3652,7 +3710,8 @@ function pdfImage(src){
 
 /* ---------- PDF vectorial (Helvetica estándar, sin librerías) ---------- */
 function pdfOf(pagesPrims, W, H, meta){
-  const K = 72 / 25.4, PW = W * K, PH = H * K;
+  const K = 72 / 25.4, SZ = meta && Array.isArray(meta.sizes) ? meta.sizes : null, dims = [];
+  let PW = W * K, PH = H * K;
   const n = v => { const r = Math.round(v * 100) / 100; return !isFinite(r) || Object.is(r, -0) ? '0' : String(r); };
   const X = x => n(x * K), Y = y => n(PH - y * K);
   const n3 = v => { const r = Math.round(v * 1000) / 1000; return !isFinite(r) || Object.is(r, -0) ? '0' : String(r); };
@@ -3695,7 +3754,9 @@ function pdfOf(pagesPrims, W, H, meta){
     }
     return s;
   };
-  const contents = pagesPrims.map(prims => {
+  const contents = pagesPrims.map((prims, pi) => {
+    const sz = SZ && SZ[pi] && isFinite(SZ[pi][0]) && isFinite(SZ[pi][1]) ? SZ[pi] : [W, H];
+    PW = sz[0] * K; PH = sz[1] * K; dims[pi] = [PW, PH];
     const ops = ['1 J 1 j'];
     for (const p of prims) {
       if (p.t === 'x') {
@@ -3762,7 +3823,7 @@ function pdfOf(pagesPrims, W, H, meta){
   imgs.forEach(im => { im.num = nextObj++; if (im.smask) im.snum = nextObj++; });
   const xres = imgs.length ? ` /XObject << ${imgs.map(im => `${im.name} ${im.num} 0 R`).join(' ')} >>` : '';
   contents.forEach((c, i) => {
-    obj(first + i * 2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(PW)} ${n(PH)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R /F7 9 0 R /F8 10 0 R /F9 11 0 R /F10 12 0 R /F11 13 0 R /F12 14 0 R /F13 15 0 R >>${xres} >> /Contents ${first + i * 2 + 1} 0 R >>`);
+    obj(first + i * 2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(dims[i][0])} ${n(dims[i][1])}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R /F7 9 0 R /F8 10 0 R /F9 11 0 R /F10 12 0 R /F11 13 0 R /F12 14 0 R /F13 15 0 R >>${xres} >> /Contents ${first + i * 2 + 1} 0 R >>`);
     obj(first + i * 2 + 1, `<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
   });
   const d = new Date(), p2 = v => String(v).padStart(2, '0');
@@ -7793,7 +7854,7 @@ const Store = {
       d.lib = IMP.lib.forDoc(d.els);
       localStorage.setItem(K_DOC + d.id, JSON.stringify(d));
       const idx = Store.idx().filter(x => x.id !== d.id);
-      idx.push({id:d.id, name:d.name, updated:d.updated});
+      idx.push(Object.assign({id:d.id, name:d.name, updated:d.updated}, d.proj && d.proj.id ? {pj:d.proj.id, hj:d.hoja || 0} : {}));
       localStorage.setItem(K_IDX, JSON.stringify(idx));
       return true;
     } catch (e) { return false; }
@@ -7888,6 +7949,11 @@ function normDoc(d){
   });
   d.els = out;
   d.lib = IMP.lib.forDoc(d.els);
+  /* Proyecto con varias hojas: a cuál pertenece y en qué orden va */
+  if (d.proj && typeof d.proj === 'object' && typeof d.proj.id === 'string' && d.proj.id) {
+    d.proj = {id:d.proj.id.slice(0, 40), name:String(d.proj.name || d.name).trim().slice(0, 120) || d.name};
+    d.hoja = isNum(+d.hoja) ? clamp(+d.hoja, 0, 100000) : 0;
+  } else { delete d.proj; delete d.hoja; }
   return d;
 }
 
@@ -8235,7 +8301,7 @@ function renderOverlay(){
   gOvl.innerHTML = s;
 }
 function renderAll(){ renderSheet(); renderEls(); renderOverlay(); updateHeader(); }
-function updateHeader(){ $('#docname').textContent = doc.name; document.title = doc.name + ' · Unifilar'; }
+function updateHeader(){ $('#docname').textContent = doc.name; document.title = doc.name + ' · Unifilar'; renderHojas(); }
 
 /* ---------- Cables: enganche, rutas y edición ---------- */
 let tcache = null, termCache = null;
@@ -10236,12 +10302,706 @@ function exportJSON(d){
   const blob = new Blob([JSON.stringify({app:'unifilar', v:1, doc:d})], {type:'application/json'});
   deliver(blob, safeName(d.name) + '.json', 'application/json', 'Archivo');
 }
+/* ---------- DXF (AutoCAD, LibreCAD, QCAD, DraftSight…) ----------
+   DXF R12 en texto: lo abren todos los programas de CAD. En milímetros y a tamaño real de la hoja, con una capa
+   para cada cosa (hoja y cajetín, cables, aparatos, textos, recuadros) y cada aparato como un bloque, para moverlo
+   de una vez. Los colores salen con el color de AutoCAD más parecido. */
+const DXF_LAYERS = [['HOJA', 7], ['CABLES', 7], ['APARATOS', 7], ['TEXTOS', 7], ['RECUADROS', 8], ['DIBUJO', 7]];
+const DXF_ACI = (() => {
+  const t = [null, [255, 0, 0], [255, 255, 0], [0, 255, 0], [0, 255, 255], [0, 0, 255], [255, 0, 255], null, [128, 128, 128], [192, 192, 192]];
+  const lv = [1, 0.65, 0.5, 0.3, 0.15];
+  for (let i = 10; i < 250; i++) {
+    const h = Math.floor((i - 10) / 10) * 15, v = (i - 10) % 10, b = lv[v >> 1], s = v & 1 ? 0.5 : 1;
+    const f = n => { const k = (n + h / 60) % 6; return b * (1 - s * Math.max(0, Math.min(k, 4 - k, 1))); };
+    t[i] = [f(5), f(3), f(1)].map(x => Math.round(x * 255));
+  }
+  [51, 80, 105, 130, 190, 255].forEach((g, k) => { t[250 + k] = [g, g, g]; });
+  return t;
+})();
+function dxfColor(c){
+  const s = String(c || '#000').trim().toLowerCase();
+  const NAMED = {black:'000000', white:'ffffff', red:'ff0000', green:'008000', blue:'0000ff', gray:'808080', grey:'808080'};
+  let rgbv = null, m = /^#?([0-9a-f]{6})$/.exec(s) || /^#?([0-9a-f]{3})$/.exec(s);
+  let h = m ? m[1] : NAMED[s] || null;
+  if (h) { if (h.length === 3) h = h.split('').map(x => x + x).join(''); rgbv = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+  else { const q = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(s); rgbv = q ? [q[1], q[2], q[3]].map(v => Math.min(255, +v)) : [0, 0, 0]; }
+  const [r, g, b] = rgbv;
+  /* Negro y blanco (y casi): el 7 de AutoCAD, que sale negro sobre fondo blanco y blanco sobre fondo negro. */
+  if (Math.max(r, g, b) < 40 || Math.min(r, g, b) > 235) return 7;
+  let best = 7, bd = Infinity;
+  for (let i = 1; i < 256; i++) {
+    const t = DXF_ACI[i]; if (!t) continue;
+    const d = (t[0] - r) * (t[0] - r) * 0.3 + (t[1] - g) * (t[1] - g) * 0.59 + (t[2] - b) * (t[2] - b) * 0.11;
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+/* Textos: Windows-1252 (lo normal en España) y, lo que no esté ahí, como \U+XXXX, que entienden AutoCAD y LibreCAD. */
+const DXF_1252 = {0x20AC:0x80, 0x201A:0x82, 0x0192:0x83, 0x201E:0x84, 0x2026:0x85, 0x2020:0x86, 0x2021:0x87, 0x02C6:0x88, 0x2030:0x89, 0x0160:0x8A, 0x2039:0x8B, 0x0152:0x8C, 0x017D:0x8E, 0x2018:0x91, 0x2019:0x92, 0x201C:0x93, 0x201D:0x94, 0x2022:0x95, 0x2013:0x96, 0x2014:0x97, 0x02DC:0x98, 0x2122:0x99, 0x0161:0x9A, 0x203A:0x9B, 0x0153:0x9C, 0x017E:0x9E, 0x0178:0x9F};
+function dxfText(s){
+  let o = '';
+  for (const ch of String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').replace(/%%/g, '% %')) {
+    const c = ch.codePointAt(0);
+    if (c < 32) continue;
+    if (c < 127 || (c >= 160 && c <= 255) || DXF_1252[c]) o += ch;
+    else o += '\\U+' + c.toString(16).toUpperCase().padStart(4, '0');
+  }
+  return o;
+}
+function dxfBytes(str){
+  const b = new Uint8Array(str.length);
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); b[i] = c < 256 ? c : (DXF_1252[c] || 63); }
+  return b;
+}
+/* Triángulos de un polígono sencillo (para rellenarlo con SOLID, que es lo que hay en R12). */
+function dxfTriangles(pts){
+  const P = pts.slice();
+  if (P.length > 2 && Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 1e-6) P.pop();
+  if (P.length < 3) return [];
+  let area = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; area += a[0] * b[1] - b[0] * a[1]; }
+  const ccw = area > 0, idx = P.map((_, i) => i), out = [];
+  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const inside = (p, a, b, c) => { const d1 = cross(a, b, p), d2 = cross(b, c, p), d3 = cross(c, a, p); return ccw ? d1 > 1e-9 && d2 > 1e-9 && d3 > 1e-9 : d1 < -1e-9 && d2 < -1e-9 && d3 < -1e-9; };
+  let guard = 0;
+  while (idx.length > 3 && guard++ < 5000) {
+    let cut = false;
+    for (let k = 0; k < idx.length; k++) {
+      const ia = idx[(k + idx.length - 1) % idx.length], ib = idx[k], ic = idx[(k + 1) % idx.length];
+      const a = P[ia], b = P[ib], c = P[ic], cr = cross(a, b, c);
+      if (ccw ? cr <= 1e-12 : cr >= -1e-12) continue;
+      if (idx.some(j => j !== ia && j !== ib && j !== ic && inside(P[j], a, b, c))) continue;
+      out.push([a, b, c]); idx.splice(k, 1); cut = true; break;
+    }
+    if (!cut) break;
+  }
+  if (idx.length === 3) out.push(idx.map(j => P[j]));
+  else if (idx.length > 3) for (let k = 1; k + 1 < idx.length; k++) out.push([P[idx[0]], P[idx[k]], P[idx[k + 1]]]);
+  return out;
+}
+function dxfOf(d){
+  const [W, H] = pageSize(d.page);
+  const f = v => { const r = Math.round(v * 10000) / 10000; return !isFinite(r) || Object.is(r, -0) ? '0' : String(r); };
+  const Y = y => H - y;
+  const lines = [];
+  const g = (code, val) => { lines.push(String(code)); lines.push(String(val)); };
+  let skipped = 0;
+  /* Una lista de primitivas (las mismas del PDF) a entidades DXF, en la capa dada. */
+  const ents = (prims, layer) => {
+    const out = [];
+    const G = (code, val) => { out.push(String(code)); out.push(String(val)); };
+    const head = (type, c) => { G(0, type); G(8, layer); const k = dxfColor(c); if (k !== 7) G(62, k); };
+    const line = (a, b, c) => { head('LINE', c); G(10, f(a[0])); G(20, f(Y(a[1]))); G(30, 0); G(11, f(b[0])); G(21, f(Y(b[1]))); G(31, 0); };
+    const poly = (pts, closed, c, w, bulges) => {
+      if (pts.length === 2 && !closed && !(w > 0) && !bulges) { line(pts[0], pts[1], c); return; }
+      head('POLYLINE', c); G(66, 1); G(10, 0); G(20, 0); G(30, 0); G(70, closed ? 1 : 0);
+      if (w > 0) { G(40, f(w)); G(41, f(w)); }
+      pts.forEach((q, i) => { G(0, 'VERTEX'); G(8, layer); G(10, f(q[0])); G(20, f(Y(q[1]))); G(30, 0); if (bulges && bulges[i]) G(42, f(bulges[i])); });
+      G(0, 'SEQEND'); G(8, layer);
+    };
+    /* Con raya discontinua: se dibuja cada trazo, para que se vea igual en cualquier programa. */
+    const dashed = (pts, closed, c, dash, off) => {
+      const P = closed ? pts.concat([pts[0]]) : pts, pat = dash.filter(v => v > 0);
+      if (!pat.length) { poly(pts, closed, c); return; }
+      let k = 0, left = pat[0], on = true, skip = off || 0, segs = 0;
+      while (skip > 0 && segs < 1000) { if (skip >= left) { skip -= left; k = (k + 1) % pat.length; left = pat[k]; on = !on; } else { left -= skip; skip = 0; } segs++; }
+      for (let i = 0; i + 1 < P.length; i++) {
+        let a = P[i]; const b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let done = 0;
+        while (done < L - 1e-9 && segs < 20000) {
+          const step = Math.min(left, L - done), t = (done + step) / L, q = [P[i][0] + (b[0] - P[i][0]) * t, P[i][1] + (b[1] - P[i][1]) * t];
+          if (on && step > 1e-6) line(a, q, c);
+          a = q; done += step; left -= step; segs++;
+          if (left <= 1e-9) { k = (k + 1) % pat.length; left = pat[k]; on = !on; }
+        }
+      }
+    };
+    const solid = (tri, c) => { const [a, b, cc] = tri; head('SOLID', c); G(10, f(a[0])); G(20, f(Y(a[1]))); G(30, 0); G(11, f(b[0])); G(21, f(Y(b[1]))); G(31, 0); G(12, f(cc[0])); G(22, f(Y(cc[1]))); G(32, 0); G(13, f(cc[0])); G(23, f(Y(cc[1]))); G(33, 0); };
+    const fillPoly = (pts, c) => dxfTriangles(pts).forEach(t => solid(t, c));
+    const disc = (x, y, r, c) => poly([[x - r / 2, y], [x + r / 2, y]], true, c, r, [1, 1]);
+    const ellPts = (x, y, rx, ry) => { const o = []; for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; o.push([x + rx * Math.cos(a), y + ry * Math.sin(a)]); } return o; };
+    const arcPts = (x, y, r, a0, a1) => { const o = [], n = Math.max(4, Math.ceil(Math.abs(a1 - a0) / 7.5)); for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; o.push([x + r * Math.cos(a), y + r * Math.sin(a)]); } return o; };
+    const noPaint = c => !c || /^(none|transparent)$/i.test(String(c).trim());
+    for (const p of prims) {
+      if (!p) continue;
+      if (p.t === 'x') {
+        const txt = dxfText(p.s); if (!txt.trim() || !(p.size > 0)) continue;
+        const h = p.size * 0.716, rot = -(p.rot || 0);
+        const ha = p.anchor === 'end' ? 2 : p.anchor === 'middle' ? 1 : 0, va = p.base === 'mid' ? 2 : 0;
+        let wf = 1;
+        if (p.fw > 0) { const w0 = textW(String(p.s), p.size, !!p.bold); if (w0 > 0) wf = Math.max(0.1, Math.min(10, p.fw / w0)); }
+        head('TEXT', p.c); G(10, f(p.x)); G(20, f(Y(p.y))); G(30, 0); G(40, f(h)); G(1, txt);
+        if (rot) G(50, f(((rot % 360) + 360) % 360));
+        if (Math.abs(wf - 1) > 1e-3) G(41, f(wf));
+        G(7, p.bold ? 'ARIAL_NEGRITA' : 'ARIAL');
+        if (ha) G(72, ha);
+        if (ha || va) { G(11, f(p.x)); G(21, f(Y(p.y))); G(31, 0); }
+        if (va) G(73, va);
+        continue;
+      }
+      if (p.t === 'i') { skipped++; continue; }
+      const stroke = p.w > 0 && !(p.c && noPaint(p.c)), fill = !noPaint(p.fill);
+      if (!stroke && !fill) continue;
+      const wid = stroke && p.w >= 0.6 ? p.w : 0;
+      if (p.t === 'p' && Array.isArray(p.pts) && p.pts.length) {
+        const pts = p.pts.filter(q => q && isFinite(q[0]) && isFinite(q[1]));
+        if (pts.length < 2) continue;
+        if (fill) fillPoly(pts, p.fill);
+        if (stroke) { if (p.dash && p.dash.length) dashed(pts, !!p.close, p.c, p.dash, p.dp); else poly(pts, !!p.close, p.c, wid); }
+      } else if (p.t === 'q' && Array.isArray(p.subs)) {
+        const subs = p.subs.filter(sb => sb && Array.isArray(sb.pts) && sb.pts.length > 1);
+        if (fill && subs.length === 1) fillPoly(subs[0].pts, p.fill);
+        subs.forEach(sb => { if (stroke || fill) poly(sb.pts, !!sb.close || fill, stroke ? p.c : p.fill, wid); });
+      } else if (p.t === 'c' && p.r > 0) {
+        if (fill) disc(p.x, p.y, p.r, p.fill);
+        if (stroke && !(fill && dxfColor(p.fill) === dxfColor(p.c))) { head('CIRCLE', p.c); G(10, f(p.x)); G(20, f(Y(p.y))); G(30, 0); G(40, f(p.r)); }
+      } else if (p.t === 'e' && p.rx > 0 && p.ry > 0) {
+        const pts = ellPts(p.x, p.y, p.rx, p.ry);
+        if (fill) fillPoly(pts, p.fill);
+        if (stroke) poly(pts, true, p.c, wid);
+      } else if (p.t === 'a' && p.r > 0) {
+        if (fill) fillPoly(arcPts(p.x, p.y, p.r, p.a0, p.a1), p.fill);
+        if (stroke) {
+          /* En la hoja los ángulos van hacia abajo; en el DXF, hacia arriba. */
+          const s0 = ((-p.a1 % 360) + 360) % 360, s1 = ((-p.a0 % 360) + 360) % 360;
+          if (Math.abs(p.a1 - p.a0) >= 359.999) { head('CIRCLE', p.c); G(10, f(p.x)); G(20, f(Y(p.y))); G(30, 0); G(40, f(p.r)); }
+          else { head('ARC', p.c); G(10, f(p.x)); G(20, f(Y(p.y))); G(30, 0); G(40, f(p.r)); G(50, f(s0)); G(51, f(s1)); }
+        }
+      }
+    }
+    return out;
+  };
+  /* Por elementos, para ponerlos en su capa y los aparatos como bloques */
+  const all = [], blocks = [];
+  all.push(...ents(sheetPrims(d, []), 'HOJA'));
+  let nb = 0;
+  sorted(d.els).forEach(e => {
+    const pr = []; elPrims(e, null, pr);
+    if (e.type === 'sym') {
+      const body = ents(pr, 'APARATOS'); if (!body.length) return;
+      const name = ('AP_' + String(e.p && e.p.ref || e.k || 'X').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 20) + '_' + (++nb)).toUpperCase();
+      blocks.push({name, body});
+      all.push('0', 'INSERT', '8', 'APARATOS', '2', name, '10', '0', '20', '0', '30', '0');
+    } else {
+      const layer = e.type === 'wire' ? 'CABLES' : e.type === 'text' ? 'TEXTOS' : e.type === 'frame' ? 'RECUADROS' : 'DIBUJO';
+      all.push(...ents(pr, layer));
+    }
+  });
+  const jn = junctions(d.els).map(p => ({t:'c', x:p[0], y:p[1], r:0.75, w:0, c:'#000', fill:'#000'}));
+  all.push(...ents(jn, 'CABLES'));
+  /* Cabecera, tablas, bloques y entidades */
+  g(999, 'Esquemas unifilares - ' + dxfText(d.name || 'esquema'));
+  g(0, 'SECTION'); g(2, 'HEADER');
+  g(9, '$ACADVER'); g(1, 'AC1009');
+  g(9, '$DWGCODEPAGE'); g(3, 'ANSI_1252');
+  g(9, '$INSBASE'); g(10, 0); g(20, 0); g(30, 0);
+  g(9, '$EXTMIN'); g(10, 0); g(20, 0); g(30, 0);
+  g(9, '$EXTMAX'); g(10, f(W)); g(20, f(H)); g(30, 0);
+  g(9, '$LIMMIN'); g(10, 0); g(20, 0);
+  g(9, '$LIMMAX'); g(10, f(W)); g(20, f(H));
+  g(9, '$LUNITS'); g(70, 2);
+  g(9, '$LUPREC'); g(70, 2);
+  g(9, '$TEXTSTYLE'); g(7, 'ARIAL');
+  g(0, 'ENDSEC');
+  g(0, 'SECTION'); g(2, 'TABLES');
+  g(0, 'TABLE'); g(2, 'LTYPE'); g(70, 1);
+  g(0, 'LTYPE'); g(2, 'CONTINUOUS'); g(70, 0); g(3, 'Solid line'); g(72, 65); g(73, 0); g(40, '0.0');
+  g(0, 'ENDTAB');
+  g(0, 'TABLE'); g(2, 'LAYER'); g(70, DXF_LAYERS.length + 1);
+  [['0', 7]].concat(DXF_LAYERS).forEach(([n, c]) => { g(0, 'LAYER'); g(2, n); g(70, 0); g(62, c); g(6, 'CONTINUOUS'); });
+  g(0, 'ENDTAB');
+  g(0, 'TABLE'); g(2, 'STYLE'); g(70, 3);
+  [['STANDARD', 'txt'], ['ARIAL', 'arial.ttf'], ['ARIAL_NEGRITA', 'arialbd.ttf']].forEach(([n, font]) => { g(0, 'STYLE'); g(2, n); g(70, 0); g(40, '0.0'); g(41, '1.0'); g(50, '0.0'); g(71, 0); g(42, '2.5'); g(3, font); g(4, ''); });
+  g(0, 'ENDTAB');
+  g(0, 'ENDSEC');
+  g(0, 'SECTION'); g(2, 'BLOCKS');
+  blocks.forEach(b => {
+    g(0, 'BLOCK'); g(8, '0'); g(2, b.name); g(70, 0); g(10, 0); g(20, 0); g(30, 0); g(3, b.name);
+    lines.push(...b.body);
+    g(0, 'ENDBLK'); g(8, '0');
+  });
+  g(0, 'ENDSEC');
+  g(0, 'SECTION'); g(2, 'ENTITIES');
+  lines.push(...all);
+  g(0, 'ENDSEC');
+  g(0, 'EOF');
+  return {bytes: dxfBytes(lines.join('\r\n') + '\r\n'), skipped, blocks: blocks.length};
+}
+function exportDXF(){
+  commit();
+  let r;
+  try { r = dxfOf(doc); } catch (er) { toast('No se pudo crear el DXF.'); return; }
+  deliver(new Blob([r.bytes], {type:'application/dxf'}), safeName(doc.name) + '.dxf', 'application/dxf', 'DXF');
+  if (r.skipped) setTimeout(() => toast('Las imágenes (logotipos) no van en el DXF: el resto, sí.', 4500), 3600);
+}
+
 const openModal = id => { $(id).hidden = false; };
+/* ---------- Datos para el Boletín ----------
+   Del esquema salen los datos del cuadro que pide el boletín (CIE): tensión, IGA, derivación individual,
+   protección contra sobretensiones, diferenciales y circuitos (con su magnetotérmico, sección, longitud y a qué
+   diferencial van). Se guardan en un archivo que la app «Boletín eléctrico» abre con «Importar copia o esquema»,
+   y queda un boletín nuevo con eso ya puesto: solo falta el titular, el emplazamiento y lo demás. */
+function topoOf(d){
+  const syms = d.els.filter(e => e.type === 'sym' && SYM[e.k]), wires = d.els.filter(e => e.type === 'wire');
+  const par = {};
+  const find = x => { if (par[x] === undefined) par[x] = x; while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  const uni = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) par[ra] = rb; };
+  const T = [], byKey = {};
+  syms.forEach(s => symTerms(s).forEach((t, i) => T.push({k:'t:' + s.id + ':' + i, p:[t.x, t.y]})));
+  T.forEach(t => { const key = t.p[0].toFixed(2) + ',' + t.p[1].toFixed(2); find(t.k); if (byKey[key]) uni(t.k, byKey[key]); else byKey[key] = t.k; });
+  const atR = wireIndex(wires);
+  T.forEach(t => atR(t.p).forEach(w => { if (onWire(t.p, w.pts)) uni(t.k, 'w:' + w.id); }));
+  wires.forEach(w1 => { find('w:' + w1.id); [w1.pts[0], w1.pts[w1.pts.length - 1]].forEach(p => atR(p).forEach(w2 => { if (w2 !== w1 && onWire(p, w2.pts)) uni('w:' + w1.id, 'w:' + w2.id); })); });
+  const rem = {};
+  syms.forEach(s => {
+    if (s.k === 'remision' || SYM[s.k].rem) { const k = String(s.p.txt || '').trim().toUpperCase(); if (k) { if (rem[k]) uni('t:' + s.id + ':0', rem[k]); else rem[k] = 't:' + s.id + ':0'; } }
+    if (s.k === 'derivacion' || s.k === 'borne') SYM[s.k].t.forEach((_, i) => uni('t:' + s.id + ':0', 't:' + s.id + ':' + i));
+  });
+  const tn = (s, i) => find('t:' + s.id + ':' + i);
+  const ins = s => SYM[s.k].t.map((t, i) => t[2] === 'n' ? tn(s, i) : null).filter(Boolean);
+  const outs = s => SYM[s.k].t.map((t, i) => t[2] === 's' ? tn(s, i) : null).filter(Boolean);
+  const upOf = {};
+  syms.forEach(s => { if (SYM[s.k].t.length < 2 || s.k === 'derivacion' || s.k === 'borne') return; outs(s).forEach(n => (upOf[n] = upOf[n] || []).push(s)); });
+  const up = (nets, stop) => {
+    const seen = new Set(), q = nets.slice();
+    while (q.length) { const n = q.shift(); if (seen.has(n)) continue; seen.add(n); for (const s of upOf[n] || []) { if (stop(s)) return s; ins(s).forEach(x => q.push(x)); } }
+    return null;
+  };
+  /* Texto de los cables que llegan a un punto (p. ej. «2×6+T mm² · 15 m») */
+  const wireTxt = nets => { const set = new Set(nets); const w = wires.find(w => w.txt && /mm²/.test(w.txt) && set.has(find('w:' + w.id))); return w ? w.txt : ''; };
+  return {syms, wires, up, ins, outs, tn, wireTxt};
+}
+const BOL_LOADS = new Set(['salida', 'motor', 'bomba', 've', 'carga', 'toma', 'termo', 'clima', 'resistencia', 'ventilador', 'piscina', 'gpresion', 'lampara', 'cs']);
+const bolNum = v => { const m = /(\d+(?:[.,]\d+)?)/.exec(String(v || '')); return m ? m[1].replace('.', ',') : ''; };
+function bolCable(txt){
+  const m = /(\d+)\s*[×x]\s*(\d+(?:[.,]\d+)?)(?:\s*\+\s*T[\d,.]*)?\s*mm²/i.exec(String(txt || ''));
+  const l = /(?:·|,|\s)\s*(\d+(?:[.,]\d+)?)\s*m(?![m²\w])/i.exec(String(txt || '').slice(m ? m.index + m[0].length : 0));
+  return {n:m ? +m[1] : 0, sec:m ? m[2].replace('.', ',') : '', len:l ? l[1].replace('.', ',') : ''};
+}
+function bolPot(v){
+  const s = String(v || ''), m = /(\d+(?:[.,]\d+)?)\s*(kW|W)?/i.exec(s); if (!m) return '';
+  const x = parseFloat(m[1].replace(',', '.')); if (!isFinite(x)) return '';
+  return String(Math.round(/kw/i.test(m[2] || '') || (x < 100 && !m[2]) ? x * 1000 : x));
+}
+function bolOf(docs){
+  const now = new Date().toISOString(), id = 'u' + uid();
+  const difs = [], circs = [], seenDif = new Map();
+  let iga = null, di = null, sob = null, tri = false, nIn = 0;
+  docs.forEach(d => {
+    let T; try { T = topoOf(d); } catch (e) { return; }
+    T.syms.forEach(s => {
+      if (isIGA(s) && !iga) iga = s;
+      if (s.k === 'sobret' && !sob) sob = s;
+      if (/4P|3P/.test(String(s.p && s.p.polos || '')) || s.k === 'csL3' || s.k === 'csL3N' || (s.k === 'red' && /3L/.test(String(s.p.sistema || '')))) tri = true;
+    });
+    if (!di) { const w = T.wires.find(w => /\bDI\b|derivaci[oó]n individual/i.test(w.txt || '') && /mm²/.test(w.txt || '')); if (w) di = bolCable(w.txt); }
+    const difRec = s => {
+      if (!s) return '';
+      if (!seenDif.has(s.id)) { const r = {id:'d' + (difs.length + 1) + Math.random().toString(36).slice(2, 5), in:bolNum(s.p.In), sens:bolNum(s.p.sens) || '30', tipo:String(s.p.clase || '').replace(/^tipo\s*/i, '').toUpperCase(), polos:String(s.p.polos || '')}; difs.push(r); seenDif.set(s.id, r.id); }
+      return seenDif.get(s.id);
+    };
+    T.syms.filter(s => DIFS.has(s.k)).forEach(difRec);
+    T.syms.filter(s => BOL_LOADS.has(s.k) && !(s.k === 'carga' && /^SPL$/i.test(String(s.p && s.p.sigla || '')))).forEach(s => {
+      const nets = T.ins(s); if (!nets.length) return;
+      const prot = T.up(nets, x => PROT.has(x.k) && !isIGA(x));
+      const dif = prot && DIFS.has(prot.k) ? prot : T.up(prot ? T.ins(prot) : nets, x => DIFS.has(x.k));
+      const p = s.p || {};
+      /* La sección y la longitud: de la salida, del texto del cable o, si no, de la propia etiqueta del aparato */
+      const cab = bolCable(s.k === 'salida' ? [p.cable, p.extra].filter(Boolean).join(' · ') : T.wireTxt(nets) || [p.pot, p.nombre].filter(Boolean).join(' · '));
+      const name = s.k === 'salida' ? '' : s.k === 've' ? 'Recarga del vehículo eléctrico' + (p.ref && !/^C13$/i.test(p.ref) ? ' (' + p.ref + ')' : '') : (p.nombre || SYM[s.k].n) + (p.ref ? ' ' + p.ref : '');
+      const code = s.k === 'salida' ? String(p.circ || '') : s.k === 've' && /^C13$/i.test(String(p.ref || '')) ? 'C13' : '';
+      let piaIn = '';
+      if (prot) {
+        const pin = String(prot.p.In || '');
+        piaIn = prot.k === 'guardamotor' ? (bolNum((/a\s*(\d+(?:[.,]\d+)?)/.exec(pin) || [])[1]) || bolNum(pin.split(/[–-]/).pop())) : bolNum(pin);
+      }
+      circs.push({id:'c' + Math.random().toString(36).slice(2, 8), code, desc:s.k === 'salida' ? String(p.desc || '') : name, pia:piaIn, sec:cab.sec, puntos:'',
+        pot:bolPot(p.pot), len:cab.len, tubo:'', fases:cab.n >= 3 || /3~/.test(String(p.fases || '')) ? 'tri' : 'mono', dif:difRec(dif), con:''});
+      nIn++;
+    });
+  });
+  const igaIn = iga ? bolNum(iga.p.In) : '';
+  const b = {v:1, id, creado:now, actualizado:now, tension:tri ? '400' : '230',
+    iga:{in:igaIn, polos:iga ? String(iga.p.polos || '') : '', curva:iga ? String(iga.p.curva || 'C') : 'C', pdc:iga ? bolNum(iga.p.pdc) : ''},
+    di:{cable:'', metodo:'B1', sec:di ? di.sec : '', len:di ? di.len : '', tubo:'', lim:''},
+    sobret:{transit:!!sob, perm:!!sob && /perm|temp|ambas|\+/i.test(String(sob.p.tipo || ''))},
+    difs, circs,
+    obs:'Datos del cuadro traídos del esquema unifilar «' + (docs[0].proj ? docs[0].proj.name : docs[0].name) + '».'};
+  if (igaIn) { const In = parseFloat(igaIn.replace(',', '.')); if (isFinite(In)) b.potencia = String(Math.round(tri ? Math.sqrt(3) * 400 * In : 230 * In)); }
+  return {b, n:circs.length, difs:difs.length, iga:!!iga};
+}
+function exportBol(){
+  commit();
+  const p = projOf(doc), list = p ? projSheets(p.id) : [doc];
+  let r;
+  try { r = bolOf(list); } catch (er) { toast('No se pudieron sacar los datos para el Boletín.'); return; }
+  if (!r.n && !r.iga) { toast('Este esquema no tiene IGA ni circuitos que pasar al Boletín.', 4500); return; }
+  const name = p ? p.name : doc.name;
+  const blob = new Blob([JSON.stringify({app:'boletin-electrico', v:1, exportado:new Date().toISOString(), origen:'unifilar', esquema:name, boletines:[r.b]})], {type:'application/json'});
+  deliver(blob, safeName(name) + ' - para el Boletín.json', 'application/json', 'Datos para el Boletín');
+  setTimeout(() => toast(`Para el Boletín: ${r.iga ? 'IGA, ' : ''}${r.difs} diferencial${r.difs === 1 ? '' : 'es'} y ${r.n} circuito${r.n === 1 ? '' : 's'}. En la app Boletín: Guardados → «Importar copia o esquema».`, 6500), 3600);
+}
+$('#x-bol').addEventListener('click', () => { closeModals(); exportBol(); });
+
+/* ---------- Proyectos con varias hojas ----------
+   Un proyecto junta varias hojas (cada una es un esquema como siempre, con su cajetín). Las hojas se numeran solas
+   («Hoja 2/3» en el cajetín), se pasa de una a otra con la barra de abajo y el proyecto entero sale en un solo PDF
+   de varias páginas, en un solo archivo y en una sola lista de materiales. */
+function projOf(d){ return d && d.proj && typeof d.proj.id === 'string' && d.proj.id ? d.proj : null; }
+function projSheets(pid){
+  /* Solo se leen las hojas de ese proyecto (el índice lo dice); si el índice no lo sabe, se miran todas. */
+  const ids = Store.idx().filter(x => x.pj === pid).map(x => x.id);
+  const list = (ids.length ? ids.map(id => Store.load(id)).filter(Boolean) : Store.all()).filter(x => projOf(x) && x.proj.id === pid);
+  /* El esquema abierto puede tener cambios más nuevos que el guardado */
+  if (doc && projOf(doc) && doc.proj.id === pid) { const i = list.findIndex(x => x.id === doc.id); if (i >= 0) list[i] = doc; else list.push(doc); }
+  return list.sort((a, b) => (a.hoja || 0) - (b.hoja || 0) || (a.created || 0) - (b.created || 0));
+}
+const HOJA_AUTO = /^\s*(\d+\s*\/\s*\d+)?\s*$/;
+/* Vuelve a numerar las hojas 1, 2, 3… y pone «n/N» en el cajetín (si no se ha escrito otra cosa a mano). */
+function projRenumber(pid){
+  const list = projSheets(pid), N = list.length;
+  list.forEach((d, i) => {
+    const auto = HOJA_AUTO.test(d.info.hoja || ''), h = (i + 1) + '/' + N;
+    if (d.hoja !== i + 1 || (auto && d.info.hoja !== h)) { d.hoja = i + 1; if (auto) d.info.hoja = h; if (d !== doc) Store.save(d); }
+  });
+  if (doc && list.indexOf(doc) >= 0) { Store.save(doc); renderAll(); }
+  return list;
+}
+function goSheet(id){
+  if (!id || (doc && doc.id === id)) return;
+  persist();
+  const d = Store.load(id); if (d) openDoc(d);
+}
+function addSheet(){
+  if (!doc) return;
+  commit();
+  if (!projOf(doc)) { doc.proj = {id:uid(), name:doc.name}; doc.hoja = 1; }
+  const list = projSheets(doc.proj.id);
+  const d = newDoc('Hoja ' + (list.length + 1));
+  d.page = clone(doc.page); d.info = Object.assign({}, doc.info);
+  d.proj = clone(doc.proj); d.hoja = list.length + 1;
+  Store.save(doc); Store.save(d);
+  projRenumber(d.proj.id);
+  goSheet(d.id);
+  toast('Hoja ' + d.hoja + ' añadida al proyecto «' + d.proj.name + '».', 3000);
+}
+function renderHojas(){
+  const bar = $('#hojas'); if (!bar) return;
+  if (!doc) { bar.hidden = true; return; }
+  const p = projOf(doc);
+  const list = p ? projSheets(p.id) : [doc], i = Math.max(0, list.findIndex(d => d.id === doc.id)), N = list.length;
+  $('#hj-prev').disabled = i <= 0; $('#hj-next').disabled = i >= N - 1;
+  $('#hj-prev').hidden = $('#hj-next').hidden = N < 2;
+  $('#hj-cur').innerHTML = `<b>Hoja ${i + 1}/${N}</b><span class="hj-name">${hesc(doc.name)}</span>`;
+  $('#hj-cur').title = p ? 'Hojas del proyecto «' + p.name + '»' : 'Hojas: añade más para hacer un proyecto';
+  bar.hidden = false;
+}
+const hojaStep = k => { if (!doc) return; const p = projOf(doc); if (!p) return; const list = projSheets(p.id), i = list.findIndex(d => d.id === doc.id), t = list[i + k]; if (t) goSheet(t.id); };
+$('#hj-prev').addEventListener('click', () => hojaStep(-1));
+$('#hj-next').addEventListener('click', () => hojaStep(1));
+$('#hj-add').addEventListener('click', addSheet);
+$('#hj-cur').addEventListener('click', () => { if (sim) setSim(false); openHojas(); });
+/* Ventana «Hojas del proyecto» */
+function openHojas(){
+  if (!doc) return;
+  commit();
+  const p = projOf(doc), list = p ? projSheets(p.id) : [doc];
+  $('#hj-body').innerHTML = `
+    ${p ? `<label class="f"><span class="fl">Nombre del proyecto</span><input id="pj-name" type="text" maxlength="120" value="${hesc(p.name)}"></label>` : '<p class="hint" style="margin-top:0">Añade una hoja y este esquema pasa a ser un proyecto con varias hojas: cada una con su cajetín, numeradas solas, y todas en un solo PDF.</p>'}
+    <ol class="hj-list">${list.map((d, i) => `<li class="${d.id === doc.id ? 'on' : ''}" data-hid="${d.id}">
+      <button class="hj-go" type="button" data-hh="go" title="Abrir esta hoja">${i + 1}</button>
+      <input type="text" maxlength="120" value="${hesc(d.name)}" data-hh="name" aria-label="Nombre de la hoja ${i + 1}">
+      <span class="hj-acts">
+        <button class="btn" type="button" data-hh="up" ${i ? '' : 'disabled'} aria-label="Subir">↑</button>
+        <button class="btn" type="button" data-hh="down" ${i < list.length - 1 ? '' : 'disabled'} aria-label="Bajar">↓</button>
+        ${p ? `<button class="btn" type="button" data-hh="dup">Duplicar</button>` : ''}
+        ${p && list.length > 1 ? `<button class="btn" type="button" data-hh="out">Sacar</button><button class="btn del" type="button" data-hh="del">Borrar</button>` : ''}
+      </span></li>`).join('')}</ol>
+    <div class="hj-foot"><button class="btn pri" type="button" data-hh="add">+ Hoja nueva</button>
+      ${p ? `<button class="btn" type="button" data-hh="pdf">PDF del proyecto (${list.length} ${list.length === 1 ? 'hoja' : 'hojas'})</button><button class="btn" type="button" data-hh="send">Archivo del proyecto</button>` : ''}</div>`;
+  closeModals(); openModal('#m-hojas');
+}
+$('#hj-body').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'pj-name') {
+    const p = projOf(doc); if (!p) return;
+    const nm = String(t.value || '').trim().slice(0, 120) || p.name;
+    projSheets(p.id).forEach(d => { d.proj = {id:p.id, name:nm}; Store.save(d); });
+    toast('Proyecto: «' + nm + '».', 2500); renderHojas();
+    return;
+  }
+  if (t.dataset.hh === 'name') {
+    const li = t.closest('[data-hid]'), id = li && li.dataset.hid; if (!id) return;
+    const nm = String(t.value || '').trim().slice(0, 120); if (!nm) { t.value = (id === doc.id ? doc : Store.load(id) || {}).name || ''; return; }
+    if (id === doc.id) { doc.name = nm; commit(); updateHeader(); Store.save(doc); }
+    else { const d = Store.load(id); if (d) { d.name = nm; d.updated = Date.now(); Store.save(d); } }
+    renderHojas();
+  }
+});
+$('#hj-body').addEventListener('click', e => {
+  const b = e.target.closest('[data-hh]'); if (!b || b.tagName === 'INPUT') return;
+  const h = b.dataset.hh, li = b.closest('[data-hid]'), id = li && li.dataset.hid;
+  const p = projOf(doc);
+  if (h === 'add') { closeModals(); addSheet(); return; }
+  if (h === 'pdf' && p) { closeModals(); projPDF(p.id); return; }
+  if (h === 'send' && p) { closeModals(); projFile(p.id); return; }
+  if (h === 'go') { closeModals(); goSheet(id); return; }
+  if (!p) return;
+  const list = projSheets(p.id), i = list.findIndex(d => d.id === id); if (i < 0) return;
+  if (h === 'up' || h === 'down') {
+    const j = h === 'up' ? i - 1 : i + 1; if (j < 0 || j >= list.length) return;
+    const a = list[i].hoja; list[i].hoja = list[j].hoja; list[j].hoja = a;
+    [list[i], list[j]].forEach(d => { if (d !== doc) Store.save(d); });
+    projRenumber(p.id); renderHojas(); openHojas();
+  } else if (h === 'dup') {
+    const src = list[i] === doc ? (commit(), doc) : list[i];
+    const n = clone(src); n.id = uid(); n.name = src.name + ' (copia)'; n.created = n.updated = Date.now(); n.hoja = src.hoja + 0.5;
+    Store.save(n); projRenumber(p.id); renderHojas(); openHojas();
+  } else if (h === 'out' || h === 'del') {
+    const d = list[i];
+    if (h === 'del' && !confirm('¿Borrar la hoja «' + d.name + '»? No se puede deshacer.')) return;
+    if (h === 'out' && !confirm('¿Sacar «' + d.name + '» del proyecto? Queda como un esquema aparte.')) return;
+    const rest = list.filter(x => x !== d);
+    if (h === 'del') Store.del(d.id);
+    else { delete d.proj; delete d.hoja; if (HOJA_AUTO.test(d.info.hoja || '')) d.info.hoja = '1/1'; Store.save(d); }
+    /* Si queda una sola hoja, vuelve a ser un esquema normal */
+    if (rest.length === 1) { const r = rest[0]; delete r.proj; delete r.hoja; if (HOJA_AUTO.test(r.info.hoja || '')) r.info.hoja = '1/1'; Store.save(r); }
+    else projRenumber(p.id);
+    if (d === doc) {
+      if (h === 'del') { const nx = rest[Math.min(i, rest.length - 1)]; doc = null; if (nx) openDoc(Store.load(nx.id) || nx); }
+      else { renderAll(); renderHojas(); }
+    } else { if (rest.length === 1 && rest[0] === doc) renderAll(); renderHojas(); }
+    if (doc) openHojas(); else { closeModals(); showHome(); }
+  }
+});
+/* El proyecto entero en un PDF de varias páginas (cada hoja con su tamaño); al abrirlo en la app sale editable. */
+function projPDF(pid){
+  persist();
+  const list = projSheets(pid); if (!list.length) return;
+  const name = list[0].proj.name || list[0].name;
+  let blob;
+  try {
+    const pages = list.map(d => docPrims(d)), sizes = list.map(d => pageSize(d.page));
+    let data = ''; try { data = JSON.stringify({app:'unifilar', v:1, proyecto:name, docs:list.map(d => Object.assign(clone(d), {lib:IMP.lib.forDoc(d.els)}))}); } catch (er) {}
+    blob = pdfOf(pages, sizes[0][0], sizes[0][1], {title:name, data, sizes});
+  } catch (er) { toast('No se pudo crear el PDF del proyecto.'); return; }
+  deliver(blob, safeName(name) + '.pdf', 'application/pdf', 'PDF del proyecto');
+}
+function projFile(pid){
+  persist();
+  const list = projSheets(pid); if (!list.length) return;
+  const name = list[0].proj.name || list[0].name;
+  const blob = new Blob([JSON.stringify({app:'unifilar', v:1, proyecto:name, docs:list.map(d => Object.assign(clone(d), {lib:IMP.lib.forDoc(d.els)}))})], {type:'application/json'});
+  deliver(blob, safeName(name) + '.json', 'application/json', 'Archivo del proyecto');
+}
+function projDup(pid){
+  const list = projSheets(pid); if (!list.length) return;
+  const np = {id:uid(), name:(list[0].proj.name || 'Proyecto') + ' (copia)'}, t = Date.now();
+  list.forEach((d, i) => { const n = clone(d); n.id = uid(); n.proj = clone(np); n.created = n.updated = t + i; Store.save(n); });
+}
+function projDel(pid){
+  const list = projSheets(pid);
+  list.forEach(d => Store.del(d.id));
+  if (doc && projOf(doc) && doc.proj.id === pid) doc = null;
+}
+/* Exportar: las opciones del proyecto solo si la hoja es de un proyecto */
+$('#b-export').addEventListener('click', () => {
+  const p = doc && projOf(doc), n = p ? projSheets(p.id).length : 0;
+  $('#x-pdfp').hidden = $('#x-jsonp').hidden = !p;
+  if (p) { $('#x-pdfp-n').textContent = n + ' hojas en un solo PDF, cada una con su cajetín.'; $('#x-jsonp-n').textContent = 'Las ' + n + ' hojas en un archivo, para seguir en otro aparato.'; }
+});
+$('#x-pdfp').addEventListener('click', () => { const p = projOf(doc); closeModals(); if (p) projPDF(p.id); });
+$('#x-jsonp').addEventListener('click', () => { const p = projOf(doc); closeModals(); if (p) projFile(p.id); });
+
+/* ---------- Lista de materiales ----------
+   Sale del propio esquema. Cada aparato cuenta una vez aunque salga en el circuito de potencia y en el de mando:
+   el contactor KM1, su bobina KM1 y sus contactos KM1 son un solo contactor. Los cables salen de las salidas a
+   circuito y de los textos de los cables («2×2,5+T mm² · 20 m»), sumando los metros cuando los pone. */
+const BOM_SKIP = new Set(['red', 'remision', 'tierra', 'masa', 'tierraPE', 'derivacion', 'salida', 'csTierra']);
+const BOM_COIL = new Set(['bobina', 'bobinaT', 'bobinaTR', 'csBob', 'csBobBi', 'csTelerr', 'csTon', 'csToff', 'csTonoff', 'csTint']);
+const BOM_CONTACT = new Set(['cNA', 'cNC', 'ctNA', 'ctNC']);
+const BOM_CAT_ORDER = ['ali', 'd2ali', 'prot', 'csFus', 'csProt', 'd2prot', 'man', 'csCont', 'd2man', 'med', 'd2med', 'mando', 'csMan', 'csSen', 'd2pan', 'senal', 'comp', 'con', 'd2mon', 'csCab', 'rec', 'csMot', 'csPot', 'alum', 'plano', 'd2mec', 'd2fv'];
+const BOM_NAME = {ve:'Punto de recarga de vehículo eléctrico', bobina:'Contactor o relé', bobinaT:'Temporizador'};
+const bomRank = s => BOM_CONTACT.has(s.k) || (SYM[s.k] && SYM[s.k].cat === 'csCto') ? 3 : BOM_COIL.has(s.k) ? 2 : 1;
+function bomChars(s){
+  const def = SYM[s.k];
+  let lines = [];
+  try { lines = def && def.lines ? def.lines(Object.assign({}, defaults(s.k), s.p || {})) || [] : []; } catch (e) { lines = []; }
+  return lines.slice(1).map(l => String((l && l[0]) || '').trim()).filter(Boolean).join(' · ');
+}
+const BOM_CABLE = /(\d+\s*[×x]\s*\d+(?:[.,]\d+)?(?:\s*\+\s*(?:T|TT)\s*\d*(?:[.,]\d+)?)?\s*mm²)/i;
+const BOM_LEN = /(?:·|,|\s)\s*(\d+(?:[.,]\d+)?)\s*m(?![m²\w])/i;
+function bomOf(d){
+  const syms = (d && d.els || []).filter(e => e && e.type === 'sym' && SYM[e.k] && !BOM_SKIP.has(e.k) && SYM[e.k].cat !== 'csAli');
+  /* Un aparato por referencia: el principal es el que no es bobina ni contacto */
+  const byRef = new Map(), alone = [];
+  syms.forEach(s => {
+    const ref = String(s.p && s.p.ref || '').trim();
+    if (!ref) { alone.push(s); return; }
+    const key = ref.toUpperCase();
+    if (!byRef.has(key)) byRef.set(key, []);
+    byRef.get(key).push(s);
+  });
+  const devices = alone.map(s => ({s, ref:''}));
+  /* Referencias que ya son de un aparato principal; también las de uno que lleva varias, como el arrancador
+     estrella-triángulo «KM2 Δ / KM3 Y»: sus bobinas y contactos no cuentan aparte. */
+  const owned = new Set();
+  const toks = ref => (String(ref).match(/\b[A-Z]{1,4}\d+[A-Z]?\b/gi) || []).map(t => t.toUpperCase());
+  byRef.forEach((list, key) => { if (list.some(s => bomRank(s) === 1)) { owned.add(key); list.filter(s => bomRank(s) === 1).forEach(s => toks(s.p.ref).forEach(t => owned.add(t))); } });
+  byRef.forEach((list, key) => {
+    const best = Math.min(...list.map(bomRank));
+    if (best > 1 && owned.has(key)) return;
+    const main = list.filter(s => bomRank(s) === best);
+    /* Si hay dos aparatos principales distintos con la misma referencia (p. ej. dos fusibles F1), cuentan los dos */
+    main.forEach(s => devices.push({s, ref:String(s.p.ref).trim()}));
+  });
+  const rows = new Map();
+  devices.forEach(({s, ref}) => {
+    const def = SYM[s.k];
+    let name = BOM_NAME[s.k] || def.n || s.k, chars = bomChars(s);
+    if (BOM_COIL.has(s.k)) name = BOM_NAME[s.k] || String(def.n || '').replace(/^bobina\s+(de\s+|del\s+)?/i, '').replace(/^./, c => c.toUpperCase()) || 'Contactor o relé';
+    else if (BOM_CONTACT.has(s.k) || def.cat === 'csCto') name = 'Contacto auxiliar';
+    else if ((s.k === 'carga' || s.k === 'cs') && s.p && s.p.nombre) { name = s.p.nombre; chars = [s.p.sigla, s.p.pot].filter(Boolean).join(' · '); }
+    const key = name + '|' + chars;
+    if (!rows.has(key)) rows.set(key, {n:0, name, chars, refs:[], cat:def.cat || '', k:s.k});
+    const r = rows.get(key); r.n++; if (ref) r.refs.push(ref);
+  });
+  const ord = c => { const i = BOM_CAT_ORDER.indexOf(c); return i < 0 ? 99 : i; };
+  const natural = (a, b) => String(a).localeCompare(String(b), 'es', {numeric:true, sensitivity:'base'});
+  const items = [...rows.values()].sort((a, b) => ord(a.cat) - ord(b.cat) || natural(a.name, b.name) || natural(a.chars, b.chars));
+  items.forEach(r => r.refs.sort(natural));
+  /* Cables */
+  const cab = new Map();
+  const addCable = (txt, circ) => {
+    const m = BOM_CABLE.exec(String(txt || '')); if (!m) return;
+    const spec = m[1].replace(/\s+/g, '').replace(/x/i, '×').replace('mm²', ' mm²');
+    const l = BOM_LEN.exec(String(txt).slice(m.index + m[0].length));
+    if (!cab.has(spec)) cab.set(spec, {spec, n:0, m:0, sin:0, circ:[]});
+    const c = cab.get(spec); c.n++;
+    if (l) c.m += parseFloat(l[1].replace(',', '.')) || 0; else c.sin++;
+    if (circ) c.circ.push(circ);
+  };
+  (d && d.els || []).forEach(e => {
+    if (!e) return;
+    if (e.type === 'sym' && e.k === 'salida' && e.p) addCable([e.p.cable, e.p.extra].filter(Boolean).join(' · '), e.p.circ);
+    else if (e.type === 'wire' && e.txt) addCable(e.txt, '');
+  });
+  const cables = [...cab.values()].sort((a, b) => natural(a.spec, b.spec));
+  cables.forEach(c => c.circ.sort(natural));
+  return {items, cables, total:items.reduce((t, r) => t + r.n, 0)};
+}
+const bomRefs = r => r.refs.length ? r.refs.join(', ') : '';
+const bomMeters = c => (c.m ? (Math.round(c.m * 10) / 10).toString().replace('.', ',') + ' m' : '') + (c.sin ? (c.m ? ' + ' : '') + c.sin + (c.sin === 1 ? ' tramo' : ' tramos') + ' sin medida' : '');
+function bomCSV(d, B){
+  const q = v => { const s = String(v == null ? '' : v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const out = [['Lista de materiales', d.name || ''].map(q).join(';'), '', ['Cantidad', 'Aparato', 'Características', 'Referencias'].join(';')];
+  B.items.forEach(r => out.push([r.n, r.name, r.chars, bomRefs(r)].map(q).join(';')));
+  if (B.cables.length) {
+    out.push('', ['Tramos', 'Cable', 'Metros', 'Circuitos'].join(';'));
+    B.cables.forEach(c => out.push([c.n, c.spec, c.m ? String(Math.round(c.m * 10) / 10).replace('.', ',') : '', c.circ.join(', ')].map(q).join(';')));
+  }
+  /* Con la marca UTF-8 delante, Excel abre bien los acentos */
+  return new Blob(['\ufeff' + out.join('\r\n') + '\r\n'], {type:'text/csv;charset=utf-8'});
+}
+function bomPDF(d, B){
+  const W = 210, H = 297, M = 15, cols = [[M, 14, 'end', 'Cant.'], [M + 17, 56, 'start', 'Aparato'], [M + 76, 62, 'start', 'Características'], [M + 141, 39, 'start', 'Referencias']];
+  const pages = []; let pr = null, y = 0;
+  const T = (x, yy, s, size, bold, anchor, c) => pr.push({t:'x', x, y:yy, s:String(s), size, bold:!!bold, anchor:anchor || 'start', base:'alpha', rot:0, c:c || '#111'});
+  const L = (x0, y0, x1, y1, w, c) => pr.push({t:'p', pts:[[x0, y0], [x1, y1]], w:w || 0.2, c:c || '#999', fill:'none'});
+  const wrap = (s, w, size, bold) => {
+    const out = []; let cur = '';
+    String(s || '').split(/\s+/).filter(Boolean).forEach(word => {
+      const t = cur ? cur + ' ' + word : word;
+      if (cur && textW(t, size, bold) > w) { out.push(cur); cur = word; } else cur = t;
+    });
+    if (cur) out.push(cur);
+    return out.length ? out : [''];
+  };
+  const fecha = new Date().toLocaleDateString('es-ES', {day:'2-digit', month:'2-digit', year:'numeric'});
+  const newPage = () => {
+    pr = []; pages.push(pr);
+    if (pages.length === 1) {
+      T(M, 24, 'Lista de materiales', 7, true);
+      T(M, 31, (d.info && d.info.titulo) || d.name || '', 3.6, false, 'start', '#333');
+      T(W - M, 24, fecha, 3.2, false, 'end', '#555');
+      y = 40;
+    } else y = 22;
+  };
+  const header = labels => {
+    labels.forEach(([x, w, a, l]) => T(a === 'end' ? x + w : x, y, l, 2.8, true, a, '#555'));
+    y += 2; L(M, y, W - M, y, 0.35, '#222'); y += 4.6;
+  };
+  const row = (cells, size) => {
+    const lh = size * 1.4, wr = cells.map((s, i) => wrap(s, cols[i][1], size, i === 1)), n = Math.max(...wr.map(w => w.length));
+    if (y + n * lh > H - 18) { newPage(); header(cols); }
+    wr.forEach((ls, i) => ls.forEach((l, j) => T(cols[i][2] === 'end' ? cols[i][0] + cols[i][1] : cols[i][0], y + j * lh, l, size, i === 1, cols[i][2])));
+    const sep = y + (n - 1) * lh + size * 0.55 + 0.6;
+    L(M, sep, W - M, sep, 0.15, '#ccc');
+    y = sep + size * 0.8 + 1;
+  };
+  newPage(); header(cols);
+  B.items.forEach(r => row([String(r.n), r.name, r.chars, bomRefs(r)], 3.1));
+  y += 2; if (y > H - 30) { newPage(); }
+  T(M, y + 1, 'Total: ' + B.total + (B.total === 1 ? ' aparato' : ' aparatos'), 3.2, true); y += 8;
+  if (B.cables.length) {
+    if (y > H - 40) newPage();
+    T(M, y, 'Cables', 4.4, true); y += 6;
+    const cc = [[M, 14, 'end', 'Tramos'], [M + 17, 56, 'start', 'Cable'], [M + 76, 62, 'start', 'Metros'], [M + 141, 39, 'start', 'Circuitos']];
+    cc.forEach(([x, w, a, l]) => T(a === 'end' ? x + w : x, y, l, 2.8, true, a, '#555')); y += 2; L(M, y, W - M, y, 0.35, '#222'); y += 4.6;
+    B.cables.forEach(c => row([String(c.n), c.spec, bomMeters(c), c.circ.join(', ')], 3.1));
+  }
+  pages.forEach((p, i) => p.push({t:'x', x:W - M, y:H - 10, s:'Lista de materiales · ' + (d.name || '') + ' · ' + (i + 1) + ' / ' + pages.length, size:2.6, bold:false, anchor:'end', base:'alpha', rot:0, c:'#777'}));
+  return pdfOf(pages, W, H, {title:'Lista de materiales · ' + (d.name || '')});
+}
+function bomOpen(){
+  commit();
+  /* En un proyecto, la lista es de todas sus hojas: KM1 en la hoja de potencia y su bobina en la de mando cuentan una vez. */
+  const p = projOf(doc), hojas = p ? projSheets(p.id) : [doc];
+  const tgt = p ? {name:p.name, info:{titulo:p.name}, els:[].concat(...hojas.map(d => d.els))} : doc;
+  let B;
+  try { B = bomOf(tgt); } catch (er) { toast('No se pudo hacer la lista de materiales.'); return; }
+  bomOpen.target = tgt;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+  const body = $('#bom-body');
+  if (!B.items.length && !B.cables.length) {
+    body.innerHTML = '<p class="hint">Este esquema todavía no tiene aparatos. Pon símbolos o genera un cuadro y vuelve aquí.</p>';
+  } else {
+    body.innerHTML = `<p class="hint" style="margin-top:0">${B.total} ${B.total === 1 ? 'aparato' : 'aparatos'} ${p ? 'del proyecto «' + esc(p.name) + '» (' + hojas.length + ' hojas)' : 'de «' + esc(doc.name) + '»'}. Cada aparato cuenta una vez aunque salga en potencia y en mando (por su referencia).</p>
+      <div class="bom-wrap"><table class="bom"><thead><tr><th class="n">Cant.</th><th>Aparato</th><th>Características</th><th>Referencias</th></tr></thead><tbody>
+      ${B.items.map(r => `<tr><td class="n">${r.n}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.chars) || '<span class="mute">—</span>'}</td><td>${esc(bomRefs(r)) || '<span class="mute">—</span>'}</td></tr>`).join('')}
+      </tbody></table></div>
+      ${B.cables.length ? `<h3 class="bom-h">Cables</h3><div class="bom-wrap"><table class="bom"><thead><tr><th class="n">Tramos</th><th>Cable</th><th>Metros</th><th>Circuitos</th></tr></thead><tbody>
+      ${B.cables.map(c => `<tr><td class="n">${c.n}</td><td><b>${esc(c.spec)}</b></td><td>${esc(bomMeters(c)) || '<span class="mute">—</span>'}</td><td>${esc(c.circ.join(', ')) || '<span class="mute">—</span>'}</td></tr>`).join('')}
+      </tbody></table></div>` : ''}`;
+  }
+  const has = B.items.length || B.cables.length;
+  ['#bom-copy', '#bom-csv', '#bom-pdf'].forEach(s => { $(s).disabled = !has; });
+  bomOpen.last = B;
+  closeModals(); openModal('#m-bom');
+}
+$('#x-bom').addEventListener('click', bomOpen);
+$('#bom-csv').addEventListener('click', () => { const B = bomOpen.last; if (!B) return; const t = bomOpen.target || doc; deliver(bomCSV(t, B), safeName(t.name) + ' - materiales.csv', 'text/csv', 'Lista de materiales'); });
+$('#bom-pdf').addEventListener('click', () => {
+  const B = bomOpen.last; if (!B) return;
+  const t = bomOpen.target || doc;
+  let blob; try { blob = bomPDF(t, B); } catch (er) { toast('No se pudo crear el PDF de la lista.'); return; }
+  deliver(blob, safeName(t.name) + ' - materiales.pdf', 'application/pdf', 'Lista de materiales');
+});
+$('#bom-copy').addEventListener('click', async () => {
+  const B = bomOpen.last; if (!B) return;
+  const txt = ['Cant.\tAparato\tCaracterísticas\tReferencias'].concat(B.items.map(r => [r.n, r.name, r.chars, bomRefs(r)].join('\t')))
+    .concat(B.cables.length ? ['', 'Tramos\tCable\tMetros\tCircuitos'].concat(B.cables.map(c => [c.n, c.spec, bomMeters(c), c.circ.join(', ')].join('\t'))) : []).join('\n');
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) { ok = false; }
+  }
+  toast(ok ? 'Lista copiada: pégala en Excel, Numbers o un correo.' : 'No se ha podido copiar.', 3500);
+});
+
 const closeModals = () => document.querySelectorAll('.modal').forEach(m => { m.hidden = true; });
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; }));
 $('#b-export').addEventListener('click', () => { if (sim) setSim(false); if (wireDraft) finishDraft(); openModal('#m-export'); });
 $('#x-pdf').addEventListener('click', () => { closeModals(); exportPDF(); });
 $('#x-png').addEventListener('click', () => { closeModals(); exportPNG(); });
+$('#x-dxf').addEventListener('click', () => { closeModals(); exportDXF(); });
 $('#x-json').addEventListener('click', () => { closeModals(); commit(); exportJSON(doc); });
 $('#b-name').addEventListener('click', () => {
   const n = prompt('Nombre del esquema', doc.name);
@@ -10690,7 +11450,7 @@ function openDoc(d){
   setTool('sel');
   try { localStorage.setItem(K_LAST, d.id); } catch (e) {}
   $('#home').hidden = true;
-  renderAll(); renderProps(); updateUndo(); refreshLib();
+  renderAll(); renderProps(); updateUndo(); refreshLib(); renderHojas();
   requestAnimationFrame(fit);
 }
 function fmtDate(t){ const d = new Date(t); return d.toLocaleDateString('es-ES', {day:'numeric', month:'short', year:'numeric'}) + ', ' + d.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'}); }
@@ -10700,12 +11460,42 @@ function showHome(){
   persist();
   if (sim) setSim(false);
   const docs = Store.all().sort((a, b) => b.updated - a.updated);
-  $('#docs').innerHTML = docs.length ? docs.map(d => `<div class="dcard" data-id="${d.id}"><button class="thumb" type="button" data-h="open" aria-label="Abrir ${hesc(d.name)}">${docSVG(d)}</button><div><b>${hesc(d.name)}</b><br><small>${fmtDate(d.updated)} · ${d.els.filter(e => e.type === 'sym').length} símbolos</small></div><div class="row"><button class="btn dark" type="button" data-h="open">Abrir</button><button class="btn" type="button" data-h="dup">Duplicar</button><button class="btn" type="button" data-h="send">Enviar</button><button class="btn del" type="button" data-h="del">Borrar</button></div></div>`).join('')
+  $('#docs').innerHTML = docs.length ? homeCards(docs)
     : '<p class="empty">Todavía no hay esquemas. Empieza generando el cuadro de una vivienda o con un esquema en blanco.</p>';
   $('#h-back').hidden = !doc || !docs.some(d => d.id === doc.id);
   $('#home').hidden = false;
   $('#home').scrollTop = 0;
 }
+
+/* Mis esquemas: los esquemas sueltos y, de cada proyecto, una sola tarjeta con sus hojas */
+const cardOf = d => `<div class="dcard" data-id="${d.id}"><button class="thumb" type="button" data-h="open" aria-label="Abrir ${hesc(d.name)}">${docSVG(d)}</button><div><b>${hesc(d.name)}</b><br><small>${fmtDate(d.updated)} · ${d.els.filter(e => e.type === 'sym').length} símbolos</small></div><div class="row"><button class="btn dark" type="button" data-h="open">Abrir</button><button class="btn" type="button" data-h="dup">Duplicar</button><button class="btn" type="button" data-h="send">Enviar</button><button class="btn del" type="button" data-h="del">Borrar</button></div></div>`;
+function homeCards(docs){
+  const groups = new Map(), items = [];
+  docs.forEach(d => {
+    const p = projOf(d);
+    if (!p) { items.push({t:d.updated, html:cardOf(d)}); return; }
+    if (!groups.has(p.id)) { const g = {p, list:[]}; groups.set(p.id, g); items.push({g}); }
+    groups.get(p.id).list.push(d);
+  });
+  items.forEach(it => {
+    if (!it.g) return;
+    const list = it.g.list.sort((a, b) => (a.hoja || 0) - (b.hoja || 0) || a.created - b.created), first = list[0];
+    const up = Math.max(...list.map(d => d.updated || 0)), nsym = list.reduce((t, d) => t + d.els.filter(e => e.type === 'sym').length, 0);
+    it.t = up;
+    it.html = `<div class="dcard" data-proj="${hesc(it.g.p.id)}"><button class="thumb" type="button" data-hp="open" aria-label="Abrir ${hesc(it.g.p.name)}">${docSVG(first)}</button><div><b><span class="pj">Proyecto</span>${hesc(it.g.p.name)}</b><br><small>${list.length} hojas · ${fmtDate(up)} · ${nsym} símbolos</small><small class="pjs">${list.map((d, i) => (i + 1) + '. ' + hesc(d.name)).join(' · ')}</small></div><div class="row"><button class="btn dark" type="button" data-hp="open">Abrir</button><button class="btn" type="button" data-hp="pdf">PDF</button><button class="btn" type="button" data-hp="dup">Duplicar</button><button class="btn" type="button" data-hp="send">Enviar</button><button class="btn del" type="button" data-hp="del">Borrar</button></div></div>`;
+  });
+  return items.sort((a, b) => b.t - a.t).map(it => it.html).join('');
+}
+$('#docs').addEventListener('click', e => {
+  const b = e.target.closest('[data-hp]'), card = e.target.closest('.dcard[data-proj]'); if (!b || !card) return;
+  const pid = card.dataset.proj, list = projSheets(pid); if (!list.length) return;
+  const h = b.dataset.hp, name = list[0].proj.name;
+  if (h === 'open') openDoc(normDoc(clone(list[0])));
+  else if (h === 'pdf') projPDF(pid);
+  else if (h === 'send') projFile(pid);
+  else if (h === 'dup') { projDup(pid); showHome(); }
+  else if (h === 'del') { if (!confirm('¿Borrar el proyecto «' + name + '» con sus ' + list.length + ' hojas? No se puede deshacer.')) return; projDel(pid); showHome(); }
+});
 $('#b-home').addEventListener('click', showHome);
 $('#h-back').addEventListener('click', () => { $('#home').hidden = true; requestAnimationFrame(applyView); });
 $('#h-new').addEventListener('click', () => { const d = newDoc('Esquema ' + (Store.idx().length + 1)); Store.save(d); openDoc(d); });
@@ -11569,7 +12359,7 @@ function motGenerate(M){
     if (t) out.push({k:'termico', p:{ref:'F2', In:rangoTxt(R.ter) + ' · a ' + fmt2(P.arr === 'yd' ? R.In / Math.sqrt(3) : R.In) + ' A'}});
     return out;
   };
-  const cargaP = (i, nom) => Object.assign({ref:P.carga === 'motor' ? 'M' + (i + 1) : P.carga === 'bomba' ? 'B' + (i + 1) : 'M' + (i + 1), pot:potT}, P.carga === 'motor' ? {fases:tri ? '3~' : '1~'} : {});
+  const cargaP = (i, nom) => Object.assign({ref:P.carga === 'motor' ? 'M' + (i + 1) : P.carga === 'bomba' ? 'M' + (i + 1) : 'M' + (i + 1), pot:potT}, P.carga === 'motor' ? {fases:tri ? '3~' : '1~'} : {});
   D.S('red', X, 22, {nombre:'Llegada del cuadro general', tension:tri ? '400/230 V ~ 50 Hz' : '230 V ~ 50 Hz', sistema:tri ? '3L+N+PE' : 'L+N+PE'});
   let y = D.chain(X, 32, [{k:'dif', p:dif, gap:10, w:P.dos && R.cabL ? CAB.txt(R.cabL.s, R.nc) : ''}]);
   const fTop = 40; let fRight = X + 30, fBot = y;
@@ -11578,7 +12368,7 @@ function motGenerate(M){
     const xs = [X, X + 44]; y = D.drop(X, y, 6); D.bus(y, xs);
     const ybs = xs.map((x, i) => D.chain(x, y, prot(null, 'KM' + (i + 1), P.ter, null, i)));
     fBot = Math.max(...ybs); fRight = xs[1] + 30;
-    xs.forEach((x, i) => D.chain(x, ybs[i], [{k:P.carga, p:Object.assign(cargaP(i), {ref:'B' + (i + 1)}), w:cabT, gap:18}]));
+    xs.forEach((x, i) => D.chain(x, ybs[i], [{k:P.carga, p:Object.assign(cargaP(i), {ref:'M' + (i + 1)}), w:cabT, gap:18}]));
   } else if (P.focos && M.focos) {
     const xs = [X, X + 44]; y = D.drop(X, y, 6); D.bus(y, xs);
     const yb = D.chain(X, y, prot(null, km, P.ter, null, 0));
@@ -12305,7 +13095,7 @@ else {
 }
 window.__unifilar = {conv2d, c2Crear, get c2(){ return C2; }, get doc(){ return doc; }, get sel(){ return [...sel]; }, toScreen(x, y){ const r = stage.getBoundingClientRect(); return [r.left + (x - view.x) * view.s, r.top + (y - view.y) * view.s]; }, generate, generate2d, normDoc, Store, simulate, junctions, exportPDF, docSVG, pdfOf, docPrims, pageSize,
   get view(){ return Object.assign({}, view); }, get editing(){ return ed ? Object.assign({}, ed) : null; }, edOpen, edClose, insertSym, onlyCajetin, ddShow, ddClose, cajetinFields, symScale, symTerms, elBox,
-  esq:{VE_PRE, MOT_PRE, veReset, motReset, veGenerate, motGenerate, veCalc, motCalc, get VG(){ return VG; }, get MG(){ return MG; }, clone, openDoc, onWire, cajetinBox, simAct, simPress, get simOut(){ return Object.assign({}, simOut); }, simReset(){ simAct.clear(); simPress.clear(); simOut = {}; simT = {}; simLatch = {}; simPrevE = {}; simBi = {}; }, labelOf, wireTextBox, textW, frameTx, symBox, textBox, rebtCheck},
+  esq:{VE_PRE, MOT_PRE, veReset, motReset, veGenerate, motGenerate, veCalc, motCalc, get VG(){ return VG; }, get MG(){ return MG; }, clone, openDoc, onWire, cajetinBox, simAct, simPress, get simOut(){ return Object.assign({}, simOut); }, simReset(){ simAct.clear(); simPress.clear(); simOut = {}; simT = {}; simLatch = {}; simPrevE = {}; simBi = {}; }, labelOf, wireTextBox, textW, frameTx, symBox, textBox, rebtCheck, dxfOf, dxfColor, dxfTriangles, bomOf, bomCSV, bomPDF, projSheets, projRenumber, addSheet, goSheet, projPDF, projOf, bolOf},
   select(ids){ sel = new Set((ids || []).filter(id => byId(id))); renderOverlay(); renderProps(); }, redraw(){ commit(); renderAll(); renderProps(); }};
 })();
 

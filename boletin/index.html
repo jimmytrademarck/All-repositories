@@ -3402,8 +3402,8 @@ function vLista() {
   }).join('');
   return `<section class="panel"><div class="p-head"><div class="p-row"><h2>Boletines guardados</h2><button type="button" class="btn acc" data-act="nuevo">+ Nuevo boletín</button></div><p class="hint">Se guardan solos en este dispositivo mientras escribes. Duplica uno para hacer otro parecido (por ejemplo, otra vivienda de la misma promoción).</p></div>
     <div class="blist">${list.length ? items : '<p class="hint">Cargando…</p>'}</div></section>
-  <section class="panel"><div class="p-head"><h2>Copia de seguridad</h2><p class="hint">Guarda todos los boletines y los datos del instalador en un archivo, por ejemplo en iCloud Drive, y recupéralos en otro iPad o en el Mac.</p></div>
-    <div class="btnrow"><button type="button" class="btn dark" data-act="export">Exportar copia</button><label class="btn" for="impIn">Importar copia</label><input type="file" id="impIn" accept="application/json,.json" hidden></div>
+  <section class="panel"><div class="p-head"><h2>Copia de seguridad y esquemas</h2><p class="hint">Guarda todos los boletines y los datos del instalador en un archivo, por ejemplo en iCloud Drive, y recupéralos en otro iPad o en el Mac.</p><p class="hint">Desde un esquema: en la app «Esquemas unifilares», Exportar → «Datos para el Boletín», y abre aquí ese archivo con «Importar copia o esquema». Sale un boletín nuevo con el IGA, los diferenciales y los circuitos ya puestos.</p></div>
+    <div class="btnrow"><button type="button" class="btn dark" data-act="export">Exportar copia</button><label class="btn" for="impIn">Importar copia o esquema</label><input type="file" id="impIn" accept="application/json,.json" hidden></div>
     ${st.imp ? `<p class="notice">${esc(st.imp)}</p>` : ''}
     <p class="hint">Almacenamiento: ${Store.mode() === 'idb' ? 'base de datos del dispositivo' : Store.mode() === 'ls' ? 'almacenamiento local del navegador' : '<b>solo en memoria: al cerrar se pierde, exporta una copia</b>'}.</p>
   </section>`;
@@ -3471,6 +3471,13 @@ function importar(file) {
       try { await Store.put(b); n++; } catch (e) { sk++; }
     }
     if (data.instalador && !C.trim(st.inst.empresa)) { st.inst = C.sanearInst(data.instalador); saveInst(); }
+    /* Datos traídos de un esquema unifilar: se abre directamente el boletín nuevo */
+    if (data.origen === 'unifilar' && n === 1 && data.boletines[0] && data.boletines[0].id) {
+      st.imp = 'Esquema «' + String(data.esquema || '').slice(0, 120) + '» traído: boletín nuevo con el cuadro. Complétalo con el titular, el emplazamiento y lo demás.';
+      await loadList();
+      await abrir(String(data.boletines[0].id));
+      return;
+    }
     st.imp = 'Importados ' + n + ' boletines' + (sk ? ' (' + sk + ' ya estaban o no valían)' : '') + '.';
     loadList();
   };

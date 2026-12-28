@@ -140,7 +140,13 @@ function smokeTest(win) {
         const s2 = U.doc.els.filter(e => e.type === 'sym' && e.k === 'pulNA' && e.p.ref === 'S2').map(e => e.id);
         s2.forEach(id => E.simPress.add(id)); U.simulate(); s2.forEach(id => E.simPress.delete(id)); U.simulate();
         const o = E.simOut; r.simulacion = !!(o.KM1 && o.KM3 && !o.KM2);
-        r.ok = r.nativo && r.inicio === 5 && r.aviso && r.recarga > 20 && r.motor > 20 && r.guardado && r.pdf > 5000 && r.simulacion;
+        /* Lo nuevo: DXF, lista de materiales, datos para el Boletín y proyecto con varias hojas */
+        r.dxf = E.dxfOf(dm).bytes.length;
+        r.materiales = E.bomOf(dm).total;
+        r.boletin = E.bolOf([dv]).n;
+        E.addSheet(); r.hojas = E.projSheets(U.doc.proj.id).length;
+        r.ok = r.nativo && r.inicio === 5 && r.aviso && r.recarga > 20 && r.motor > 20 && r.guardado && r.pdf > 5000 && r.simulacion
+          && r.dxf > 10000 && r.materiales > 5 && r.boletin > 0 && r.hojas === 2;
         return JSON.stringify(r);
       })()`));
       clearTimeout(timer); done(r.ok ? 0 : 1, r);
