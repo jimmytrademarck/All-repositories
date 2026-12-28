@@ -269,6 +269,28 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
 @keyframes okf{from{background:color-mix(in srgb,var(--accent) 35%,transparent)}to{background:transparent}}
 .rebt-b{min-height:44px;padding:4px 12px;font-family:var(--f-display);letter-spacing:.04em}
 #m-circ{z-index:31}
+#m-norma{z-index:31}
+.gtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}
+.gtab{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 .92rem/1.1 var(--f-body);cursor:pointer}
+.gtab[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.esq-d{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:4px;background:var(--sunk)}
+.esq-d span{color:var(--muted);font-size:.9rem}
+.gres{list-style:none;margin:0;padding:10px 12px;display:grid;gap:7px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.gres:empty{display:none}
+.gres li{display:grid;grid-template-columns:minmax(130px,210px) 1fr;gap:10px;font-size:.92rem;align-items:baseline}
+.gres li span{color:var(--muted)}
+.gres li b{font-weight:600}
+.gres li.warn{padding:8px 10px;border-radius:9px;background:color-mix(in srgb,#f59e0b 14%,transparent)}
+.gres li.warn span{color:#9a3412;font-weight:700}
+.gres li.inf span{font-weight:700}
+.stepper{display:inline-flex;align-items:center;gap:10px}
+.stepper .btn{min-width:44px;min-height:44px;font-size:1.2rem}
+.stepper b{min-width:2.2ch;text-align:center;font-size:1.15rem;font-variant-numeric:tabular-nums}
+#m-ve .chips,#m-mot .chips{align-items:flex-start;align-content:flex-start}
+dl.norma{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:10px 16px;margin:0}
+dl.norma dt{font-weight:700}
+dl.norma dd{margin:0;color:var(--ink)}
+@media (max-width:640px){.gres li,dl.norma{grid-template-columns:1fr;gap:2px}}
 .ctab-w{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
 .ctab{width:100%;border-collapse:collapse;font-size:.92rem;min-width:640px}
 .ctab th,.ctab td{padding:8px 10px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
@@ -502,6 +524,8 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       <div class="acts">
         <button class="btn pri" type="button" id="h-gen">Generar cuadro de vivienda</button>
         <button class="btn" type="button" id="h-rebt" title="Tabla de circuitos de vivienda del REBT (ITC-BT-25)">REBT</button>
+        <button class="btn pri" type="button" id="h-ve">Recarga de vehículo eléctrico</button>
+        <button class="btn pri" type="button" id="h-mot">Motores y bombas</button>
         <button class="btn dark" type="button" id="h-new">Esquema en blanco</button>
         <button class="btn" type="button" id="h-import">Abrir archivo o plano</button>
         <button class="btn" type="button" id="h-conv2d" title="Lee un unifilar en PDF (o DXF, SVG, QElectroTech) y lo convierte en un cuadro en 2D">Convertir unifilar PDF a 2D</button>
@@ -555,6 +579,7 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
   <div class="modal" id="m-gen" hidden>
     <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mg-t">
       <div class="mhead"><h2 id="mg-t">Generar cuadro de vivienda</h2><button class="btn rebt-b" type="button" id="g-rebt" title="Tabla de circuitos de vivienda del REBT (ITC-BT-25)">REBT</button><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div class="gtabs" role="tablist"><button class="gtab" type="button" role="tab" data-gtab="gen" aria-selected="true">Vivienda</button><button class="gtab" type="button" role="tab" data-gtab="ve" aria-selected="false">Recarga de vehículo eléctrico</button><button class="gtab" type="button" role="tab" data-gtab="mot" aria-selected="false">Motores y bombas</button></div>
       <p class="hint">Rellena el cuadro y pulsa «Crear esquema». En «Circuito» escribe el que quieras (C4.1, C14, Piscina…): si es uno de la ITC-BT-25, se ponen solos su descripción, magnetotérmico y cable. Con «Cuadro en 2D» se dibuja el cuadro visto de frente con los aparatos 2D. Después puedes mover, cambiar o añadir lo que quieras.</p>
       <div class="row" id="g-presets"></div>
       <div class="two" style="align-items:start">
@@ -575,6 +600,30 @@ h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,6v
       <datalist id="g-circs"><option value="C1">Iluminación</option><option value="C2">Tomas de uso general</option><option value="C3">Cocina y horno</option><option value="C4">Lavadora, lavavajillas y termo</option><option value="C4.1">Lavadora (C4 desdoblado)</option><option value="C4.2">Lavavajillas (C4 desdoblado)</option><option value="C4.3">Termo eléctrico (C4 desdoblado)</option><option value="C5">Baño y cuarto de cocina</option><option value="C6">Iluminación adicional</option><option value="C7">Tomas adicionales</option><option value="C8">Calefacción</option><option value="C9">Aire acondicionado</option><option value="C10">Secadora</option><option value="C11">Automatización</option><option value="C12">Circuito adicional</option><option value="C13">Recarga vehículo eléctrico</option></datalist>
       <div class="row"><button class="btn" type="button" id="g-addgrp">+ Añadir diferencial</button></div>
       <div class="row"><button class="btn pri grow1" type="button" id="g-go">Crear esquema</button></div>
+    </div>
+  </div>
+
+  <!-- Recarga de vehículo eléctrico (ITC-BT-52) -->
+  <div class="modal" id="m-ve" hidden>
+    <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mv-t">
+      <div class="mhead"><h2 id="mv-t">Recarga de vehículo eléctrico</h2><button class="btn rebt-b" type="button" data-norma="ve" title="Lo que pide la ITC-BT-52">ITC-BT-52</button><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div id="ve-body" style="display:grid;gap:12px"></div>
+    </div>
+  </div>
+
+  <!-- Motores y bombas (ITC-BT-47) -->
+  <div class="modal" id="m-mot" hidden>
+    <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mm-t">
+      <div class="mhead"><h2 id="mm-t">Motores y bombas</h2><button class="btn rebt-b" type="button" data-norma="mot" title="Lo que pide la ITC-BT-47">ITC-BT-47</button><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div id="mot-body" style="display:grid;gap:12px"></div>
+    </div>
+  </div>
+
+  <!-- Normativa de cada sección -->
+  <div class="modal" id="m-norma" hidden>
+    <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mn-t">
+      <div class="mhead"><h2 id="mn-t">Normativa</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div id="mn-body" style="display:grid;gap:12px"></div>
     </div>
   </div>
 
@@ -3407,9 +3456,11 @@ function textPrims(el, out){
   });
   return out;
 }
+/* Separación del título desde el borde izquierdo del recuadro (para que no lo cruce la línea que entra) */
+const frameTx = el => Math.max(0, Math.min(+el.tx || 0, el.w - 5));
 function framePrims(el, out){
   out.push({t:'p', pts:[[el.x, el.y], [el.x + el.w, el.y], [el.x + el.w, el.y + el.h], [el.x, el.y + el.h]], close:true, w:el.dash === false ? 0.5 : 0.35, c:'#000', dash:el.dash === false ? null : [2.4, 1.2]});
-  if (el.s) out.push({t:'x', x:el.x + 1.6, y:el.y + 3.2, s:el.s, size:2.8, anchor:'start', bold:true, rot:0, base:'mid', c:'#000'});
+  if (el.s) out.push({t:'x', x:el.x + frameTx(el) + 1.6, y:el.y + 3.2, s:el.s, size:2.8, anchor:'start', bold:true, rot:0, base:'mid', c:'#000'});
   return out;
 }
 function elBox(el){
@@ -7829,6 +7880,7 @@ function normDoc(d){
       }
     } else if (e.type === 'frame' && isNum(x) && isNum(y) && isNum(+e.w) && isNum(+e.h)) {
       n = {type:'frame', id, x, y, w:clamp(+e.w, 5, 2000), h:clamp(+e.h, 5, 2000), s:String(e.s == null ? '' : e.s).slice(0, 200), dash:e.dash !== false};
+      if (isNum(+e.tx) && +e.tx > 0) n.tx = Math.round(Math.min(+e.tx, n.w) * 100) / 100;
     }
     /* Orden de dibujo del plano original (lo que va encima y lo que va debajo, como en el archivo) */
     if (n && isNum(+e.zo) && e.zo !== '' && e.zo != null && +e.zo >= 0 && +e.zo < 1e6) n.zo = Math.round(+e.zo);
@@ -8106,7 +8158,7 @@ function elSVG(el, si){
   else if (el.type === 'sym') hit = rect(elBox(el), 1.2, 'hit');
   else if (el.type === 'wire') { hit = `<polyline class="hitw" points="${el.pts.map(p => f2(p[0]) + ',' + f2(p[1])).join(' ')}"/>`; const tb = wireTextBox(el); if (tb) hit += rect(tb, 0.6, 'hit'); }
   else if (el.type === 'text') hit = rect(textBox(el), 1, 'hit');
-  else if (el.type === 'frame') { hit = `<rect class="hitf" x="${f2(el.x)}" y="${f2(el.y)}" width="${f2(el.w)}" height="${f2(el.h)}"/>`; if (el.s) hit += rect([el.x, el.y, el.x + 2 + textW(el.s, 2.8, true), el.y + 5], 0.5, 'hit'); }
+  else if (el.type === 'frame') { hit = `<rect class="hitf" x="${f2(el.x)}" y="${f2(el.y)}" width="${f2(el.w)}" height="${f2(el.h)}"/>`; if (el.s) { const tx = frameTx(el); hit += rect([el.x + tx, el.y, el.x + tx + 2 + textW(el.s, 2.8, true), el.y + 5], 0.5, 'hit'); } }
   return `<g data-id="${el.id}" data-o="${layerOf(el)}">${svgOf(prims)}${hit}</g>`;
 }
 let simInfo = null;
@@ -8503,7 +8555,7 @@ function edSpec(){
   }
   const el = byId(ed.id); if (!el) return null;
   if (el.type === 'text') { const z = +el.size || 3.5; return {x:el.rot === -90 ? el.x - z * 0.2 : el.x, cy:el.y + z * 0.625, size:z, bold:!!el.b, it:!!el.it, u:!!el.u, ff:el.ff || '', col:txtCol(el), minW:z * 4}; }
-  if (el.type === 'frame') return {x:el.x + 1.6, cy:el.y + 3.2, size:2.8, bold:true, minW:Math.min(Math.max(10, el.w - 3), 50)};
+  if (el.type === 'frame') { const tx = frameTx(el); return {x:el.x + tx + 1.6, cy:el.y + 3.2, size:2.8, bold:true, minW:Math.min(Math.max(10, el.w - tx - 3), 50)}; }
   return null;
 }
 function edPlace(){
@@ -8858,7 +8910,7 @@ function scaleGroup(f){
     if (e.type === 'sym') { e.x = X(e.x); e.y = Y(e.y); const k = P(nsc(e)); if (Math.abs(k - 1) < 1e-6) delete e.sc; else e.sc = k; }
     else if (e.type === 'wire') { e.pts = e.pts.map(q => [X(q[0]), Y(q[1])]); if (e.k === 'cable') e.cw = clamp(P(wireCW(e) * f), 0.15, 3); }
     else if (e.type === 'text') { e.x = X(e.x); e.y = Y(e.y); e.size = P(clamp((+e.size || 3.5) * f, 0.8, 40)); }
-    else if (e.type === 'frame') { e.x = X(e.x); e.y = Y(e.y); e.w = P(e.w * f); e.h = P(e.h * f); }
+    else if (e.type === 'frame') { e.x = X(e.x); e.y = Y(e.y); e.w = P(e.w * f); e.h = P(e.h * f); if (e.tx) e.tx = P(e.tx * f); }
   });
   const t1 = syms.map(e => symTerms(e)), T1 = t1.flat();
   /* Los extremos de los cables seleccionados quedan justo en los bornes (sin décimas de diferencia). */
@@ -10353,6 +10405,7 @@ function secOf(t){
   return m ? parseFloat(m[1].replace(',', '.')) : NaN;
 }
 const fmtN = v => String(v).replace('.', ',');
+const NOVIV_KS = new Set(['motor', 'bomba', 'ventilador', 've', 'gpresion', 'piscina']);
 const isIGA = s => s.k === 'iga' || ((s.k === 'pia' || s.k === 'icp') && /IGA/i.test(s.p.tipo || ''));
 const nameOf = s => {
   const base = SYM[s.k].n.replace(/ \(.*\)$/, '');
@@ -10412,7 +10465,9 @@ function rebtCheck(){
   if (!salidas.length && !breakers.length) add('info', 'No hay circuitos que revisar. Esta revisión es para cuadros de vivienda: pon magnetotérmicos y «Salidas a circuito» (o genera un cuadro desde «Esquemas»).', 'ITC-BT-25');
 
   /* IGA */
-  if (!igas.length) { if (breakers.length || salidas.length) add('ko', 'No hay interruptor general automático (IGA). Pon el símbolo «IGA» o escribe IGA en el nombre del magnetotérmico general.', 'ITC-BT-25, 2.1'); }
+  /* Sin salidas de vivienda y con un motor, una bomba o una recarga: es un cuadro que cuelga de otro (ITC-BT-47 o 52), no el general de una vivienda */
+  const noViv = !salidas.length && syms.some(s => NOVIV_KS.has(s.k));
+  if (!igas.length) { if (noViv) add('info', 'Este cuadro alimenta un motor, una bomba o una recarga y cuelga de otro cuadro: el IGA es el del cuadro general del que sale.', 'ITC-BT-25, 2.1'); else if (breakers.length || salidas.length) add('ko', 'No hay interruptor general automático (IGA). Pon el símbolo «IGA» o escribe IGA en el nombre del magnetotérmico general.', 'ITC-BT-25, 2.1'); }
   igas.forEach(g => {
     const In = numOf(g.p.In);
     if (isNaN(In)) add('warn', `${nameOf(g)}: no tiene intensidad indicada (mínimo ${REG.iga.minA} A).`, 'ITC-BT-25, 2.1', [g.id]);
@@ -10433,6 +10488,7 @@ function rebtCheck(){
       /* Un diferencial de más de 30 mA (o lo que diga el reglamento) vale en cabecera si cada circuito de debajo lleva otro de 30 mA o menos. */
       const allLow = circ.length && circ.every(c => DIFS.has(c.k) && numOf(c.p.sens) <= REG.dif.maxmA);
       if (allLow) add('ok', `${nameOf(d)}: ${sTxt}, de cabecera; debajo, cada circuito lleva un diferencial de ${REG.dif.maxmA} mA o menos.`, 'ITC-BT-25, 2.1', [d.id]);
+      else if (noViv) add('warn', `${nameOf(d)}: ${sTxt}. Fuera de una vivienda vale si la resistencia de tierra lo permite (ITC-BT-24); en viviendas, ${REG.dif.maxmA} mA como máximo.`, 'ITC-BT-24', [d.id]);
       else add('ko', `${nameOf(d)}: ${sTxt}. En viviendas, todos los circuitos con diferencial de ${REG.dif.maxmA} mA como máximo.`, 'ITC-BT-25, 2.1', [d.id]);
     }
     if (d.k === 'mtdif') return;
@@ -11054,6 +11110,708 @@ $('#g-go').addEventListener('click', () => {
   else toast(mode === 'ambos' ? 'Creados el unifilar «' + d.name + '» y el cuadro en 2D. Los dos están en Mis esquemas.' : mode === '2d' ? 'Cuadro en 2D creado.' : 'Cuadro creado.', mode === 'ambos' ? 5000 : 2500);
   if (warn) setTimeout(() => toast(warn, 7000), saved ? 2600 : 8200);
 });
+/* ===================== Esquemas preestablecidos: recarga de vehículo eléctrico y motores y bombas =====================
+   Igual que el cuadro de vivienda: se elige una instalación, se ajustan sus datos y se crea el esquema ya dibujado,
+   con los aparatos y los cables calculados según el REBT. Recarga: ITC-BT-52 (esquemas 1a a 4b). Motores y bombas:
+   ITC-BT-47 (cables al 125 %, protecciones y arranque), ITC-BT-31 en piscinas y caídas de tensión de la ITC-BT-19. */
+
+/* ---------- Cables: intensidad admisible y caída de tensión ----------
+   Cobre. UNE-HD 60364-5-52:2014, tabla C.52.1 bis (aire a 40 °C) y C.52.2 bis (enterrado a 25 °C): las mismas tablas
+   que la calculadora Iz. Caída con el cobre a su temperatura de servicio (70 °C PVC, 90 °C XLPE), sin reactancia. */
+const CAB = (function(){
+  const SCU = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300];
+  const COLS = ['2', '3', '4', '5a', '5b', '6a', '6b', '7a', '7b', '8a', '8b', '9a', '9b', '10a', '10b', '11', '12', '13'];
+  const T52 = [[11,11.5,12.5,13.5,14,14.5,15.5,16,16.5,17,17.5,19,20,20,20,21,23,25],[15,15.5,17,18,19,20,20,21,22,23,24,26,27,26,28,30,32,34],[20,20,22,24,25,26,28,29,30,31,32,34,36,36,38,40,44,46],[25,26,29,31,32,34,36,37,39,40,41,44,46,46,49,52,57,59],[33,36,40,43,45,46,49,52,54,54,57,60,63,65,68,72,78,82],[45,48,53,59,61,63,66,69,72,73,77,81,85,87,91,97,104,110],[59,63,69,77,80,82,86,87,91,95,100,103,108,110,115,122,135,146],[72,77,86,95,100,101,106,109,114,119,124,127,133,137,143,153,168,182],[86,94,103,116,121,122,128,133,139,145,151,155,162,167,174,188,204,220],[109,118,130,148,155,155,162,170,178,185,193,199,208,214,223,243,262,282],[131,143,156,180,188,187,196,207,216,224,234,241,252,259,271,298,320,343],[150,164,179,207,217,216,226,240,251,260,272,280,293,301,314,350,373,397],[171,188,196,224,236,247,259,276,289,299,313,322,337,343,359,401,430,458],[194,213,222,256,268,281,294,314,329,341,356,368,385,391,409,460,493,523],[227,249,258,299,315,330,345,368,385,401,419,435,455,468,489,545,583,617],[259,285,295,343,360,398,396,432,414,461,468,516,524,547,549,630,674,713]];
+  const MAP = {B1:{PVC3:'5a', PVC2:'6a', XLPE3:'8b', XLPE2:'10b'}, B2:{PVC3:'4', PVC2:'5a', XLPE3:'7b', XLPE2:'8b'}, C:{PVC3:'6a', PVC2:'8a', XLPE3:'9b', XLPE2:'11'}, E:{PVC3:'7a', PVC2:'9a', XLPE3:'10b', XLPE2:'12'}};
+  const DCU = {PVC2:[20,27,36,44,59,76,98,118,140,173,205,233,264,296,342,387], PVC3:[17,22,29,37,49,63,81,97,115,143,170,192,218,245,282,319], XLPE2:[24,32,42,53,70,91,116,140,166,204,241,275,311,348,402,455], XLPE3:[21,27,35,44,58,75,96,117,138,170,202,230,260,291,336,380]};
+  const MET = [['B1', 'Unipolares en tubo, empotrado o en superficie'], ['B2', 'Manguera en tubo'], ['C', 'Manguera grapada a la pared'], ['E', 'Manguera en bandeja perforada'], ['D1', 'Enterrado bajo tubo']];
+  /* Casillas con valor en la tabla (las demás son «–» en la norma) */
+  const inTab = (c, s) => { if (s > 240) return false; if (c === '2' || c === '3' || c === '4') return s <= 25; if (c === '5a' || c === '5b') return s <= 120; return true; };
+  function iz(met, ins, n, s){
+    const i = SCU.indexOf(s); if (i < 0) return 0;
+    const key = (ins === 'XLPE' ? 'XLPE' : 'PVC') + (n >= 3 ? '3' : '2');
+    if (met === 'D1') return DCU[key][i];
+    const c = (MAP[met] || MAP.B1)[key];
+    return inTab(c, s) ? T52[i][COLS.indexOf(c)] : 0;
+  }
+  const du = (I, L, s, tri, cosf, ins) => (tri ? Math.sqrt(3) : 2) * Math.max(0, L) * Math.max(0, I) * (cosf || 1) / ((ins === 'XLPE' ? 44 : 48) * s * (tri ? 400 : 230)) * 100;
+  /* La sección más pequeña que lleva la corriente (Iz ≥ Ib y Iz ≥ In de la protección) sin pasar de la caída. */
+  function elegir(o){
+    const n = o.tri ? 3 : 2, need = Math.max(+o.Ib || 0, +o.In || 0), L = isFinite(+o.L) ? Math.max(0, +o.L) : 0;
+    for (const s of SCU) {
+      if (s < (o.min || 1.5)) continue;
+      const z = iz(o.met, o.ins, n, s); if (!z || z < need) continue;
+      const d = du(o.I != null ? o.I : need, L, s, o.tri, o.cosf, o.ins);
+      if (o.dumax && d > o.dumax) continue;
+      return {s, iz:z, du:d};
+    }
+    return null;
+  }
+  /* Rótulo del cable: conductores activos y tierra (ITC-BT-18, tabla 2: igual a la fase hasta 16 mm²). */
+  const txt = (s, nc) => { const pe = s <= 16 ? '' : s <= 35 ? '16' : fmtN(s / 2); return `${nc}×${fmtN(s)}+T${pe} mm²`; };
+  const metLab = m => (MET.find(x => x[0] === m) || MET[0])[1];
+  return {MET, iz, du, elegir, txt, metLab, SCU};
+})();
+const fmt1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
+const fmt2 = v => String(Math.round(v * 100) / 100).replace('.', ',');
+
+/* ---------- Dibujo: aparatos en cadena de arriba abajo, con ramas, recuadros y notas ----------
+   Todos los aparatos de dos bornes los tienen a 10 mm arriba y abajo de su centro: cada uno se pone con su borne de
+   arriba a «gap» mm del de abajo del anterior y se unen con un cable, así todo queda conectado de verdad (también
+   para la simulación y para «Convertir unifilar a 2D»). */
+function esqDraw(d){
+  const els = d.els;
+  const S = (k, x, y, p) => { const e = {type:'sym', id:uid(), k, x, y, r:0, p:Object.assign(defaults(k), p || {})}; els.push(e); return e; };
+  const W = (pts, txt) => {
+    const q = pts.filter((p, i) => i === 0 || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1]);
+    if (q.length > 1) els.push({type:'wire', id:uid(), pts:q.map(p => [p[0], p[1]]), k:'linea', n:'', txt:txt || ''});
+  };
+  const two = k => SYM[k] && SYM[k].t.length > 1;
+  /* it: {k, p, w: texto del cable que llega, gap} · devuelve la y del borne de abajo (null si acaba en un receptor) */
+  function chain(x, y, items){
+    let yb = y;
+    for (const it of items) {
+      if (!it) continue;
+      if (yb == null) break;
+      const top = yb + (it.gap != null ? it.gap : 4);
+      W([[x, yb], [x, top]], it.w);
+      S(it.k, x, top + 10, it.p);
+      yb = two(it.k) ? top + 20 : null;
+    }
+    return yb;
+  }
+  /* Barra horizontal que reparte a varias ramas */
+  const bus = (y, xs) => { const a = Math.min(...xs), b = Math.max(...xs); if (b > a) W([[a, y], [b, y]]); };
+  /* Bajada corta desde el último aparato hasta la barra que reparte */
+  const drop = (x, y, dy) => { W([[x, y], [x, y + dy]]); return y + dy; };
+  /* Recuadro; lx: la línea que entra por arriba, y el título va a su derecha para que no lo cruce (el recuadro se ensancha si el título no cabe) */
+  const F = (x0, y0, x1, y1, s, lx) => {
+    const tx = lx != null ? Math.round(lx - x0 + 2) : 0, tw = textW(String(s || ''), 2.8, true);
+    const f = {type:'frame', id:uid(), x:Math.round(x0), y:Math.round(y0), w:Math.round(Math.max(x1, x0 + tx + 1.6 + tw + 3) - x0), h:Math.round(y1 - y0), s, dash:true};
+    if (tx > 0) f.tx = tx;
+    els.unshift(f);
+  };
+  const T = (x, y, s, size, b) => els.push({type:'text', id:uid(), x, y, s:String(s), size:size || 2.5, b:!!b, rot:0});
+  return {S, W, chain, bus, drop, F, T, els};
+}
+/* Notas de normativa abajo a la izquierda, al lado del cajetín (A3) */
+function esqNotas(D, lines, y0){
+  const L = lines.filter(Boolean);
+  if (!L.length) return;
+  const wrap = (s, n) => { const out = []; let cur = ''; String(s).split(' ').forEach(w => { if (cur && (cur + ' ' + w).length > n) { out.push(cur); cur = '  ' + w; } else cur = cur ? cur + ' ' + w : w; }); if (cur) out.push(cur); return out; };
+  const txt = ['Notas:'].concat(...L.map(s => wrap('· ' + s, 150)));
+  D.T(20, y0 || 256, txt.slice(0, 10).join('\n'), 2.2);
+}
+
+/* ---------- Circuito de mando (escalera entre L y N, 230 V) ----------
+   Cada escalón baja desde la barra L con sus contactos y acaba en una bobina o un piloto sobre la barra N.
+   Pasos: {k, p} un aparato · {par:[A, B]} dos ramas en paralelo (la segunda, la realimentación) · {bus:[…]} varias
+   columnas que salen del mismo punto. Las bobinas y los pilotos quedan alineados abajo, como en un esquema real.
+   Los contactos llevan la referencia de su bobina (KM1, KT1…): así funciona en «Simular». */
+function esqMando(D, x0, yL, rungs, titulo){
+  const CW = 26, P = 24;
+  /* Primero se mide cada escalón para saber dónde va la barra N */
+  const hSeq = seq => seq.reduce((h, it) => h + (it.par ? Math.max(hSeq(it.par[0]), hSeq(it.par[1])) + 4 : it.bus ? Math.max(...it.bus.map(hSeq)) : it.end ? (it.end.k === 'piloto' ? 18 : 28) : P), 0);
+  /* Separación entre columnas en mm: lo que ocupa a la derecha la de la izquierda (su etiqueta más larga) más lo que
+     ocupa a la izquierda la siguiente (el accionamiento de un pulsador, por ejemplo): así ninguna línea cruza un texto */
+  const ext = it => { const e = it.end || it, d = SYM[e.k]; if (!d) return [0, 0]; const l = labelOf({type:'sym', id:'', k:e.k, x:0, y:0, p:Object.assign(defaults(e.k), e.p)}); return [Math.max(0, -Math.min(d.bb[0], l ? l.bb[0] : 0)), Math.max(d.bb[2], l ? l.bb[2] : 0)]; };
+  const lSeq = seq => seq.reduce((m, it) => Math.max(m, it.par ? lSeq(it.par[0]) : it.bus ? lSeq(it.bus[0]) : ext(it)[0]), 0);
+  const step = (A, B) => Math.max(CW, Math.ceil(rSeq(A) + lSeq(B) + 3));
+  const offs = list => { const o = [0]; for (let i = 1; i < list.length; i++) o.push(o[i - 1] + step(list[i - 1], list[i])); return o; };
+  function rSeq(seq){ return seq.reduce((w, it) => Math.max(w, it.par ? step(it.par[0], it.par[1]) + rSeq(it.par[1]) : it.bus ? offs(it.bus)[it.bus.length - 1] + rSeq(it.bus[it.bus.length - 1]) : ext(it)[1]), 0); }
+  const yN = Math.min(252, Math.max(yL + 90, yL + Math.max(...rungs.map(hSeq)) + 6));
+  const ends = [];
+  function place(seq, x, y){
+    let yb = y;
+    for (const it of seq) {
+      if (it.par) {
+        const xa = x, xb = x + step(it.par[0], it.par[1]);
+        if (yb !== yL) D.W([[xa, yb], [xb, yb]]);
+        const ya = place(it.par[0], xa, yb), yb2 = place(it.par[1], xb, yb), yj = Math.max(ya, yb2) + 4;
+        D.W([[xa, ya], [xa, yj]]); D.W([[xb, yb2], [xb, yj], [xa, yj]]);
+        yb = yj;
+      } else if (it.bus) {
+        const xs = offs(it.bus).map(o => x + o);
+        D.bus(yb, xs);
+        it.bus.forEach((s, i) => place(s, xs[i], yb));
+        return yN;
+      } else if (it.end) {
+        const pil = it.end.k === 'piloto', top = pil ? yN - 14 : yN - 24;
+        D.W([[x, yb], [x, top]]);
+        D.S(it.end.k, x, top + 10, it.end.p);
+        if (!pil) D.W([[x, yN - 4], [x, yN]]);
+        ends.push(x);
+        return yN;
+      } else {
+        D.W([[x, yb], [x, yb + 4]]);
+        D.S(it.k, x, yb + 14, it.p);
+        yb += P;
+      }
+    }
+    return yb;
+  }
+  /* Alimentación: L con su fusible arriba y N abajo */
+  const y0 = yL - 26;
+  D.S('csL', x0, y0, {txt:'L', fn:''});
+  D.W([[x0, y0], [x0, y0 + 3]]);
+  D.S('fusible', x0, y0 + 13, {ref:'F0', In:'2', tipo:'gG'});
+  D.W([[x0, y0 + 23], [x0, yL]]);
+  const xs = offs(rungs).map(o => x0 + 22 + o);
+  rungs.forEach((r, i) => place(r, xs[i], yL));
+  const xr = Math.max(...xs, ...ends), right = Math.max(...rungs.map((r, i) => xs[i] + rSeq(r) + 3));
+  D.W([[x0, yL], [xr, yL]]);
+  D.S('csN', x0, yN, {txt:'N', fn:''});
+  D.W([[x0, yN], [xr, yN]]);
+  /* Solo el título, sin recuadro: los aparatos de mando van dentro del mismo cuadro (y así el 2D sale en un solo cuadro) */
+  D.T(x0 - 6, y0 - 19, titulo || 'Circuito de mando · 230 V', 2.8, true);
+  return {yN, xr};
+}
+
+/* =============================== Recarga de vehículo eléctrico (ITC-BT-52) =============================== */
+const VE_POT = [{k:'3.7', kW:3.7, A:16, tri:false, lab:'3,7 kW · 16 A'}, {k:'7.4', kW:7.4, A:32, tri:false, lab:'7,4 kW · 32 A'}, {k:'11', kW:11, A:16, tri:true, lab:'11 kW · 16 A trifásico'}, {k:'22', kW:22, A:32, tri:true, lab:'22 kW · 32 A trifásico'}];
+/* esq: esquema de la ITC-BT-52 · multi: varias plazas · di: la línea larga es una derivación individual (ITC-BT-15) */
+const VE_PRE = {
+  u4a:{grp:'Vivienda unifamiliar', lab:'Circuito C13 desde el cuadro de la vivienda', esq:'4a', name:'Recarga VE · vivienda unifamiliar',
+    txt:'Circuito propio para la recarga (C13) que sale del cuadro general de la vivienda, con el mismo contador. Es lo más habitual en una casa.'},
+  u2:{grp:'Vivienda unifamiliar', lab:'Contador común y derivación nueva', esq:'2', di:true, name:'Recarga VE · contador común',
+    txt:'El contador de la vivienda alimenta, además de la derivación de la casa, una derivación nueva hasta el cuadro de la recarga.'},
+  e4a:{grp:'Edificio de viviendas (plaza de cada vecino)', lab:'Desde el cuadro de la vivienda hasta su plaza', esq:'4a', name:'Recarga VE · plaza desde la vivienda',
+    txt:'Circuito adicional que sale del cuadro de la vivienda y llega a su plaza de garaje por zonas comunes; la canalización se hace como una derivación individual (ITC-BT-15).'},
+  e3a:{grp:'Edificio de viviendas (plaza de cada vecino)', lab:'Contador propio en la centralización existente', esq:'3a', di:true, name:'Recarga VE · contador propio (3a)',
+    txt:'Un contador solo para la recarga, en la centralización de contadores que ya hay, y una derivación individual hasta el cuadro de la plaza.'},
+  e3b:{grp:'Edificio de viviendas (plaza de cada vecino)', lab:'Contador propio en una centralización nueva', esq:'3b', di:true, name:'Recarga VE · contador propio (3b)',
+    txt:'Igual que el 3a, pero el contador de la recarga va en una centralización nueva, solo para la recarga.'},
+  c1a:{grp:'Garaje comunitario', lab:'Troncal con contador secundario en cada plaza', esq:'1a', multi:true, spl:true, name:'Recarga VE · garaje comunitario (1a)',
+    txt:'Contador principal en el origen y una línea troncal por el garaje; en cada estación de recarga, su contador secundario y sus protecciones.'},
+  c1b:{grp:'Garaje comunitario', lab:'Troncal con contadores secundarios en centralización nueva', esq:'1b', multi:true, spl:true, name:'Recarga VE · garaje comunitario (1b)',
+    txt:'Contador principal en el origen; los contadores secundarios van juntos en una centralización nueva para la recarga y de ahí sale un circuito a cada plaza.'},
+  c1c:{grp:'Garaje comunitario', lab:'Cuadro con un contador secundario por plaza', esq:'1c', multi:true, spl:true, name:'Recarga VE · garaje comunitario (1c)',
+    txt:'Contador principal y un cuadro con los contadores secundarios y las protecciones de cada plaza; de él sale un circuito a cada estación.'},
+  c4b:{grp:'Garaje comunitario', lab:'Circuitos desde los servicios generales del garaje', esq:'4b', multi:true, name:'Recarga VE · servicios generales (4b)',
+    txt:'Los circuitos de recarga salen del cuadro de servicios generales del garaje (la recarga la paga la comunidad).'},
+  emp:{grp:'Empresa, hotel o aparcamiento', lab:'Cuadro de recarga con varios puntos', esq:'', multi:true, name:'Recarga VE · cuadro de recarga',
+    txt:'Cuadro propio para la recarga con un circuito para cada punto (aparcamientos de empresas, hoteles, comercios o públicos).'}
+};
+let VG = null;
+function veReset(key){
+  const k = Object.prototype.hasOwnProperty.call(VE_PRE, key) ? key : 'u4a', P = VE_PRE[k], old = VG || {};
+  VG = {preset:k, name:P.name, pot:old.pot || (P.multi && k === 'emp' ? '22' : '7.4'), n:old.n || (P.multi ? 4 : 1), dif:old.dif || 'A', spl:old.spl != null ? old.spl : true,
+    L:old.L != null ? old.L : (P.multi ? 40 : 15), met:old.met || 'B1', ins:old.ins || 'PVC', iga:old.iga || '40', viv:old.viv != null ? old.viv : true};
+}
+/* Lo que lleva cada punto, cable y previsión de cargas */
+function veCalc(E){
+  const P = VE_PRE[E.preset], pw = VE_POT.find(q => q.k === E.pot) || VE_POT[1], tri = pw.tri, A = pw.A;
+  const n = P.multi ? clamp(Math.round(+E.n || 1), 1, 10) : 1, L = isFinite(+E.L) ? clamp(+E.L, 0, 500) : 0;
+  const nc = tri ? 4 : 2, polos = tri ? '4P' : '2P';
+  const r = {P, pw, tri, A, n, L, nc, polos, warn:[], info:[]};
+  r.pia = {In:String(A), curva:'C', polos:tri ? '4P' : '1P+N'};
+  r.dif = {In:A <= 25 ? '25' : '40', sens:'30', clase:E.dif === 'B' ? 'B' : 'A', polos};
+  /* Línea del punto: Iz ≥ magnetotérmico y caída ≤ 5 % (ITC-BT-52); la derivación individual, 6 mm² como mínimo y
+     caída ≤ 1 % con contadores centralizados (ITC-BT-15). */
+  const base = {met:E.met, ins:E.ins, tri, cosf:1};
+  if (P.di) {
+    r.diC = CAB.elegir(Object.assign({Ib:A, In:A, I:A, L, min:6, dumax:1}, base));
+    r.circ = CAB.elegir(Object.assign({Ib:A, In:A, I:A, L:3, min:2.5}, base));
+  } else if (P.esq === '1a' || P.esq === '1b' || P.esq === '1c') {
+    const f = E.spl ? 0.3 : 1;
+    r.It = Math.max(A, n * pw.kW * 1000 * f / (Math.sqrt(3) * 400));
+    r.troncal = CAB.elegir(Object.assign({}, base, {tri:true, Ib:r.It, In:r.It, I:r.It, L, min:6, dumax:3}));
+    r.igaG = String([25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250].find(v => v >= r.It) || 250);
+    r.circ = CAB.elegir(Object.assign({Ib:A, In:A, I:A, L:P.esq === '1a' ? 3 : 15, min:2.5, dumax:2}, base));
+  } else {
+    r.circ = CAB.elegir(Object.assign({Ib:A, In:A, I:A, L, min:2.5, dumax:5}, base));
+  }
+  if (!r.circ || (P.di && !r.diC) || ((P.esq === '1a' || P.esq === '1b' || P.esq === '1c') && !r.troncal)) r.warn.push('Con esa longitud no sale ninguna sección de la tabla: acorta la línea o divide la instalación.');
+  r.kwTot = n * pw.kW * ((P.esq === '1a' || P.esq === '1b' || P.esq === '1c') && E.spl ? 0.3 : 1);
+  r.Itot = tri ? n * A : Math.ceil(n / 3) * A;
+  if ((P.esq === '4b' || P.esq === '') && r.Itot > 250) r.warn.push(`Todos los puntos a la vez son ${fmt1(r.Itot)} A por fase: pon un sistema de gestión de cargas que reparta la potencia.`);
+  if (P.multi && !tri && n > 1) r.info.push('Los puntos monofásicos se reparten entre las tres fases del cuadro.');
+  if (P.esq === '4a' || P.esq === '2') {
+    const igaA = +E.iga || 40, kwIga = (tri ? Math.sqrt(3) * 400 : 230) * igaA / 1000;
+    if (pw.kW > kwIga * 0.8) r.warn.push(`La recarga de ${fmt1(pw.kW)} kW se come casi toda la potencia del IGA de ${igaA} A (${fmt1(kwIga)} kW): pon un IGA mayor o un gestor de carga que baje la recarga cuando la casa consume.`);
+  }
+  if (tri && P.esq === '4a' && P.grp.startsWith('Vivienda')) r.info.push('Una recarga trifásica necesita que la vivienda tenga suministro trifásico.');
+  return r;
+}
+const veCab = (c, nc) => c ? CAB.txt(c.s, nc) : '—';
+function veGenerate(E){
+  const R = veCalc(E), P = R.P, pw = R.pw, tri = R.tri;
+  const name = String(E.name || P.name).trim().slice(0, 120) || P.name;
+  const tri3 = tri || P.multi;
+  const sis = tri3 ? '3L+N+PE' : 'L+N+PE', ten = tri3 ? '400/230 V ~ 50 Hz' : '230 V ~ 50 Hz';
+  const veP = i => ({ref:R.n > 1 ? 'Plaza ' + (i + 1) : '', sigla:'VE', nombre:'SAVE modo 3', pot:fmt1(pw.kW) + ' kW' + (pw.kW > 3.7 ? ' · tipo 2' : '')});
+  const sob = {tipo:'Trans. + perm.'};
+  const circTxt = veCab(R.circ, R.nc) + (R.L && !P.di && !/^1[abc]$/.test(P.esq) ? ' · ' + fmt1(R.L) + ' m' : '');
+  let d;
+  /* Vivienda unifamiliar con sus circuitos: el mismo cuadro del generador de vivienda, con el C13 y su punto de recarga. */
+  if (E.preset === 'u4a' && E.viv) {
+    const cfg = {name, tri, iga:String(E.iga || '40'), sob:true, di:diTxt(E.iga || '40', tri), grupos:[mkGrp(C_BAS), {In:R.dif.In, sens:'30', clase:R.dif.clase, circ:[{c:'C13', d:'Recarga del vehículo eléctrico', In:R.pia.In, cable:circTxt}]}]};
+    d = generate(cfg);
+    const o = d.els.find(e => e.type === 'sym' && e.k === 'salida' && e.p.circ === 'C13');
+    if (o) {
+      /* El cable va en la etiqueta del punto de recarga (como lo llevaba la salida del circuito) */
+      o.k = 've'; o.p = Object.assign(defaults('ve'), veP(0), {ref:'C13'});
+      o.p.pot = o.p.pot + ' · ' + circTxt;
+      const pia = d.els.find(e => e.type === 'sym' && e.k === 'pia' && Math.abs(e.x - o.x) < 0.01 && e.y < o.y && e.p.In === R.pia.In);
+      if (pia) pia.p.polos = R.pia.polos;
+    }
+    d.page.fmt = 'a3';
+  } else {
+    d = newDoc(name); d.page.fmt = 'a3';
+    const D = esqDraw(d), X = 50;
+    const red = (x, y, nombre) => D.S('red', x, y, {nombre, tension:ten, sistema:sis});
+    const punto = (x, y, i, extra) => D.chain(x, y, (extra || []).concat([{k:'dif', p:R.dif}, {k:'pia', p:R.pia}, {k:'ve', p:veP(i), w:circTxt, gap:10}]));
+    const plazas = (y, xs, extraOf) => { D.bus(y, xs); xs.forEach((x, i) => punto(x, y, i, extraOf ? extraOf(i) : null)); };
+    const xsOf = (x, n, pitch) => Array.from({length:n}, (_, i) => x + i * (pitch || 32));
+    if (P.esq === '4a') {
+      /* Cuadro de la vivienda con el C13 y, en un edificio, la plaza con su propia protección contra sobretensiones */
+      red(X, 22, 'Derivación individual de la vivienda');
+      let y = D.chain(X, 32, [{k:'iga', p:{tipo:'IGA', In:String(E.iga || '40'), polos:tri ? '4P' : '2P', curva:'C'}, w:diTxt(E.iga || '40', tri), gap:10}]);
+      const xs = [X, X + 34, X + 68]; y = D.drop(X, y, 6); D.bus(y, xs);
+      D.chain(xs[0], y, [{k:'sobret', p:sob}]);
+      D.chain(xs[1], y, [{k:'salida', p:{circ:'C1…C12', desc:'Circuitos de la vivienda', cable:'', pot:'', extra:''}}]);
+      if (E.preset === 'e4a') {
+        const yb = D.chain(xs[2], y, [{k:'dif', p:R.dif}, {k:'pia', p:R.pia}]);
+        D.F(X - 14, 42, xs[2] + 26, yb + 6, 'Cuadro de la vivienda (CGMP)', X);
+        /* Por zonas comunes hasta la plaza; allí, otra protección contra sobretensiones junto a la estación */
+        const yp = yb + 34;
+        D.W([[xs[2], yb], [xs[2], yp]], circTxt + ' · por zonas comunes (ITC-BT-15)');
+        D.bus(yp, [xs[2], xs[2] + 30]);
+        D.chain(xs[2] + 30, yp, [{k:'sobret', p:sob}]);
+        D.chain(xs[2], yp, [{k:'ve', p:Object.assign(veP(0), {ref:'C13'}), gap:10}]);
+        D.F(xs[2] - 14, yp - 6, xs[2] + 54, yp + 30, 'Plaza de garaje', xs[2]);
+      } else {
+        const yb = D.chain(xs[2], y, [{k:'dif', p:R.dif}, {k:'pia', p:R.pia}]);
+        D.F(X - 14, 42, xs[2] + 26, yb + 6, 'Cuadro de la vivienda (CGMP)', X);
+        D.chain(xs[2], yb, [{k:'ve', p:Object.assign(veP(0), {ref:'C13'}), w:circTxt, gap:16}]);
+      }
+    } else if (P.esq === '2') {
+      red(X, 22, 'Línea general de alimentación');
+      let y = D.chain(X, 32, [{k:'fusible', p:{ref:'', In:R.pia.In, tipo:'gG'}, gap:8}, {k:'contador', p:{nombre:'Contador de la vivienda'}}]);
+      D.F(X - 14, 38, X + 54, y + 4, 'Centralización de contadores', X);
+      const xs = [X, X + 40]; y = D.drop(X, y, 8); D.bus(y, xs);
+      D.chain(xs[0], y, [{k:'salida', p:{circ:'DI', desc:'Derivación existente a la vivienda', cable:'', pot:'', extra:''}, gap:10}]);
+      const yb = D.chain(xs[1], y, [{k:'iga', p:{tipo:'IGA', In:R.pia.In, polos:R.polos, curva:'C'}, w:'DI nueva ' + veCab(R.diC, R.nc) + ' · ' + fmt1(R.L) + ' m', gap:26}]);
+      const xs2 = [xs[1], xs[1] + 30], y2 = D.drop(xs[1], yb, 6); D.bus(y2, xs2);
+      D.chain(xs2[1], y2, [{k:'sobret', p:sob}]);
+      const yv = D.chain(xs2[0], y2, [{k:'dif', p:R.dif}, {k:'pia', p:R.pia}]);
+      D.F(xs[1] - 14, yb - 26, xs2[1] + 24, yv + 6, 'Cuadro de la recarga', xs[1]);
+      D.chain(xs2[0], yv, [{k:'ve', p:veP(0), w:circTxt, gap:12}]);
+    } else if (P.esq === '3a' || P.esq === '3b') {
+      red(X, 22, 'Línea general de alimentación');
+      let y = D.chain(X, 32, [{k:'fusible', p:{ref:'', In:R.pia.In, tipo:'gG'}, gap:8}, {k:'contador', p:{nombre:'Contador de la recarga'}}]);
+      D.F(X - 14, 38, X + 54, y + 4, P.esq === '3b' ? 'Centralización nueva para la recarga' : 'Centralización de contadores (la que ya hay)', X);
+      const yb = D.chain(X, y, [{k:'iga', p:{tipo:'IGA', In:R.pia.In, polos:R.polos, curva:'C'}, w:'DI ' + veCab(R.diC, R.nc) + ' · ' + fmt1(R.L) + ' m', gap:28}]);
+      const xs = [X, X + 30], y2 = D.drop(X, yb, 6); D.bus(y2, xs);
+      D.chain(xs[1], y2, [{k:'sobret', p:sob}]);
+      const yv = D.chain(X, y2, [{k:'dif', p:R.dif}, {k:'pia', p:R.pia}]);
+      D.F(X - 14, yb - 26, xs[1] + 24, yv + 6, 'Cuadro de la plaza', X);
+      D.chain(X, yv, [{k:'ve', p:veP(0), w:circTxt, gap:12}]);
+    } else if (/^1[abc]$/.test(P.esq)) {
+      red(X, 20, 'Línea general de alimentación');
+      let y = D.chain(X, 30, [{k:'fusible', p:{ref:'', In:R.igaG, tipo:'gG'}, gap:5}, {k:'contador', p:{nombre:'Contador principal de la recarga'}}]);
+      D.F(X - 14, 32, X + 54, y + 3, 'Centralización de contadores', X);
+      const yi = D.chain(X, y, [{k:'iga', p:{tipo:'IGA', In:R.igaG, polos:'4P', curva:'C'}, w:'Línea ' + veCab(R.troncal, 4), gap:8}]);
+      const side = [X, X + 30].concat(E.spl ? [X + 82] : []), ys = D.drop(X, yi, 5); D.bus(ys, side);
+      D.chain(side[1], ys, [{k:'sobret', p:sob}]);
+      if (E.spl) D.chain(side[2], ys, [{k:'carga', p:{sigla:'SPL', nombre:'Protección de la LGA', pot:''}}]);
+      const yd = D.chain(X, ys, [{k:'dif', p:{In:String(Math.max(40, +R.igaG)), sens:'300', clase:'A', polos:'4P', ref:'Selectivo S'}}]);
+      D.F(X - 14, y + 6, side[side.length - 1] + 40, yd + 3, 'Cuadro general de la recarga', X);
+      const xs = xsOf(X, R.n), yt = yd + 16;
+      if (P.esq === '1a') {
+        D.W([[X, yd], [X, yt]], 'Troncal ' + veCab(R.troncal, 4) + ' · ' + fmt1(R.L) + ' m');
+        plazas(yt, xs, () => [{k:'contador', p:{nombre:'Secundario'}, gap:6}]);
+        D.F(X - 14, yt - 6, xs[xs.length - 1] + 24, yt + 100, 'Estaciones de recarga (en cada plaza)', X);
+      } else {
+        /* 1b: contadores secundarios en una centralización nueva; 1c: en el cuadro de la recarga, con sus protecciones */
+        D.W([[X, yd], [X, yt]], P.esq === '1b' ? 'Troncal ' + veCab(R.troncal, 4) : '');
+        D.bus(yt, xs);
+        const yc = Math.max(...xs.map(x => P.esq === '1b' ? D.chain(x, yt, [{k:'contador', p:{nombre:'Secundario'}, gap:6}]) : D.chain(x, yt, [{k:'contador', p:{nombre:'Secundario'}, gap:6}, {k:'dif', p:R.dif}, {k:'pia', p:R.pia}])));
+        D.F(X - 14, yt - 6, xs[xs.length - 1] + 24, yc + 4, P.esq === '1b' ? 'Centralización de contadores secundarios' : 'Cuadro con los contadores secundarios', X);
+        xs.forEach((x, i) => D.chain(x, yc, P.esq === '1b' ? [{k:'dif', p:R.dif, gap:12, w:veCab(R.circ, R.nc)}, {k:'pia', p:R.pia}, {k:'ve', p:veP(i), gap:8}] : [{k:'ve', p:veP(i), w:veCab(R.circ, R.nc), gap:16}]));
+      }
+    } else {
+      /* 4b y cuadro de recarga: un circuito con su diferencial y su magnetotérmico para cada punto */
+      red(X, 22, P.esq === '4b' ? 'Derivación de servicios generales' : 'Línea de alimentación');
+      const igaA = String([25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250].find(v => v >= R.Itot) || 250);
+      const yi = D.chain(X, 32, [{k:'iga', p:{tipo:'IGA', In:igaA, polos:'4P', curva:'C'}, gap:10}]);
+      const xs = xsOf(X, R.n), side = xs[xs.length - 1] + 32, ys = D.drop(X, yi, 6);
+      D.bus(ys, xs.concat([side]));
+      D.chain(side, ys, [{k:'sobret', p:sob}]);
+      const yb = Math.max(...xs.map(x => D.chain(x, ys, [{k:'dif', p:R.dif}, {k:'pia', p:R.pia}])));
+      D.F(X - 14, 34, side + 24, yb + 5, P.esq === '4b' ? 'Cuadro de servicios generales del garaje' : 'Cuadro de recarga', X);
+      xs.forEach((x, i) => D.chain(x, yb, [{k:'ve', p:veP(i), w:circTxt, gap:16}]));
+    }
+    esqNotas(D, veNotas(E, R));
+  }
+  d.info.titulo = name;
+  if (E.preset === 'u4a' && E.viv) esqNotas(esqDraw(d), veNotas(E, R));
+  return d;
+}
+function veNotas(E, R){
+  const P = R.P, out = [];
+  out.push(`${P.esq ? 'Esquema ' + P.esq + ' de la ITC-BT-52' : 'Instalación de recarga (ITC-BT-52)'}. Cada punto: magnetotérmico curva C de ${R.A} A y diferencial de 30 mA ${R.dif.clase === 'B' ? 'tipo B' : 'tipo A'} propios (apartados 6.1 y 6.3).`);
+  if (R.dif.clase !== 'B') out.push('Diferencial tipo A: el cargador debe detectar las fugas de continua de 6 mA; si no, tipo B o tipo A con detector RDC-DD (UNE-HD 60364-7-722).');
+  out.push('Protección contra sobretensiones transitorias y temporales (apartado 6.4); si la estación está lejos del cuadro, otra junto a ella.');
+  out.push(`Cable de cobre de 2,5 mm² como mínimo, 450/750 V (0,6/1 kV en exterior); caída de tensión ≤ 5 % hasta el punto de recarga${R.circ ? ' (este circuito: ' + fmt2(R.circ.du) + ' %)' : ''}.`);
+  if (P.di && R.diC) out.push(`Derivación individual de ${fmtN(R.diC.s)} mm² (mínimo 6 mm²; caída ≤ 1 % con contadores centralizados, ITC-BT-15): ${fmt2(R.diC.du)} %.`);
+  if (/^1[abc]$/.test(P.esq)) out.push(`Previsión: ${R.n} × ${fmt1(R.pw.kW)} kW × ${E.spl ? '0,3 (con SPL)' : '1 (sin SPL)'} = ${fmt1(R.kwTot)} kW. Diferencial del origen selectivo o retardado.`);
+  if (!/^1[abc]$/.test(P.esq) && P.multi && R.Itot > 250) out.push(`Todos los puntos a la vez suman ${fmt1(R.Itot)} A por fase: hace falta un sistema de gestión de cargas que limite la potencia a la del IGA.`);
+  out.push(`Tomas y conectores a 0,6 m del suelo como mínimo${R.pw.kW > 3.7 ? '; con más de 3,7 kW, base o conector tipo 2 dentro del SAVE (modo 3)' : ''}.`);
+  return out;
+}
+
+/* =============================== Motores y bombas (ITC-BT-47) =============================== */
+const MOTK = [0.25, 0.37, 0.55, 0.75, 1.1, 1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75];
+/* Intensidad a plena carga orientativa (motor de 4 polos): manda la placa del motor. */
+const MOT_I3 = {0.25:0.8, 0.37:1.1, 0.55:1.5, 0.75:2, 1.1:2.7, 1.5:3.5, 2.2:5, 3:6.6, 4:8.5, 5.5:11.5, 7.5:15.5, 11:22, 15:29, 18.5:35, 22:42, 30:57, 37:69, 45:81, 55:100, 75:135};
+const MOT_I1 = {0.25:2, 0.37:2.8, 0.55:3.9, 0.75:5, 1.1:7, 1.5:9.5, 2.2:14, 3:18};
+const motCos = kW => kW < 1 ? 0.75 : kW < 4 ? 0.81 : kW < 15 ? 0.85 : 0.86;
+function motIn(kW, tri){
+  const t = tri ? MOT_I3 : MOT_I1; if (t[kW] != null) return t[kW];
+  const eta = kW < 1 ? 0.7 : kW < 7.5 ? 0.82 : 0.9;
+  return kW * 1000 / ((tri ? Math.sqrt(3) * 400 : 230) * motCos(kW) * eta);
+}
+const GM_R = [[0.1, 0.16], [0.16, 0.25], [0.25, 0.4], [0.4, 0.63], [0.63, 1], [1, 1.6], [1.6, 2.5], [2.5, 4], [4, 6.3], [6, 10], [9, 14], [13, 18], [17, 23], [20, 25], [24, 32], [30, 40], [37, 50], [48, 65], [56, 80], [70, 100], [90, 125], [110, 150]];
+const TER_R = [[0.1, 0.16], [0.16, 0.25], [0.25, 0.4], [0.4, 0.63], [0.63, 1], [1, 1.7], [1.6, 2.5], [2.5, 4], [4, 6], [5.5, 8], [7, 10], [9, 13], [12, 18], [16, 24], [23, 32], [30, 38], [37, 50], [48, 65], [55, 70], [63, 80], [80, 104], [95, 120], [110, 140]];
+const KM_AC3 = [9, 12, 18, 25, 32, 38, 50, 65, 80, 95, 115, 150, 185, 225];
+const PIA_STD = [6, 10, 13, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125];
+const FUS_AM = [2, 4, 6, 8, 10, 12, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160];
+const DIF_STD = [25, 40, 63, 80, 100, 125];
+/* El rango donde cae la intensidad, sin dejarla pegada al tope */
+const rangoDe = (R, I) => R.find(r => I >= r[0] && I <= r[1] * 0.92) || R.find(r => I >= r[0] && I <= r[1]) || R[R.length - 1];
+const rangoTxt = r => fmt2(r[0]) + '–' + fmt2(r[1]) + ' A';
+const kmDe = I => KM_AC3.find(v => v >= I) || KM_AC3[KM_AC3.length - 1];
+/* prot: gm guardamotor · pia magnetotérmico curva D · fus fusibles aM; ter: relé térmico aparte; arr: dir, inv, yd, soft, vf, none;
+   mando: tipo de circuito de mando; carga: símbolo del receptor; tri: true / false / null (se elige) */
+const MOT_PRE = {
+  dir:{grp:'Motores', lab:'Arranque directo con guardamotor', prot:'gm', arr:'dir', mando:'dir', carga:'motor', tri:null, name:'Motor · arranque directo'},
+  dirT:{grp:'Motores', lab:'Arranque directo con magnetotérmico, contactor y relé térmico', prot:'pia', ter:true, arr:'dir', mando:'dir', carga:'motor', tri:null, name:'Motor · arranque directo con térmico'},
+  dirF:{grp:'Motores', lab:'Arranque directo con fusibles aM, contactor y relé térmico', prot:'fus', ter:true, arr:'dir', mando:'dir', carga:'motor', tri:true, name:'Motor · arranque directo con fusibles'},
+  inv:{grp:'Motores', lab:'Inversión de giro', prot:'gm', arr:'inv', mando:'inv', carga:'motor', tri:true, name:'Motor · inversión de giro'},
+  yd:{grp:'Motores', lab:'Arranque estrella-triángulo', prot:'pia', ter:true, arr:'yd', mando:'yd', carga:'motor', tri:true, kw:11, name:'Motor · estrella-triángulo'},
+  soft:{grp:'Motores', lab:'Arrancador suave', prot:'pia', arr:'soft', mando:'dir', carga:'motor', tri:true, kw:15, name:'Motor · arrancador suave'},
+  vf:{grp:'Motores', lab:'Variador de frecuencia', prot:'pia', arr:'vf', mando:'vf', carga:'motor', tri:null, kw:5.5, name:'Motor · variador de frecuencia'},
+  mono:{grp:'Motores', lab:'Motor monofásico con condensador', prot:'gm', arr:'dir', mando:'dir', carga:'motor', tri:false, kw:1.1, name:'Motor monofásico'},
+  comp:{grp:'Motores', lab:'Compresor con presostato', prot:'gm', arr:'dir', mando:'comp', carga:'motor', tri:null, kw:2.2, cargaN:'Compresor', name:'Compresor'},
+  ach:{grp:'Bombas', lab:'Bomba de achique con boya', prot:'gm', arr:'dir', mando:'boya', carga:'bomba', tri:null, kw:1.1, cargaN:'Bomba de achique', name:'Bomba de achique'},
+  gp:{grp:'Bombas', lab:'Grupo de presión con presostato', prot:'gm', arr:'dir', mando:'pres', carga:'bomba', tri:null, kw:1.5, cargaN:'Bomba del grupo de presión', name:'Grupo de presión'},
+  gp2:{grp:'Bombas', lab:'Grupo de presión con dos bombas (principal y de apoyo)', prot:'gm', arr:'dir', mando:'pres2', carga:'bomba', tri:null, kw:2.2, dos:true, cargaN:'Bomba', name:'Grupo de presión con dos bombas'},
+  pisc:{grp:'Bombas', lab:'Depuradora de piscina con reloj (ITC-BT-31)', prot:'gm', arr:'dir', mando:'reloj', carga:'bomba', tri:false, kw:0.75, focos:true, cargaN:'Depuradora', name:'Depuradora de piscina'},
+  pozo:{grp:'Bombas', lab:'Bomba sumergible de pozo', prot:'gm', arr:'dir', mando:'pozo', carga:'bomba', tri:null, kw:1.5, cargaN:'Bomba sumergible', name:'Bomba de pozo'},
+  acs:{grp:'Bombas', lab:'Bomba de recirculación de ACS con reloj', prot:'pia', arr:'none', mando:'', carga:'bomba', tri:false, kw:0.25, horario:'Horario', cargaN:'Recirculación ACS', name:'Recirculación de ACS'},
+  ext:{grp:'Ventilación', lab:'Extractor o ventilador con reloj', prot:'pia', arr:'none', mando:'', carga:'ventilador', tri:false, kw:0.37, horario:'Minutero', cargaN:'Extractor', name:'Extractor'}
+};
+let MG = null;
+function motReset(key){
+  const k = Object.prototype.hasOwnProperty.call(MOT_PRE, key) ? key : 'dir', P = MOT_PRE[k], old = MG || {};
+  const tri = P.tri == null ? (old.tri != null ? old.tri : P.grp === 'Motores') : P.tri;
+  let kw = P.kw || (old.preset && MOT_PRE[old.preset] && !MOT_PRE[old.preset].kw ? old.kw : 4);
+  if (!tri && kw > 3) kw = 3;
+  MG = {preset:k, name:P.name, kw, tri, inMan:'', L:old.L != null ? old.L : 20, met:old.met || 'B1', ins:old.ins || 'PVC', sens:old.sens || '30', mando:old.mando != null ? old.mando : true, focos:true,
+    uso:P.grp === 'Motores' ? 'ind' : 'viv'};
+}
+/* Aparatos y cable de un motor, con los avisos de la ITC-BT-47 */
+function motCalc(M){
+  const P = MOT_PRE[M.preset], tri = P.tri == null ? !!M.tri : P.tri;
+  const kw = MOTK.includes(+M.kw) ? +M.kw : 4, cosf = motCos(kw);
+  const man = parseFloat(String(M.inMan == null ? '' : M.inMan).replace(',', '.'));
+  const In = isFinite(man) && man > 0 && man < 2000 ? man : motIn(kw, tri);
+  const L = isFinite(+M.L) ? clamp(+M.L, 0, 500) : 0;
+  const r = {P, tri, kw, In, cosf, L, warn:[], info:[], nc:tri ? 3 : 2};
+  const Iv = P.arr === 'yd' ? In / Math.sqrt(3) : In;           /* lo que pasa por KM1, KM2 y el térmico en estrella-triángulo */
+  if (P.prot === 'gm') r.gm = rangoDe(GM_R, In);
+  if (P.prot === 'pia') r.piaA = PIA_STD.find(v => v >= In * (P.arr === 'none' ? 1 : 1.05)) || PIA_STD[PIA_STD.length - 1];
+  if (P.prot === 'fus') r.fus = FUS_AM.find(v => v >= In) || FUS_AM[FUS_AM.length - 1];
+  if (P.ter) r.ter = rangoDe(TER_R, Iv);
+  if (P.arr !== 'none' && P.arr !== 'vf') { r.km1 = kmDe(Iv); if (P.arr === 'yd') r.km3 = kmDe(In / 3); }
+  const nm = P.dos ? 2 : 1;
+  r.difA = DIF_STD.find(v => v >= In * nm + (P.focos && M.focos ? 10 : 0) && (!r.piaA || v >= r.piaA)) || 125;
+  r.difClase = P.arr === 'vf' ? (tri ? 'B' : 'F') : 'A';
+  r.sens = P.mando === 'reloj' || P.focos ? '30' : String(M.sens || '30');
+  /* Cable al motor: Iz ≥ 125 % de la intensidad a plena carga (ITC-BT-47, 3.1), Iz ≥ la protección que lo cubre y
+     caída ≤ 5 % (ITC-BT-19). En estrella-triángulo van dos mangueras al motor, cada una con In/√3. */
+  const Ib = 1.25 * Iv;
+  r.dumax = M.uso === 'viv' ? 3 : 5;
+  r.cab = CAB.elegir({Ib, In:r.piaA && P.arr !== 'yd' ? r.piaA : r.fus && P.arr !== 'yd' ? r.fus : 0, I:Iv, L, tri, cosf, met:M.met, ins:M.ins, min:2.5, dumax:r.dumax});
+  r.Ib = Ib;
+  if (P.dos) { r.Ibl = 1.25 * In + In; r.cabL = CAB.elegir({Ib:r.Ibl, I:2 * In, L:0, tri, cosf, met:M.met, ins:M.ins, min:2.5}); }
+  if (!r.cab) r.warn.push('Con esa longitud no sale ninguna sección de la tabla: acorta la línea o pon el cuadro más cerca del motor.');
+  /* Arranque (ITC-BT-47, apartado 6, tabla 1): relación máxima entre la intensidad de arranque y la de plena carga */
+  const lim = kw <= 0.75 ? null : kw <= 1.5 ? 4.5 : kw <= 5 ? 3 : kw <= 15 ? 2 : 1.5;
+  const ratio = {dir:7, inv:7, yd:2.3, soft:3, vf:1.5, none:7}[P.arr];
+  r.lim = lim; r.ratio = ratio;
+  if (lim && ratio > lim) {
+    r.warn.push(P.arr === 'yd' || P.arr === 'soft'
+      ? `Con ${P.arr === 'yd' ? 'estrella-triángulo' : 'arrancador suave'} la punta de arranque queda en unas ${fmt1(ratio)} veces la nominal, y para ${fmt1(kw)} kW la tabla 1 de la ITC-BT-47 pide ${fmt1(lim)} como máximo: si va a la red de distribución, la distribuidora debe aceptarlo; un variador la deja en ${fmt1(1.5)}.`
+      : `El arranque directo da una punta de 6 a 8 veces la nominal, y para ${fmt1(kw)} kW la tabla 1 de la ITC-BT-47 pide ${fmt1(lim)} como máximo: vale si la distribuidora lo acepta (es lo habitual en motores pequeños); si no, estrella-triángulo, arrancador suave o variador.`);
+  }
+  if (P.arr === 'yd' && kw < 4) r.info.push('Para motores tan pequeños, el estrella-triángulo no compensa: el arranque directo o un arrancador suave son lo normal.');
+  if (!tri && kw > 3) r.warn.push('Un motor monofásico de más de 3 kW es raro: comprueba la placa o usa uno trifásico.');
+  if (P.arr === 'vf') r.info.push(tri ? 'Variador trifásico: diferencial tipo B (las fugas pueden llevar continua) y cable al motor apantallado.' : 'Variador monofásico: diferencial tipo F (o B) y cable al motor apantallado.');
+  return r;
+}
+function motGenerate(M){
+  const R = motCalc(M), P = R.P, tri = R.tri;
+  const name = String(M.name || P.name).trim().slice(0, 120) || P.name;
+  const d = newDoc(name); d.page.fmt = 'a3'; d.info.titulo = name;
+  const D = esqDraw(d), X = 50;
+  const potT = fmt2(R.kw) + ' kW';
+  const cabT = R.cab ? (P.arr === 'yd' ? '2 × ' + CAB.txt(R.cab.s, 3) : CAB.txt(R.cab.s, R.nc)) + ' · ' + fmt1(R.L) + ' m' : '';
+  const dif = {In:String(R.difA), sens:R.sens, clase:R.difClase, polos:tri ? '4P' : '2P'};
+  const prot = (q, km, t, carga, i) => {
+    const out = [];
+    if (P.prot === 'gm') out.push({k:'guardamotor', p:{ref:'Q' + (i + 1), In:rangoTxt(R.gm) + ' · a ' + fmt2(R.In) + ' A', polos:tri ? '3P' : '2P'}});
+    if (P.prot === 'pia') out.push({k:'pia', p:{ref:'Q' + (i + 1), In:String(R.piaA), curva:P.arr === 'none' ? 'C' : 'D', polos:tri ? '3P' : '1P+N'}});
+    if (P.prot === 'fus') out.push({k:'fusible', p:{ref:'F1', In:String(R.fus), tipo:'aM'}});
+    if (P.horario) out.push({k:'horario', p:{ref:'KT1', tipo:P.horario}});
+    if (km) out.push({k:'contactor', p:{ref:km, In:R.km1 + ' A AC-3', bobina:'230', polos:tri ? '3P' : '2P'}});
+    if (t) out.push({k:'termico', p:{ref:'F2', In:rangoTxt(R.ter) + ' · a ' + fmt2(P.arr === 'yd' ? R.In / Math.sqrt(3) : R.In) + ' A'}});
+    return out;
+  };
+  const cargaP = (i, nom) => Object.assign({ref:P.carga === 'motor' ? 'M' + (i + 1) : P.carga === 'bomba' ? 'B' + (i + 1) : 'M' + (i + 1), pot:potT}, P.carga === 'motor' ? {fases:tri ? '3~' : '1~'} : {});
+  D.S('red', X, 22, {nombre:'Llegada del cuadro general', tension:tri ? '400/230 V ~ 50 Hz' : '230 V ~ 50 Hz', sistema:tri ? '3L+N+PE' : 'L+N+PE'});
+  let y = D.chain(X, 32, [{k:'dif', p:dif, gap:10, w:P.dos && R.cabL ? CAB.txt(R.cabL.s, R.nc) : ''}]);
+  const fTop = 40; let fRight = X + 30, fBot = y;
+  const km = P.arr === 'none' || P.arr === 'vf' ? '' : 'KM1';
+  if (P.dos) {
+    const xs = [X, X + 44]; y = D.drop(X, y, 6); D.bus(y, xs);
+    const ybs = xs.map((x, i) => D.chain(x, y, prot(null, 'KM' + (i + 1), P.ter, null, i)));
+    fBot = Math.max(...ybs); fRight = xs[1] + 30;
+    xs.forEach((x, i) => D.chain(x, ybs[i], [{k:P.carga, p:Object.assign(cargaP(i), {ref:'B' + (i + 1)}), w:cabT, gap:18}]));
+  } else if (P.focos && M.focos) {
+    const xs = [X, X + 44]; y = D.drop(X, y, 6); D.bus(y, xs);
+    const yb = D.chain(X, y, prot(null, km, P.ter, null, 0));
+    const yf = D.chain(xs[1], y, [{k:'pia', p:{ref:'Q2', In:'10', curva:'C', polos:'1P+N'}}, {k:'trafoseg', p:{ref:'T1', pot:'', rel:'230/12 V'}}]);
+    fBot = Math.max(yb, yf); fRight = xs[1] + 30;
+    D.chain(X, yb, [{k:P.carga, p:cargaP(0), w:cabT, gap:18}]);
+    D.chain(xs[1], yf, [{k:'carga', p:{sigla:'12 V', nombre:'Focos del vaso (MBTS)', pot:''}, w:'2×2,5 mm²', gap:18}]);
+  } else if (P.arr === 'inv') {
+    y = D.chain(X, y, prot(null, null, false, null, 0));
+    const xs = [X, X + 34]; y = D.drop(X, y, 5); D.bus(y, xs);
+    const ya = D.chain(X, y, [{k:'contactor', p:{ref:'KM1', In:R.km1 + ' A AC-3', bobina:'230', polos:'3P'}}]);
+    const yb2 = D.chain(xs[1], y, [{k:'contactor', p:{ref:'KM2', In:R.km1 + ' A AC-3 · cambia L1-L3', bobina:'230', polos:'3P'}}]);
+    const yj = Math.max(ya, yb2) + 5; D.W([[X, ya], [X, yj]]); D.W([[xs[1], yb2], [xs[1], yj], [X, yj]]);
+    fBot = yj + 2; fRight = xs[1] + 34;
+    D.chain(X, yj, [{k:'motor', p:cargaP(0), w:cabT, gap:18}]);
+  } else {
+    const items = prot(null, km, P.ter, null, 0);
+    if (P.arr === 'yd') items.push({k:'estrella', p:{ref:'KM2 Δ / KM3 Y', pot:R.km1 + ' A / ' + R.km3 + ' A AC-3'}});
+    if (P.arr === 'soft') items.push({k:'arrsuave', p:{ref:'A1', pot:potT}});
+    if (P.arr === 'vf') items.push({k:'variador', p:{ref:'U1', pot:potT}});
+    y = D.chain(X, y, items); fBot = y;
+    D.chain(X, y, [{k:P.carga, p:cargaP(0), w:cabT + (P.arr === 'vf' ? ' · apantallado' : ''), gap:18}]);
+  }
+  D.F(X - 14, fTop, fRight, fBot + 4, P.carga === 'bomba' ? (P.dos ? 'Cuadro de las bombas' : 'Cuadro de la bomba') : P.carga === 'ventilador' ? 'Cuadro del extractor' : 'Cuadro del motor', X);
+  /* Circuito de mando */
+  if (M.mando && P.mando) {
+    const ref = (k, ref, nombre, extra) => Object.assign({k, p:Object.assign({ref, nombre}, extra || {})});
+    const S0 = ref('seta', 'S0', 'Emergencia'), S1 = ref('pulNC', 'S1', 'Paro');
+    const F2 = P.ter ? [ref('cNC', 'F2', '95-96')] : [];
+    const coil = (r, n) => ({end:{k:'bobina', p:{ref:r, nombre:n || '', tension:'230'}}});
+    const pil = (r, col, n, c) => [ref('cNA', r, c || '23-24'), {end:{k:'piloto', p:{ref:'H' + n, color:col, nombre:''}}}];
+    const hold = (km, s, txt) => ({par:[[ref('pulNA', s, txt || 'Marcha')], [ref('cNA', km, '13-14')]]});
+    const auto = (...xs) => [ref('selector', 'S1', 'Automático')].concat(xs);
+    let rungs = [];
+    if (P.mando === 'dir') rungs = [[S0, S1, hold('KM1', 'S2')].concat(F2, [coil('KM1')]), pil('KM1', 'verde', 1)];
+    if (P.mando === 'inv') rungs = [[S0, S1].concat(F2, [{bus:[[hold('KM1', 'S2', 'Derecha'), ref('cNC', 'KM2', '21-22'), coil('KM1', 'Derecha')], [hold('KM2', 'S3', 'Izquierda'), ref('cNC', 'KM1', '21-22'), coil('KM2', 'Izquierda')]]}]), pil('KM1', 'verde', 1), pil('KM2', 'verde', 2)];
+    if (P.mando === 'yd') rungs = [[S0, S1, hold('KM1', 'S2')].concat(F2, [{bus:[[coil('KM1', 'Línea')], [{end:{k:'bobinaT', p:{ref:'KT1', tiempo:'5', modo:'A la conexión'}}}], [ref('ctNC', 'KT1', '55-56'), ref('cNC', 'KM2', '21-22'), coil('KM3', 'Estrella')], [ref('ctNA', 'KT1', '67-68'), ref('cNC', 'KM3', '21-22'), coil('KM2', 'Triángulo')]]}]), pil('KM2', 'verde', 1)];
+    if (P.mando === 'vf') rungs = [[S0, S1, hold('KA1', 'S2'), coil('KA1', 'Marcha del variador')], [ref('cNA', 'KA1', '13-14 → DI1 del variador'), {end:{k:'piloto', p:{ref:'H1', color:'verde', nombre:''}}}]];
+    if (P.mando === 'comp') rungs = [[S0].concat(auto(ref('presostato', 'B1', 'Presostato del calderín')), [coil('KM1')]), pil('KM1', 'verde', 1)];
+    if (P.mando === 'boya') rungs = [[{par:[auto(ref('flotador', 'B1', 'Boya: nivel alto')), [ref('pulNA', 'S2', 'Marcha manual')]]}, coil('KM1')], pil('KM1', 'verde', 1), [ref('flotador', 'B2', 'Boya: nivel máximo'), {end:{k:'piloto', p:{ref:'H2', color:'rojo', nombre:''}}}]];
+    if (P.mando === 'pres') rungs = [auto(ref('flotador', 'B1', 'Nivel mínimo del aljibe'), ref('presostato', 'B2', 'Presostato (baja presión)'), coil('KM1')), pil('KM1', 'verde', 1)];
+    if (P.mando === 'pres2') rungs = [auto(ref('flotador', 'B1', 'Nivel mínimo del aljibe'), {bus:[[ref('presostato', 'B2', 'Presostato bomba 1'), coil('KM1', 'Bomba 1')], [ref('presostato', 'B3', 'Presostato apoyo (más bajo)'), coil('KM2', 'Bomba 2')]]}), pil('KM1', 'verde', 1), pil('KM2', 'verde', 2)];
+    if (P.mando === 'reloj') rungs = [[{par:[[ref('selector', 'S1', 'Manual')], [ref('selector', 'S2', 'Automático'), {k:'horario', p:{ref:'KT1', tipo:'Horario'}}]]}].concat(F2, [coil('KM1')]), pil('KM1', 'verde', 1)];
+    if (P.mando === 'pozo') rungs = [auto(ref('flotador', 'B1', 'Nivel del pozo (marcha en seco)'), ref('flotador', 'B2', 'Depósito: pide agua'), coil('KM1')), pil('KM1', 'verde', 1)];
+    if (rungs.length) esqMando(D, Math.max(fRight + 50, 170), 62, rungs);
+  }
+  esqNotas(D, motNotas(M, R));
+  return d;
+}
+function motNotas(M, R){
+  const P = R.P, out = [];
+  out.push(`${P.carga === 'bomba' ? (P.dos ? 'Cada bomba' : 'Bomba') : P.carga === 'ventilador' ? 'Extractor' : 'Motor'} de ${fmt2(R.kw)} kW a ${R.tri ? '400 V trifásico' : '230 V monofásico'}: intensidad a plena carga ${fmt2(R.In)} A${M.inMan ? ' (de la placa)' : ' (orientativa: pon la de la placa)'}.`);
+  if (R.cab) out.push(`Cable al ${P.carga === 'bomba' ? 'equipo' : 'motor'} para el 125 % de esa intensidad (ITC-BT-47, 3.1): ${fmt2(R.Ib)} A → ${fmtN(R.cab.s)} mm² (Iz ${fmt1(R.cab.iz)} A, ${CAB.metLab(M.met)}); caída ${fmt2(R.cab.du)} % (≤ ${R.dumax} %, ITC-BT-19).`);
+  const hold = ['dir', 'inv', 'yd', 'vf'].includes(P.mando) && M.mando;
+  out.push('Protección contra cortocircuitos y sobrecargas en todas las fases, también la falta de una fase (ITC-BT-47, 4)'
+    + (hold ? '; el contactor con realimentación evita que arranque solo al volver la tensión (5).' : P.mando && M.mando ? '; con el mando automático vuelve a arrancar solo al volver la tensión: que eso no pueda ser peligroso (5).' : '.'));
+  if (R.lim) out.push(`Arranque: tabla 1 de la ITC-BT-47, ${fmt1(R.lim)} veces la nominal como máximo para ${fmt1(R.kw)} kW (si va a la red de distribución, la distribuidora puede aceptar más).`);
+  if (P.focos) out.push('Piscina (ITC-BT-31): diferencial de 30 mA; los focos del vaso a 12 V (MBTS) con el transformador fuera de los volúmenes 0, 1 y 2.');
+  if (P.arr === 'vf') out.push(R.tri ? 'Variador: diferencial tipo B y cable apantallado al motor.' : 'Variador: diferencial tipo F (o B) y cable apantallado al motor.');
+  return out;
+}
+
+/* =============================== Ventanas de las dos secciones =============================== */
+/* Pestañas comunes: cuadro de vivienda, recarga y motores */
+const GTABS = [['gen', 'Vivienda'], ['ve', 'Recarga de vehículo eléctrico'], ['mot', 'Motores y bombas']];
+const gtabsHTML = cur => `<div class="gtabs" role="tablist">${GTABS.map(([k, t]) => `<button class="gtab" type="button" role="tab" data-gtab="${k}" aria-selected="${k === cur}">${t}</button>`).join('')}</div>`;
+function openSec(k){
+  closeModals();
+  if (k === 'gen') genOpen(); else if (k === 've') veOpen(); else if (k === 'mot') motOpen();
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-gtab]'); if (t && t.getAttribute('aria-selected') !== 'true') openSec(t.dataset.gtab); });
+const chipsOf = (attr, vals, cur) => vals.map(([v, t]) => `<button class="chip" type="button" ${attr}="${hesc(String(v))}" aria-pressed="${String(v) === String(cur)}">${t}</button>`).join('');
+const preHTML = (PRE, cur, attr) => {
+  const grps = [];
+  Object.keys(PRE).forEach(k => { const g = PRE[k].grp; let G0 = grps.find(x => x.g === g); if (!G0) grps.push(G0 = {g, ks:[]}); G0.ks.push(k); });
+  return grps.map(G0 => `<div class="f"><span class="fl">${hesc(G0.g)}</span><div class="chips">${G0.ks.map(k => `<button class="chip" type="button" ${attr}="${k}" aria-pressed="${k === cur}">${hesc(PRE[k].lab)}${PRE[k].esq ? ' <small>' + PRE[k].esq + '</small>' : ''}</button>`).join('')}</div></div>`).join('');
+};
+const metSel = (attr, cur) => `<select ${attr}>${CAB.MET.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${hesc(t)}</option>`).join('')}</select>`;
+const resLi = (lab, val) => `<li><span>${hesc(lab)}</span><b>${val}</b></li>`;
+
+/* ---------- Recarga de vehículo eléctrico ---------- */
+function veOpen(){ if (!VG) veReset('u4a'); veRender(); openModal('#m-ve'); const b = $('#m-ve .mbox'); if (b) b.scrollTop = 0; }
+function veRender(){
+  const E = VG, P = VE_PRE[E.preset];
+  $('#ve-body').innerHTML = gtabsHTML('ve')
+    + `<p class="hint">Elige la instalación, ajusta sus datos y pulsa «Crear esquema». Los aparatos y los cables se calculan según la ITC-BT-52.</p>`
+    + preHTML(VE_PRE, E.preset, 'data-vp')
+    + `<div class="esq-d"><b>${P.esq ? 'Esquema ' + P.esq + ' · ' : ''}${hesc(P.lab)}</b><span>${hesc(P.txt)}</span></div>`
+    + `<div class="two"><label class="f"><span class="fl">Nombre del esquema</span><input type="text" id="ve-name" value="${hesc(E.name)}" maxlength="120"></label>`
+    + `<div class="f"><span class="fl">Potencia de cada punto</span><div class="chips">${chipsOf('data-vpot', VE_POT.map(q => [q.k, q.lab]), E.pot)}</div></div></div>`
+    + `<div class="two">`
+    + (P.multi ? `<div class="f"><span class="fl">Puntos de recarga</span><div class="stepper"><button class="btn" type="button" data-vn="-1" aria-label="Uno menos">−</button><b id="ve-n">${E.n}</b><button class="btn" type="button" data-vn="1" aria-label="Uno más">+</button></div></div>` : '')
+    + (P.spl ? `<div class="f"><span class="fl">SPL (protección de la línea general)</span><div class="chips">${chipsOf('data-vspl', [['1', 'Con SPL'], ['0', 'Sin SPL']], E.spl ? '1' : '0')}</div></div>` : '')
+    + (P.esq === '4a' || P.esq === '2' ? `<div class="f"><span class="fl">IGA de la vivienda <small>A</small></span><div class="chips">${chipsOf('data-viga', ['25', '32', '40', '50', '63'].map(v => [v, v]), E.iga)}</div></div>` : '')
+    + (E.preset === 'u4a' ? `<div class="f"><span class="fl">Cuadro de la vivienda</span><div class="chips">${chipsOf('data-vviv', [['1', 'Con sus circuitos C1–C5'], ['0', 'Solo la recarga']], E.viv ? '1' : '0')}</div></div>` : '')
+    + `<div class="f"><span class="fl">Diferencial de cada punto</span><div class="chips">${chipsOf('data-vdif', [['A', '30 mA tipo A (el cargador detecta continua de 6 mA)'], ['B', '30 mA tipo B']], E.dif)}</div></div>`
+    + `</div><div class="two">`
+    + `<label class="f"><span class="fl">${P.di ? 'Longitud de la derivación individual' : /^1[abc]$/.test(P.esq) ? 'Longitud de la línea troncal' : 'Longitud de la línea hasta el punto'} <small>m</small></span><input type="text" inputmode="decimal" id="ve-L" value="${hesc(String(E.L))}" maxlength="6"></label>`
+    + `<label class="f"><span class="fl">Cómo va el cable</span>${metSel('id="ve-met"', E.met)}</label>`
+    + `<div class="f"><span class="fl">Aislamiento</span><div class="chips">${chipsOf('data-vins', [['PVC', 'PVC (ES07Z1-K, H07V-K)'], ['XLPE', 'XLPE (RZ1-K)']], E.ins)}</div></div>`
+    + `</div><ul class="gres" id="ve-res"></ul>`
+    + `<div class="row"><button class="btn" type="button" data-norma="ve">Normativa de la recarga</button><button class="btn pri grow1" type="button" id="ve-go">Crear esquema</button></div>`;
+  veRes();
+}
+function veRes(){
+  const box = $('#ve-res'); if (!box) return;
+  let R; try { R = veCalc(VG); } catch (er) { box.innerHTML = ''; return; }
+  const P = R.P, li = [];
+  li.push(resLi('Cada punto', `Magnetotérmico C ${R.A} A ${R.pia.polos} · diferencial ${R.dif.In} A 30 mA tipo ${R.dif.clase} ${R.dif.polos}`));
+  if (R.circ) li.push(resLi(P.di ? 'Circuito del cuadro al punto' : 'Cable de cada punto', `${CAB.txt(R.circ.s, R.nc)} · Iz ${fmt1(R.circ.iz)} A${P.di || /^1[abc]$/.test(P.esq) ? '' : ' · caída ' + fmt2(R.circ.du) + ' % en ' + fmt1(R.L) + ' m'}`));
+  if (P.di && R.diC) li.push(resLi('Derivación individual', `${CAB.txt(R.diC.s, R.nc)} · caída ${fmt2(R.diC.du)} % en ${fmt1(R.L)} m (≤ 1 %)`));
+  if (R.troncal) li.push(resLi('Línea troncal y cuadro general', `${CAB.txt(R.troncal.s, 4)} · ${fmt1(R.It)} A · caída ${fmt2(R.troncal.du)} % · IGA ${R.igaG} A`));
+  li.push(resLi('Previsión de cargas', `${R.n > 1 ? R.n + ' × ' : ''}${fmt1(R.pw.kW)} kW${/^1[abc]$/.test(P.esq) ? ' × ' + (VG.spl ? '0,3' : '1') : ''} = ${fmt1(R.kwTot)} kW`));
+  li.push(resLi('Sobretensiones', 'Transitorias y permanentes (obligatorias)'));
+  box.innerHTML = li.join('') + R.warn.map(w => `<li class="warn"><span>Aviso</span><b>${hesc(w)}</b></li>`).join('') + R.info.map(w => `<li class="inf"><span>Nota</span><b>${hesc(w)}</b></li>`).join('');
+}
+$('#m-ve').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || !VG) return;
+  if (t.dataset.vp) { veReset(t.dataset.vp); veRender(); return; }
+  if (t.dataset.vpot) { VG.pot = t.dataset.vpot; veRender(); return; }
+  if (t.dataset.vn) { VG.n = clamp((+VG.n || 1) + (+t.dataset.vn), 1, 10); const b = $('#ve-n'); if (b) b.textContent = VG.n; veRes(); return; }
+  if (t.dataset.vspl) { VG.spl = t.dataset.vspl === '1'; veRender(); return; }
+  if (t.dataset.viga) { VG.iga = t.dataset.viga; veRender(); return; }
+  if (t.dataset.vviv) { VG.viv = t.dataset.vviv === '1'; veRender(); return; }
+  if (t.dataset.vdif) { VG.dif = t.dataset.vdif; veRender(); return; }
+  if (t.dataset.vins) { VG.ins = t.dataset.vins; veRender(); return; }
+  if (t.id === 've-go') { esqCrear(() => veGenerate(VG), VG.preset === 'u4a' && VG.viv ? 'Esquema de recarga creado con el cuadro de la vivienda.' : 'Esquema de recarga creado.'); }
+});
+$('#m-ve').addEventListener('input', e => {
+  if (!VG) return;
+  if (e.target.id === 've-name') VG.name = e.target.value;
+  if (e.target.id === 've-L') { const v = parseFloat(String(e.target.value).replace(',', '.')); VG.L = isFinite(v) ? clamp(v, 0, 500) : 0; veRes(); }
+});
+$('#m-ve').addEventListener('change', e => { if (VG && e.target.id === 've-met') { VG.met = e.target.value; veRes(); } });
+
+/* ---------- Motores y bombas ---------- */
+function motOpen(){ if (!MG) motReset('dir'); motRender(); openModal('#m-mot'); const b = $('#m-mot .mbox'); if (b) b.scrollTop = 0; }
+function motRender(){
+  const M = MG, P = MOT_PRE[M.preset], R = motCalc(M);
+  const kws = MOTK.filter(k => R.tri || k <= 3);
+  $('#mot-body').innerHTML = gtabsHTML('mot')
+    + `<p class="hint">Elige el motor o la bomba, pon su potencia y pulsa «Crear esquema». Sale el unifilar con los aparatos y el cable calculados según la ITC-BT-47${P.mando ? ' y el circuito de mando, que se puede probar con «Simular»' : ''}.</p>`
+    + preHTML(MOT_PRE, M.preset, 'data-mp')
+    + `<div class="two"><label class="f"><span class="fl">Nombre del esquema</span><input type="text" id="mot-name" value="${hesc(M.name)}" maxlength="120"></label>`
+    + (P.tri == null ? `<div class="f"><span class="fl">Tensión</span><div class="chips">${chipsOf('data-mtri', [['1', 'Trifásico 400 V'], ['0', 'Monofásico 230 V']], R.tri ? '1' : '0')}</div></div>` : `<div class="f"><span class="fl">Tensión</span><p class="hint" style="margin:6px 0 0">${R.tri ? 'Trifásico 400 V' : 'Monofásico 230 V'}</p></div>`)
+    + `</div><div class="f"><span class="fl">Potencia${P.dos ? ' de cada bomba' : ''} <small>kW</small></span><div class="chips">${chipsOf('data-mkw', kws.map(k => [k, fmt2(k)]), M.kw)}</div></div>`
+    + `<div class="two"><label class="f"><span class="fl">Intensidad de la placa <small>A · si la dejas vacía se usa ${fmt2(motIn(R.kw, R.tri))} A</small></span><input type="text" inputmode="decimal" id="mot-in" value="${hesc(String(M.inMan || ''))}" placeholder="${fmt2(motIn(R.kw, R.tri))}" maxlength="6"></label>`
+    + `<label class="f"><span class="fl">Longitud del cable al ${P.carga === 'bomba' ? 'equipo' : 'motor'} <small>m</small></span><input type="text" inputmode="decimal" id="mot-L" value="${hesc(String(M.L))}" maxlength="6"></label></div>`
+    + `<div class="two"><label class="f"><span class="fl">Cómo va el cable</span>${metSel('id="mot-met"', M.met)}</label>`
+    + `<div class="f"><span class="fl">Aislamiento</span><div class="chips">${chipsOf('data-mins', [['PVC', 'PVC'], ['XLPE', 'XLPE (RZ1-K)']], M.ins)}</div></div>`
+    + `<div class="f"><span class="fl">Dónde está</span><div class="chips">${chipsOf('data-muso', [['viv', 'Vivienda (caída ≤ 3 %)'], ['ind', 'Local, nave o industria (≤ 5 %)']], M.uso)}</div></div>`
+    + (P.focos || P.mando === 'reloj' ? '' : `<div class="f"><span class="fl">Sensibilidad del diferencial</span><div class="chips">${chipsOf('data-msens', [['30', '30 mA'], ['300', '300 mA (industria)']], M.sens)}</div></div>`)
+    + `</div>`
+    + (P.mando ? `<div class="f"><span class="fl">Circuito de mando</span><div class="chips">${chipsOf('data-mman', [['1', 'Dibujarlo (230 V, se puede simular)'], ['0', 'Solo el unifilar']], M.mando ? '1' : '0')}</div></div>` : '')
+    + (P.focos ? `<div class="f"><span class="fl">Focos de la piscina</span><div class="chips">${chipsOf('data-mfoc', [['1', 'Con circuito de focos a 12 V'], ['0', 'Sin focos']], M.focos ? '1' : '0')}</div></div>` : '')
+    + `<ul class="gres" id="mot-res"></ul>`
+    + `<div class="row"><button class="btn" type="button" data-norma="mot">Normativa de motores</button><button class="btn pri grow1" type="button" id="mot-go">Crear esquema</button></div>`;
+  motRes();
+}
+function motRes(){
+  const box = $('#mot-res'); if (!box) return;
+  let R; try { R = motCalc(MG); } catch (er) { box.innerHTML = ''; return; }
+  const P = R.P, li = [];
+  li.push(resLi('Intensidad a plena carga', `${fmt2(R.In)} A${MG.inMan ? ' (de la placa)' : ' (orientativa)'} · cos φ ${fmt2(R.cosf)}`));
+  if (R.gm) li.push(resLi('Guardamotor', `${rangoTxt(R.gm)}, ajustado a ${fmt2(R.In)} A`));
+  if (R.piaA) li.push(resLi('Magnetotérmico', `${R.piaA} A curva ${P.arr === 'none' ? 'C' : 'D'}`));
+  if (R.fus) li.push(resLi('Fusibles', `${R.fus} A aM`));
+  if (R.km1) li.push(resLi(P.arr === 'yd' ? 'Contactores' : P.arr === 'inv' ? 'Contactores KM1 y KM2' : P.dos ? 'Contactores KM1 y KM2' : 'Contactor', P.arr === 'yd' ? `KM1 y KM2 ${R.km1} A, KM3 ${R.km3} A (AC-3)` : `${R.km1} A AC-3`));
+  if (R.ter) li.push(resLi('Relé térmico', `${rangoTxt(R.ter)}, ajustado a ${fmt2(P.arr === 'yd' ? R.In / Math.sqrt(3) : R.In)} A${P.arr === 'yd' ? ' (In/√3)' : ''}`));
+  li.push(resLi('Diferencial', `${R.difA} A · ${R.sens} mA tipo ${R.difClase}`));
+  if (R.cab) li.push(resLi('Cable', `${P.arr === 'yd' ? '2 × ' + CAB.txt(R.cab.s, 3) : CAB.txt(R.cab.s, R.nc)} · 125 % = ${fmt2(R.Ib)} A · Iz ${fmt1(R.cab.iz)} A · caída ${fmt2(R.cab.du)} % (≤ ${R.dumax} %)`));
+  if (R.lim) li.push(resLi('Arranque (ITC-BT-47, tabla 1)', `máximo ${fmt1(R.lim)} veces la nominal · este: unas ${fmt1(R.ratio)}`));
+  box.innerHTML = li.join('') + R.warn.map(w => `<li class="warn"><span>Aviso</span><b>${hesc(w)}</b></li>`).join('') + R.info.map(w => `<li class="inf"><span>Nota</span><b>${hesc(w)}</b></li>`).join('');
+}
+$('#m-mot').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || !MG) return;
+  if (t.dataset.mp) { motReset(t.dataset.mp); motRender(); return; }
+  if (t.dataset.mtri) { MG.tri = t.dataset.mtri === '1'; if (!MG.tri && MG.kw > 3) MG.kw = 3; MG.inMan = ''; motRender(); return; }
+  if (t.dataset.mkw) { MG.kw = +t.dataset.mkw; MG.inMan = ''; motRender(); return; }
+  if (t.dataset.mins) { MG.ins = t.dataset.mins; motRender(); return; }
+  if (t.dataset.msens) { MG.sens = t.dataset.msens; motRender(); return; }
+  if (t.dataset.muso) { MG.uso = t.dataset.muso; motRender(); return; }
+  if (t.dataset.mman) { MG.mando = t.dataset.mman === '1'; motRender(); return; }
+  if (t.dataset.mfoc) { MG.focos = t.dataset.mfoc === '1'; motRender(); return; }
+  if (t.id === 'mot-go') esqCrear(() => motGenerate(MG), MOT_PRE[MG.preset].mando && MG.mando ? 'Esquema creado. Pulsa «Simular» para probar el circuito de mando.' : 'Esquema creado.');
+});
+$('#m-mot').addEventListener('input', e => {
+  if (!MG) return;
+  if (e.target.id === 'mot-name') MG.name = e.target.value;
+  if (e.target.id === 'mot-in') { MG.inMan = String(e.target.value).slice(0, 6); motRes(); }
+  if (e.target.id === 'mot-L') { const v = parseFloat(String(e.target.value).replace(',', '.')); MG.L = isFinite(v) ? clamp(v, 0, 500) : 0; motRes(); }
+});
+$('#m-mot').addEventListener('change', e => { if (MG && e.target.id === 'mot-met') { MG.met = e.target.value; motRes(); } });
+
+/* Crear: primero se dibuja todo; si algo fallara, no se guarda nada a medias y se avisa. */
+function esqCrear(fn, msg){
+  let d = null;
+  try { d = fn(); d = normDoc(clone(d)); } catch (er) { toast('No se pudo crear el esquema. Revisa los datos y vuelve a probar.', 6000); return; }
+  const ok = Store.save(d);
+  closeModals(); openDoc(d);
+  toast(ok ? msg : 'El esquema está creado, pero no cabe en ' + DEVN + ': borra esquemas viejos o guarda una copia antes de seguir.', ok ? 4500 : 8000);
+}
+
+/* ---------- Normativa de cada sección ---------- */
+const NORMA = {
+  ve:{t:'Recarga de vehículo eléctrico · ITC-BT-52', items:[
+    ['Esquemas (apartado 3)', '1a, 1b y 1c: colectivos con contador principal en el origen y contadores secundarios. 2: contador común para la vivienda y la recarga. 3a y 3b: un contador para cada estación (en la centralización que hay o en una nueva). 4a y 4b: circuitos adicionales (desde el cuadro de la vivienda o desde los servicios generales del garaje).'],
+    ['Previsión de cargas (4)', 'En los esquemas colectivos, simultaneidad 0,3 con SPL y 1 sin SPL; en los esquemas 2, 3 y 4, 1. El SPL es opcional y solo sirve en 1a, 1b y 1c.'],
+    ['Cables (5.3)', 'Tensión asignada mínima 450/750 V, cobre clase 5 o 6; en exterior, 0,6/1 kV. Sección mínima 2,5 mm² de cobre. Caída de tensión ≤ 5 % desde el origen hasta el punto de recarga.'],
+    ['Punto de conexión (5.4)', 'Tomas y conectores a 0,6 m del suelo como mínimo; en uso público, 1,2 m como máximo; en plazas para personas con movilidad reducida, entre 0,7 y 1,2 m. Más de 3,7 kW en alterna: base o conector tipo 2. En los modos 3 y 4, dentro de un SAVE.'],
+    ['Diferencial (6.1)', 'Uno para cada punto de conexión, de 30 mA como máximo y clase A como mínimo. Si el cargador no detecta fugas de continua de 6 mA: tipo B, o tipo A con detector RDC-DD (UNE-HD 60364-7-722). El del origen de un circuito colectivo, selectivo o retardado.'],
+    ['Sobreintensidades (6.3)', 'Cada punto de conexión, protegido individualmente con un magnetotérmico omnipolar de curva C.'],
+    ['Sobretensiones (6.4)', 'Todos los circuitos, contra sobretensiones temporales (hasta 440 V entre fase y neutro) y transitorias, cerca del origen; si la estación está lejos, otro protector junto a ella, coordinado con el primero.']]},
+  mot:{t:'Motores y bombas · ITC-BT-47 (y ITC-BT-31 en piscinas)', items:[
+    ['Cables (3)', 'Un solo motor: para el 125 % de su intensidad a plena carga. Varios motores: 125 % del mayor más el 100 % de los demás. Con otros receptores, se suman sus intensidades.'],
+    ['Sobreintensidades (4)', 'Protección contra cortocircuitos y sobrecargas en todas las fases; en trifásicos, que cubra también la falta de tensión en una fase. En estrella-triángulo, protegidos en estrella y en triángulo.'],
+    ['Falta de tensión (5)', 'Corte automático si el arranque solo al volver la tensión puede causar accidentes o daños (lo hace el contactor con su realimentación). Un solo aparato puede servir para varios motores del mismo local si no pasan de 10 kW en total.'],
+    ['Arranque (6, tabla 1)', 'En general, los motores de más de 0,75 kW llevan un arranque que no pase de esta relación entre la intensidad de arranque y la de plena carga: de 0,75 a 1,5 kW, 4,5; de 1,5 a 5 kW, 3; de 5 a 15 kW, 2; de más de 15 kW, 1,5. Las distribuidoras pueden aceptar más cuando no perturba su red.'],
+    ['Ascensores y grúas (6)', 'La intensidad a plena carga es la de subir la carga normal a su velocidad, multiplicada por 1,3.'],
+    ['Caída de tensión (ITC-BT-19)', '5 % como máximo en los circuitos de fuerza de instalaciones interiores (3 % en las viviendas).'],
+    ['Piscinas (ITC-BT-31)', 'Diferencial de 30 mA. En el volumen 0, muy baja tensión de seguridad a 12 V en alterna, con el transformador de seguridad fuera de los volúmenes 0, 1 y 2.'],
+    ['Variadores', 'Las fugas pueden llevar continua: diferencial tipo B en los trifásicos (F o B en los monofásicos) y cable apantallado al motor, como dice el fabricante.']]}
+};
+function openNorma(k){
+  const N = NORMA[k]; if (!N) return;
+  $('#mn-t').textContent = N.t;
+  $('#mn-body').innerHTML = `<dl class="norma">${N.items.map(([a, b]) => `<dt>${hesc(a)}</dt><dd>${hesc(b)}</dd>`).join('')}</dl><p class="hint">Resumen para el trabajo diario: ante la duda, manda el texto del REBT y su guía técnica.</p>`;
+  openModal('#m-norma'); const b = $('#m-norma .mbox'); if (b) b.scrollTop = 0;
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-norma]'); if (t) openNorma(t.dataset.norma); });
+$('#h-ve').addEventListener('click', veOpen);
+$('#h-mot').addEventListener('click', motOpen);
+
 /* ---------- Generador del cuadro de vivienda en 2D (vista frontal con los aparatos 2D) ----------
    Por dentro y con cableado, el cuadro sale como se monta de verdad en un CGMP de vivienda (ITC-BT-17 e ITC-BT-25):
    la derivación individual entra por arriba al IGA (fase y neutro) y su tierra baja a la pletina; el IGA alimenta la
@@ -11546,7 +12304,9 @@ else {
   else { doc = newDoc('Esquema 1'); lastSnap = snapOf(); renderAll(); renderProps(); showHome(); }
 }
 window.__unifilar = {conv2d, c2Crear, get c2(){ return C2; }, get doc(){ return doc; }, get sel(){ return [...sel]; }, toScreen(x, y){ const r = stage.getBoundingClientRect(); return [r.left + (x - view.x) * view.s, r.top + (y - view.y) * view.s]; }, generate, generate2d, normDoc, Store, simulate, junctions, exportPDF, docSVG, pdfOf, docPrims, pageSize,
-  get view(){ return Object.assign({}, view); }, get editing(){ return ed ? Object.assign({}, ed) : null; }, edOpen, edClose, insertSym, onlyCajetin, ddShow, ddClose, cajetinFields, symScale, symTerms, elBox, select(ids){ sel = new Set((ids || []).filter(id => byId(id))); renderOverlay(); renderProps(); }, redraw(){ commit(); renderAll(); renderProps(); }};
+  get view(){ return Object.assign({}, view); }, get editing(){ return ed ? Object.assign({}, ed) : null; }, edOpen, edClose, insertSym, onlyCajetin, ddShow, ddClose, cajetinFields, symScale, symTerms, elBox,
+  esq:{VE_PRE, MOT_PRE, veReset, motReset, veGenerate, motGenerate, veCalc, motCalc, get VG(){ return VG; }, get MG(){ return MG; }, clone, openDoc, onWire, cajetinBox, simAct, simPress, get simOut(){ return Object.assign({}, simOut); }, simReset(){ simAct.clear(); simPress.clear(); simOut = {}; simT = {}; simLatch = {}; simPrevE = {}; simBi = {}; }, labelOf, wireTextBox, textW, frameTx, symBox, textBox, rebtCheck},
+  select(ids){ sel = new Set((ids || []).filter(id => byId(id))); renderOverlay(); renderProps(); }, redraw(){ commit(); renderAll(); renderProps(); }};
 })();
 
 </script>
