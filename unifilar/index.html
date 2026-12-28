@@ -479,6 +479,19 @@ dl.norma dd{margin:0;color:var(--ink)}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 12px;align-items:end}
 .dgrid .f,#doc-body>.f{display:grid;gap:5px;margin:0}
 #doc-body textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:70px;font:inherit}
+table.bom th.mk,table.bom td.mk{min-width:9.5rem}
+.bom-mk{all:unset;cursor:pointer;display:block;min-height:1.4em;padding:6px;margin:-6px;border-radius:8px;color:var(--muted);font-size:inherit;line-height:inherit;-webkit-tap-highlight-color:transparent}
+.bom-mk.has{color:inherit}.bom-mk.has span{color:var(--muted);font-size:.84rem}
+.bom-mk:hover,.bom-mk:focus-visible{background:var(--sunk);outline:none}
+.bom-ed{display:grid;gap:6px;min-width:9.5rem}
+.bom-ed input{width:100%;box-sizing:border-box;min-height:36px;padding:6px 8px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg,#fff);color:inherit}
+.bom-ed .btn{justify-self:start}
+.pl-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}
+#pl-body td.nw,#pl-body th.nw{white-space:nowrap}
+#m-plano .bom-acts{position:sticky;bottom:-18px;margin:4px -18px -18px;padding:12px 18px 18px;background:var(--surface);border-top:1px solid var(--line);z-index:2}
+.pl-sum{margin:0;line-height:1.45}
+#pl-body .rl{margin:0}
+#pl-body tr.mute td{color:var(--muted)}
 </style>
 <script>
 /* Deja la app guardada en la tableta para usarla sin conexión y avisa de si está lista o de qué lo impide. */
@@ -643,6 +656,15 @@ dl.norma dd{margin:0;color:var(--ink)}
     <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mh-t">
       <div class="mhead"><h2 id="mh-t">Hojas del proyecto</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
       <div id="hj-body" style="display:grid;gap:12px"></div>
+    </div>
+  </div>
+
+  <!-- Del plano al unifilar -->
+  <div class="modal" id="m-plano" hidden>
+    <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mpl-t">
+      <div class="mhead"><h2 id="mpl-t">Pasar el plano a unifilar</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div id="pl-body" style="display:grid;gap:12px"></div>
+      <div class="bom-acts"><button class="btn pri" type="button" id="pl-go">Crear el unifilar</button></div>
     </div>
   </div>
 
@@ -7926,6 +7948,35 @@ return {TY, PSET, leer, resolver, nombreDe, hijosDe, ordenHijos, recorrer, quita
 /* ===================== Editor ===================== */
 (function(){
 "use strict";
+/* ---------- Marcas y referencias de los aparatos (tu propio catálogo) ----------
+   Se escriben una vez en la lista de materiales y la app se acuerda: salen solas en los esquemas siguientes que tengan
+   el mismo aparato (mismo nombre y características). Van también dentro del esquema y en la copia de seguridad, para
+   que lleguen a otro aparato. */
+const K_MARCAS = 'unifilar:marcas', MK_MAX = 1500;
+const mkClean = v => (v == null || typeof v === 'object') ? '' : String(v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+function mkCleanMap(o){
+  const out = {};
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+  Object.keys(o).slice(0, MK_MAX).forEach(k => {
+    const v = o[k];
+    if (!k || k.length > 300 || !v || typeof v !== 'object' || Array.isArray(v)) return;
+    const m = mkClean(v.m), r = mkClean(v.r);
+    if (m || r) out[k] = {m, r, t:isFinite(+v.t) && +v.t > 0 ? +v.t : 0};
+  });
+  return out;
+}
+let MARCAS = (() => { try { return mkCleanMap(JSON.parse(localStorage.getItem(K_MARCAS) || '{}')); } catch (e) { return {}; } })();
+const mkTrim = () => { const ks = Object.keys(MARCAS); if (ks.length > MK_MAX) ks.sort((a, b) => (MARCAS[a].t || 0) - (MARCAS[b].t || 0)).slice(0, ks.length - MK_MAX).forEach(k => { delete MARCAS[k]; }); };
+const mkSave = () => { try { localStorage.setItem(K_MARCAS, JSON.stringify(MARCAS)); } catch (e) {} };
+/* Lo que trae un esquema o una copia de seguridad: se añade lo que no tengas; lo tuyo no se toca. */
+function mkLearn(o){ const c = mkCleanMap(o); let n = 0; Object.keys(c).forEach(k => { if (!MARCAS[k]) { MARCAS[k] = c[k]; n++; } }); if (n) { mkTrim(); mkSave(); } return n; }
+/* La del esquema manda (la puso quien lo hizo); si no tiene, la de tu catálogo. */
+function mkGet(key, docs){
+  for (const d of docs || []) { const v = d && d.marcas && d.marcas[key]; if (v && (v.m || v.r)) return {m:v.m || '', r:v.r || ''}; }
+  const v = MARCAS[key]; return v ? {m:v.m, r:v.r} : null;
+}
+const mkTxt = v => v ? [v.m, v.r].filter(Boolean).join(' · ') : '';
+
 const NS = 'http://www.w3.org/2000/svg';
 /* Mando (en el editor): cálculo de números, referencias y regleta */
 var MANDO_PASS = new Set(['borne', 'derivacion', 'csRegQ', 'csReg1', 'csReg2', 'csReg3', 'csReg4']);
@@ -8433,6 +8484,7 @@ function normDoc(d){
   if (pg.numCab === true) d.page.numCab = true;
   if (pg.xref === true) d.page.xref = true;
   /* Datos de la memoria técnica que el esquema no sabe */
+  if (d.marcas) { const mm = mkCleanMap(d.marcas); Object.keys(mm).forEach(k => { delete mm[k].t; }); if (Object.keys(mm).length) d.marcas = mm; else delete d.marcas; }
   if (d.memo && typeof d.memo === 'object' && !Array.isArray(d.memo)) { const mm = {}; ['empresa', 'registro', 'instalador', 'potencia', 'obs'].forEach(k => { const v = d.memo[k]; if (v != null && typeof v !== 'object' && String(v).trim()) mm[k] = String(v).trim().slice(0, k === 'obs' ? 2000 : 200); }); if (Object.keys(mm).length) d.memo = mm; else delete d.memo; } else delete d.memo;
   /* Datos de los cálculos de caída de tensión y cortocircuito */
   if (d.calc && typeof d.calc === 'object' && !Array.isArray(d.calc)) {
@@ -10568,6 +10620,7 @@ function renderProps(){
     const I = doc.info, P = doc.page;
     h = fieldHTML('doc', 'name', 'Nombre del esquema', doc.name)
       + '<div class="row"><button class="btn grow1" type="button" data-act="find">Buscar y reemplazar</button></div>'
+      + (plOf(doc).nPts ? '<div class="row"><button class="btn grow1" type="button" data-act="plano">Pasar el plano a unifilar</button></div>' : '')
       + '<div class="row"><button class="btn grow1" type="button" data-act="onlycaj">Dejar solo el cajetín</button></div><p class="hint" style="margin-top:-4px">Quita todo lo dibujado y deja la hoja en blanco con su cajetín. Se puede deshacer.</p>'
       + (P.w ? segHTML('Tamaño', 'page', 'fmt', P.fmt, ['a4', 'a3', 'custom'], ['A4', 'A3', 'Original ' + String(Math.round(P.w)) + '×' + String(Math.round(P.h))]) : segHTML('Tamaño', 'page', 'fmt', P.fmt, ['a4', 'a3'], ['A4', 'A3']))
       + (P.fmt === 'custom' ? '' : segHTML('Orientación', 'page', 'orient', P.orient, ['l', 'p'], ['Horizontal', 'Vertical']))
@@ -10737,6 +10790,7 @@ $('#props-body').addEventListener('click', e => {
   if (a === 'onlycaj') { onlyCajetin(); return; }
   if (a === 'regleta') { regOpen(); return; }
   if (a === 'find') { findOpen(); return; }
+  if (a === 'plano') { plOpen(); return; }
   if (a === 'logo-put') { $('#logo-in').click(); return; }
   if (a === 'logo-del') { delete doc.info.logo; delete doc.info.logoW; delete doc.info.logoH; commit(); renderSheet(); renderProps(); toast('Logotipo quitado.', 4000, {label:'Deshacer', fn:undo}); return; }
   if (a === 'gsc-dn' || a === 'gsc-up') {
@@ -11106,6 +11160,158 @@ function exportDXF(){
 }
 
 const openModal = id => { $(id).hidden = false; };
+/* ---------- Del plano al unifilar (ITC-BT-25) ----------
+   Lee los puntos de luz, las tomas y los receptores del plano de la vivienda. Cada estancia es un «Recuadro» con su
+   nombre (Salón, Cocina, Baño…); por la estancia y el texto de cada toma (Lavadora, Frigorífico…) se sabe a qué
+   circuito va. Con los límites de la Tabla 1 se reparten (30 puntos de luz en C1, 20 tomas en C2…) y se crea el
+   cuadro con el generador de siempre, en una hoja nueva del mismo proyecto. */
+const PL_LUZ = new Set(['lampara', 'lineal', 'downlight', 'proyector', 'emergencia']);
+const PL_REC = {horno:'C3', placa:'C3', lavadora:'C4', lavavajillas:'C4', termo:'C4', secadora:'C10', clima:'C9', aerotermia:'C9', resistencia:'C8', ve:'C13'};
+const PL_MAX = {C1:30, C2:20, C3:2, C4:3, C5:6};
+const PL_DESC = {C1:'Iluminación', C2:'Tomas de uso general', C3:'Cocina y horno', C4:'Lavadora, lavavajillas y termo', C5:'Baño y cocina', C6:'Iluminación (adicional)', C7:'Tomas de uso general (adicional)', C8:'Calefacción', C9:'Aire acondicionado', C10:'Secadora', C12:'Adicional', C13:'Recarga del vehículo eléctrico'};
+const plNorm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function plKind(name){
+  const s = plNorm(name);
+  return /bano|aseo/.test(s) ? 'bano' : /cocina|office/.test(s) ? 'cocina' : /lavadero|tendedero|plancha/.test(s) ? 'lavadero' : /garaje|cochera|parking|aparcamiento/.test(s) ? 'garaje'
+    : /salon|comedor|estar/.test(s) ? 'salon' : /dormitorio|habitacion|cuarto|alcoba/.test(s) ? 'dorm' : /pasillo|distribuidor|vestibulo|recibidor|hall|entrada/.test(s) ? 'paso'
+    : /terraza|balcon|exterior|jardin|patio|porche/.test(s) ? 'ext' : 'otro';
+}
+/* Por el texto: lo que el instalador escribe en la toma o en el receptor */
+function plByText(t){
+  t = plNorm(t);
+  return /horno|vitro|placa|induccion|cocina electrica/.test(t) ? 'C3' : /lavadora|lavavajillas|termo|acumulador/.test(t) ? 'C4' : /secadora/.test(t) ? 'C10'
+    : /aire|clima|split|bomba de calor|aerotermia/.test(t) ? 'C9' : /calefac|radiador|emisor|suelo radiante/.test(t) ? 'C8' : /recarga|vehiculo|coche|wallbox/.test(t) ? 'C13'
+    : /frigo|nevera|congelador|extractor|campana/.test(t) ? 'C2' : '';
+}
+function plOf(d, big){
+  const els = (d && d.els) || [];
+  const frames = els.filter(e => e && e.type === 'frame' && isFinite(e.x) && isFinite(e.y) && isFinite(e.w) && isFinite(e.h) && String(e.s || '').trim())
+    .map(f => ({f, name:String(f.s).trim().replace(/\s+/g, ' ').slice(0, 60), a:f.w * f.h}));
+  const roomOf = e => { let best = null; frames.forEach(r => { if (e.x >= r.f.x && e.x <= r.f.x + r.f.w && e.y >= r.f.y && e.y <= r.f.y + r.f.h && (!best || r.a < best.a)) best = r; }); return best; };
+  const rooms = new Map(), skipped = [], pts = {}, ve = [];
+  const room = r => { const nm = r ? r.name : 'Fuera de las estancias'; if (!rooms.has(nm)) rooms.set(nm, {name:nm, kind:r ? plKind(nm) : 'otro', luz:0, tomas:0, otros:[], ids:[], fuera:!r}); return rooms.get(nm); };
+  frames.forEach(r => room(r));
+  const add = (c, R, id) => { (pts[c] = pts[c] || []).push({room:R.name, id}); R.ids.push(id); };
+  els.forEach(e => {
+    if (!e || e.type !== 'sym' || !SYM[e.k] || !isFinite(e.x) || !isFinite(e.y)) return;
+    const k = e.k, p = e.p || {}, txt = [p.ref, p.nombre, p.sigla].filter(Boolean).join(' ');
+    if (PL_LUZ.has(k)) { const R = room(roomOf(e)); R.luz++; add('C1', R, e.id); return; }
+    if (k === 'toma') {
+      const R = room(roomOf(e)), tipo = plNorm(p.tipo);
+      if (/3p/.test(tipo)) { skipped.push({n:'Toma trifásica' + (txt ? ' «' + txt + '»' : ''), room:R.name, id:e.id}); return; }
+      let c = /25/.test(tipo) ? 'C3' : plByText(txt);
+      if (c === 'C8' || c === 'C9' || c === 'C13') c = c; else if (!c) c = (R.kind === 'bano' || R.kind === 'cocina') ? 'C5' : 'C2';
+      R.tomas++; add(c, R, e.id); if (c === 'C13') ve.push({pot:NaN, id:e.id, room:R.name});
+      return;
+    }
+    let c = PL_REC[k] || '';
+    if (k === 'carga') c = plByText(txt);
+    if (k === 'termo' || k === 'clima') c = PL_REC[k];
+    if (c) { const R = room(roomOf(e)); R.otros.push(String(p.nombre || SYM[k].n).slice(0, 40)); if (c === 'C13') ve.push({pot:numOf(p.pot), id:e.id, room:R.name}); else add(c, R, e.id); return; }
+    /* Lo que no es de una vivienda: se avisa para ponerlo a mano */
+    const cat = SYM[k].cat;
+    if (cat === 'rec' && !BOM_SKIP.has(k)) skipped.push({n:String(p.nombre || SYM[k].n), room:room(roomOf(e)).name, id:e.id});
+  });
+  /* Circuitos con los límites de la Tabla 1 */
+  const T = REG.circuitos || {}, circ = [];
+  const cab = c => { const mm = T[c] && T[c].mm2; return mm ? '2×' + fmtN(mm) + '+T mm²' : '2×2,5+T mm²'; };
+  const amp = c => String(T[c] && T[c].A || 16);
+  const put = (c, base, list, desc) => circ.push({c, base, d:desc || PL_DESC[c] || c, In:amp(base), cable:cab(base), n:list.length, rooms:[...new Set(list.map(x => x.room))], ids:list.map(x => x.id)});
+  const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o.length ? o : [[]]; };
+  let n12 = 0;
+  const c12 = () => (++n12 === 1 ? 'C12' : 'C12.' + n12);
+  ['C1', 'C2', 'C3', 'C4', 'C5'].forEach(c => {
+    const parts = chunk(pts[c] || [], PL_MAX[c]);
+    parts.forEach((list, i) => {
+      if (!i) put(c, c, list);
+      else if (c === 'C1') put(i === 1 ? 'C6' : 'C6.' + i, 'C1', list, PL_DESC.C6);
+      else if (c === 'C2') put(i === 1 ? 'C7' : 'C7.' + i, 'C2', list, PL_DESC.C7);
+      else put(c12(), c, list, 'Adicional de ' + c + ' (' + PL_DESC[c].toLowerCase() + ')');
+    });
+  });
+  ['C8', 'C9', 'C10'].forEach(c => { if (pts[c] && pts[c].length) { if (c === 'C10' && pts[c].length > 1) { put('C10', 'C10', pts[c].slice(0, 1)); put(c12(), 'C10', pts[c].slice(1), 'Adicional de C10 (secadora)'); } else put(c, c, pts[c]); } });
+  ve.forEach((v, i) => { const big7 = v.pot >= 7000; circ.push({c:ve.length > 1 ? 'C13.' + (i + 1) : 'C13', base:'C13', d:PL_DESC.C13, In:big7 ? '32' : '16', cable:big7 ? '2×6+T mm²' : '2×2,5+T mm²', n:1, rooms:[v.room], ids:[v.id], ve:true}); });
+  const cn = c => { const m = /^C(\d+)(?:\.(\d+))?/.exec(c) || [0, 99, 0]; return +m[1] * 100 + (+m[2] || 0); };
+  circ.sort((a, b) => cn(a.c) - cn(b.c));
+  /* Electrificación (ITC-BT-25, 2.3): elevada con circuitos adicionales, calefacción, aire, secadora, recarga o más de 160 m² */
+  const elevada = !!big || circ.some(x => /^C(6|7|8|9|10|11|12|13)/.test(x.c));
+  /* Lo mínimo de cada estancia (Tabla 2), para avisar */
+  const notes = [];
+  const minT = {salon:3, dorm:3, bano:1, paso:1, garaje:1};
+  rooms.forEach(R => {
+    if (R.fuera) { if (R.ids.length) notes.push(`${R.ids.length} ${R.ids.length === 1 ? 'punto está' : 'puntos están'} fuera de los recuadros de las estancias: cuentan igual, pero no se puede revisar su estancia.`); return; }
+    if (!R.luz && R.kind !== 'otro') notes.push(`${R.name}: no tiene punto de luz (la Tabla 2 pide al menos uno).`);
+    const mt = minT[R.kind]; if (mt && R.tomas < mt) notes.push(`${R.name}: tiene ${R.tomas} ${R.tomas === 1 ? 'toma' : 'tomas'} y la Tabla 2 pide ${mt} como mínimo.`);
+    if (R.kind === 'cocina') {
+      const has = c => (pts[c] || []).some(x => x.room === R.name);
+      if (!has('C3')) notes.push(`${R.name}: falta la toma de la cocina y el horno (C3, 25 A).`);
+      if (!has('C2')) notes.push(`${R.name}: la Tabla 2 pide 2 tomas en C2 (frigorífico y extractor). Escribe «Frigorífico» o «Extractor» en la referencia de esas tomas.`);
+    }
+  });
+  if (!frames.length) notes.unshift('No hay estancias: pon cada una en un «Recuadro» con su nombre (Salón, Cocina, Baño…). Así se sabe qué tomas son del baño y de la cocina (C5).');
+  ['C3', 'C4', 'C5'].forEach(c => { if (!(pts[c] || []).length) notes.push(`${c} (${PL_DESC[c].toLowerCase()}) no tiene puntos en el plano, pero es de la electrificación básica: se pone igual.`); });
+  if (skipped.length) notes.push('No se pasan solos (ponlos a mano en el unifilar): ' + skipped.map(s => s.n + ' (' + s.room + ')').join(', ') + '.');
+  const nPts = Object.values(pts).reduce((a, l) => a + l.length, 0) + ve.length;
+  return {rooms:[...rooms.values()], circ, elevada, iga:elevada ? '40' : '25', pot:elevada ? 9200 : 5750, notes, skipped, nPts, frames:frames.length};
+}
+/* Diferenciales: como mucho 5 circuitos cada uno; la recarga, con el suyo propio (ITC-BT-52) */
+function plCfg(d, P){
+  const max = (REG.dif && REG.dif.maxCircuitos) || 5, C = P.circ.map(x => ({c:x.c, d:x.d + (x.n > 1 && !x.ve ? ' · ' + x.n + (x.base === 'C1' ? ' puntos' : ' tomas') : ''), In:x.In, cable:x.cable}));
+  const by = re => C.filter(x => re.test(x.c));
+  const fam = [by(/^C(1|2|5|6|7)(\.|$)/), by(/^C(3|4|10|12)(\.|$)/), by(/^C(8|9)(\.|$)/)];
+  const grupos = [];
+  fam.forEach(f => { for (let i = 0; i < f.length; i += max) grupos.push({In:'40', sens:'30', clase:'A', circ:f.slice(i, i + max)}); });
+  by(/^C13/).forEach(x => grupos.push({In:'40', sens:'30', clase:'A', circ:[x]}));
+  return {name:(projOf(d) ? projOf(d).name : d.name) + ' · unifilar', tri:false, iga:P.iga, sob:true, di:'DI ' + (P.elevada ? '2×10+T' : '2×6+T') + ' mm²', grupos};
+}
+function plCreate(){
+  if (!doc) return;
+  const P = plOf(doc, plOpen.big);
+  if (!P.nPts) { toast('El plano no tiene puntos de luz, tomas ni receptores.'); return; }
+  commit();
+  let d;
+  try { d = normDoc(clone(generate(plCfg(doc, P)))); } catch (er) { toast('No se pudo crear el unifilar. Tu plano está intacto.'); return; }
+  if (!d) { toast('No se pudo crear el unifilar. Tu plano está intacto.'); return; }
+  ['titular', 'emplazamiento', 'autor', 'fecha'].forEach(k => { if (doc.info && doc.info[k]) d.info[k] = doc.info[k]; });
+  if (hasLogo(doc)) { d.info.logo = doc.info.logo; d.info.logoW = doc.info.logoW; d.info.logoH = doc.info.logoH; }
+  /* En el mismo proyecto que el plano, en la hoja siguiente */
+  if (!projOf(doc)) { doc.proj = {id:uid(), name:doc.name}; doc.hoja = 1; }
+  const list = projSheets(doc.proj.id);
+  d.proj = clone(doc.proj); d.hoja = list.length + 1; d.name = 'Unifilar';
+  Store.save(doc); Store.save(d);
+  projRenumber(d.proj.id);
+  closeModals();
+  goSheet(d.id);
+  toast('Unifilar creado en la hoja ' + d.hoja + ' del proyecto «' + d.proj.name + '»: ' + P.circ.length + ' circuitos con ' + P.nPts + ' puntos. Revísalo con «REBT».', 6000);
+}
+function plOpen(){
+  if (!doc) return;
+  if (sim) setSim(false);
+  if (wireDraft) finishDraft();
+  const P = plOf(doc, plOpen.big), e = s => hesc(String(s == null ? '' : s));
+  const R = P.rooms.filter(r => r.ids.length || r.otros.length || !r.fuera);
+  const body = !P.nPts ? `<p class="hint" style="margin:0">Este esquema no tiene puntos de luz, tomas ni receptores de vivienda. Dibuja el plano con los símbolos de «Planos de vivienda», «Receptores» y «Alumbrado», pon cada estancia en un «Recuadro» con su nombre y vuelve aquí.</p>`
+    : `<p class="hint" style="margin:0">Cuenta los puntos de luz, las tomas y los receptores de cada estancia (cada estancia es un «Recuadro» con su nombre) y los reparte en los circuitos de la ITC-BT-25 con los límites de la Tabla 1. Lo que escribas en la referencia de una toma (Lavadora, Frigorífico, Horno…) dice a qué circuito va.</p>
+    <div class="pl-two">
+      <div class="bom-wrap"><table class="bom"><thead><tr><th>Estancia</th><th class="n">Luces</th><th class="n">Tomas</th><th>Otros</th></tr></thead><tbody>
+      ${R.map(r => `<tr${r.fuera ? ' class="mute"' : ''}><td><b>${e(r.name)}</b></td><td class="n">${r.luz}</td><td class="n">${r.tomas}</td><td>${e(r.otros.join(', ')) || '<span class="mute">—</span>'}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="bom-wrap"><table class="bom"><thead><tr><th>Circuito</th><th class="n">Puntos</th><th class="nw">PIA</th><th class="nw">Cable</th></tr></thead><tbody>
+      ${P.circ.map(c => `<tr><td><b>${e(c.c)}</b> ${e(c.d)}</td><td class="n">${c.n}</td><td class="nw">${e(c.In)} A</td><td class="nw">${e(c.cable)}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div class="chips" role="group" aria-label="Superficie útil"><span class="fl" style="align-self:center">Más de 160 m² útiles</span><button class="chip" type="button" data-plbig="0" aria-pressed="${String(!plOpen.big)}">No</button><button class="chip" type="button" data-plbig="1" aria-pressed="${String(!!plOpen.big)}">Sí</button></div>
+    <p class="pl-sum"><b>Electrificación ${P.elevada ? 'elevada' : 'básica'}</b>: ${fmtW(P.pot)}, IGA de ${P.iga} A, derivación individual de ${P.elevada ? '10' : '6'} mm² y ${plCfg(doc, P).grupos.length} diferenciales de 30 mA tipo A (como mucho 5 circuitos cada uno${P.circ.some(c => c.ve) ? '; la recarga con el suyo' : ''}).</p>
+    ${P.notes.length ? `<ul class="rl">${P.notes.map(n => `<li class="ri warn"><span class="rico">!</span><div><p>${e(n)}</p></div></li>`).join('')}</ul>` : ''}`;
+  $('#pl-body').innerHTML = body;
+  $('#pl-go').disabled = !P.nPts;
+  if ($('#m-plano').hidden) { closeModals(); openModal('#m-plano'); }
+}
+
+$('#pl-body').addEventListener('click', e => { const b = e.target.closest('[data-plbig]'); if (b) { plOpen.big = b.dataset.plbig === '1'; plOpen(); } });
+$('#pl-go').addEventListener('click', plCreate);
+$('#rebt-body').addEventListener('click', e => { if (e.target.closest('[data-plano]')) plOpen(); });
+
 /* ---------- Documentos: memoria técnica y pliego de condiciones ----------
    Salen del propio esquema (cajetín, cuadro, circuitos y cálculos) en un PDF A4 con portada, con las hojas del esquema
    al final. Lo que el esquema no sabe (empresa instaladora, potencia prevista, observaciones) se escribe en la ventana y
@@ -12362,7 +12568,7 @@ function bomOf(d){
     else if (BOM_CONTACT.has(s.k) || def.cat === 'csCto') name = 'Contacto auxiliar';
     else if ((s.k === 'carga' || s.k === 'cs') && s.p && s.p.nombre) { name = s.p.nombre; chars = [s.p.sigla, s.p.pot].filter(Boolean).join(' · '); }
     const key = name + '|' + chars;
-    if (!rows.has(key)) rows.set(key, {n:0, name, chars, refs:[], cat:def.cat || '', k:s.k});
+    if (!rows.has(key)) rows.set(key, {n:0, name, chars, refs:[], cat:def.cat || '', k:s.k, key});
     const r = rows.get(key); r.n++; if (ref) r.refs.push(ref);
   });
   const ord = c => { const i = BOM_CAT_ORDER.indexOf(c); return i < 0 ? 99 : i; };
@@ -12375,7 +12581,7 @@ function bomOf(d){
     const m = BOM_CABLE.exec(String(txt || '')); if (!m) return;
     const spec = m[1].replace(/\s+/g, '').replace(/x/i, '×').replace('mm²', ' mm²');
     const l = BOM_LEN.exec(String(txt).slice(m.index + m[0].length));
-    if (!cab.has(spec)) cab.set(spec, {spec, n:0, m:0, sin:0, circ:[]});
+    if (!cab.has(spec)) cab.set(spec, {spec, n:0, m:0, sin:0, circ:[], key:'cable|' + spec});
     const c = cab.get(spec); c.n++;
     if (l) c.m += parseFloat(l[1].replace(',', '.')) || 0; else c.sin++;
     if (circ) c.circ.push(circ);
@@ -12394,17 +12600,20 @@ const bomRefs = r => { if (!r.refs.length) return ''; const c = new Map(); r.ref
 const bomMeters = c => (c.m ? (Math.round(c.m * 10) / 10).toString().replace('.', ',') + ' m' : '') + (c.sin ? (c.m ? ' + ' : '') + c.sin + (c.sin === 1 ? ' tramo' : ' tramos') + ' sin medida' : '');
 function bomCSV(d, B){
   const q = v => { const s = String(v == null ? '' : v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const out = [['Lista de materiales', d.name || ''].map(q).join(';'), '', ['Cantidad', 'Aparato', 'Características', 'Referencias'].join(';')];
-  B.items.forEach(r => out.push([r.n, r.name, r.chars, bomRefs(r)].map(q).join(';')));
+  const hj = bomOpen.hojas || [d], mk = k => mkGet(k, hj) || {m:'', r:''};
+  const out = [['Lista de materiales', d.name || ''].map(q).join(';'), '', ['Cantidad', 'Aparato', 'Características', 'Marca', 'Referencia del fabricante', 'Referencias'].join(';')];
+  B.items.forEach(r => out.push([r.n, r.name, r.chars, mk(r.key).m, mk(r.key).r, bomRefs(r)].map(q).join(';')));
   if (B.cables.length) {
-    out.push('', ['Tramos', 'Cable', 'Metros', 'Circuitos'].join(';'));
-    B.cables.forEach(c => out.push([c.n, c.spec, c.m ? String(Math.round(c.m * 10) / 10).replace('.', ',') : '', c.circ.join(', ')].map(q).join(';')));
+    out.push('', ['Tramos', 'Cable', 'Metros', 'Marca', 'Referencia del fabricante', 'Circuitos'].join(';'));
+    B.cables.forEach(c => out.push([c.n, c.spec, c.m ? String(Math.round(c.m * 10) / 10).replace('.', ',') : '', mk(c.key).m, mk(c.key).r, c.circ.join(', ')].map(q).join(';')));
   }
   /* Con la marca UTF-8 delante, Excel abre bien los acentos */
   return new Blob(['\ufeff' + out.join('\r\n') + '\r\n'], {type:'text/csv;charset=utf-8'});
 }
 function bomPDF(d, B){
-  const W = 210, H = 297, M = 15, cols = [[M, 14, 'end', 'Cant.'], [M + 17, 56, 'start', 'Aparato'], [M + 76, 62, 'start', 'Características'], [M + 141, 39, 'start', 'Referencias']];
+  const hj = bomOpen.hojas || [d], mkT = k => mkTxt(mkGet(k, hj)), hasMk = B.items.some(r => mkT(r.key)) || B.cables.some(c => mkT(c.key));
+  const W = 210, H = 297, M = 15, cols = hasMk ? [[M, 14, 'end', 'Cant.'], [M + 17, 44, 'start', 'Aparato'], [M + 64, 46, 'start', 'Características'], [M + 113, 38, 'start', 'Marca y referencia'], [M + 154, 26, 'start', 'Referencias']]
+    : [[M, 14, 'end', 'Cant.'], [M + 17, 56, 'start', 'Aparato'], [M + 76, 62, 'start', 'Características'], [M + 141, 39, 'start', 'Referencias']];
   const pages = []; let pr = null, y = 0;
   const T = (x, yy, s, size, bold, anchor, c) => pr.push({t:'x', x, y:yy, s:String(s), size, bold:!!bold, anchor:anchor || 'start', base:'alpha', rot:0, c:c || '#111'});
   const L = (x0, y0, x1, y1, w, c) => pr.push({t:'p', pts:[[x0, y0], [x1, y1]], w:w || 0.2, c:c || '#999', fill:'none'});
@@ -12440,15 +12649,16 @@ function bomPDF(d, B){
     y = sep + size * 0.8 + 1;
   };
   newPage(); header(cols);
-  B.items.forEach(r => row([String(r.n), r.name, r.chars, bomRefs(r)], 3.1));
+  B.items.forEach(r => row(hasMk ? [String(r.n), r.name, r.chars, mkT(r.key), bomRefs(r)] : [String(r.n), r.name, r.chars, bomRefs(r)], 3.1));
   y += 2; if (y > H - 30) { newPage(); }
   T(M, y + 1, 'Total: ' + B.total + (B.total === 1 ? ' aparato' : ' aparatos'), 3.2, true); y += 8;
   if (B.cables.length) {
     if (y > H - 40) newPage();
     T(M, y, 'Cables', 4.4, true); y += 6;
-    const cc = [[M, 14, 'end', 'Tramos'], [M + 17, 56, 'start', 'Cable'], [M + 76, 62, 'start', 'Metros'], [M + 141, 39, 'start', 'Circuitos']];
+    const cc = hasMk ? [[M, 14, 'end', 'Tramos'], [M + 17, 44, 'start', 'Cable'], [M + 64, 46, 'start', 'Metros'], [M + 113, 38, 'start', 'Marca y referencia'], [M + 154, 26, 'start', 'Circuitos']]
+      : [[M, 14, 'end', 'Tramos'], [M + 17, 56, 'start', 'Cable'], [M + 76, 62, 'start', 'Metros'], [M + 141, 39, 'start', 'Circuitos']];
     cc.forEach(([x, w, a, l]) => T(a === 'end' ? x + w : x, y, l, 2.8, true, a, '#555')); y += 2; L(M, y, W - M, y, 0.35, '#222'); y += 4.6;
-    B.cables.forEach(c => row([String(c.n), c.spec, bomMeters(c), c.circ.join(', ')], 3.1));
+    B.cables.forEach(c => row(hasMk ? [String(c.n), c.spec, bomMeters(c), mkT(c.key), c.circ.join(', ')] : [String(c.n), c.spec, bomMeters(c), c.circ.join(', ')], 3.1));
   }
   pages.forEach((p, i) => p.push({t:'x', x:W - M, y:H - 10, s:'Lista de materiales · ' + (d.name || '') + ' · ' + (i + 1) + ' / ' + pages.length, size:2.6, bold:false, anchor:'end', base:'alpha', rot:0, c:'#777'}));
   return pdfOf(pages, W, H, {title:'Lista de materiales · ' + (d.name || '')});
@@ -12460,18 +12670,18 @@ function bomOpen(){
   const tgt = p ? {name:p.name, info:{titulo:p.name}, els:[].concat(...hojas.map(d => d.els))} : doc;
   let B;
   try { B = bomOf(tgt); } catch (er) { toast('No se pudo hacer la lista de materiales.'); return; }
-  bomOpen.target = tgt;
+  bomOpen.target = tgt; bomOpen.hojas = hojas;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
   const body = $('#bom-body');
   if (!B.items.length && !B.cables.length) {
     body.innerHTML = '<p class="hint">Este esquema todavía no tiene aparatos. Pon símbolos o genera un cuadro y vuelve aquí.</p>';
   } else {
-    body.innerHTML = `<p class="hint" style="margin-top:0">${B.total} ${B.total === 1 ? 'aparato' : 'aparatos'} ${p ? 'del proyecto «' + esc(p.name) + '» (' + hojas.length + ' hojas)' : 'de «' + esc(doc.name) + '»'}. Cada aparato cuenta una vez aunque salga en potencia y en mando (por su referencia).</p>
-      <div class="bom-wrap"><table class="bom"><thead><tr><th class="n">Cant.</th><th>Aparato</th><th>Características</th><th>Referencias</th></tr></thead><tbody>
-      ${B.items.map(r => `<tr><td class="n">${r.n}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.chars) || '<span class="mute">—</span>'}</td><td>${esc(bomRefs(r)) || '<span class="mute">—</span>'}</td></tr>`).join('')}
+    body.innerHTML = `<p class="hint" style="margin-top:0">${B.total} ${B.total === 1 ? 'aparato' : 'aparatos'} ${p ? 'del proyecto «' + esc(p.name) + '» (' + hojas.length + ' hojas)' : 'de «' + esc(doc.name) + '»'}. Cada aparato cuenta una vez aunque salga en potencia y en mando (por su referencia). Pon la marca y la referencia del fabricante una vez: la app se acuerda para los esquemas siguientes.</p>
+      <div class="bom-wrap"><table class="bom"><thead><tr><th class="n">Cant.</th><th>Aparato</th><th>Características</th><th class="mk">Marca y referencia</th><th>Referencias</th></tr></thead><tbody>
+      ${B.items.map(r => `<tr><td class="n">${r.n}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.chars) || '<span class="mute">—</span>'}</td><td class="mk">${bomCell(r.key, hojas)}</td><td>${esc(bomRefs(r)) || '<span class="mute">—</span>'}</td></tr>`).join('')}
       </tbody></table></div>
-      ${B.cables.length ? `<h3 class="bom-h">Cables</h3><div class="bom-wrap"><table class="bom"><thead><tr><th class="n">Tramos</th><th>Cable</th><th>Metros</th><th>Circuitos</th></tr></thead><tbody>
-      ${B.cables.map(c => `<tr><td class="n">${c.n}</td><td><b>${esc(c.spec)}</b></td><td>${esc(bomMeters(c)) || '<span class="mute">—</span>'}</td><td>${esc(c.circ.join(', ')) || '<span class="mute">—</span>'}</td></tr>`).join('')}
+      ${B.cables.length ? `<h3 class="bom-h">Cables</h3><div class="bom-wrap"><table class="bom"><thead><tr><th class="n">Tramos</th><th>Cable</th><th>Metros</th><th class="mk">Marca y referencia</th><th>Circuitos</th></tr></thead><tbody>
+      ${B.cables.map(c => `<tr><td class="n">${c.n}</td><td><b>${esc(c.spec)}</b></td><td>${esc(bomMeters(c)) || '<span class="mute">—</span>'}</td><td class="mk">${bomCell(c.key, hojas)}</td><td>${esc(c.circ.join(', ')) || '<span class="mute">—</span>'}</td></tr>`).join('')}
       </tbody></table></div>` : ''}`;
   }
   const has = B.items.length || B.cables.length;
@@ -12479,6 +12689,57 @@ function bomOpen(){
   bomOpen.last = B;
   closeModals(); openModal('#m-bom');
 }
+/* Guardar la marca de una fila: en tu catálogo y en el esquema abierto; las demás hojas del proyecto dejan la suya. */
+function mkSet(key, m, r, hojas){
+  m = mkClean(m); r = mkClean(r);
+  if (m || r) MARCAS[key] = {m, r, t:Date.now()}; else delete MARCAS[key];
+  mkTrim(); mkSave();
+  (hojas || [doc]).forEach(d => {
+    if (!d) return;
+    const o = Object.assign({}, d.marcas || {});
+    if (d === doc && (m || r)) o[key] = {m, r}; else delete o[key];
+    const had = !!(d.marcas && d.marcas[key]);
+    if (Object.keys(o).length) d.marcas = o; else delete d.marcas;
+    if (d !== doc && had) Store.save(d);
+  });
+  commit();
+}
+function bomCell(key, hojas){
+  const v = mkGet(key, hojas), e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+  return v ? `<button class="bom-mk has" type="button" data-mk="${e(key)}"><b>${e(v.m)}</b>${v.m && v.r ? '<br>' : ''}<span>${e(v.r)}</span></button>`
+    : `<button class="bom-mk" type="button" data-mk="${e(key)}">+ Añadir</button>`;
+}
+function bomEdit(btn){
+  const key = btn.dataset.mk, td = btn.closest('td'), v = mkGet(key, bomOpen.hojas) || {m:'', r:''}, e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+  /* Las marcas que ya has usado, para elegirlas sin escribir */
+  const used = [...new Set(Object.values(MARCAS).map(x => x.m).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')).slice(0, 60);
+  let dl = $('#mk-list'); if (!dl) { dl = document.createElement('datalist'); dl.id = 'mk-list'; document.body.appendChild(dl); }
+  dl.innerHTML = used.map(x => `<option value="${e(x)}">`).join('');
+  td.innerHTML = `<div class="bom-ed" data-key="${e(key)}"><input type="text" data-f="m" list="mk-list" placeholder="Marca" value="${e(v.m)}" autocomplete="off" maxlength="80" aria-label="Marca"><input type="text" data-f="r" placeholder="Referencia" value="${e(v.r)}" autocomplete="off" maxlength="80" aria-label="Referencia del fabricante"><button class="btn sm pri" type="button" data-mkok>Listo</button></div>`;
+  const i = td.querySelector('input'); try { i.focus({preventScroll:true}); } catch (er) { i.focus(); }
+}
+function bomEditDone(ed){
+  if (!ed || !ed.isConnected) return;
+  const key = ed.dataset.key, m = ed.querySelector('[data-f="m"]').value, r = ed.querySelector('[data-f="r"]').value, td = ed.closest('td');
+  mkSet(key, m, r, bomOpen.hojas);
+  td.innerHTML = bomCell(key, bomOpen.hojas);
+}
+
+$('#bom-body').addEventListener('click', e => {
+  const ok = e.target.closest('[data-mkok]'); if (ok) { bomEditDone(ok.closest('.bom-ed')); return; }
+  const b = e.target.closest('[data-mk]'); if (b) { $('#bom-body').querySelectorAll('.bom-ed').forEach(bomEditDone); bomEdit(b); }
+});
+$('#bom-body').addEventListener('keydown', e => {
+  const ed = e.target.closest && e.target.closest('.bom-ed'); if (!ed) return;
+  if (e.key === 'Enter') { e.preventDefault(); if (e.target.dataset.f === 'm') ed.querySelector('[data-f="r"]').focus(); else bomEditDone(ed); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const td = ed.closest('td'); td.innerHTML = bomCell(ed.dataset.key, bomOpen.hojas); }
+});
+/* Al tocar fuera de una fila que se está escribiendo, se guarda */
+$('#bom-body').addEventListener('focusout', e => {
+  const ed = e.target.closest && e.target.closest('.bom-ed'); if (!ed) return;
+  setTimeout(() => { if (ed.isConnected && !ed.contains(document.activeElement)) bomEditDone(ed); }, 0);
+});
+
 $('#x-bom').addEventListener('click', bomOpen);
 $('#bom-csv').addEventListener('click', () => { const B = bomOpen.last; if (!B) return; const t = bomOpen.target || doc; deliver(bomCSV(t, B), safeName(t.name) + ' - materiales.csv', 'text/csv', 'Lista de materiales'); });
 $('#bom-pdf').addEventListener('click', () => {
@@ -12489,8 +12750,9 @@ $('#bom-pdf').addEventListener('click', () => {
 });
 $('#bom-copy').addEventListener('click', async () => {
   const B = bomOpen.last; if (!B) return;
-  const txt = ['Cant.\tAparato\tCaracterísticas\tReferencias'].concat(B.items.map(r => [r.n, r.name, r.chars, bomRefs(r)].join('\t')))
-    .concat(B.cables.length ? ['', 'Tramos\tCable\tMetros\tCircuitos'].concat(B.cables.map(c => [c.n, c.spec, bomMeters(c), c.circ.join(', ')].join('\t'))) : []).join('\n');
+  const hj = bomOpen.hojas || [doc], mk = k => mkGet(k, hj) || {m:'', r:''};
+  const txt = ['Cant.\tAparato\tCaracterísticas\tMarca\tRef. fabricante\tReferencias'].concat(B.items.map(r => [r.n, r.name, r.chars, mk(r.key).m, mk(r.key).r, bomRefs(r)].join('\t')))
+    .concat(B.cables.length ? ['', 'Tramos\tCable\tMetros\tMarca\tRef. fabricante\tCircuitos'].concat(B.cables.map(c => [c.n, c.spec, bomMeters(c), mk(c.key).m, mk(c.key).r, c.circ.join(', ')].join('\t'))) : []).join('\n');
   let ok = false;
   try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
     try { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) { ok = false; }
@@ -12933,6 +13195,7 @@ function showRebt(){
   const head = ko ? `<p class="rsum ko">${ko} cosa${ko > 1 ? 's' : ''} no cumple${ko > 1 ? 'n' : ''}</p>` : (wa ? '<p class="rsum warn">Nada incumple, pero hay cosas que revisar</p>' : (ok ? '<p class="rsum ok">Todo lo revisado cumple</p>' : ''));
   $('#rebt-body').innerHTML = head + `<div class="row"><span class="rchip ko">✕ ${ko} no cumple${ko === 1 ? '' : 'n'}</span><span class="rchip warn">! ${wa} a revisar</span><span class="rchip ok">✓ ${ok} cumple${ok === 1 ? '' : 'n'}</span></div>`
     + '<div class="row"><button class="btn grow1" type="button" data-calc>Caída de tensión y cortocircuito de cada circuito</button></div>'
+    + (plOf(doc).nPts ? '<div class="row"><button class="btn grow1" type="button" data-plano>Pasar este plano a unifilar (ITC-BT-25)</button></div>' : '')
     + grp('ko', 'No cumple') + grp('warn', 'Revisar') + grp('info', 'Aviso') + grp('ok', 'Cumple')
     + '<p class="hint">Revisa lo dibujado según la ITC-BT-25 (viviendas): IGA, diferenciales, circuitos, calibres y secciones de la Tabla 1, y el diferencial propio de la recarga del vehículo (ITC-BT-52). No sustituye al cálculo de secciones por caída de tensión ni a la documentación de la instalación.</p>'
     + (doc.els.some(e => e.type === 'sym' && SYM[e.k] && SYM[e.k].d2) ? '<p class="hint">En el cuadro 2D se revisa por el orden de montaje: cada diferencial protege los magnetotérmicos que van detrás de él hasta el siguiente, y el nombre del circuito (C1, C2…) se lee en la referencia de cada magnetotérmico. Las secciones de cable no se ven en el 2D: revísalas en su unifilar.</p>' : '');
@@ -13021,7 +13284,7 @@ $('#h-backup').addEventListener('click', () => {
   if (!all.length) { toast('No hay esquemas que copiar.'); return; }
   const d = new Date(), p2 = v => String(v).padStart(2, '0');
   /* La copia lleva también «Mis símbolos», para no perder la paleta si se borra la app. */
-  const blob = new Blob([JSON.stringify({app:'unifilar', v:1, backup:true, date:d.toISOString(), docs:all, mis:IMP.lib.MIS})], {type:'application/json'});
+  const blob = new Blob([JSON.stringify({app:'unifilar', v:1, backup:true, date:d.toISOString(), docs:all, mis:IMP.lib.MIS, marcas:MARCAS})], {type:'application/json'});
   deliver(blob, `Esquemas unifilares - copia ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.json`, 'application/json', 'Copia');
 });
 $('#h-import').addEventListener('click', () => { c2File = false; const f = $('#file-in'); f.value = ''; f.click(); });
@@ -13065,6 +13328,7 @@ function openSchemaFile(o){
   if (o && o.mis && typeof o.mis === 'object') Object.keys(o.mis).slice(0, 2000).forEach(k => { if (IMP.lib.MIS[k] || k.slice(0, 2) !== 'u:') return; const d = IMP.lib.clean(o.mis[k]); if (d && IMP.lib.register(k, d) && IMP.lib.addMis(k, d.n)) nm++; });
   if (nm) refreshLib();
   const list = (o && Array.isArray(o.docs)) ? o.docs : (o && o.doc) ? [o.doc] : (o && Array.isArray(o.els)) ? [o] : [];
+  try { if (o && o.marcas) mkLearn(o.marcas); list.slice(0, 500).forEach(x => { if (x && x.marcas) mkLearn(x.marcas); }); } catch (e) {}
   let added = 0, upd = 0, last = null;
   list.forEach(raw => {
     const d = normDoc(clone(raw)); if (!d) return;
@@ -14792,7 +15056,7 @@ else {
 }
 window.__unifilar = {conv2d, c2Crear, get c2(){ return C2; }, get doc(){ return doc; }, get sel(){ return [...sel]; }, toScreen(x, y){ const r = stage.getBoundingClientRect(); return [r.left + (x - view.x) * view.s, r.top + (y - view.y) * view.s]; }, generate, generate2d, normDoc, Store, simulate, junctions, exportPDF, docSVG, pdfOf, docPrims, pageSize,
   get view(){ return Object.assign({}, view); }, get editing(){ return ed ? Object.assign({}, ed) : null; }, edOpen, edClose, insertSym, onlyCajetin, ddShow, ddClose, cajetinFields, symScale, symTerms, elBox,
-  esq:{VE_PRE, MOT_PRE, veReset, motReset, veGenerate, motGenerate, veCalc, motCalc, get VG(){ return VG; }, get MG(){ return MG; }, clone, openDoc, onWire, cajetinBox, simAct, simPress, get simOut(){ return Object.assign({}, simOut); }, simReset(){ simAct.clear(); simPress.clear(); simOut = {}; simT = {}; simLatch = {}; simPrevE = {}; simBi = {}; }, labelOf, wireTextBox, textW, frameTx, symBox, textBox, rebtCheck, dxfOf, dxfColor, dxfTriangles, bomOf, bomCSV, bomPDF, projSheets, projRenumber, addSheet, goSheet, projPDF, projOf, bolOf, mandoNets, mandoNumbers, mandoXref, annoFor, regOf, regNumber, regCSV, regPDF, xcols, xcolOf, mandoSet, get ANNO(){ return ANNO; }, calcOf, calcSet, calcPDF, calcCSV, calcMore, FV_PRE, fvReset, fvCalc, fvGenerate, get FG(){ return FG; }, etiCuadro, etiAparatos, etiCables, etiBornes, etiPDF, findFields, findOpen, logoLoad, hasLogo, docData, docMemoria, docPliego, docPDFOf, docOpen},
+  esq:{VE_PRE, MOT_PRE, veReset, motReset, veGenerate, motGenerate, veCalc, motCalc, get VG(){ return VG; }, get MG(){ return MG; }, clone, openDoc, onWire, cajetinBox, simAct, simPress, get simOut(){ return Object.assign({}, simOut); }, simReset(){ simAct.clear(); simPress.clear(); simOut = {}; simT = {}; simLatch = {}; simPrevE = {}; simBi = {}; }, labelOf, wireTextBox, textW, frameTx, symBox, textBox, rebtCheck, dxfOf, dxfColor, dxfTriangles, bomOf, bomCSV, bomPDF, projSheets, projRenumber, addSheet, goSheet, projPDF, projOf, bolOf, mandoNets, mandoNumbers, mandoXref, annoFor, regOf, regNumber, regCSV, regPDF, xcols, xcolOf, mandoSet, get ANNO(){ return ANNO; }, calcOf, calcSet, calcPDF, calcCSV, calcMore, FV_PRE, fvReset, fvCalc, fvGenerate, get FG(){ return FG; }, etiCuadro, etiAparatos, etiCables, etiBornes, etiPDF, findFields, findOpen, logoLoad, hasLogo, docData, docMemoria, docPliego, docPDFOf, docOpen, plOf, plCfg, plOpen, plCreate, mkGet, mkSet, mkLearn, MARCAS:() => MARCAS},
   select(ids){ sel = new Set((ids || []).filter(id => byId(id))); renderOverlay(); renderProps(); }, redraw(){ commit(); renderAll(); renderProps(); }};
 })();
 

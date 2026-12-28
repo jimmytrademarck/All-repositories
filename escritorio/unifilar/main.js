@@ -156,10 +156,14 @@ function smokeTest(win) {
         r.etiquetas = E.etiCuadro(dv, false).length; r.buscar = E.findFields(dv).length;
         /* Memoria técnica y pliego de condiciones */
         r.memoria = E.docPDFOf('ambos').size;
+        /* Marcas de los aparatos y del plano al unifilar */
+        r.marcas = E.bomOf(dv).items.every(x => typeof x.key === 'string') && E.mkLearn({}) === 0;
+        const pl = E.plOf(U.normDoc({id:'pl', name:'p', els:[{type:'frame', id:'f', x:0, y:0, w:100, h:100, s:'Baño'}, {type:'sym', id:'a', k:'lampara', x:10, y:10, r:0, p:{}}, {type:'sym', id:'b', k:'toma', x:20, y:20, r:0, p:{}}]}));
+        r.plano = (pl.circ.find(c => c.c === 'C5') || {}).n;
         E.addSheet(); r.hojas = E.projSheets(U.doc.proj.id).length;
         r.ok = r.nativo && r.inicio === 5 && r.aviso && r.recarga > 20 && r.motor > 20 && r.guardado && r.pdf > 5000 && r.simulacion
           && r.dxf > 10000 && r.materiales > 5 && r.boletin > 0 && r.hojas === 2 && r.numeros === 12 && r.referencias > 10 && r.regleta
-          && r.calculos > 0 && r.cortocircuito > 0 && r.fotovoltaica >= 7 && r.condensadores > 8 && r.etiquetas > 2 && r.buscar > 5 && r.memoria > 20000;
+          && r.calculos > 0 && r.cortocircuito > 0 && r.fotovoltaica >= 7 && r.condensadores > 8 && r.etiquetas > 2 && r.buscar > 5 && r.memoria > 20000 && r.marcas && r.plano === 1;
         return JSON.stringify(r);
       })()`));
       clearTimeout(timer); done(r.ok ? 0 : 1, r);
