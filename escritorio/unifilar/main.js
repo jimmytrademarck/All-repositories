@@ -108,8 +108,44 @@ function createWindow() {
   win.on('page-title-updated', e => e.preventDefault());
   win.on('closed', () => { if (mainWin === win) mainWin = null; });
   win.loadURL(ORIGIN + '/index.html');
-  win.webContents.once('did-finish-load', () => { setTimeout(() => checkUpdate(win), 4000); });
+  if (SMOKE) smokeTest(win);
+  else win.webContents.once('did-finish-load', () => { setTimeout(() => checkUpdate(win), 4000); });
   return win;
+}
+
+/* ---------- Prueba de la app ya instalada (la usa la compilación en un Mac y un PC de verdad) ----------
+   Con UNIFILAR_SMOKE=<archivo>, la app se abre, comprueba que funciona lo principal, escribe el resultado en ese
+   archivo y se cierra: 0 si todo está bien. No mira versiones nuevas ni toca internet. */
+const SMOKE = process.env.UNIFILAR_SMOKE || '';
+function smokeTest(win) {
+  const done = (code, res) => { try { fs.writeFileSync(SMOKE, JSON.stringify(Object.assign({ codigo: code, sistema: process.platform, arquitectura: process.arch, version: app.getVersion() }, res || {}))); } catch (e) {} app.exit(code); };
+  const timer = setTimeout(() => done(3, { error: 'no ha terminado en 90 s' }), 90000);
+  win.webContents.once('did-fail-load', (e, c, d) => { clearTimeout(timer); done(4, { error: 'no carga: ' + d }); });
+  win.webContents.once('did-finish-load', async () => {
+    try {
+      await new Promise(r => setTimeout(r, 1500));
+      const r = JSON.parse(await win.webContents.executeJavaScript(`(async () => {
+        const U = window.__unifilar, E = U && U.esq, r = {};
+        r.nativo = !!(window.unifilarNative && typeof window.unifilarNative.saveFile === 'function');
+        r.inicio = ['#h-gen', '#h-ve', '#h-mot', '#h-new', '#h-import'].filter(s => !!document.querySelector(s)).length;
+        const nota = (document.querySelector('#home .note') || {}).textContent || '';
+        r.aviso = nota.includes('Copia de seguridad') && !nota.includes('se borran sus esquemas');
+        E.veReset('c1a'); const dv = U.normDoc(E.clone(E.veGenerate(E.VG)));
+        E.motReset('yd'); const dm = U.normDoc(E.clone(E.motGenerate(E.MG)));
+        r.recarga = dv.els.filter(e => e.type === 'sym').length;
+        r.motor = dm.els.filter(e => e.type === 'sym').length;
+        U.Store.save(dm); r.guardado = U.Store.all().some(d => d.id === dm.id);
+        const [W, H] = U.pageSize(dm.page); r.pdf = U.pdfOf([U.docPrims(dm)], W, H, {title: dm.name, data: ''}).size;
+        E.openDoc(U.Store.load(dm.id)); E.simReset();
+        const s2 = U.doc.els.filter(e => e.type === 'sym' && e.k === 'pulNA' && e.p.ref === 'S2').map(e => e.id);
+        s2.forEach(id => E.simPress.add(id)); U.simulate(); s2.forEach(id => E.simPress.delete(id)); U.simulate();
+        const o = E.simOut; r.simulacion = !!(o.KM1 && o.KM3 && !o.KM2);
+        r.ok = r.nativo && r.inicio === 5 && r.aviso && r.recarga > 20 && r.motor > 20 && r.guardado && r.pdf > 5000 && r.simulacion;
+        return JSON.stringify(r);
+      })()`));
+      clearTimeout(timer); done(r.ok ? 0 : 1, r);
+    } catch (e) { clearTimeout(timer); done(2, { error: String(e && e.message || e) }); }
+  });
 }
 
 /* ---------- Versión nueva de la app ----------
@@ -122,7 +158,7 @@ async function fetchBuf(url) {
 }
 let checking = false;
 async function checkUpdate(win) {
-  if (checking || process.env.UNIFILAR_NO_UPDATE) return;
+  if (checking || process.env.UNIFILAR_NO_UPDATE || SMOKE) return;
   checking = true;
   try {
     if (!net.isOnline()) return;
