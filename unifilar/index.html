@@ -301,6 +301,16 @@ table.bom .mute{color:var(--muted)}
 .bom-acts .btn{min-height:44px}
 #m-export .mbox{gap:9px}
 #m-calc .mbox{width:min(1100px,100%)}
+.eti-strip{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;color:#111;overflow:hidden}
+.eti-c{display:grid;align-content:center;justify-items:center;text-align:center;min-height:62px;padding:3px 2px;border:1px solid #9A9A9A;margin:-1px 0 0 -1px;font-size:.66rem;line-height:1.15;overflow:hidden}
+.eti-c b{font-size:.82rem} .eti-c i{font-style:normal;font-weight:700;color:#333}
+.eti-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;color:#111}
+.eti-grid.sm{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+.eti-g{display:grid;justify-items:center;align-content:center;text-align:center;min-height:52px;border:1px solid #9A9A9A;margin:-1px 0 0 -1px;font-size:.72rem;padding:3px}
+.eti-grid.sm .eti-g{min-height:30px} .eti-g b{font-size:.95rem}
+.find-l{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:44vh;overflow:auto}
+.find-l button{width:100%;text-align:left;display:grid;gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+.find-l small{color:var(--muted);font-size:.76rem} .find-l mark{background:#F2B705;color:#16191B;border-radius:3px;padding:0 2px}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .cgrid .f{margin:0}
 .cdet summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
@@ -619,6 +629,7 @@ dl.norma dd{margin:0;color:var(--ink)}
       <button class="opt" type="button" id="x-bom"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg><div><b>Lista de materiales</b><span>Los aparatos y cables del esquema, con cantidades y referencias. En PDF o para Excel.</span></div></button>
       <button class="opt" type="button" id="x-reg"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="1"/><path d="M7.5 8v8M12 8v8M16.5 8v8"/><path d="M5.2 4v4M9.8 4v4M14.2 4v4M18.8 4v4M5.2 16v4M9.8 16v4M14.2 16v4M18.8 16v4"/></svg><div><b>Regleta de bornes</b><span>Cada borne con su número, su cable y a qué va cada lado. En PDF o para Excel.</span></div></button>
       <button class="opt" type="button" id="x-calc"><svg class="ico" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><div><b>Caída de tensión y cortocircuito</b><span>El cálculo de cada circuito según el REBT, con su PDF para la documentación.</span></div></button>
+      <button class="opt" type="button" id="x-eti"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/></svg><div><b>Etiquetas para imprimir</b><span>Del cuadro (por módulos), de los aparatos, de los cables y de los bornes, en PDF.</span></div></button>
       <p class="hint" id="x-msg" hidden></p>
     </div>
   </div>
@@ -630,6 +641,28 @@ dl.norma dd{margin:0;color:var(--ink)}
       <div id="hj-body" style="display:grid;gap:12px"></div>
     </div>
   </div>
+
+  <!-- Etiquetas -->
+  <div class="modal" id="m-eti" hidden>
+    <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="me-t">
+      <div class="mhead"><h2 id="me-t">Etiquetas para imprimir</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div id="eti-body" style="display:grid;gap:12px"></div>
+      <div class="bom-acts"><button class="btn pri" type="button" id="eti-pdf">PDF para imprimir</button></div>
+    </div>
+  </div>
+
+  <!-- Buscar y reemplazar -->
+  <div class="modal" id="m-find" hidden>
+    <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mfi-t">
+      <div class="mhead"><h2 id="mfi-t">Buscar y reemplazar</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <label class="f"><span class="fl">Buscar</span><input id="find-q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Q1, Iluminación, 16 A…"></label>
+      <label class="f"><span class="fl">Reemplazar por</span><input id="find-r" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="(vacío para borrarlo)"></label>
+      <div class="chips"><button class="chip" type="button" id="find-cs" aria-pressed="false">Distinguir mayúsculas</button></div>
+      <div id="find-res" style="display:grid;gap:8px"></div>
+      <div class="bom-acts"><button class="btn pri" type="button" id="find-all" disabled>Reemplazar todo</button></div>
+    </div>
+  </div>
+  <input type="file" id="logo-in" accept="image/png,image/jpeg" hidden>
 
   <!-- Caída de tensión y cortocircuito -->
   <div class="modal" id="m-calc" hidden>
@@ -962,6 +995,46 @@ SYM.termo = {n:'Termo (ACS)', cat:'rec', kind:'load', pre:'', t:[[0,-10,'n']], b
 SYM.clima = {n:'Aire acondicionado', cat:'rec', kind:'load', pre:'', t:[[0,-10,'n']], bb:[-6,-10,6,4], props:propsCarga('AA', 'Aire acondicionado'), draw:drawCarga, lines:linesCarga};
 SYM.ve = {n:'Recarga vehículo', cat:'rec', kind:'load', pre:'', t:[[0,-10,'n']], bb:[-6,-10,6,4], props:propsCarga('VE', 'Recarga VE'), draw:drawCarga, lines:linesCarga};
 SYM.cs = {n:'Cuadro secundario', cat:'rec', kind:'load', pre:'', t:[[0,-10,'n']], bb:[-6,-10,6,4], props:propsCarga('CS', 'Cuadro secundario'), draw:drawCarga, lines:linesCarga};
+
+/* ---------- Más receptores, aparatos de mando y símbolos de plano ----------
+   Receptores en su caja con la sigla (como el termo o el aire acondicionado); aparatos de alumbrado y control en una
+   caja con su sigla y dos bornes (los de «no» se abren y se cierran tocándolos en la simulación). */
+const mkRec = (n, sigla, nombre) => ({n, cat:'rec', kind:'load', pre:'', t:[[0,-10,'n']], bb:[-6,-10,6,4], props:propsCarga(sigla, nombre), draw:drawCarga, lines:linesCarga});
+SYM.horno = mkRec('Horno', 'HORNO', 'Horno');
+SYM.placa = mkRec('Placa de cocina', 'PLACA', 'Placa de cocina');
+SYM.lavadora = mkRec('Lavadora', 'LAV', 'Lavadora');
+SYM.lavavajillas = mkRec('Lavavajillas', 'LVJ', 'Lavavajillas');
+SYM.secadora = mkRec('Secadora', 'SEC', 'Secadora');
+SYM.aerotermia = mkRec('Bomba de calor / aerotermia', 'BC', 'Bomba de calor');
+SYM.ascensor = mkRec('Ascensor', 'ASC', 'Ascensor');
+SYM.persiana = mkRec('Motor de persiana / toldo', 'PER', 'Persiana');
+const drawCaja2 = sig => (g, p, c) => { g.l(0, -10, 0, -4); g.r(-5.5, -4, 11, 8, {fill: c.sim && c.live ? '#FFF1C2' : null}); g.t(0, 0, sig, {size:sig.length > 3 ? 2 : 2.4, bold:true}); g.l(0, 4, 0, 10); };
+const mkCaja2 = (n, sig, pre, mode, ph) => Object.assign({n, cat:'man', kind:mode ? 'switch' : 'cond', pre, t:[[0,-10,'n'],[0,10,'s']], bb:[-5.5,-10,5.5,10],
+  props:[P_REF(''), {k:'nombre', l:'Texto', d:'', ph}], draw:drawCaja2(sig), lines:p => [[p.ref, 1], [p.nombre]]}, mode ? {mode} : {});
+SYM.minutero = mkCaja2('Minutero de escalera', 'MIN', 'KT', 'no', 'Escalera');
+SYM.astro = mkCaja2('Interruptor astronómico', 'AST', 'KT', 'no', 'Alumbrado exterior');
+SYM.crepuscular = mkCaja2('Interruptor crepuscular', 'CREP', 'B', 'no', 'Alumbrado exterior');
+SYM.dimmer = mkCaja2('Regulador de luz', 'REG', 'R', null, 'Salón');
+SYM.relefases = mkCaja2('Relé de control de fases', 'RCF', 'K', null, 'Secuencia y falta de fase');
+SYM.deslastre = mkCaja2('Deslastrador de cargas', 'DESL', 'K', null, 'Prioridad de cargas');
+SYM.mDet = {n:'Detector de movimiento (plano)', cat:'plano', kind:'load', pre:'', t:[[0,-10,'n']], bb:[-5,-10,5,6], props:[{k:'nombre', l:'Texto', d:''}],
+  draw(g){ g.l(0, -10, 0, -4); g.c(0, 1, 5); g.t(0, 1.1, 'PIR', {size:2.2, bold:true}); }, lines:p => [[p.nombre, 1]]};
+SYM.mPortero = {n:'Portero / videoportero (plano)', cat:'plano', kind:'load', pre:'', t:[[0,-10,'n']], bb:[-5,-10,5,5], props:[{k:'nombre', l:'Texto', d:''}],
+  draw(g){ g.l(0, -10, 0, -5); g.r(-5, -5, 10, 10); g.t(0, 0, 'VP', {size:2.6, bold:true}); }, lines:p => [[p.nombre, 1]]};
+
+/* ---------- Logotipo en el cajetín ----------
+   Va en una casilla a la izquierda del cajetín, sin mover las demás. Se guarda con el esquema (PNG o JPG pequeño). */
+const LOGO_RE = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
+const LOGO_W = 34;
+const hasLogo = d => !!(d && d.info && typeof d.info.logo === 'string' && LOGO_RE.test(d.info.logo) && d.page && d.page.cajetin !== false);
+function logoPrims(d, x0, y0, ch, out){
+  const I = d.info, lx = x0 - LOGO_W;
+  out.push({t:'p', pts:[[lx, y0], [x0, y0], [x0, y0 + ch], [lx, y0 + ch]], close:true, w:0.5, c:'#000'});
+  const iw = +I.logoW > 0 ? +I.logoW : 1, ih = +I.logoH > 0 ? +I.logoH : 1, bw = LOGO_W - 4, bh = ch - 4;
+  const k = Math.min(bw / iw, bh / ih), w = iw * k, h = ih * k;
+  out.push({t:'i', m:[w, 0, 0, h, lx + (LOGO_W - w) / 2, y0 + (ch - h) / 2], src:I.logo});
+  return out;
+}
 
 /* ---------- Conexión ---------- */
 SYM.tierra = {n:'Toma de tierra', cat:'con', kind:'earth', pre:'', t:[[0,-10,'n']], bb:[-4,-10,4,3],
@@ -3646,6 +3719,7 @@ function sheetPrims(doc, out){
   const T = (x, y, s, size, b, anchor) => { if (s) out.push({t:'x', x, y, s:String(s), size, anchor:anchor || 'start', bold:!!b, rot:0, base:'mid', c:'#000'}); };
   const CAP = (x, y, s) => out.push({t:'x', x, y, s, size:1.7, anchor:'start', bold:false, rot:0, base:'mid', c:'#555'});
   out.push({t:'p', pts:[[x0, y0], [x0 + cw, y0], [x0 + cw, y0 + ch], [x0, y0 + ch]], close:true, w:0.5, c:'#000'});
+  if (hasLogo(doc)) logoPrims(doc, x0, y0, ch, out);
   const xs = x0 + cw * 0.62;
   L(xs, y0, xs, y0 + ch);
   L(x0, y0 + 11, xs, y0 + 11); L(x0, y0 + 18.5, xs, y0 + 18.5);
@@ -8317,10 +8391,13 @@ if (!prefs.dd1) { prefs.dd1 = 1; prefs.lib = false; savePrefs(); }
 const DEVN = NATIVE ? (NATIVE.platform === 'darwin' ? 'este Mac' : 'este ordenador') : /iPhone|iPod/.test(navigator.userAgent) ? 'este iPhone' : (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'este iPad' : /Mac/.test(navigator.platform || navigator.userAgent) ? 'este Mac' : 'este equipo';
 
 function newDoc(name){
-  return {app:'unifilar', v:1, id:uid(), name:name || 'Esquema sin título', created:Date.now(), updated:Date.now(),
+  const d = {app:'unifilar', v:1, id:uid(), name:name || 'Esquema sin título', created:Date.now(), updated:Date.now(),
     page:{fmt:'a4', orient:'l', cajetin:true},
     info:{titulo:'', emplazamiento:'', titular:'', autor:'', fecha:today(), plano:'', escala:'S/E', hoja:'1/1'},
     els:[]};
+  /* El logotipo que hayas elegido para los esquemas nuevos */
+  try { if (prefs.logo && LOGO_RE.test(prefs.logo.src || '')) { d.info.logo = prefs.logo.src; d.info.logoW = +prefs.logo.w || 1; d.info.logoH = +prefs.logo.h || 1; } } catch (e) {}
+  return d;
 }
 /* Comprueba y limpia un esquema leído del iPad o de un archivo: lo que esté roto se descarta en vez de romper la app. */
 const isNum = v => typeof v === 'number' && isFinite(v);
@@ -8353,6 +8430,8 @@ function normDoc(d){
   const inf = d.info && typeof d.info === 'object' ? d.info : {};
   d.info = {};
   ['titulo', 'emplazamiento', 'titular', 'autor', 'fecha', 'plano', 'escala', 'hoja'].forEach(k => { d.info[k] = inf[k] == null || typeof inf[k] === 'object' ? (k === 'hoja' ? '1/1' : k === 'escala' ? 'S/E' : '') : String(inf[k]).slice(0, 300); });
+  /* Logotipo del cajetín: una imagen PNG o JPG pequeña */
+  if (typeof inf.logo === 'string' && inf.logo.length < 600000 && LOGO_RE.test(inf.logo)) { d.info.logo = inf.logo; d.info.logoW = clamp(+inf.logoW || 1, 1, 5000); d.info.logoH = clamp(+inf.logoH || 1, 1, 5000); }
   /* Puntos donde el plano original une cables (para leerlo sin confundir una unión con un cruce) */
   if (Array.isArray(d.uni)) d.uni = d.uni.slice(0, 4000).filter(q => Array.isArray(q) && isNum(+q[0]) && isNum(+q[1])).map(q => [+q[0], +q[1]]); else delete d.uni;
   if (Array.isArray(d.shx) && d.shx.length) d.shx = d.shx.slice(0, 5000).filter(q => Array.isArray(q) && q[0] && q.slice(1, 6).every(v => isNum(+v))).map(q => [String(q[0]).slice(0, 300)].concat(q.slice(1, 6).map(Number))); else delete d.shx;
@@ -10473,6 +10552,7 @@ function renderProps(){
     title.textContent = 'Hoja';
     const I = doc.info, P = doc.page;
     h = fieldHTML('doc', 'name', 'Nombre del esquema', doc.name)
+      + '<div class="row"><button class="btn grow1" type="button" data-act="find">Buscar y reemplazar</button></div>'
       + '<div class="row"><button class="btn grow1" type="button" data-act="onlycaj">Dejar solo el cajetín</button></div><p class="hint" style="margin-top:-4px">Quita todo lo dibujado y deja la hoja en blanco con su cajetín. Se puede deshacer.</p>'
       + (P.w ? segHTML('Tamaño', 'page', 'fmt', P.fmt, ['a4', 'a3', 'custom'], ['A4', 'A3', 'Original ' + String(Math.round(P.w)) + '×' + String(Math.round(P.h))]) : segHTML('Tamaño', 'page', 'fmt', P.fmt, ['a4', 'a3'], ['A4', 'A3']))
       + (P.fmt === 'custom' ? '' : segHTML('Orientación', 'page', 'orient', P.orient, ['l', 'p'], ['Horizontal', 'Vertical']))
@@ -10490,6 +10570,9 @@ function renderProps(){
       + (P.cajetin === false
         ? '<p class="hint" style="margin-top:-4px">Este esquema va sin cajetín: no sale ni en la hoja ni en el PDF. Sus datos se guardan; si lo vuelves a poner, salen como estaban.</p>'
         : '<p class="hint" style="margin-top:-4px">El cajetín está abajo a la derecha de la hoja. Puedes escribir aquí o directamente en él: toca una casilla del cajetín y escribe. Sale igual en el PDF.</p>'
+        + (hasLogo(doc) ? '<div class="row"><button class="btn grow1" type="button" data-act="logo-put">Cambiar el logotipo</button><button class="btn del" type="button" data-act="logo-del">Quitar logotipo</button></div>'
+          + segHTML('Logotipo en los esquemas nuevos', 'pref', 'logoDef', String(!!(prefs.logo && prefs.logo.src === doc.info.logo)), ['true', 'false'], ['Sí', 'No'])
+          : '<div class="row"><button class="btn grow1" type="button" data-act="logo-put">Poner logotipo (PNG o JPG)</button></div><p class="hint" style="margin-top:-4px">Va en una casilla a la izquierda del cajetín y sale en el PDF y en la imagen.</p>')
         + fieldHTML('info', 'titulo', 'Título', I.titulo, {ph:doc.name})
         + fieldHTML('info', 'emplazamiento', 'Emplazamiento', I.emplazamiento, {ph:'Calle, número, localidad'})
         + fieldHTML('info', 'titular', 'Titular', I.titular)
@@ -10597,6 +10680,7 @@ function setVal(scope, k, v, el){
   else if (scope === 'doc') { doc.name = String(v).slice(0, 120) || 'Esquema'; updateHeader(); }
   else if (scope === 'page' && (k === 'numCab' || k === 'xref')) mandoSet(k, v === 'true');
   else if (scope === 'page') { if (k === 'marco') { if (v === 'false') doc.page.marco = false; else delete doc.page.marco; } else doc.page[k] = k === 'cajetin' ? v === 'true' : v; }
+  else if (scope === 'pref' && k === 'logoDef') { if (v === 'true' && hasLogo(doc)) prefs.logo = {src:doc.info.logo, w:doc.info.logoW, h:doc.info.logoH}; else delete prefs.logo; savePrefs(); }
   else if (scope === 'pref') { prefs[k] = k === 'input' ? (v === 'touch' ? 'touch' : 'pencil') : k === 'wstep' ? (+v === 5 ? 5 : 1) : v === 'true'; savePrefs(); if (k === 'wstep') updateBanner(); if (k === 'input') updateHand(); }
   else if (scope === 'wires') doc.els.forEach(w => { if (w.type === 'wire' && sel.has(w.id)) { w[k] = v; if (k === 'k') dropExact(w); } });
   else if (scope === 'syms' && k === 'sc') doc.els.filter(x => x.type === 'sym' && sel.has(x.id)).forEach(x => applyScale(x, parseFloat(v) || 1));
@@ -10637,6 +10721,9 @@ $('#props-body').addEventListener('click', e => {
   if (a.startsWith('nu-')) { if (!e.detail) nudgeDir(a); return; }
   if (a === 'onlycaj') { onlyCajetin(); return; }
   if (a === 'regleta') { regOpen(); return; }
+  if (a === 'find') { findOpen(); return; }
+  if (a === 'logo-put') { $('#logo-in').click(); return; }
+  if (a === 'logo-del') { delete doc.info.logo; delete doc.info.logoW; delete doc.info.logoH; commit(); renderSheet(); renderProps(); toast('Logotipo quitado.', 4000, {label:'Deshacer', fn:undo}); return; }
   if (a === 'gsc-dn' || a === 'gsc-up') {
     if (scaleGroup(a === 'gsc-dn' ? 0.8 : 1.25)) { commit(); renderEls(); renderOverlay(); renderProps(); }
     else toast(a === 'gsc-dn' ? 'No se puede hacer más pequeño: algo quedaría por debajo de 1:20.' : 'No se puede hacer más grande.');
@@ -10698,7 +10785,8 @@ document.addEventListener('keydown', e => {
       if (el.type === 'text' && e.key === 'Dead') { edOpen('text', el.id); return; }
     }
   }
-  if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+  if (mod && k === 'f') { e.preventDefault(); findOpen(); }
+  else if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
   else if (mod && k === 'y') { e.preventDefault(); redo(); }
   else if (mod && k === 'c') { copySel(); }
   else if (mod && k === 'x') { copySel(); deleteSel(); }
@@ -11003,6 +11091,255 @@ function exportDXF(){
 }
 
 const openModal = id => { $(id).hidden = false; };
+/* ---------- Etiquetas para imprimir ----------
+   · Cuadro: una tira con una etiqueta por aparato del carril, del ancho de sus módulos (18 mm cada uno), en el orden
+     del cuadro (IGA, sobretensiones, cada diferencial con sus magnetotérmicos…): circuito, descripción y calibre.
+   · Aparatos: una etiqueta por referencia (Q1, KM1, S2…), para marcar cada aparato.
+   · Cables: los números de cable (dos por cable, uno para cada extremo).
+   · Bornes: X1:1, X1:2… de cada regleta. */
+const ETI_RAIL = k => { const D = SYM[k]; return !!D && !D.d2 && !D.cs && (D.cat === 'prot' || D.cat === 'man'); };
+const ETI_MOD = {'1P':1, '1P+N':1, '2P':2, '3P':3, '3P+N':4, '4P':4};
+const ETI_DEFMOD = {iga:2, icp:2, dif:2, mtdif:2, sobret:2, contactor:2, horario:1, telerruptor:1, guardamotor:3, fusible:1, fusec:1, pia:1};
+function etiCuadro(d, mod2){
+  const T = topoOf(d), rail = T.syms.filter(s => ETI_RAIL(s.k));
+  const parent = new Map(), kids = new Map();
+  rail.forEach(s => { const up = T.up(T.ins(s), x => ETI_RAIL(x.k) && x !== s); parent.set(s, up || null); });
+  rail.forEach(s => { const p = parent.get(s); if (!kids.has(p)) kids.set(p, []); kids.get(p).push(s); });
+  const byPos = (a, b) => a.x - b.x || a.y - b.y;
+  const loads = T.syms.filter(s => BOL_LOADS.has(s.k));
+  const firstRail = s => T.up(T.ins(s), x => ETI_RAIL(x.k));
+  const under = new Map(); loads.forEach(l => { const r = firstRail(l); if (!r) return; if (!under.has(r)) under.set(r, []); under.get(r).push(l); });
+  const desc = s => {
+    const out = []; const add = x => { const l = under.get(x) || []; l.forEach(y => out.push(y)); (kids.get(x) || []).forEach(add); };
+    add(s); return out;
+  };
+  const code = l => l.k === 'salida' ? String(l.p.circ || '') : String(l.p.ref || '');
+  const dsc = l => l.k === 'salida' ? String(l.p.desc || '') : String(l.p.nombre || (SYM[l.k] && SYM[l.k].n) || '');
+  const out = [];
+  const visit = s => {
+    const p = s.p || {}, D = SYM[s.k], pol = String(p.polos || '').toUpperCase().replace(/\s+/g, '');
+    let m = ETI_MOD[pol] || ETI_DEFMOD[s.k] || 2;
+    if (pol === '1P+N' && mod2) m = 2;
+    const own = under.get(s) || [], all = desc(s);
+    let a = '', b = '', c = '';
+    if (isIGA(s)) { a = 'IGA'; b = 'General'; c = (p.curva || '') + (p.In || '') + (p.In ? ' A' : ''); }
+    else if (DIFS.has(s.k) && !PROT.has(s.k)) { a = String(p.ref || '').trim() || 'ID'; b = [...new Set(all.map(code).filter(Boolean))].join(' ') || 'Diferencial'; c = [p.In ? p.In + ' A' : '', p.sens ? p.sens + ' mA' : ''].filter(Boolean).join(' · '); }
+    else if (s.k === 'sobret') { a = String(p.ref || '').trim() || 'SOB'; b = 'Sobretensiones'; c = /^sobretensi/i.test(String(p.tipo || '')) ? '' : String(p.tipo || ''); }
+    else if (PROT.has(s.k)) {
+      const cs = [...new Set(own.map(code).filter(Boolean))];
+      a = cs.join(' ') || String(p.ref || '').trim() || D.n;
+      b = [...new Set(own.map(dsc).filter(Boolean))].join(', ') || (cs.length ? '' : D.n);
+      c = s.k === 'guardamotor' ? String(p.In || '') : ((p.curva || '') + (p.In || '')) + (s.k === 'mtdif' && p.sens ? ' · ' + p.sens + ' mA' : '');
+    } else { a = String(p.ref || '').trim() || D.n; b = String(p.nombre || p.desc || (p.ref ? D.n : '')); c = String(p.In ? p.In + ' A' : ''); }
+    out.push({m, a, b, c});
+    (kids.get(s) || []).sort(byPos).forEach(visit);
+  };
+  (kids.get(null) || []).sort(byPos).forEach(visit);
+  return out;
+}
+function etiAparatos(d){
+  const seen = new Map();
+  (d.els || []).forEach(s => {
+    if (!s || s.type !== 'sym' || !SYM[s.k] || SYM[s.k].d2 || isStrip(s.k) || BOM_SKIP.has(s.k) || SYM[s.k].cat === 'csAli') return;
+    const r = String(s.p && s.p.ref || '').trim(); if (!r) return;
+    const key = r.toUpperCase(), rank = bomRank(s), prev = seen.get(key);
+    if (!prev || rank < prev.rank) seen.set(key, {rank, a:r, b:String((s.p && (s.p.nombre || s.p.desc)) || SYM[s.k].n)});
+  });
+  return [...seen.values()].sort((x, y) => natCmp(x.a, y.a)).map(x => ({a:x.a, b:x.b}));
+}
+function etiCables(sheets, copias){
+  const on = new Set(sheets.map((s, i) => i));
+  let nums = [];
+  try { nums = [...new Set([...mandoNumbers(sheets, on).lab.values()])].filter(v => v !== 'PE'); } catch (e) { nums = []; }
+  nums.sort(natCmp);
+  const out = []; nums.forEach(n => { for (let i = 0; i < copias; i++) out.push({a:n}); });
+  return out;
+}
+function etiBornes(sheets){
+  let R; try { R = regOf(sheets); } catch (e) { return []; }
+  const out = []; R.strips.forEach(st => st.rows.forEach(r => out.push({a:(st.name || 'X') + (r.num ? ':' + r.num : '')})));
+  return out;
+}
+/* PDF */
+function etiPDF(t, kind, L){
+  const pages = []; let pr = null;
+  const T = (x, y, s, size, bold, anchor, c) => pr.push({t:'x', x, y, s:String(s), size, bold:!!bold, anchor:anchor || 'middle', base:'mid', rot:0, c:c || '#111'});
+  const R = (x, y, w, h) => pr.push({t:'p', pts:[[x, y], [x + w, y], [x + w, y + h], [x, y + h]], close:true, w:0.15, c:'#8A8A8A', fill:'none'});
+  const fit = (s, w, size, bold) => { s = String(s || ''); let z = size; while (z > 1.3 && textW(s, z, bold) > w) z -= 0.1; return z; };
+  const wrap2 = (s, w, size) => {
+    const words = String(s || '').split(/\s+/).filter(Boolean), out = []; let cur = '';
+    words.forEach(wd => { const tt = cur ? cur + ' ' + wd : wd; if (cur && textW(tt, size, false) > w) { out.push(cur); cur = wd; } else cur = tt; });
+    if (cur) out.push(cur);
+    return out.slice(0, 2).map((x, i, a) => i === 1 && out.length > 2 ? x + '…' : x);
+  };
+  const title = {cuadro:'Etiquetas del cuadro', aparatos:'Etiquetas de los aparatos', cables:'Números de cable', bornes:'Etiquetas de los bornes'}[kind];
+  const head = (W) => { T(12, 12, title + ' · ' + ((t.info && t.info.titulo) || t.name || ''), 3.4, true, 'start', '#333'); };
+  if (kind === 'cuadro') {
+    const W = 297, H = 210, M = 12, MOD = 18, LH = 15, max = Math.floor((W - 2 * M) / MOD);
+    let x = M, y = 22;
+    const np = () => { pr = []; pages.push(pr); head(W); x = M; y = 22; };
+    np();
+    L.forEach(e => {
+      const w = Math.min(e.m, max) * MOD;
+      if (x + w > W - M + 0.01) { x = M; y += LH + 6; }
+      if (y + LH > H - 12) np();
+      R(x, y, w, LH);
+      const cx = x + w / 2, iw = w - 2;
+      T(cx, y + 3.6, e.a, fit(e.a, iw, 3, true), true);
+      const z = Math.min(2.1, fit(e.b, iw * 2, 2.1, false)), bl = wrap2(e.b, iw, z);
+      bl.forEach((s, i) => T(cx, y + 7.2 + i * 2.6 - (bl.length - 1) * 1.3, s, fit(s, iw, z, false)));
+      if (e.c) T(cx, y + 12.6, e.c, fit(e.c, iw, 2.2, true), true, 'middle', '#333');
+      x += w;
+    });
+    pages.forEach((p, i) => p.push({t:'x', x:W - M, y:H - 7, s:'Recorta cada fila por las líneas · 1 módulo = 18 mm · ' + (i + 1) + ' / ' + pages.length, size:2.3, bold:false, anchor:'end', base:'alpha', rot:0, c:'#777'}));
+    return pdfOf(pages, W, H, {title:title + ' · ' + (t.name || '')});
+  }
+  const W = 210, H = 297, M = 10;
+  const small = kind === 'cables' || kind === 'bornes';
+  const cw = small ? 23.75 : 47.5, ch = small ? 10 : 21, cols = Math.floor((W - 2 * M) / cw), rows = Math.floor((H - 30) / ch), per = cols * rows;
+  for (let i = 0; i < L.length; i++) {
+    if (i % per === 0) { pr = []; pages.push(pr); head(W); }
+    const k = i % per, c = k % cols, r = Math.floor(k / cols), x = M + c * cw, y = 20 + r * ch, e = L[i];
+    R(x, y, cw, ch);
+    if (small) T(x + cw / 2, y + ch / 2, e.a, fit(e.a, cw - 3, 4, true), true);
+    else { T(x + cw / 2, y + 7.5, e.a, fit(e.a, cw - 4, 5.4, true), true); T(x + cw / 2, y + 14.5, e.b, fit(e.b, cw - 4, 2.6, false)); }
+  }
+  pages.forEach((p, i) => p.push({t:'x', x:W - M, y:H - 7, s:title + ' · ' + (i + 1) + ' / ' + pages.length, size:2.3, bold:false, anchor:'end', base:'alpha', rot:0, c:'#777'}));
+  return pdfOf(pages, W, H, {title:title + ' · ' + (t.name || '')});
+}
+function etiList(kind){
+  const p = projOf(doc), sheets = p ? projSheets(p.id) : [doc];
+  if (kind === 'cuadro') return etiCuadro(doc, !!etiOpen.mod2);
+  if (kind === 'aparatos') return etiAparatos(doc);
+  if (kind === 'cables') return etiCables(sheets, etiOpen.copias || 2);
+  return etiBornes(sheets);
+}
+function etiOpen(){
+  if (!doc) return;
+  if (sim) setSim(false);
+  commit();
+  const kind = etiOpen.kind || 'cuadro';
+  let L = []; try { L = etiList(kind); } catch (er) { L = []; }
+  etiOpen.last = L;
+  const e = s => hesc(String(s == null ? '' : s));
+  const chip = (k, l) => `<button class="chip" type="button" data-ek="${k}" aria-pressed="${String(k === kind)}">${e(l)}</button>`;
+  const prev = kind === 'cuadro'
+    ? `<div class="eti-strip">${L.slice(0, 40).map(x => `<div class="eti-c" style="width:${x.m * 4.4}rem"><b>${e(x.a)}</b><span>${e(x.b)}</span><i>${e(x.c)}</i></div>`).join('')}</div>`
+    : `<div class="eti-grid${kind === 'aparatos' ? '' : ' sm'}">${L.slice(0, 48).map(x => `<div class="eti-g"><b>${e(x.a)}</b>${x.b ? `<span>${e(x.b)}</span>` : ''}</div>`).join('')}</div>`;
+  const empty = {cuadro:'No hay aparatos de carril en esta hoja (IGA, diferenciales, magnetotérmicos…).', aparatos:'No hay aparatos con referencia en esta hoja.', cables:'No hay cables de mando que numerar.', bornes:'No hay bornes en el esquema.'}[kind];
+  const help = {cuadro:'Una etiqueta por aparato, del ancho de sus módulos (18 mm cada uno) y en el orden del cuadro: imprímela al 100 % y recórtala por filas.', aparatos:'Una etiqueta por referencia (Q1, KM1, S2…), en una hoja A4 de 4 columnas.', cables:'Los números de «Números de cable» del proyecto, para los dos extremos de cada cable.', bornes:'X1:1, X1:2… de cada regleta, en el orden de «Regleta de bornes».'}[kind];
+  $('#eti-body').innerHTML = `<div class="chips">${chip('cuadro', 'Cuadro (por módulos)')}${chip('aparatos', 'Aparatos')}${chip('cables', 'Números de cable')}${chip('bornes', 'Bornes')}</div>
+    ${kind === 'cuadro' ? `<div class="chips"><button class="chip" type="button" data-emod="0" aria-pressed="${String(!etiOpen.mod2)}">Magnetotérmicos 1P+N de 1 módulo</button><button class="chip" type="button" data-emod="1" aria-pressed="${String(!!etiOpen.mod2)}">de 2 módulos</button></div>` : ''}
+    ${kind === 'cables' ? `<div class="chips"><button class="chip" type="button" data-ecop="2" aria-pressed="${String((etiOpen.copias || 2) === 2)}">Dos por cable</button><button class="chip" type="button" data-ecop="1" aria-pressed="${String(etiOpen.copias === 1)}">Una por cable</button></div>` : ''}
+    <p class="hint" style="margin:0">${L.length ? `<b>${L.length} ${L.length === 1 ? 'etiqueta' : 'etiquetas'}.</b> ` : ''}${e(L.length ? help : empty)}</p>
+    ${L.length ? prev : ''}`;
+  $('#eti-pdf').disabled = !L.length;
+  if ($('#m-eti').hidden) { closeModals(); openModal('#m-eti'); }
+}
+
+/* ---------- Buscar y reemplazar ----------
+   En los textos de la hoja: los datos de los símbolos (referencia, descripción, calibre…), los textos de los cables,
+   los textos sueltos, los recuadros y el cajetín. */
+const FIND_SKIP = new Set(['b', 'tor']);
+function findFields(d){
+  const out = [];
+  (d.els || []).forEach(el => {
+    if (!el) return;
+    if (el.type === 'sym' && el.p && SYM[el.k]) {
+      const D = SYM[el.k], lab = k => { const f = (D.props || []).find(x => x.k === k); return f ? f.l : k; };
+      Object.keys(el.p).forEach(k => { if (!FIND_SKIP.has(k) && typeof el.p[k] === 'string' && el.p[k]) out.push({el, k, v:el.p[k], where:(String(el.p.ref || '').trim() || D.n) + ' · ' + lab(k)}); });
+    } else if (el.type === 'wire' && el.txt) out.push({el, k:'txt', v:el.txt, where:'Texto de un cable'});
+    else if ((el.type === 'text' || el.type === 'frame') && el.s) out.push({el, k:'s', v:el.s, where:el.type === 'text' ? 'Texto' : 'Recuadro'});
+  });
+  Object.keys(CAJ_NAMES).forEach(k => { if (d.info && d.info[k]) out.push({el:null, k, v:String(d.info[k]), where:'Cajetín · ' + CAJ_NAMES[k]}); });
+  return out;
+}
+const findRe = (q, cs) => new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), cs ? 'g' : 'gi');
+function findOpen(){
+  if (!doc || !$('#home').hidden) return;
+  if (sim) setSim(false);
+  closeModals(); openModal('#m-find');
+  findRender();
+  setTimeout(() => { const i = $('#find-q'); if (i) { i.focus(); i.select(); } }, 30);
+}
+function findRender(){
+  const q = $('#find-q').value, cs = $('#find-cs').getAttribute('aria-pressed') === 'true';
+  const box = $('#find-res');
+  if (!q) { box.innerHTML = '<p class="hint" style="margin:0">Escribe lo que buscas: una referencia (Q1), un texto (Iluminación), un calibre (16 A)…</p>'; $('#find-all').disabled = true; $('#find-all').textContent = 'Reemplazar todo'; return; }
+  const re = findRe(q, cs), hits = findFields(doc).filter(f => { re.lastIndex = 0; return re.test(f.v); });
+  const n = hits.reduce((a, f) => a + (f.v.match(findRe(q, cs)) || []).length, 0);
+  const mark = v => hesc(v).replace(findRe(hesc(q), cs), m => '<mark>' + m + '</mark>');
+  box.innerHTML = hits.length ? `<p class="hint" style="margin:0"><b>${n} ${n === 1 ? 'vez' : 'veces'}</b> en ${hits.length} ${hits.length === 1 ? 'sitio' : 'sitios'}. Toca uno para verlo en la hoja.</p><ul class="find-l">${hits.slice(0, 200).map((f, i) => `<li><button type="button" data-fi="${i}"><small>${hesc(f.where)}</small><span>${mark(f.v)}</span></button></li>`).join('')}</ul>`
+    : '<p class="hint" style="margin:0">No aparece en esta hoja.</p>';
+  findRender.hits = hits;
+  $('#find-all').disabled = !hits.length;
+  $('#find-all').textContent = hits.length ? 'Reemplazar ' + (n === 1 ? 'la única' : 'las ' + n) : 'Reemplazar todo';
+}
+function findReplaceAll(){
+  const q = $('#find-q').value, r = $('#find-r').value, cs = $('#find-cs').getAttribute('aria-pressed') === 'true';
+  if (!q || !doc) return;
+  let n = 0;
+  findFields(doc).forEach(f => {
+    const re = findRe(q, cs), m = f.v.match(re); if (!m) return;
+    const nv = f.v.replace(re, () => r); n += m.length;
+    if (!f.el) doc.info[f.k] = nv.slice(0, 300);
+    else if (f.el.type === 'sym') f.el.p[f.k] = nv.slice(0, 300);
+    else f.el[f.k] = nv;
+  });
+  if (!n) return;
+  commit(); renderAll(); renderProps(); findRender();
+  toast(n + (n === 1 ? ' cambio.' : ' cambios.'), 5000, {label:'Deshacer', fn:() => { undo(); findRender(); }});
+}
+window.unifilarFind = findOpen;
+
+$('#eti-body').addEventListener('click', e => {
+  const k = e.target.closest('[data-ek]'); if (k) { etiOpen.kind = k.dataset.ek; etiOpen(); return; }
+  const m = e.target.closest('[data-emod]'); if (m) { etiOpen.mod2 = m.dataset.emod === '1'; etiOpen(); return; }
+  const c = e.target.closest('[data-ecop]'); if (c) { etiOpen.copias = +c.dataset.ecop === 1 ? 1 : 2; etiOpen(); }
+});
+$('#eti-pdf').addEventListener('click', () => {
+  const L = etiOpen.last, kind = etiOpen.kind || 'cuadro'; if (!L || !L.length) return;
+  const p = projOf(doc), t = kind === 'cables' || kind === 'bornes' ? (p ? {name:p.name, info:{titulo:p.name}} : doc) : doc;
+  let blob; try { blob = etiPDF(t, kind, L); } catch (er) { toast('No se pudieron crear las etiquetas.'); return; }
+  const nm = {cuadro:'etiquetas del cuadro', aparatos:'etiquetas de aparatos', cables:'números de cable', bornes:'etiquetas de bornes'}[kind];
+  deliver(blob, safeName(t.name) + ' - ' + nm + '.pdf', 'application/pdf', 'Etiquetas');
+});
+$('#x-eti').addEventListener('click', etiOpen);
+$('#find-q').addEventListener('input', findRender);
+$('#find-q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#find-r').focus(); } });
+$('#find-r').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); findReplaceAll(); } });
+$('#find-cs').addEventListener('click', () => { const b = $('#find-cs'); b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); findRender(); });
+$('#find-all').addEventListener('click', findReplaceAll);
+$('#find-res').addEventListener('click', e => {
+  const b = e.target.closest('[data-fi]'); if (!b) return;
+  const f = (findRender.hits || [])[+b.dataset.fi]; if (!f) return;
+  closeModals(); setTool('sel');
+  if (f.el) requestAnimationFrame(() => focusEls([f.el.id]));
+  else { sel.clear(); renderOverlay(); renderProps(); const s = document.querySelector('#sect-caj'); if (s) s.scrollIntoView({block:'start'}); }
+});
+/* Logotipo: se reduce a un tamaño pequeño (como mucho 360 píxeles) para que el esquema no pese. */
+function logoLoad(file){
+  if (!doc || !file) return;
+  if (!/^image\/(png|jpeg)$/.test(file.type || '')) { toast('Elige una imagen PNG o JPG.', 3500); return; }
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const k = Math.min(1, 360 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * k)), h = Math.max(1, Math.round((img.naturalHeight || 1) * k));
+    const draw = white => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (white) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); } g.drawImage(img, 0, 0, w, h); return c; };
+    let data = '';
+    try { data = file.type === 'image/png' ? draw(false).toDataURL('image/png') : ''; if (!data || data.length > 250000) data = draw(true).toDataURL('image/jpeg', 0.88); } catch (er) { data = ''; }
+    if (!LOGO_RE.test(data)) { toast('No se pudo leer la imagen.', 3500); return; }
+    doc.info.logo = data; doc.info.logoW = w; doc.info.logoH = h;
+    if (prefs.logo) { prefs.logo = {src:data, w, h}; savePrefs(); }
+    commit(); renderSheet(); renderProps();
+    toast('Logotipo puesto en el cajetín.', 4000, {label:'Deshacer', fn:undo});
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('No se pudo leer la imagen.', 3500); };
+  img.src = url;
+}
+$('#logo-in').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; logoLoad(f); });
+
 /* ---------- Cálculos: caída de tensión y cortocircuito ----------
    Por cada circuito del esquema (salidas y receptores), con su cable, su longitud y su protección:
    · Caída de tensión con el cobre a su temperatura de servicio (γ = 48 en PVC a 70 °C, 44 en XLPE a 90 °C), sin
@@ -11020,7 +11357,7 @@ const cNum = v => { const x = parseFloat(String(v == null ? '' : v).replace(',',
 const cTxt = (v, d) => isFinite(v) ? String(Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).replace('.', ',') : '';
 const kA = v => isFinite(v) ? cTxt(v / 1000, v < 10000 ? 2 : 1) + ' kA' : '';
 const CALC_ALU = /ilumin|alumbr|\bluz|luces|lámpara|punto(s)? de luz/i;
-const CALC_MOT = new Set(['motor', 'bomba', 'ventilador', 'gpresion']);
+const CALC_MOT = new Set(['motor', 'bomba', 'ventilador', 'gpresion', 'aerotermia', 'ascensor', 'persiana']);
 function calcSet(d){
   const c = d && d.calc && typeof d.calc === 'object' ? d.calc : {};
   const viv = (d.els || []).some(e => e && e.type === 'sym' && e.k === 'salida' && /^C\d+$/i.test(String(e.p && e.p.circ || '')));
@@ -11492,7 +11829,7 @@ function topoOf(d){
   const wireTxt = nets => { const set = new Set(nets); const w = wires.find(w => w.txt && /mm²/.test(w.txt) && set.has(find('w:' + w.id))); return w ? w.txt : ''; };
   return {syms, wires, up, ins, outs, tn, wireTxt};
 }
-const BOL_LOADS = new Set(['salida', 'motor', 'bomba', 've', 'carga', 'toma', 'termo', 'clima', 'resistencia', 'ventilador', 'piscina', 'gpresion', 'lampara', 'cs']);
+const BOL_LOADS = new Set(['salida', 'motor', 'bomba', 've', 'carga', 'toma', 'termo', 'clima', 'resistencia', 'ventilador', 'piscina', 'gpresion', 'lampara', 'cs', 'horno', 'placa', 'lavadora', 'lavavajillas', 'secadora', 'aerotermia', 'ascensor', 'persiana']);
 const bolNum = v => { const m = /(\d+(?:[.,]\d+)?)/.exec(String(v || '')); return m ? m[1].replace('.', ',') : ''; };
 function bolCable(txt){
   const m = /(\d+)\s*[×x]\s*(\d+(?:[.,]\d+)?)(?:\s*\+\s*T[\d,.]*)?\s*mm²/i.exec(String(txt || ''));
@@ -14214,7 +14551,7 @@ else {
 }
 window.__unifilar = {conv2d, c2Crear, get c2(){ return C2; }, get doc(){ return doc; }, get sel(){ return [...sel]; }, toScreen(x, y){ const r = stage.getBoundingClientRect(); return [r.left + (x - view.x) * view.s, r.top + (y - view.y) * view.s]; }, generate, generate2d, normDoc, Store, simulate, junctions, exportPDF, docSVG, pdfOf, docPrims, pageSize,
   get view(){ return Object.assign({}, view); }, get editing(){ return ed ? Object.assign({}, ed) : null; }, edOpen, edClose, insertSym, onlyCajetin, ddShow, ddClose, cajetinFields, symScale, symTerms, elBox,
-  esq:{VE_PRE, MOT_PRE, veReset, motReset, veGenerate, motGenerate, veCalc, motCalc, get VG(){ return VG; }, get MG(){ return MG; }, clone, openDoc, onWire, cajetinBox, simAct, simPress, get simOut(){ return Object.assign({}, simOut); }, simReset(){ simAct.clear(); simPress.clear(); simOut = {}; simT = {}; simLatch = {}; simPrevE = {}; simBi = {}; }, labelOf, wireTextBox, textW, frameTx, symBox, textBox, rebtCheck, dxfOf, dxfColor, dxfTriangles, bomOf, bomCSV, bomPDF, projSheets, projRenumber, addSheet, goSheet, projPDF, projOf, bolOf, mandoNets, mandoNumbers, mandoXref, annoFor, regOf, regNumber, regCSV, regPDF, xcols, xcolOf, mandoSet, get ANNO(){ return ANNO; }, calcOf, calcSet, calcPDF, calcCSV, calcMore, FV_PRE, fvReset, fvCalc, fvGenerate, get FG(){ return FG; }},
+  esq:{VE_PRE, MOT_PRE, veReset, motReset, veGenerate, motGenerate, veCalc, motCalc, get VG(){ return VG; }, get MG(){ return MG; }, clone, openDoc, onWire, cajetinBox, simAct, simPress, get simOut(){ return Object.assign({}, simOut); }, simReset(){ simAct.clear(); simPress.clear(); simOut = {}; simT = {}; simLatch = {}; simPrevE = {}; simBi = {}; }, labelOf, wireTextBox, textW, frameTx, symBox, textBox, rebtCheck, dxfOf, dxfColor, dxfTriangles, bomOf, bomCSV, bomPDF, projSheets, projRenumber, addSheet, goSheet, projPDF, projOf, bolOf, mandoNets, mandoNumbers, mandoXref, annoFor, regOf, regNumber, regCSV, regPDF, xcols, xcolOf, mandoSet, get ANNO(){ return ANNO; }, calcOf, calcSet, calcPDF, calcCSV, calcMore, FV_PRE, fvReset, fvCalc, fvGenerate, get FG(){ return FG; }, etiCuadro, etiAparatos, etiCables, etiBornes, etiPDF, findFields, findOpen, logoLoad, hasLogo},
   select(ids){ sel = new Set((ids || []).filter(id => byId(id))); renderOverlay(); renderProps(); }, redraw(){ commit(); renderAll(); renderProps(); }};
 })();
 
