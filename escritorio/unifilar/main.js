@@ -144,9 +144,13 @@ function smokeTest(win) {
         r.dxf = E.dxfOf(dm).bytes.length;
         r.materiales = E.bomOf(dm).total;
         r.boletin = E.bolOf([dv]).n;
+        /* Mando: números de cable, referencias cruzadas y regleta de bornes */
+        E.mandoSet('numCab', true); E.mandoSet('xref', true); U.redraw();
+        r.numeros = new Set(E.ANNO.wn.values()).size; r.referencias = E.ANNO.xl.size;
+        r.regleta = E.regOf([U.doc]).total === 0;
         E.addSheet(); r.hojas = E.projSheets(U.doc.proj.id).length;
         r.ok = r.nativo && r.inicio === 5 && r.aviso && r.recarga > 20 && r.motor > 20 && r.guardado && r.pdf > 5000 && r.simulacion
-          && r.dxf > 10000 && r.materiales > 5 && r.boletin > 0 && r.hojas === 2;
+          && r.dxf > 10000 && r.materiales > 5 && r.boletin > 0 && r.hojas === 2 && r.numeros === 12 && r.referencias > 10 && r.regleta;
         return JSON.stringify(r);
       })()`));
       clearTimeout(timer); done(r.ok ? 0 : 1, r);
