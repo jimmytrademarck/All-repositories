@@ -154,10 +154,12 @@ function smokeTest(win) {
         E.fvReset('cond'); r.condensadores = E.fvGenerate(E.FG).els.filter(e => e.type === 'sym').length;
         /* Etiquetas, buscar y logotipo */
         r.etiquetas = E.etiCuadro(dv, false).length; r.buscar = E.findFields(dv).length;
+        /* Memoria técnica y pliego de condiciones */
+        r.memoria = E.docPDFOf('ambos').size;
         E.addSheet(); r.hojas = E.projSheets(U.doc.proj.id).length;
         r.ok = r.nativo && r.inicio === 5 && r.aviso && r.recarga > 20 && r.motor > 20 && r.guardado && r.pdf > 5000 && r.simulacion
           && r.dxf > 10000 && r.materiales > 5 && r.boletin > 0 && r.hojas === 2 && r.numeros === 12 && r.referencias > 10 && r.regleta
-          && r.calculos > 0 && r.cortocircuito > 0 && r.fotovoltaica >= 7 && r.condensadores > 8 && r.etiquetas > 2 && r.buscar > 5;
+          && r.calculos > 0 && r.cortocircuito > 0 && r.fotovoltaica >= 7 && r.condensadores > 8 && r.etiquetas > 2 && r.buscar > 5 && r.memoria > 20000;
         return JSON.stringify(r);
       })()`));
       clearTimeout(timer); done(r.ok ? 0 : 1, r);
