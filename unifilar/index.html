@@ -12292,7 +12292,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 buildLib('');
 $('#docsave').textContent = 'Guardado en ' + DEVN;
 $('#home .note').textContent = NATIVE
-  ? 'Los esquemas se guardan solos en ' + DEVN + '. Para pasarlos a otro aparato (iPad, Mac o PC), ábrelo y pulsa «Exportar» → «Archivo del esquema»; en el otro pulsa «Abrir archivo». Los del iPad pasan igual: expórtalos allí y ábrelos aquí. Haz de vez en cuando una «Copia de seguridad»: si desinstalas la app, se borran sus esquemas.'
+  ? 'Los esquemas se guardan solos en ' + DEVN + '. Para pasarlos a otro aparato (iPad, Mac o PC), ábrelo y pulsa «Exportar» → «Archivo del esquema»; en el otro pulsa «Abrir archivo». Los del iPad pasan igual: expórtalos allí y ábrelos aquí. Haz de vez en cuando una «Copia de seguridad» y guárdala en otro sitio: si cambias de ordenador o se borran los datos de la app, es lo que te salva los esquemas.'
   : 'Los esquemas se guardan solos en ' + DEVN + '. Para pasarlos a otro aparato, ábrelo y pulsa «Exportar» → «Archivo del esquema» y mándalo (por AirDrop, por ejemplo); en el otro pulsa «Abrir archivo». Haz de vez en cuando una «Copia de seguridad»: si borras el icono de la app o los datos del navegador, se borran sus esquemas.';
 updatePanels();
 const lastId = (() => { try { return localStorage.getItem(K_LAST); } catch (e) { return null; } })();

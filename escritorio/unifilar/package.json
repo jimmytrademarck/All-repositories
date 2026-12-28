@@ -45,7 +45,7 @@
       "identity": null,
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
-      "minimumSystemVersion": "12.0",
+      "minimumSystemVersion": "13.0",
       "artifactName": "Esquemas-unifilares-Mac.${ext}"
     },
     "dmg": {
