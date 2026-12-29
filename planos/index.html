@@ -395,6 +395,7 @@ table.tk .xb{width:34px;height:34px;border:1px solid var(--line);border-radius:8
         <button class="btn dark" type="button" id="h-demo">Plano de ejemplo</button>
         <button class="btn" type="button" id="h-import">Abrir archivo (plano, copia, DXF o imagen)</button>
         <button class="btn" type="button" id="h-back" hidden>Volver al plano</button>
+        <button class="btn" type="button" id="h-manual" hidden>Manual de uso</button>
       </div>
       <div class="bk" id="bk-box">
         <div class="bk-t"><b>Copia de seguridad</b><span id="bk-st">—</span></div>
@@ -1094,7 +1095,13 @@ const hesc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const today = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); };
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isMac = !isIOS && /Mac/.test(navigator.platform || navigator.userAgent);
+/* App de escritorio (Mac y Windows): la versión instalada avisa con window.planosNative. Allí no hay Apple Pencil:
+   el ratón, el trackpad y una pantalla táctil dibujan siempre, y los archivos se guardan con la ventana del sistema. */
+const NATIVE = (() => { try { const n = window.planosNative; return n && typeof n === 'object' ? n : null; } catch (e) { return null; } })();
+const NATIVE_WIN = !!(NATIVE && NATIVE.platform === 'win32');
+const isMac = NATIVE ? NATIVE.platform === 'darwin' : !isIOS && /Mac/.test(navigator.platform || navigator.userAgent);
+const DEVN = NATIVE ? (isMac ? 'este Mac' : 'este ordenador') : isIOS ? 'este iPad' : 'este navegador';
+if (NATIVE) window.__planosNote = msg => { try { toast(String(msg).slice(0, 300), 9000); } catch (e) {} };
 
 /* ---------- Iconos ---------- */
 const ICONS = {
@@ -1524,7 +1531,8 @@ async function doBackup(){
   const name = 'Copia planos ' + today().replace(/\//g, '-') + '.planocad';
   const send = async () => {
     const r = await saveFile(blob, name, 'application/json');
-    if (r === 'shared' || r === 'downloaded') { BK.done(); toast(isIOS ? 'Copia hecha. Guárdala en Archivos → iCloud Drive.' : 'Copia guardada: ' + name, 4500); if (!$('#home').hidden) renderHome(); }
+    const saved = typeof r === 'string' && r.indexOf('saved:') === 0;
+    if (r === 'shared' || r === 'downloaded' || saved) { BK.done(); toast(isIOS ? 'Copia hecha. Guárdala en Archivos → iCloud Drive.' : 'Copia guardada: ' + (saved ? r.slice(6) : name), 4500); if (!$('#home').hidden) renderHome(); }
     else if (r === 'needs-tap') toast('Copia de seguridad lista', 15000, {label:'Guardar copia', fn:send});
   };
   await send();
@@ -1579,6 +1587,14 @@ function download(blob, name){
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 async function saveFile(blob, name, mime){
+  /* En la app de escritorio: ventana «Guardar» del Mac o de Windows. Si algo falla, se descarga como siempre. */
+  if (NATIVE && typeof NATIVE.saveFile === 'function') {
+    try {
+      const r = await NATIVE.saveFile(String(name), new Uint8Array(await blob.arrayBuffer()));
+      if (r && r.ok) return 'saved:' + (r.name || name);
+      if (r && r.cancelled) return 'cancelled';
+    } catch (e) {}
+  }
   if (isIOS && navigator.canShare && navigator.share) {
     let file = null; try { file = new File([blob], name, {type:mime || blob.type || 'application/octet-stream'}); } catch (e) {}
     let ok = false; try { ok = !!file && navigator.canShare({files:[file]}); } catch (e) {}
@@ -1589,6 +1605,7 @@ async function saveFile(blob, name, mime){
 function deliver(blob, name, mime, what){
   saveFile(blob, name, mime).then(r => {
     if (r === 'downloaded') toast(what + ' guardado: ' + name, 3500);
+    else if (typeof r === 'string' && r.indexOf('saved:') === 0) toast(what + ' guardado: ' + r.slice(6), 3500);
     else if (r === 'needs-tap') toast(what + ' listo', 15000, {label:'Compartir', fn:() => deliver(blob, name, mime, what)});
   });
 }
@@ -2569,7 +2586,7 @@ cv.addEventListener('pointerdown', e => {
   try { cv.setPointerCapture(e.pointerId); } catch (err) {}
   if (type === 'pen') {
     penIsDown = true; lastPenT = Date.now();
-    if (!prefs.penSeen) { prefs.penSeen = true; prefs.touch = 'nav'; savePrefs(); updStatus(); toast('Apple Pencil detectado: el Pencil dibuja y el dedo mueve y amplía. Puedes cambiarlo abajo en «Dedo».', 6500); }
+    if (!prefs.penSeen && !NATIVE) { prefs.penSeen = true; prefs.touch = 'nav'; savePrefs(); updStatus(); toast('Apple Pencil detectado: el Pencil dibuja y el dedo mueve y amplía. Puedes cambiarlo abajo en «Dedo».', 6500); }
     if (ptrs.size || (gesture && gesture.type === 'touch')) abortTouch();
   }
   if (type === 'touch') {
@@ -3003,7 +3020,8 @@ function renderProps(){
       h += `<dl class="info"><dt>Objetos</dt><dd>${n}</dd><dt>Muros</dt><dd>${fmtNum(walls.reduce((s, w) => s + V.dist(w.a, w.b), 0) / 1000, 2)} m</dd><dt>Símbolos</dt><dd>${syms}</dd></dl>`;
       h += `<div class="row">${BTN('Mover todo el plano', 'moveall', 'sel', 'dark')}</div>`;
       h += `<div class="row">${BTN('Imagen de fondo', 'bgimg', 'image')}${BTN('Seleccionar todo', 'selall')}</div>`;
-      h += `<p class="hint">Pencil: dibuja. Dedo: ${prefs.touch === 'nav' ? 'mueve y amplía; toca para elegir' : 'dibuja; con dos dedos mueves y amplías'}. Toque con dos dedos: deshacer; con tres: rehacer.${isMac ? ' En el Mac: rueda o pellizco para ampliar, espacio + arrastrar para desplazar, escribe números para la longitud.' : ''}</p>`;
+      if (NATIVE) h += `<p class="hint">Ratón o ${NATIVE_WIN ? 'touchpad' : 'trackpad'}: rueda o pellizco para ampliar, barra espaciadora + arrastrar (o el botón central) para desplazar, clic derecho para terminar un muro. Escribe números para la longitud exacta. En una pantalla táctil, el dedo dibuja y con dos dedos se mueve y amplía.</p>`;
+      else h += `<p class="hint">Pencil: dibuja. Dedo: ${prefs.touch === 'nav' ? 'mueve y amplía; toca para elegir' : 'dibuja; con dos dedos mueves y amplías'}. Toque con dos dedos: deshacer; con tres: rehacer.${isMac ? ' En el Mac: rueda o pellizco para ampliar, espacio + arrastrar para desplazar, escribe números para la longitud.' : ''}</p>`;
     }
   } else if (list.length === 1) {
     const e = list[0], dec = 3;
@@ -3042,9 +3060,9 @@ function renderProps(){
       h += `</div><div class="row">${BTN('Simetría ↔', 'mx', 'mirror')}${BTN('Simetría ↕', 'my', 'mirror')}</div><div class="pg">`;
     } else if (e.t === 'photo') {
       const im = e.src && phThumbs.get(e.src);
-      h += `</div><button class="ph-th" type="button" data-act="pview">${im ? `<img src="${im}" alt="">` : '<span>Sin foto: toca para hacerla</span>'}</button><div class="pg">`;
+      h += `</div><button class="ph-th" type="button" data-act="pview">${im ? `<img src="${im}" alt="">` : `<span>${NATIVE ? 'Sin foto: pulsa para elegirla' : 'Sin foto: toca para hacerla'}</span>`}</button><div class="pg">`;
       h += F('Número', 'pn', fmtNum(+e.n || 0, 0), '') + `<span></span><label class="fld" style="grid-column:1/-1"><span>Nota</span><textarea data-f="pnote" rows="3">${hesc(e.note || '')}</textarea></label>`;
-      h += `</div><div class="row">${BTN(e.src ? 'Ver y medir' : 'Hacer foto', 'pview', 'camera', 'pri')}</div><div class="pg">`;
+      h += `</div><div class="row">${BTN(e.src ? 'Ver y medir' : NATIVE ? 'Elegir foto' : 'Hacer foto', 'pview', 'camera', 'pri')}</div><div class="pg">`;
       if (e.src && !phThumbs.has(e.src)) loadThumb(e.src);
     } else if (e.t === 'img') {
       h += F('Ancho real', 'iw', nv(e.w), uS()) + F('Opacidad', 'op', fmtNum((e.op == null ? 0.6 : e.op) * 100, 0), '%') + F('Giro', 'rot', fmtNum(dispAngDeg(e.rot || 0), 2), '°');
@@ -3251,7 +3269,7 @@ function phUI(){
   $$('#ph-tools [data-pa="mea"]').forEach(b => b.setAttribute('aria-pressed', String(phMode === 'mea')));
   $('#ph-tools [data-pa="undo"]').hidden = !(e.ms && e.ms.length);
   let t = '';
-  if (!has) t = 'Haz la foto desde donde marcaste el punto del plano. Se guarda en el plano, sin internet.';
+  if (!has) t = NATIVE ? 'Elige la foto de ese punto: la que hiciste con el iPad o el móvil y pasaste al ordenador (JPEG o PNG). Se guarda en el plano.' : 'Haz la foto desde donde marcaste el punto del plano. Se guarda en el plano, sin internet.';
   else if (phMode === 'cal') t = phPts.length ? 'Ahora el otro extremo. Arrastra para afinar: la lupa te ayuda.' : 'Toca los dos extremos de algo cuya medida conozcas (un azulejo, el ancho de una puerta…) y escribe cuánto mide.';
   else if (phMode === 'mea') t = !phScale(e) ? 'Primero calibra con una medida conocida.' : phPts.length ? 'Ahora el otro extremo.' : 'Toca los dos extremos de lo que quieras medir. La medida vale para cosas en el mismo plano que la referencia y con la foto hecha de frente.';
   else t = phScale(e) ? 'Calibrada: ' + fmtLenU(e.cal.mm, 0) + ' de referencia. Pulsa «Medir en la foto» para medir.' : 'Para medir sobre la foto, calibra primero con una medida que conozcas.';
@@ -3336,7 +3354,11 @@ async function addPhotoFile(f){
     phIm = await loadImg(data); phMode = null; phPts = [];
     $('#mp-t').textContent = 'Foto ' + (e.n || '') + ' · ' + dateTxt(e.date);
     phUI(); phDraw(); setTimeout(() => $('#ph-note').focus(), 80);
-  } catch (err) { toast('No se pudo guardar la foto: ' + (err && err.message || err), 5000); phUI(); }
+  } catch (err) {
+    if (/\.hei[cf]$/i.test(f.name || '') || /hei[cf]/i.test(f.type || '')) toast('Las fotos HEIC del iPhone no se pueden abrir aquí. Pásala como JPEG (en el iPhone: Ajustes → Cámara → Formatos → Más compatible).', 9000);
+    else toast('No se pudo guardar la foto: ' + (err && err.message || err), 5000);
+    phUI();
+  }
 }
 ['#ph-cam', '#ph-lib'].forEach(s => $(s).addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) addPhotoFile(f); }));
 function closePhoto(){
@@ -3896,9 +3918,14 @@ async function photoPages(white){
   return pages;
 }
 async function quotePDF(){
+  const q = await quoteBlob();
+  if (!q) { toast('Pon precio a algún concepto para hacer el presupuesto', 3500); return; }
+  deliver(q.blob, q.name, 'application/pdf', 'Presupuesto');
+}
+async function quoteBlob(){
   const B = budgetOf(doc), E = Meta.get('empresa', {}), all = takeoff();
   const rows = all.filter(r => r.extra ? (r.n || r.p) : (r.p > 0 && !r.total));
-  if (!rows.length) { toast('Pon precio a algún concepto para hacer el presupuesto', 3500); return; }
+  if (!rows.length) return null;
   const T = budgetTotals(rows), GS = groupSums(rows), hasMO = rows.some(r => r.o > 0);
   const W = 210, H = 297, M = 15, ink = '#1A1F21', mut = '#5B6560', line = '#C9CEC9', soft = '#EEF1ED', acc = '#F2B705';
   const lg = await logoData(), L = lg ? await jpegOf(lg, 900) : null;
@@ -3981,7 +4008,7 @@ async function quotePDF(){
   if (lastPref('qplan', '1') === '1') { const R = paperPrims(true); all2.push({prims:R.prims, W:R.W, H:R.H}); setPal(false); }
   if (lastPref('qfotos', '0') === '1') (await photoPages(true)).forEach(pg => all2.push(pg));
   const blob = pdfOf(all2, W, H, {title:'Presupuesto ' + (num || doc.name)});
-  deliver(blob, 'Presupuesto ' + safeName(num ? num + ' ' + (doc.tb.cliente || doc.name) : (doc.tb.cliente || doc.name)) + '.pdf', 'application/pdf', 'Presupuesto');
+  return {blob, name:'Presupuesto ' + safeName(num ? num + ' ' + (doc.tb.cliente || doc.name) : (doc.tb.cliente || doc.name)) + '.pdf'};
 }
 
 /* ---------- Pasar el presupuesto a la app «Presupuestos» ----------
@@ -4006,7 +4033,7 @@ function toPresupuestosApp(){
   const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
   saveFile(blob, 'Para Presupuestos - ' + safeName(doc.tb.cliente || doc.name) + '.json', 'application/json').then(r => {
     if (r === 'needs-tap') { toast('Archivo listo', 15000, {label:'Compartir', fn:toPresupuestosApp}); return; }
-    if (r !== 'cancelled') toast('Guárdalo en Archivos. En la app Presupuestos: Ajustes → «Importar copia» y elige este archivo.', 9000);
+    if (r !== 'cancelled') toast((NATIVE ? 'Archivo guardado. ' : 'Guárdalo en Archivos. ') + 'En la app Presupuestos: Ajustes → «Importar copia» y elige este archivo.', 9000);
   });
 }
 
@@ -4150,7 +4177,8 @@ function exportPNG(){
 const ACI = [[1, '#FF0000'], [2, '#FFFF00'], [3, '#00FF00'], [4, '#00FFFF'], [5, '#0000FF'], [6, '#FF00FF'], [7, '#FFFFFF'], [8, '#808080'], [9, '#C0C0C0'], [30, '#FF7F00'], [40, '#FFBF00'], [140, '#007FFF'], [150, '#0000FF'], [120, '#00FF7F'], [130, '#00FFFF'], [240, '#FF7F9F'], [200, '#7F00FF'], [34, '#7F3F00']];
 function aciOf(hex){ if (!hex || hex === 'ink') return 7; const c = hex2rgb(hex); let best = 7, bd = Infinity; for (const [i, h] of ACI) { const d = hex2rgb(h), dist = (c[0] - d[0]) ** 2 + (c[1] - d[1]) ** 2 + (c[2] - d[2]) ** 2; if (dist < bd) { bd = dist; best = i; } } return best; }
 const dxfName = s => norm(s).toUpperCase().replace(/[^A-Z0-9_$-]+/g, '_').slice(0, 31) || '0';
-function exportDXF(){
+function exportDXF(){ deliver(new Blob([dxfBytes()], {type:'application/dxf'}), safeName(doc.name) + '.dxf', 'application/dxf', 'DXF'); }
+function dxfBytes(){
   setPal(true);
   const o = [], f = v => (Math.round(v * 10000) / 10000).toString(), Y = y => -y;
   const g = (c, v) => o.push(String(c), String(v));
@@ -4205,7 +4233,7 @@ function exportDXF(){
   const str = o.join('\r\n') + '\r\n', bytes = new Uint8Array(str.length);
   const CP = {'€':128, '‚':130, '„':132, '…':133, '‘':145, '’':146, '“':147, '”':148, '•':149, '–':150, '—':151, '²':178, '³':179, 'º':186, 'ª':170};
   for (let i = 0; i < str.length; i++) { const ch = str[i], cc = str.charCodeAt(i); bytes[i] = cc < 256 ? cc : (CP[ch] || 63); }
-  deliver(new Blob([bytes], {type:'application/dxf'}), safeName(doc.name) + '.dxf', 'application/dxf', 'DXF');
+  return bytes;
 }
 async function exportJSON(){
   const imgs = [];
@@ -4351,7 +4379,8 @@ async function renderBk(){
   $('#bk-days').value = String(BK.days);
   let info = '';
   try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e && e.usage != null) info += 'Espacio usado: ' + fmtNum(e.usage / 1048576, 1) + ' MB. '; } } catch (e) {}
-  if (storeInfo.persisted === true) info += 'Protegido: Safari no borrará estos planos para hacer sitio. ';
+  if (NATIVE) info += 'Los planos se guardan en ' + DEVN + ', en la carpeta de la app. ';
+  else if (storeInfo.persisted === true) info += 'Protegido: Safari no borrará estos planos para hacer sitio. ';
   else if (storeInfo.persisted === false) info += 'Este navegador puede borrar los datos si le falta espacio: abre la app desde el icono de la pantalla de inicio y haz copias. ';
   if (Mirror.ok === true) info += 'Copia interna activa.';
   $('#bk-info').textContent = info.trim();
@@ -4489,7 +4518,22 @@ function demoDoc(){
 window.addEventListener('error', () => { try { gesture = null; ptrs.clear(); boxSel = null; requestRender(); } catch (err) {} });
 new ResizeObserver(() => resize()).observe($('#stage'));
 window.addEventListener('resize', resize);
+/* En el Mac y en Windows: sin Pencil, el dedo (pantalla táctil) dibuja; sin cámara; atajos con Ctrl en Windows */
+function nativeUI(){
+  if (!NATIVE) return;
+  prefs.touch = 'draw';
+  $('#st-touch').hidden = true;
+  const man = $('#h-manual'); man.hidden = false; man.addEventListener('click', () => { window.open(isMac ? 'manual-mac.pdf' : 'manual-windows.pdf', '_blank'); });
+  $$('[data-pa="cam"]').forEach(b => { b.hidden = true; });
+  $$('[data-pa="lib"]').forEach(b => { const t = b.closest('#ph-empty') ? 'Elegir foto…' : 'Cambiar la foto…'; const ic = b.querySelector('svg'); b.textContent = t; if (ic) b.prepend(ic); });
+  if (NATIVE_WIN) $$('[title*="⌘"]').forEach(el => { el.title = el.title.replace(/⇧⌘/g, 'Ctrl+Mayús+').replace(/⌘/g, 'Ctrl+'); });
+  $$('[title*=" · toque con"]').forEach(el => { el.title = el.title.replace(/ · toque con (dos|tres) dedos/, ''); });
+  const k = $('#home .kicker'); if (k) k.textContent = 'Planos CAD · ' + (isMac ? 'Mac' : 'Windows') + ' · funciona sin conexión';
+  const l = $('#home .lede'); if (l) l.textContent = l.textContent.replace(/ Con el Pencil dibujas; con el dedo mueves y amplías\.$/, ' Con el ratón o el ' + (NATIVE_WIN ? 'touchpad' : 'trackpad') + ' dibujas; con la rueda o el pellizco amplías.');
+  $('#home .note').textContent = 'Los planos se guardan solos en ' + DEVN + ', con una copia interna y sus versiones anteriores. Haz de vez en cuando una copia de seguridad con «Hacer copia ahora» y guárdala en otro sitio (iCloud Drive, OneDrive, un pendrive): si cambias de ordenador, es lo que te los trae. Los planos del iPad pasan igual: allí, «Exportar» → «Archivo del plano» o «Hacer copia ahora», y aquí «Abrir archivo».';
+}
 async function boot(){
+  nativeUI();
   $('#lib').hidden = !prefs.lib; $('#b-lib').setAttribute('aria-pressed', String(!!prefs.lib));
   if (matchMedia('(max-width:1000px)').matches) { prefs.lib = false; $('#lib').hidden = true; $('#b-lib').setAttribute('aria-pressed', 'false'); prefs.props = false; }
   propsUI(!!prefs.props);
@@ -4512,7 +4556,9 @@ async function boot(){
 }
 boot();
 /* Acceso para comprobaciones automáticas (no cambia nada de la app) */
-window.__planos = {render, get doc(){ return doc; }, get sel(){ return sel; }, get tool(){ return tool; }, get draft(){ return draft; }, view, prefs, SYMS, SYMI, TOOLS, setTool, symGeo, toScreen, toWorld, paperPrims, exportDXF, dxfToDoc, pdfOf, takeoff, wallGeo, entBB, fitView, openDoc, demoDoc, newDoc, undo, redo, get undoN(){ return undoStack.length; }, stepNow, snapAt, setPal};
+window.__planos = {render, get doc(){ return doc; }, get sel(){ return sel; }, get tool(){ return tool; }, get draft(){ return draft; }, view, prefs, SYMS, SYMI, TOOLS, setTool, symGeo, toScreen, toWorld, paperPrims, exportDXF, dxfToDoc, pdfOf, takeoff, wallGeo, entBB, fitView, openDoc, demoDoc, newDoc, undo, redo, get undoN(){ return undoStack.length; }, stepNow, snapAt, setPal,
+  /* para la prueba de la app de escritorio */
+  NATIVE, DB, Meta, Mirror, dxfBytes, quoteBlob, backupBlob, budgetOf, budgetTotals, autoCircOf, photoPages, normDoc};
 
 })();
 </script>

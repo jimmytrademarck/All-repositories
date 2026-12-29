@@ -1,0 +1,183 @@
+# Construye «Planos CAD» para Mac y para Windows y las deja para descargar en
+# https://github.com/jimmytrademarck/All-repositories/releases/tag/planos-escritorio
+# Se hace solo cada vez que cambia la app (o a mano, con «Run workflow»). Igual que unifilar-escritorio.yml.
+name: Planos CAD para Mac y Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'escritorio/planos/**'
+      - 'planos/index.html'
+      - 'planos/manual.pdf'
+      - 'planos/manual-mac.pdf'
+      - 'planos/manual-windows.pdf'
+      - '.github/workflows/planos-escritorio.yml'
+permissions:
+  contents: write
+concurrency:
+  group: planos-escritorio
+  cancel-in-progress: true
+jobs:
+  construir:
+    name: ${{ matrix.nombre }}
+    # Si GitHub no tiene libre un tipo de Mac, se usa el otro: los dos hacen la misma app universal.
+    continue-on-error: ${{ matrix.opcional }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nombre: Mac-Apple
+            os: macos-latest
+            orden: dist:mac
+            archivo: escritorio/planos/dist/Planos-CAD-Mac.dmg
+            opcional: true
+          - nombre: Mac-Intel
+            os: macos-15-intel
+            orden: dist:mac
+            archivo: escritorio/planos/dist/Planos-CAD-Mac.dmg
+            opcional: true
+          - nombre: Windows
+            os: windows-latest
+            orden: dist:win
+            archivo: escritorio/planos/dist/Planos-CAD-Windows.exe
+            opcional: false
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: escritorio/planos
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: escritorio/planos/package-lock.json
+      - name: Copiar la app (la misma que en el iPad)
+        run: |
+          mkdir -p web
+          cp ../../planos/index.html ../../planos/manual.pdf ../../planos/manual-mac.pdf ../../planos/manual-windows.pdf ../../planos/manifest.webmanifest ../../planos/icon-*.png web/
+          T=$(git log -1 --format=%ct -- ../../planos/index.html)
+          echo "{\"t\": ${T}000}" > web/version.json
+          cat web/version.json
+          npm version --no-git-tag-version --allow-same-version "1.0.${{ github.run_number }}"
+      - name: Instalar
+        run: npm ci
+      - name: Construir
+        run: npm run ${{ matrix.orden }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      # Antes de publicarla se prueba de verdad: si algo falla, no se sube y se queda la versión anterior.
+      - name: Comprobar la app de Mac (universal, macOS 13 o más nuevo, firma y que arranca)
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          MNT="$RUNNER_TEMP/dmg"; mkdir -p "$MNT"
+          hdiutil attach -nobrowse -readonly -mountpoint "$MNT" dist/Planos-CAD-Mac.dmg
+          APP="$MNT/Planos CAD.app"
+          test -d "$APP" && test -L "$MNT/Applications"
+          ARCHS=$(lipo -archs "$APP/Contents/MacOS/Planos CAD")
+          echo "Arquitecturas: $ARCHS"
+          [[ "$ARCHS" == *x86_64* && "$ARCHS" == *arm64* ]] || { echo "::error::La app no es universal: $ARCHS"; exit 1; }
+          MINV=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist")
+          [[ "$MINV" == "13.0" ]] || { echo "::error::Versión mínima de macOS: $MINV"; exit 1; }
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          ditto "$APP" "$RUNNER_TEMP/Planos CAD.app"
+          hdiutil detach "$MNT"
+          OUT="$RUNNER_TEMP/prueba.json"
+          PLANOS_SMOKE="$OUT" PLANOS_USERDATA="$RUNNER_TEMP/datos" "$RUNNER_TEMP/Planos CAD.app/Contents/MacOS/Planos CAD" || { echo "::error::La prueba de la app ha fallado: $(cat "$OUT" 2>/dev/null)"; exit 1; }
+          cat "$OUT"
+          echo "::notice title=${{ matrix.nombre }} comprobada::$ARCHS · macOS $MINV o más nuevo · $(cat "$OUT")"
+      - name: Comprobar la app de Windows (instalar, abrir y desinstalar)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Resolve-Path 'dist\Planos-CAD-Windows.exe').Path
+          $inst = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru
+          if ($inst.ExitCode -ne 0) { throw "El instalador ha fallado ($($inst.ExitCode))" }
+          Start-Sleep -Seconds 3
+          Get-Process -Name 'Planos CAD' -ErrorAction SilentlyContinue | Stop-Process -Force
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Planos CAD.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'La app no se ha instalado en la carpeta del usuario' }
+          Write-Output "Instalada en $($exe.FullName)"
+          $out = Join-Path $env:RUNNER_TEMP 'prueba.json'
+          $env:PLANOS_SMOKE = $out
+          $env:PLANOS_USERDATA = Join-Path $env:RUNNER_TEMP 'datos'
+          $p = Start-Process -FilePath $exe.FullName -Wait -PassThru
+          $res = if (Test-Path $out) { Get-Content $out -Raw } else { '(sin resultado)' }
+          Write-Output $res
+          if ($p.ExitCode -ne 0) { Write-Output "::error::La prueba de la app ha fallado: $res"; exit 1 }
+          Write-Output "::notice title=Windows comprobada::$res"
+          Remove-Item Env:PLANOS_SMOKE
+          $un = Get-ChildItem $exe.DirectoryName -Filter 'Uninstall*.exe' | Select-Object -First 1
+          if (-not $un) { throw 'No está el desinstalador' }
+          Start-Process -FilePath $un.FullName -ArgumentList '/S' -Wait
+          Start-Sleep -Seconds 5
+          if (Test-Path $exe.FullName) { Write-Output '::warning::La desinstalación ha dejado la app' } else { Write-Output 'Desinstalada' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.nombre }}
+          path: ${{ matrix.archivo }}
+          if-no-files-found: error
+  publicar:
+    needs: construir
+    # Se publica lo que haya salido bien; lo que no se haya podido construir se queda como estaba.
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+          sparse-checkout: |
+            planos/manual-mac.pdf
+            planos/manual-windows.pdf
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: salida
+      - name: Dejar las dos versiones para descargar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p final
+          ls -laR salida || true
+          NUEVO=""
+          for d in salida/Mac-Apple salida/Mac-Intel; do
+            if [ -f "$d/Planos-CAD-Mac.dmg" ]; then cp "$d/Planos-CAD-Mac.dmg" final/; NUEVO="$NUEVO Mac"; break; fi
+          done
+          if [ -f salida/Windows/Planos-CAD-Windows.exe ]; then cp salida/Windows/Planos-CAD-Windows.exe final/; NUEVO="$NUEVO Windows"; fi
+          for f in Planos-CAD-Mac.dmg Planos-CAD-Windows.exe; do
+            if [ ! -f "final/$f" ]; then
+              echo "::warning::No hay $f nuevo: se deja el que ya estaba"
+              gh release download planos-escritorio --repo "$REPO" --pattern "$f" --dir final || true
+            fi
+          done
+          if [ ! -f final/Planos-CAD-Mac.dmg ] || [ ! -f final/Planos-CAD-Windows.exe ]; then
+            echo "::error::Falta alguna de las dos versiones: no se cambia la página de descargas"; exit 1
+          fi
+          if [ -z "$NUEVO" ]; then echo "::error::No se ha podido construir ninguna versión nueva"; exit 1; fi
+          cp repo/planos/manual-mac.pdf final/Manual-Planos-CAD-Mac.pdf
+          cp repo/planos/manual-windows.pdf final/Manual-Planos-CAD-Windows.pdf
+          ls -la final
+          cat > notas.md <<'NOTAS'
+          **Mac** (cualquier Mac, con chip de Apple o Intel; macOS 13 Ventura o más nuevo): descarga `Planos-CAD-Mac.dmg`, ábrelo y arrastra la app a Aplicaciones. La primera vez el Mac avisa de que no puede comprobar la app: ve a Ajustes del Sistema → Privacidad y seguridad y pulsa «Abrir igualmente».
+
+          **Windows** (10 u 11, de 64 bits): descarga `Planos-CAD-Windows.exe` y ábrelo. Si sale «Windows protegió su PC», pulsa «Más información» → «Ejecutar de todas formas». Se instala sola y deja un icono en el escritorio.
+
+          Funciona sin internet. Con conexión, se pone al día sola con la misma app del iPad. Cada versión se prueba antes de publicarla en un Mac y en un PC con Windows.
+
+          Los planos del iPad se pasan con «Exportar» → «Archivo del plano» o con «Hacer copia ahora», y aquí «Abrir archivo».
+
+          **Manuales**: `Manual-Planos-CAD-Mac.pdf` y `Manual-Planos-CAD-Windows.pdf` explican paso a paso la instalación y el uso.
+          NOTAS
+          echo "" >> notas.md
+          echo "Versión nueva en esta publicación:$NUEVO." >> notas.md
+          gh release delete planos-escritorio --repo "$REPO" --yes --cleanup-tag || true
+          gh release create planos-escritorio final/* --repo "$REPO" --target "$GITHUB_SHA" --title "Planos CAD para Mac y Windows" --notes-file notas.md
