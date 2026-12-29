@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Planos CAD</title>
-<meta name="description" content="Planos y CAD en el iPad y el Mac sin conexión: muros, puertas, más de 250 símbolos de electricidad, mobiliario y jardín, cotas al milímetro, cajetín y PDF, DXF, SVG y PNG.">
+<meta name="description" content="Planos y CAD en el iPad y el Mac sin conexión: muros, puertas, 334 símbolos de electricidad, mobiliario y jardín, cotas al milímetro, cajetín, presupuesto por circuitos con tu logo, fotos de obra con notas y medidas, y PDF, DXF, SVG y PNG.">
 <meta name="theme-color" content="#E2E5E1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131716" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -180,9 +180,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .dcard .ops{display:flex;gap:4px;padding:0 8px 8px}
 .dcard .ops .btn{flex:1 1 0;min-height:36px;padding:2px 4px;font-size:.8rem}
 .note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;margin:0;max-width:72ch}
+.dcard .ops{flex-wrap:wrap} .dcard .ops .btn{flex:1 1 calc(50% - 4px)}
+.bk{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.bk.due{border-color:var(--ko);box-shadow:inset 4px 0 0 var(--ko)}
+.bk-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.bk-t b{font-family:var(--f-display);font-size:1.15rem}
+.bk-t span{color:var(--muted);font-weight:600}
+.bk.due .bk-t span{color:var(--ko)}
+.bk .row{align-items:flex-end}
+.bk-f{min-width:200px}
+.lst{display:flex;flex-direction:column;gap:6px}
+.li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.li .tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.li .tx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .tx small{color:var(--muted)}
+.li .btn{min-height:38px;padding:4px 10px;font-size:.84rem}
 .modal{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
 .mbox{width:min(520px,100%);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--surface);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 50px rgba(0,0,0,.35);touch-action:pan-y}
 .mbox.wide{width:min(820px,100%)}
+.mbox > *{flex-shrink:0}
+#tk-tabs{position:sticky;top:-16px;z-index:3;margin:-4px -4px 0;box-shadow:0 0 0 4px var(--surface),0 6px 10px -6px rgba(0,0,0,.25)}
 .mhead{display:flex;align-items:center;gap:8px}
 .mhead h2{margin:0;font-family:var(--f-display);font-size:1.45rem;flex:1 1 auto;line-height:1.1}
 .x{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:1.5rem;line-height:1;flex:none}
@@ -197,6 +214,32 @@ table.tk th{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-
 table.tk td.n{text-align:right;white-space:nowrap}
 table.tk input{width:86px;min-height:36px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);padding:2px 6px;text-align:right;font-size:16px}
 table.tk tfoot td{font-weight:700;border-bottom:0}
+table.tk tr.gh td{background:var(--sunk);font-family:var(--f-display);font-weight:700;font-size:.92rem;border-bottom:1px solid var(--line-strong)}
+table.tk tr.np td:first-child{color:var(--muted)}
+table.tk input.tf{color:var(--muted);font-style:italic}
+table.tk input.cx{width:100%;min-width:150px;text-align:left}
+table.tk input.qx{width:64px} table.tk input.ux{width:44px;text-align:center}
+table.tk tfoot select{min-height:34px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);font-weight:700;font-size:16px}
+table.tk tfoot tr.tt td{font-size:1.1rem;border-top:2px solid var(--ink);padding-top:8px}
+table.tk td.ci{white-space:nowrap}
+table.tk .xb{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ko);font-size:1.1rem;line-height:1;padding:0;margin-left:4px}
+.tk-bar{align-items:flex-end}
+.tk-bar .fld{min-width:150px}
+.tk-f{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tk-f .full{grid-column:1/-1}
+.tk-sec{margin:4px 0 0;font-family:var(--f-display);font-size:1.1rem}
+.logo-p{display:flex;align-items:center;gap:12px}
+.logo-p .lb{width:150px;height:74px;border:1px dashed var(--line-strong);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#6B726E;font-size:.8rem}
+.logo-p .lb img{max-width:100%;max-height:100%;object-fit:contain}
+@media (max-width:700px){ .tk-f{grid-template-columns:1fr 1fr} }
+.ph-view{position:relative;background:#111;border-radius:12px;min-height:200px;height:min(58vh,620px);overflow:hidden;touch-action:none}
+#ph-cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.ph-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#E4E8E4;text-align:center;padding:16px}
+.ph-empty p{margin:0;font-weight:600}
+#ph-tools .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#ph-hint{min-height:2.9em}
+.ph-th{flex:none;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;border:1px solid var(--line-strong);border-radius:12px;background:#111;color:#E4E8E4;padding:0;overflow:hidden;font-size:.86rem;font-weight:600}
+.ph-th img{width:100%;height:100%;object-fit:cover;display:block}
 .lyr{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
 .lyr input[type=text]{min-height:40px;border:1px solid var(--line-strong);border-radius:9px;background:var(--bg);padding:4px 8px;font-size:16px;width:100%}
 .lyr .ib{width:42px;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:0}
@@ -276,6 +319,7 @@ table.tk tfoot td{font-weight:700;border-bottom:0}
       <button class="tb" data-tool="area" type="button" data-ico="area" title="Superficie en m² (S)">Superficie</button>
       <button class="tb" data-tool="measure" type="button" data-ico="ruler" title="Medir distancia (M)">Medir</button>
       <button class="tb" data-tool="free" type="button" data-ico="pen" title="Boceto a mano alzada (B)">Boceto</button>
+      <button class="tb" data-tool="photo" type="button" data-ico="camera" title="Foto con nota en el plano (K)">Foto</button>
       <span class="sep"></span>
       <button class="tb" id="b-layers" type="button" data-ico="layers" title="Capas">Capas</button>
       <button class="tb" id="b-sheet" type="button" data-ico="sheet" title="Lámina, escala y cajetín">Cajetín</button>
@@ -344,19 +388,46 @@ table.tk tfoot td{font-weight:700;border-bottom:0}
       <header>
         <p class="kicker">Planos CAD · iPad y Mac · funciona sin conexión</p>
         <h1>Mis planos</h1>
-        <p class="lede">Dibuja muros, puertas y ventanas, coloca símbolos de electricidad o mobiliario y acota al milímetro. Con el Pencil dibujas; con el dedo mueves y amplías.</p>
+        <p class="lede">Dibuja muros, puertas y ventanas, coloca símbolos de electricidad o mobiliario y acota al milímetro. Marca fotos de la obra con su nota, y saca el presupuesto por circuitos con tu tarifa y tu logo. Con el Pencil dibujas; con el dedo mueves y amplías.</p>
       </header>
       <div class="acts">
         <button class="btn pri" type="button" id="h-new">Plano nuevo</button>
         <button class="btn dark" type="button" id="h-demo">Plano de ejemplo</button>
-        <button class="btn" type="button" id="h-import">Abrir archivo (plano, DXF o imagen)</button>
-        <button class="btn" type="button" id="h-backup">Copia de seguridad</button>
+        <button class="btn" type="button" id="h-import">Abrir archivo (plano, copia, DXF o imagen)</button>
         <button class="btn" type="button" id="h-back" hidden>Volver al plano</button>
       </div>
+      <div class="bk" id="bk-box">
+        <div class="bk-t"><b>Copia de seguridad</b><span id="bk-st">—</span></div>
+        <div class="row">
+          <button class="btn pri" type="button" id="h-backup">Hacer copia ahora</button>
+          <button class="btn" type="button" id="h-trash">Papelera</button>
+          <label class="fld bk-f"><span>Avisarme si no hago copia en</span><select id="bk-days"><option value="1">1 día</option><option value="3">3 días</option><option value="7">7 días</option><option value="14">14 días</option><option value="0">No avisar</option></select></label>
+        </div>
+        <p class="hint" id="bk-info"></p>
+      </div>
       <div class="docs" id="docs"></div>
-      <p class="note">Los planos se guardan solos en este dispositivo. Para pasarlos a otro iPad o al Mac, pulsa «Exportar» → «Archivo del plano» y mándalo por AirDrop; en el otro pulsa «Abrir archivo». Haz de vez en cuando una «Copia de seguridad»: si borras el icono de la app, se borran sus planos.</p>
+      <p class="note">Los planos se guardan solos en este dispositivo, con una copia interna y sus versiones anteriores. Para no perder nada si borras el icono o cambias de iPad, pulsa «Hacer copia ahora» y guárdala en Archivos → iCloud Drive (en el Mac va a Descargas). Para recuperarla, «Abrir archivo» y elige la copia: nunca sustituye un plano más nuevo. Para pasar un solo plano a otro iPad o al Mac: «Exportar» → «Archivo del plano» y AirDrop.</p>
     </div>
   </section>
+
+  <!-- Versiones anteriores -->
+  <div class="modal" id="m-vers" hidden>
+    <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mv-t">
+      <div class="mhead"><h2 id="mv-t">Versiones anteriores</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <p class="hint">Se guarda una versión al abrir el plano y otra cada 10 minutos de trabajo. «Recuperar» vuelve el plano a ese momento (antes guarda cómo está ahora, por si te arrepientes).</p>
+      <div id="vers-body" class="lst"></div>
+    </div>
+  </div>
+
+  <!-- Papelera -->
+  <div class="modal" id="m-trash" hidden>
+    <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtr-t">
+      <div class="mhead"><h2 id="mtr-t">Papelera</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <p class="hint">Los planos borrados se guardan aquí 30 días. Después se borran solos.</p>
+      <div id="trash-body" class="lst"></div>
+      <div class="row"><button class="btn ko" type="button" id="tr-empty">Vaciar la papelera</button></div>
+    </div>
+  </div>
 
   <!-- Exportar -->
   <div class="modal" id="m-export" hidden>
@@ -364,6 +435,7 @@ table.tk tfoot td{font-weight:700;border-bottom:0}
       <div class="mhead"><h2 id="mx-t">Exportar</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
       <label class="chk"><input type="checkbox" id="x-white"> Exportar con fondo blanco (para imprimir)</label>
       <label class="chk"><input type="checkbox" id="x-take"> Añadir la medición al PDF</label>
+      <label class="chk"><input type="checkbox" id="x-fotos"> Añadir las fotos y sus notas al PDF</label>
       <button class="opt" type="button" id="x-pdf" data-ico="doc"><div><b>PDF a escala</b><span>Vectorial, con la lámina y el cajetín. Para imprimir o enviar.</span></div></button>
       <button class="opt" type="button" id="x-dxf" data-ico="cad"><div><b>DXF (AutoCAD)</b><span>En milímetros, con capas. Se abre en AutoCAD, LibreCAD, BricsCAD…</span></div></button>
       <button class="opt" type="button" id="x-svg" data-ico="pen"><div><b>SVG</b><span>Vectorial, para editarlo en Illustrator, Affinity o Inkscape.</span></div></button>
@@ -396,11 +468,11 @@ table.tk tfoot td{font-weight:700;border-bottom:0}
   <div class="modal" id="m-take" hidden>
     <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mt-t">
       <div class="mhead"><h2 id="mt-t">Medición y presupuesto</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
-      <p class="hint">Cuenta los símbolos y mide muros, líneas y superficies del plano. Escribe un precio por unidad para tener el total.</p>
+      <div class="seg" id="tk-tabs" role="group" aria-label="Apartado"><button type="button" data-tab="pres" aria-pressed="true">Presupuesto</button><button type="button" data-tab="tarifa" aria-pressed="false">Mi tarifa</button><button type="button" data-tab="datos" aria-pressed="false">Mis datos y logo</button></div>
       <div id="take-body"></div>
-      <div class="row"><button class="btn" type="button" id="tk-csv">Exportar CSV</button></div>
     </div>
   </div>
+  <input type="file" id="logo-in" accept="image/*" hidden>
 
   <!-- Texto -->
   <div class="modal" id="m-text" hidden>
@@ -415,6 +487,23 @@ table.tk tfoot td{font-weight:700;border-bottom:0}
       <div class="row"><button class="btn pri" type="button" id="tx-ok">Poner texto</button></div>
     </div>
   </div>
+
+  <!-- Foto con nota -->
+  <div class="modal" id="m-photo" hidden>
+    <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mp-t">
+      <div class="mhead"><h2 id="mp-t">Foto</h2><button class="x" type="button" data-pa="close" aria-label="Cerrar">×</button></div>
+      <div class="ph-view" id="ph-view">
+        <canvas id="ph-cv" aria-label="Foto"></canvas>
+        <div class="ph-empty" id="ph-empty"><p>Aún no hay foto en este punto.</p><div class="row"><button class="btn pri" type="button" data-pa="cam" data-ico="camera">Hacer foto</button><button class="btn" type="button" data-pa="lib" data-ico="image">Elegir de la fototeca</button></div></div>
+      </div>
+      <div class="row" id="ph-tools"><button class="btn" type="button" data-pa="cal" aria-pressed="false" data-ico="calib">Calibrar con una medida</button><button class="btn" type="button" data-pa="mea" aria-pressed="false" data-ico="ruler">Medir en la foto</button><button class="btn" type="button" data-pa="undo" data-ico="undo">Quitar última medida</button><button class="btn" type="button" data-pa="cam" data-ico="camera">Hacer otra</button><button class="btn" type="button" data-pa="lib" data-ico="image">Elegir otra</button></div>
+      <p class="hint" id="ph-hint"></p>
+      <label class="fld"><span>Nota</span><textarea id="ph-note" rows="3" placeholder="Qué se ve y qué hay que hacer: «caja de registro llena», «subir el enchufe a 1,10 m»…"></textarea></label>
+      <div class="row" style="justify-content:space-between"><button class="btn ko" type="button" data-pa="del" data-ico="trash">Borrar esta foto</button><button class="btn pri" type="button" data-pa="close">Listo</button></div>
+    </div>
+  </div>
+  <input type="file" id="ph-cam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="ph-lib" accept="image/*" hidden>
 
   <!-- Confirmar / preguntar -->
   <div class="modal" id="m-ask" hidden>
@@ -457,8 +546,14 @@ function textRuns(str){
 }
 function runW(r, bold){ let w = 0; const T = bold ? HBW : HW; for (const c of r.codes) w += r.sym ? (SYMW[c] || 500) : (T[c - 32] || 556); return w / 1000; }
 function textW(s, size, bold){ let w = 0; textRuns(s).forEach(r => { w += runW(r, bold); }); return w * size; }
+/* PDF propio, sin conexión. Cada página es una lista de primitivas en mm de papel, o {prims, W, H} si
+   tiene otro tamaño. Primitiva de imagen: {t:'img', x, y, w, h, im:{jpeg:Uint8Array, iw, ih}}. */
 function pdfOf(pagesPrims, W, H, meta){
-  const K = 72 / 25.4, PW = W * K, PH = H * K;
+  const K = 72 / 25.4;
+  const pages = pagesPrims.map(pg => Array.isArray(pg) ? {prims:pg, W, H} : {prims:pg.prims || [], W:pg.W || W, H:pg.H || H});
+  const imgs = [], imgIdx = new Map();
+  for (const pg of pages) for (const q of pg.prims) if (q.t === 'img' && q.im && q.im.jpeg && !imgIdx.has(q.im)) { imgIdx.set(q.im, imgs.length); imgs.push(q.im); }
+  let PH = 0;
   const n = v => { const r = Math.round(v * 100) / 100; return Object.is(r, -0) ? '0' : String(r); };
   const X = x => n(x * K), Y = y => n(PH - y * K);
   const rgb = hex => { const h = String(hex || '#000').replace('#', ''); const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h; return [0, 2, 4].map(i => n(parseInt(full.slice(i, i + 2), 16) / 255)).join(' '); };
@@ -476,9 +571,11 @@ function pdfOf(pagesPrims, W, H, meta){
     }
     return s;
   };
-  const contents = pagesPrims.map(prims => {
+  const contents = pages.map(pg => {
+    PH = pg.H * K;
     const ops = ['1 J 1 j'];
-    for (const p of prims) {
+    for (const p of pg.prims) {
+      if (p.t === 'img') { const i = imgIdx.get(p.im); if (i == null) continue; ops.push(`q ${n(p.w * K)} 0 0 ${n(p.h * K)} ${X(p.x)} ${Y(p.y + p.h)} cm /Im${i} Do Q`); continue; }
       if (p.t === 'x') {
         const rs = textRuns(p.s); if (!rs.length) continue;
         let w = 0; rs.forEach(r => { w += runW(r, p.bold) * p.size; });
@@ -510,21 +607,27 @@ function pdfOf(pagesPrims, W, H, meta){
   });
   const parts = []; let len = 0; const offs = [];
   const enc = s => { const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return b; };
-  const push = s => { const b = enc(s); parts.push(b); len += b.length; };
+  const push = s => { const b = typeof s === 'string' ? enc(s) : s; parts.push(b); len += b.length; };
   const obj = (k, body) => { offs[k] = len; push(`${k} 0 obj\n${body}\nendobj\n`); };
   const str = s => { let o = ''; for (const ch of String(s || '')) { const c = ch.codePointAt(0); if (c === 40 || c === 41 || c === 92) o += '\\' + ch; else if (c >= 32 && c < 127) o += ch; else if (c >= 160 && c <= 255) o += '\\' + c.toString(8).padStart(3, '0'); else o += '?'; } return '(' + o + ')'; };
   push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-  const np = contents.length, first = 6;
+  const np = contents.length, first = 6, imgFirst = first + np * 2;
+  const xo = imgs.length ? ' /XObject << ' + imgs.map((_, i) => `/Im${i} ${imgFirst + i} 0 R`).join(' ') + ' >>' : '';
   obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
   obj(2, `<< /Type /Pages /Kids [${contents.map((_, i) => `${first + i * 2} 0 R`).join(' ')}] /Count ${np} >>`);
   obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
   obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
   obj(5, '<< /Type /Font /Subtype /Type1 /BaseFont /Symbol >>');
   contents.forEach((c, i) => {
-    obj(first + i * 2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(PW)} ${n(PH)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${first + i * 2 + 1} 0 R >>`);
+    obj(first + i * 2, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(pages[i].W * K)} ${n(pages[i].H * K)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >>${xo} >> /Contents ${first + i * 2 + 1} 0 R >>`);
     obj(first + i * 2 + 1, `<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
   });
-  const info = first + np * 2;
+  imgs.forEach((im, i) => {
+    offs[imgFirst + i] = len;
+    push(`${imgFirst + i} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${im.iw} /Height ${im.ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpeg.length} >>\nstream\n`);
+    push(im.jpeg); push('\nendstream\nendobj\n');
+  });
+  const info = imgFirst + imgs.length;
   const d = new Date(), p2 = v => String(v).padStart(2, '0');
   obj(info, `<< /Producer (Planos CAD) /Title ${str(meta && meta.title)} /CreationDate (D:${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}) >>`);
   const xref = len;
@@ -1046,7 +1149,8 @@ const ICONS = {
   chevr:'<path d="M9 5l7 7-7 7"/>',
   chevl:'<path d="M15 5l-7 7 7 7"/>',
   calib:'<path d="M3 17h18M5 17v-3M9 17v-5M13 17v-3M17 17v-5M21 17v-3"/><path d="M6 7h12M6 7l2-2M6 7l2 2M18 7l-2-2M18 7l-2 2"/>',
-  explode:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>'
+  explode:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
+  camera:'<path d="M3.5 8.5h3.5l1.8-2.5h6.4l1.8 2.5h3.5v10.5h-17z"/><circle cx="12" cy="13.5" r="3.6"/>'
 };
 const icon = (k, cls) => `<svg class="${cls || 'ico'}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ''}</svg>`;
 
@@ -1163,28 +1267,114 @@ function sheetSize(d){ const p = PAPER[d.sheet.size] || PAPER.A3; return d.sheet
 function lastPref(k, def){ try { const v = localStorage.getItem('planos:last:' + k); return v || def; } catch (e) { return def; } }
 function setLastPref(k, v){ try { localStorage.setItem('planos:last:' + k, v); } catch (e) {} }
 
-/* ---------- Almacenamiento (IndexedDB, con copia mínima en localStorage si falla) ---------- */
+/* ---------- Almacenamiento (IndexedDB, con copia mínima en localStorage si falla) ----------
+   docs: planos · imgs: imágenes y fotos · vers: versiones anteriores de cada plano (clave «id:fecha»)
+   trash: papelera (30 días) · meta: tarifa, datos de empresa y otros ajustes guardados con los planos */
 const DB = (function(){
   let dbp = null;
   function open(){
     if (dbp) return dbp;
     dbp = new Promise((res, rej) => {
-      let r;
-      try { r = indexedDB.open('planos-cad', 1); } catch (e) { rej(e); return; }
-      r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('docs')) db.createObjectStore('docs', {keyPath:'id'}); if (!db.objectStoreNames.contains('imgs')) db.createObjectStore('imgs', {keyPath:'id'}); };
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
-      r.onblocked = () => rej(new Error('bloqueada'));
+      let r, blockT = 0;
+      try { r = indexedDB.open('planos-cad', 2); } catch (e) { rej(e); return; }
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        if (!db.objectStoreNames.contains('docs')) db.createObjectStore('docs', {keyPath:'id'});
+        if (!db.objectStoreNames.contains('imgs')) db.createObjectStore('imgs', {keyPath:'id'});
+        if (!db.objectStoreNames.contains('vers')) db.createObjectStore('vers', {keyPath:'k'});
+        if (!db.objectStoreNames.contains('trash')) db.createObjectStore('trash', {keyPath:'id'});
+        if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', {keyPath:'k'});
+      };
+      r.onsuccess = () => { clearTimeout(blockT); const db = r.result; db.onversionchange = () => { try { db.close(); } catch (e) {} dbp = null; }; res(db); };
+      r.onerror = () => { clearTimeout(blockT); rej(r.error); };
+      /* otra ventana con una versión anterior de la app tiene la base abierta: se espera un poco y, si no la suelta, se sigue sin ella */
+      r.onblocked = () => { blockT = setTimeout(() => rej(new Error('bloqueada')), 5000); };
     });
+    dbp.catch(() => { setTimeout(() => { dbp = null; }, 3000); });
     return dbp;
   }
   const tx = (store, mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction(store, mode), s = t.objectStore(store); let out; const r = fn(s); if (r) r.onsuccess = () => { out = r.result; }; t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }));
   const LS = 'planos:fallback:';
   return {
-    async put(store, obj){ try { await tx(store, 'readwrite', s => s.put(obj)); return true; } catch (e) { if (store === 'docs') { try { localStorage.setItem(LS + obj.id, JSON.stringify(obj)); return true; } catch (e2) {} } return false; } },
+    async put(store, obj){ try { await tx(store, 'readwrite', s => s.put(obj)); if (store === 'docs') { try { localStorage.removeItem(LS + obj.id); } catch (e) {} } return true; } catch (e) { if (store === 'docs') { try { localStorage.setItem(LS + obj.id, JSON.stringify(obj)); return true; } catch (e2) {} } return false; } },
     async get(store, id){ try { const v = await tx(store, 'readonly', s => s.get(id)); if (v) return v; } catch (e) {} if (store === 'docs') { try { return JSON.parse(localStorage.getItem(LS + id)); } catch (e) {} } return null; },
     async all(store){ let out = []; try { out = (await tx(store, 'readonly', s => s.getAll())) || []; } catch (e) { out = []; } if (store === 'docs') { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(LS) === 0) { const d = JSON.parse(localStorage.getItem(k)); if (d && !out.find(x => x.id === d.id)) out.push(d); } } } catch (e) {} } return out; },
-    async del(store, id){ try { await tx(store, 'readwrite', s => s.delete(id)); } catch (e) {} try { localStorage.removeItem(LS + id); } catch (e) {} }
+    async del(store, id){ try { await tx(store, 'readwrite', s => s.delete(id)); } catch (e) {} if (store === 'docs') { try { localStorage.removeItem(LS + id); } catch (e) {} } },
+    /* objetos cuya clave empieza por «pre» (versiones de un plano) */
+    async range(store, pre){ try { return (await tx(store, 'readonly', s => s.getAll(IDBKeyRange.bound(pre, pre + '\uffff')))) || []; } catch (e) { return []; } },
+    async keys(store, pre){ try { return (await tx(store, 'readonly', s => s.getAllKeys(pre ? IDBKeyRange.bound(pre, pre + '\uffff') : undefined))) || []; } catch (e) { return []; } },
+    async ok(){ try { await open(); return true; } catch (e) { return false; } }
+  };
+})();
+
+/* Ajustes que viajan con la copia de seguridad (tarifa, datos de empresa…): IndexedDB y copia en localStorage */
+const Meta = {
+  cache:{},
+  async load(){ try { for (const r of await DB.all('meta')) this.cache[r.k] = r.v; } catch (e) {} for (const k of ['tarifa', 'empresa']) { if (this.cache[k] == null) { try { const v = JSON.parse(localStorage.getItem('planos:' + k) || 'null'); if (v != null) this.cache[k] = v; } catch (e) {} } } },
+  get(k, def){ const v = this.cache[k]; return v == null ? def : v; },
+  async set(k, v){ this.cache[k] = v; try { localStorage.setItem('planos:' + k, JSON.stringify(v)); } catch (e) {} return DB.put('meta', {k, v}); }
+};
+
+/* Copia espejo interna: cada plano se guarda también como archivo en el almacenamiento privado de la app
+   (fuera de la base de datos). Si la base de datos se estropea o pierde algo, se recupera de aquí al abrir. */
+const Mirror = (function(){
+  let dirP = null, ok = null;
+  const enc = s => encodeURIComponent(s).replace(/%/g, '_');
+  async function dir(){
+    if (dirP) return dirP;
+    dirP = (async () => {
+      if (!navigator.storage || !navigator.storage.getDirectory) throw new Error('sin OPFS');
+      const root = await navigator.storage.getDirectory();
+      const d = await root.getDirectoryHandle('planos-espejo', {create:true});
+      /* comprueba que se puede escribir (Safari antiguo solo deja escribir desde un worker) */
+      const fh = await d.getFileHandle('prueba.txt', {create:true});
+      if (!fh.createWritable) throw new Error('sin escritura');
+      return d;
+    })();
+    dirP.then(() => { ok = true; }, () => { ok = false; });
+    return dirP;
+  }
+  async function write(name, text){ try { const d = await dir(); const fh = await d.getFileHandle(name, {create:true}); const w = await fh.createWritable(); await w.write(text); await w.close(); return true; } catch (e) { return false; } }
+  async function read(name){ try { const d = await dir(); const fh = await d.getFileHandle(name); return await (await fh.getFile()).text(); } catch (e) { return null; } }
+  async function remove(name){ try { const d = await dir(); await d.removeEntry(name); } catch (e) {} }
+  async function list(){ const out = []; try { const d = await dir(); for await (const [n] of d.entries()) out.push(n); } catch (e) {} return out; }
+  const lastW = new Map(), timers = new Map();
+  return {
+    get ok(){ return ok; },
+    /* como mucho una escritura cada 4 s por plano; la última siempre se escribe */
+    async doc(d, force){
+      if (!d || !d.id) return;
+      const t = Date.now(), last = lastW.get(d.id) || 0;
+      if (!force && t - last < 4000) { if (!timers.has(d.id)) timers.set(d.id, setTimeout(() => { timers.delete(d.id); this.doc(d, true); }, 4050 - (t - last))); return; }
+      lastW.set(d.id, t);
+      const c = Object.assign({}, d); delete c.thumb;
+      await write('doc-' + enc(d.id) + '.json', JSON.stringify(c));
+    },
+    async img(r){ if (r && r.id && r.data) await write('img-' + enc(r.id) + '.txt', r.data); },
+    async drop(id){ await remove('doc-' + enc(id) + '.json'); },
+    /* escribe lo que aún no esté en la copia interna (planos de antes de esta versión, fotos…) */
+    async sync(){
+      const have = new Set(await list()); if (ok === false) return;
+      for (const d of await DB.all('docs')) if (!have.has('doc-' + enc(d.id) + '.json')) await this.doc(d, true);
+      for (const k of await DB.keys('imgs')) if (!have.has('img-' + enc(k) + '.txt')) { const r = await DB.get('imgs', k); if (r) await write('img-' + enc(k) + '.txt', r.data); }
+    },
+    /* planos que están en el espejo pero faltan (o están más viejos) en la base de datos */
+    async recover(){
+      const names = await list(); let n = 0;
+      for (const nm of names) {
+        if (!/^doc-.*\.json$/.test(nm)) continue;
+        let d = null; try { d = JSON.parse(await read(nm)); } catch (e) { d = null; }
+        if (!d || !d.id || !Array.isArray(d.ents)) continue;
+        const cur = await DB.get('docs', d.id), tr = await DB.get('trash', d.id);
+        if (tr) continue;
+        if (!cur || (+d.updated || 0) > (+cur.updated || 0) + 1000) {
+          for (const e of d.ents) if ((e.t === 'img' || e.t === 'photo') && e.src && !(await DB.get('imgs', e.src))) { const data = await read('img-' + enc(e.src) + '.txt'); if (data) await DB.put('imgs', {id:e.src, data}); }
+          if (cur) d.thumb = cur.thumb;
+          if (await DB.put('docs', d)) n++;
+        }
+      }
+      return n;
+    }
   };
 })();
 
@@ -1224,18 +1414,139 @@ function changed(noSave){
   renderProps();
   if (!noSave) scheduleSave();
 }
-function scheduleSave(){ $('#docsave').textContent = 'Guardando…'; clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
+let docDirty = false, saveWarnAt = 0;
+function scheduleSave(){ $('#docsave').textContent = 'Guardando…'; docDirty = true; BK.touch(); clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
 async function saveNow(force){
   if (!doc) return;
   clearTimeout(saveT);
-  doc.updated = Date.now();
+  /* la fecha del plano solo cambia si de verdad ha cambiado algo */
+  if (docDirty || !doc.updated) doc.updated = Date.now();
+  docDirty = false;
   if (force === true || Date.now() - thumbAt > 4000) { thumbAt = Date.now(); try { doc.thumb = makeThumb(); } catch (e) {} }
-  const ok = await DB.put('docs', doc);
-  try { localStorage.setItem('planos:last', doc.id); } catch (e) {}
+  const d = doc, ok = await DB.put('docs', d);
+  Mirror.doc(d, force === true);
+  try { localStorage.setItem('planos:last', d.id); } catch (e) {}
   $('#docsave').textContent = ok ? 'Guardado' : 'No se pudo guardar';
+  if (ok) addVersion(d);
+  else if (Date.now() - saveWarnAt > 60000) { saveWarnAt = Date.now(); toast('No se ha podido guardar en este dispositivo. Guarda el archivo del plano para no perder nada.', 15000, {label:'Guardar archivo', fn:() => exportJSON()}); }
 }
-window.addEventListener('pagehide', () => { if (doc) { try { doc.thumb = makeThumb(); } catch (e) {} DB.put('docs', doc); } });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && doc) { try { doc.thumb = makeThumb(); } catch (e) {} DB.put('docs', doc); } });
+function saveQuick(){ if (!doc) return; if (docDirty) { doc.updated = Date.now(); docDirty = false; clearTimeout(saveT); } try { doc.thumb = makeThumb(); } catch (e) {} DB.put('docs', doc); Mirror.doc(doc, true); }
+window.addEventListener('pagehide', saveQuick);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveQuick(); });
+
+/* ---------- Versiones anteriores de cada plano ----------
+   Se guarda una al abrir el plano y otra cada 10 minutos de trabajo. Se conservan las 25 últimas
+   y, de antes, una por día durante 30 días. */
+const VER_EVERY = 10 * 60000, VER_KEEP = 25, verLast = new Map();
+const verT = k => +String(k).split(':').pop();
+async function addVersion(d, why, force){
+  if (!d || !d.id || !Array.isArray(d.ents)) return false;
+  const t = Date.now();
+  if (!force) {
+    let last = verLast.get(d.id);
+    if (last == null) { const ks = (await DB.keys('vers', d.id + ':')).map(String).sort(); last = ks.length ? verT(ks[ks.length - 1]) : 0; verLast.set(d.id, last); }
+    if (t - last < VER_EVERY) return false;
+  }
+  verLast.set(d.id, t);
+  const c = clone(d); delete c.thumb;
+  const ok = await DB.put('vers', {k:d.id + ':' + t, id:d.id, t, u:d.updated || 0, name:d.name, n:d.ents.length, why:why || '', doc:c});
+  if (ok) pruneVersions(d.id); else verLast.set(d.id, 0);
+  return ok;
+}
+async function pruneVersions(id){
+  const ks = (await DB.keys('vers', id + ':')).map(String).sort();
+  if (ks.length <= VER_KEEP) return;
+  const keep = new Set(ks.slice(-VER_KEEP)), days = new Set(), lim = Date.now() - 30 * 864e5;
+  for (let i = ks.length - 1; i >= 0; i--) {
+    const t = verT(ks[i]), day = new Date(t).toDateString();
+    if (keep.has(ks[i])) { days.add(day); continue; }
+    if (t >= lim && !days.has(day)) { keep.add(ks[i]); days.add(day); }
+  }
+  for (const k of ks) if (!keep.has(k)) await DB.del('vers', k);
+}
+/* versión del plano tal como se abre, si aún no está guardada */
+async function versionAtOpen(d){
+  const ks = (await DB.keys('vers', d.id + ':')).map(String).sort();
+  if (ks.length) { const v = await DB.get('vers', ks[ks.length - 1]); if (v && v.u === (d.updated || 0)) { verLast.set(d.id, v.t); return; } }
+  if (d.ents && d.ents.length) await addVersion(d, 'Al abrir', true);
+}
+
+async function putImg(r){ const ok = await DB.put('imgs', r); Mirror.img(r); return ok; }
+
+/* ---------- Papelera: los planos borrados se pueden recuperar durante 30 días ---------- */
+async function trashDoc(id){
+  const d = await DB.get('docs', id); if (!d) return false;
+  if (!(await DB.put('trash', {id, at:Date.now(), d}))) return false;
+  await DB.del('docs', id); Mirror.drop(id); return true;
+}
+async function untrashDoc(id){
+  const r = await DB.get('trash', id); if (!r) return null;
+  const d = normDoc(r.d); if (!d) return null;
+  if (await DB.get('docs', d.id)) { d.id = uid(); d.name += ' (recuperado)'; }
+  d.updated = Date.now();
+  if (!(await DB.put('docs', d))) return null;
+  await DB.del('trash', id); Mirror.doc(d, true); return d;
+}
+async function dropVersions(id){ for (const k of await DB.keys('vers', id + ':')) await DB.del('vers', k); verLast.delete(id); }
+async function purgeTrash(all){
+  const lim = Date.now() - 30 * 864e5; let n = 0;
+  for (const r of await DB.all('trash')) if (all || (+r.at || 0) < lim) { await DB.del('trash', r.id); await dropVersions(r.id); n++; }
+  return n;
+}
+/* Borra las imágenes y fotos que ya no usa ningún plano, versión ni papelera */
+async function gcImages(){
+  const used = new Set(['logo']);
+  const scan = d => { if (d && Array.isArray(d.ents)) for (const e of d.ents) if (e && e.src) used.add(e.src); };
+  (await DB.all('docs')).forEach(scan); (await DB.all('trash')).forEach(r => scan(r.d)); (await DB.all('vers')).forEach(v => scan(v.doc));
+  let n = 0; for (const k of await DB.keys('imgs')) if (!used.has(k)) { await DB.del('imgs', k); n++; }
+  return n;
+}
+
+/* ---------- Copia de seguridad: aviso cuando hace días que no se hace ---------- */
+const BK = {
+  num(k){ try { return +localStorage.getItem('planos:bk:' + k) || 0; } catch (e) { return 0; } },
+  get last(){ return this.num('last'); },
+  get dirty(){ return this.num('dirty'); },
+  touch(){ if (this.dirty) return; try { localStorage.setItem('planos:bk:dirty', String(Date.now())); } catch (e) {} },
+  done(){ try { localStorage.setItem('planos:bk:last', String(Date.now())); localStorage.removeItem('planos:bk:dirty'); } catch (e) {} },
+  get days(){ return prefs.bkDays == null ? 3 : +prefs.bkDays; },
+  overdue(){ const n = this.days; if (!n || !this.dirty) return false; return Date.now() - (this.last || this.dirty) > n * 864e5; }
+};
+const agoTxt = t => { if (!t) return 'nunca'; const m = Math.round((Date.now() - t) / 60000); if (m < 2) return 'hace un momento'; if (m < 60) return 'hace ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'hace ' + h + (h === 1 ? ' hora' : ' horas'); const d = Math.round(h / 24); return 'hace ' + d + (d === 1 ? ' día' : ' días'); };
+async function backupBlob(){
+  if (doc) await saveNow();
+  const docs = await DB.all('docs'), imgs = await DB.all('imgs'), trash = await DB.all('trash');
+  const data = {app:'planos-cad-backup', v:2, date:Date.now(), docs, imgs, trash, meta:{tarifa:Meta.get('tarifa', {}), empresa:Meta.get('empresa', {})}};
+  return new Blob([JSON.stringify(data)], {type:'application/json'});
+}
+async function doBackup(){
+  let blob; try { blob = await backupBlob(); } catch (e) { toast('No se pudo preparar la copia: ' + (e && e.message || e), 5000); return; }
+  const name = 'Copia planos ' + today().replace(/\//g, '-') + '.planocad';
+  const send = async () => {
+    const r = await saveFile(blob, name, 'application/json');
+    if (r === 'shared' || r === 'downloaded') { BK.done(); toast(isIOS ? 'Copia hecha. Guárdala en Archivos → iCloud Drive.' : 'Copia guardada: ' + name, 4500); if (!$('#home').hidden) renderHome(); }
+    else if (r === 'needs-tap') toast('Copia de seguridad lista', 15000, {label:'Guardar copia', fn:send});
+  };
+  await send();
+}
+/* Recupera una copia: nunca pisa un plano más nuevo; si lo sustituye, antes guarda una versión */
+async function restoreBackup(o){
+  for (const im of o.imgs || []) await putImg(im);
+  let nNew = 0, nUpd = 0, nSkip = 0;
+  for (const d0 of o.docs || []) {
+    const d = normDoc(d0); if (!d) continue;
+    const cur = await DB.get('docs', d.id);
+    if (cur && (+cur.updated || 0) >= (+d.updated || 0)) { nSkip++; continue; }
+    if (cur) { await addVersion(cur, 'Antes de recuperar la copia', true); nUpd++; } else nNew++;
+    await DB.put('docs', d); Mirror.doc(d, true);
+  }
+  for (const r of o.trash || []) if (r && r.id && !(await DB.get('trash', r.id)) && !(await DB.get('docs', r.id))) await DB.put('trash', r);
+  if (o.meta) {
+    const tf = Object.assign({}, (o.meta.tarifa || {}), Meta.get('tarifa', {})); await Meta.set('tarifa', tf);
+    const em = Meta.get('empresa', {}); if (o.meta.empresa && !Object.keys(em).some(k => em[k])) await Meta.set('empresa', o.meta.empresa);
+  }
+  return {nNew, nUpd, nSkip};
+}
 
 /* ---------- Avisos ---------- */
 let toastT = 0;
@@ -1607,6 +1918,7 @@ function entBB0(e){
     case 'text': return bbOf(textBox(e));
     case 'sym': return symBBW(e);
     case 'img': return bbOf(imgCorners(e));
+    case 'photo': { const r = PHOTO_R * doc.sheet.scale; return [e.p[0] - r, e.p[1] - r, e.p[0] + r, e.p[1] + r]; }
   }
   return [0, 0, 0, 0];
 }
@@ -1626,6 +1938,7 @@ function drawEnt(c, e){
     case 'dim': drawPrims(c, dimPrims(e), st); break;
     case 'text': drawPrims(c, textPrims(e), st); break;
     case 'sym': drawSym(c, e); break;
+    case 'photo': drawPrims(c, photoPrims(e), st); break;
     case 'area': {
       if (e.pts.length < 3) break;
       c.beginPath(); c.moveTo(e.pts[0][0], e.pts[0][1]); for (let i = 1; i < e.pts.length; i++) c.lineTo(e.pts[i][0], e.pts[i][1]); c.closePath();
@@ -1663,7 +1976,7 @@ function drawOrder0(){
     if (!visible(e)) continue;
     if (e.t === 'img') im.push(e); else if (e.t === 'area') ar.push(e); else if (e.t === 'wall') wa.push(e);
     else if (e.t === 'sym' && SYMI[e.sym] && SYMI[e.sym].open) op.push(e);
-    else if (e.t === 'text' || e.t === 'dim') tx.push(e); else ot.push(e);
+    else if (e.t === 'text' || e.t === 'dim' || e.t === 'photo') tx.push(e); else ot.push(e);
   }
   return {im, ar, wa, op, ot, tx};
 }
@@ -1687,6 +2000,7 @@ function drawScene(c, vb){
   }
   flush();
   O.tx.filter(inView).forEach(e => drawEnt(c, e));
+  if (doc.budget && doc.budget.showCirc) for (const e of O.ot) if (e.t === 'sym' && e.circ && inView(e)) drawPrims(c, circLabelPrims(e), styleFor(e));
 }
 function drawSheet(c){
   if (!doc.sheet.show) return;
@@ -1800,6 +2114,7 @@ function snapData(){
       case 'dim': P(e.a, 'end', id); P(e.b, 'end', id); break;
       case 'sym': { P(e.p, 'ins', id); const cs = symCornersW(e); cs.forEach(q => P(q, 'end', id)); for (let i = 0; i < 4; i++) { S2(cs[i], cs[(i + 1) % 4], id); P(V.lerp(cs[i], cs[(i + 1) % 4], 0.5), 'mid', id); } break; }
       case 'img': imgCorners(e).forEach(q => P(q, 'end', id)); break;
+      case 'photo': P(e.p, 'ins', id); break;
     }
   }
   snapCache = {ver:sceneVer, pts, segs, circs};
@@ -1862,6 +2177,7 @@ function entDist(e, w){
     case 'text': return inPoly(w, textBox(e)) ? 0 : Infinity;
     case 'sym': { const def = SYMI[e.sym]; if (!def) return Infinity; const g = symGeoE(e), Mi = mInv(symM(e)), l = mApply(Mi, w[0], w[1]), b = g.bb, k = Math.abs(symK(e, def)), pad = 2 / (view.s * k); return (l[0] >= b[0] - pad && l[0] <= b[2] + pad && l[1] >= b[1] - pad && l[1] <= b[3] + pad) ? 0 : Infinity; }
     case 'img': return inPoly(w, imgCorners(e)) ? 0 : Infinity;
+    case 'photo': { const d = V.dist(w, e.p) - PHOTO_R * doc.sheet.scale; return d <= 0 ? 0 : d; }
   }
   return Infinity;
 }
@@ -1872,7 +2188,7 @@ function hitTest(s, type, opts){
   for (const e of order) {
     if (locked(e) && !(opts && opts.any)) continue;
     const d = entDist(e, w);
-    if (d <= tol) { if (d === 0 && (e.t === 'sym' || e.t === 'text')) return e; if (!best || d < best.d - 1e-9) best = {e, d}; if (d === 0 && e.t !== 'wall' && e.t !== 'img') return e; }
+    if (d <= tol) { if (d === 0 && (e.t === 'sym' || e.t === 'text' || e.t === 'photo')) return e; if (!best || d < best.d - 1e-9) best = {e, d}; if (d === 0 && e.t !== 'wall' && e.t !== 'img') return e; }
   }
   return best ? best.e : null;
 }
@@ -1902,6 +2218,11 @@ function selBB(){ let b = null; for (const e of selEnts()) b = bbUnion(b, entBB(
 
 /* ---------- Entidades nuevas ---------- */
 function layerFor(kind, def){
+  if (kind === 'photo') {
+    let L = doc.layers.find(l => l.n === 'Fotos');
+    if (!L) { L = {id:'Lfot', n:'Fotos', col:'#E93D82', vis:true, lock:false}; if (doc.layers.find(l => l.id === L.id)) L.id = 'L' + uid(); doc.layers.push(L); }
+    if (!L.lock) return L.id;
+  }
   if (doc.autoLayer !== false) {
     let n = null;
     if (kind === 'wall') n = 'Muros';
@@ -2076,6 +2397,7 @@ TOOLS.place = {
     const pl = placeAt(ev); draft = null; if (!pl) return;
     const def = SYMI[placeSym]; mark();
     const e = addEnt({t:'sym', sym:placeSym, p:pl.p, rot:pl.rot, prm:Object.assign({}, pl.prm || {}), mx:placeMir || undefined});
+    if (isElec(e)) { const c = autoCircOf(e); if (c) e.circ = c; }
     sel = new Set([e.id]); changed(); requestRender();
     if (def.open && !pl.wall) toast('Consejo: acerca la puerta o ventana a un muro y se encaja sola cortando el muro.', 4000);
   }
@@ -2089,7 +2411,7 @@ function gripsOf(e){
     case 'pline': case 'area': e.pts.forEach((p, i) => G.push({k:i, p})); if (e.t === 'area') G.push({k:'lp', p:e.lp || polyCentroid(e.pts)}); break;
     case 'circle': G.push({k:'mv', p:e.c}, {k:'r', p:[e.c[0] + e.r, e.c[1]]}); break;
     case 'arc': { const q = arcPts(e.c, e.r, e.a0, e.a1, 2); G.push({k:'mv', p:e.c}, {k:'a0', p:q[0]}, {k:'a1', p:q[2]}, {k:'r', p:q[1]}); break; }
-    case 'text': G.push({k:'mv', p:e.p}); break;
+    case 'text': case 'photo': G.push({k:'mv', p:e.p}); break;
     case 'sym': { G.push({k:'mv', p:e.p}); const b = symBBW(e), c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], r = (e.rot || 0) * D2R; const off = Math.max((b[3] - b[1]) / 2, (b[2] - b[0]) / 2) + 34 / view.s; G.push({k:'rot', p:[e.p[0] + Math.sin(r) * off, e.p[1] - Math.cos(r) * off], c:e.p}); void c; break; }
     case 'img': imgCorners(e).forEach((p, i) => G.push({k:'c' + i, p})); G.push({k:'mv', p:V.lerp(imgCorners(e)[0], imgCorners(e)[2], 0.5)}); break;
   }
@@ -2183,7 +2505,7 @@ TOOLS.sel = {
     if (G.kind === 'grip') { if (G.moved) changed(); lastSnap = null; return; }
     if (G.kind === 'move') {
       if (G.moved) { changed(); toast('Movido ' + fmtLenU(V.len(G.d || [0, 0]), Math.max(doc.dec, stepNow() < 1 ? 2 : 0)), 1400); }
-      else if (G.was && !ev.shift) { /* toque en algo ya seleccionado: se queda */ }
+      else if (G.was && !ev.shift) { /* toque en algo ya seleccionado: se queda; si es una foto, se abre */ if (G.hit && G.hit.t === 'photo') openPhoto(G.hit); }
       lastSnap = null; return;
     }
     if (G.kind === 'box') {
@@ -2531,8 +2853,8 @@ function snapMark(c, sp){
   c.stroke();
 }
 const SNAPN = {end:'extremo', mid:'punto medio', cen:'centro', qua:'cuadrante', int:'cruce', per:'perpendicular', near:'sobre la línea', ins:'punto de inserción', pol:'ángulo fijo', wall:'en el muro'};
-const TOOLN = {sel:'Mover', pan:'Mano', wall:'Muro', wallrect:'Habitación', line:'Línea', pline:'Polilínea', rect:'Rectángulo', circle:'Círculo', arc:'Arco', dim:'Cota', text:'Texto', area:'Superficie', measure:'Medir', free:'Boceto', erase:'Goma', place:'Símbolo'};
-const TOOLH = {sel:'Toca para elegir · arrastra para mover', pan:'Arrastra para desplazar', wall:'Toca punto a punto · doble toque termina', wallrect:'Dos esquinas', line:'Dos puntos (toca o arrastra)', pline:'Punto a punto · doble toque termina', rect:'Dos esquinas', circle:'Centro y radio', arc:'Inicio, final y curvatura', dim:'Dos puntos y separación', text:'Toca donde va el texto', area:'Contorno punto a punto', measure:'Dos puntos', free:'Dibuja a mano alzada', erase:'Toca o pasa por encima', place:'Toca para colocar'};
+const TOOLN = {sel:'Mover', pan:'Mano', wall:'Muro', wallrect:'Habitación', line:'Línea', pline:'Polilínea', rect:'Rectángulo', circle:'Círculo', arc:'Arco', dim:'Cota', text:'Texto', area:'Superficie', measure:'Medir', free:'Boceto', erase:'Goma', place:'Símbolo', photo:'Foto'};
+const TOOLH = {sel:'Toca para elegir · arrastra para mover', pan:'Arrastra para desplazar', wall:'Toca punto a punto · doble toque termina', wallrect:'Dos esquinas', line:'Dos puntos (toca o arrastra)', pline:'Punto a punto · doble toque termina', rect:'Dos esquinas', circle:'Centro y radio', arc:'Inicio, final y curvatura', dim:'Dos puntos y separación', text:'Toca donde va el texto', area:'Contorno punto a punto', measure:'Dos puntos', free:'Dibuja a mano alzada', erase:'Toca o pasa por encima', place:'Toca para colocar', photo:'Toca donde hiciste la foto'};
 function updHud(){
   /* El recuadro de ayuda sobre el plano (herramienta, paso, consejo) no se muestra: el usuario no lo quiere ver. */
   $('#hud').hidden = true;
@@ -2642,7 +2964,7 @@ $('#props-hide').addEventListener('click', () => showProps(false));
 $('#props-show').addEventListener('click', () => showProps(true));
 
 /* ---------- Panel de propiedades ---------- */
-const TYPEN = {line:'Línea', wall:'Muro', pline:'Polilínea', circle:'Círculo', arc:'Arco', dim:'Cota', text:'Texto', sym:'Símbolo', area:'Superficie', free:'Boceto', img:'Imagen de fondo'};
+const TYPEN = {line:'Línea', wall:'Muro', pline:'Polilínea', circle:'Círculo', arc:'Arco', dim:'Cota', text:'Texto', sym:'Símbolo', area:'Superficie', free:'Boceto', img:'Imagen de fondo', photo:'Foto'};
 const PALETTE = ['ink', '#FF4D4F', '#F76B15', '#FFB020', '#3BB54A', '#14B8A6', '#3E9BFF', '#8E4EC6', '#E93D82', '#9AA0A6', '#8B5A2B'];
 const LWS = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1, 1.4, 2];
 const uS = () => (UNITS[doc.units] || UNITS.mm).s;
@@ -2716,7 +3038,14 @@ function renderProps(){
       const d = SYMI[e.sym];
       h += F('X', 'px', nv(e.p[0], dec), uS()) + F('Y', 'py', nv(dispY(e.p[1]), dec), uS()) + F('Giro', 'rot', fmtNum(dispAngDeg(e.rot || 0), 2), '°') + F('Escala', 'sc', fmtNum(+e.sc || 1, 3), '×');
       if (d && d.pk) { const p = Object.assign({}, d.prm, e.prm); for (const k of d.pk) h += F(k.n, 'prm:' + k.k, k.u ? nv(p[k.k]) : fmtNum(p[k.k], 0), k.u ? uS() : ''); }
+      if (isElec(e)) h += SEL('Circuito', 'circ', e.circ || '', CIRC_OPTS(), {full:1});
       h += `</div><div class="row">${BTN('Simetría ↔', 'mx', 'mirror')}${BTN('Simetría ↕', 'my', 'mirror')}</div><div class="pg">`;
+    } else if (e.t === 'photo') {
+      const im = e.src && phThumbs.get(e.src);
+      h += `</div><button class="ph-th" type="button" data-act="pview">${im ? `<img src="${im}" alt="">` : '<span>Sin foto: toca para hacerla</span>'}</button><div class="pg">`;
+      h += F('Número', 'pn', fmtNum(+e.n || 0, 0), '') + `<span></span><label class="fld" style="grid-column:1/-1"><span>Nota</span><textarea data-f="pnote" rows="3">${hesc(e.note || '')}</textarea></label>`;
+      h += `</div><div class="row">${BTN(e.src ? 'Ver y medir' : 'Hacer foto', 'pview', 'camera', 'pri')}</div><div class="pg">`;
+      if (e.src && !phThumbs.has(e.src)) loadThumb(e.src);
     } else if (e.t === 'img') {
       h += F('Ancho real', 'iw', nv(e.w), uS()) + F('Opacidad', 'op', fmtNum((e.op == null ? 0.6 : e.op) * 100, 0), '%') + F('Giro', 'rot', fmtNum(dispAngDeg(e.rot || 0), 2), '°');
       h += `</div><div class="row">${BTN('Calibrar escala', 'calib', 'calib', 'pri')}</div><p class="hint">Calibrar: toca dos puntos de la imagen cuya distancia real conozcas y escríbela.</p><div class="pg">`;
@@ -2724,11 +3053,13 @@ function renderProps(){
     h += `</div>`;
   } else {
     h += `<div class="ph"><h3>${list.length} objetos</h3></div>`;
+    const el = list.filter(isElec);
+    if (el.length) { const c0 = el.every(x => (x.circ || '') === (el[0].circ || '')) ? (el[0].circ || '') : '*'; h += `<div class="pg">${SEL('Circuito de los ' + el.length + ' símbolos eléctricos', 'circm', c0, (c0 === '*' ? [['*', 'Varios']] : []).concat(CIRC_OPTS()), {full:1})}</div>`; }
   }
   if (list.length) {
     const e = list[0];
     h += `<div class="pg">${SEL('Capa', 'L', list.every(x => x.L === e.L) ? e.L : '', [['', '—']].concat(doc.layers.map(l => [l.id, l.n])), {full:1})}`;
-    if (!list.every(x => x.t === 'img')) h += SEL('Grosor', 'lw', list.every(x => (x.lw || '') === (e.lw || '')) ? (e.lw || '') : '', [['', 'Por defecto']].concat(LWS.map(v => [v, fmtNum(v, 2) + ' mm']))) + SEL('Tipo de línea', 'lt', e.lt || 'cont', LTYPES);
+    if (!list.every(x => x.t === 'img' || x.t === 'photo')) h += SEL('Grosor', 'lw', list.every(x => (x.lw || '') === (e.lw || '')) ? (e.lw || '') : '', [['', 'Por defecto']].concat(LWS.map(v => [v, fmtNum(v, 2) + ' mm']))) + SEL('Tipo de línea', 'lt', e.lt || 'cont', LTYPES);
     h += `</div>`;
     const cur = list.every(x => (x.col || '') === (e.col || '')) ? (e.col || '') : null;
     h += `<div class="fld"><span>Color</span><div class="pal">` + `<button class="sw" type="button" data-col="" aria-pressed="${cur === ''}" title="De la capa" style="background:conic-gradient(#FF4D4F 0 25%,#3BB54A 0 50%,#3E9BFF 0 75%,#FFB020 0)"></button>` + PALETTE.map(c => `<button class="sw${c === 'ink' ? ' ink' : ''}" type="button" data-col="${c}" aria-pressed="${cur === c}" title="${c === 'ink' ? 'Blanco o negro según el fondo' : c}"${c !== 'ink' ? ` style="background:${c}"` : ''}></button>`).join('') + `<label class="sw" title="Otro color" style="background:linear-gradient(135deg,#fff,#888)"><input type="color" data-f="colx" value="${/^#/.test(e.col || '') ? e.col : '#ff8800'}"></label></div></div>`;
@@ -2755,6 +3086,7 @@ $('#props-body').addEventListener('change', e => {
   else if (f === 'lt') list.forEach(x => { if (raw && raw !== 'cont') x.lt = raw; else delete x.lt; });
   else if (f === 'colx') list.forEach(x => { x.col = raw; });
   else if (f === 'mvx' || f === 'mvy') { if (isFinite(num)) list.forEach(x => moveEnt(x, f === 'mvx' ? [L(num), 0] : [0, -L(num)])); }
+  else if (f === 'circm') { if (raw !== '*') list.forEach(x => { if (isElec(x)) { if (raw) x.circ = raw; else delete x.circ; } }); }
   else if (e1) {
     const x = e1;
     switch (f) {
@@ -2775,6 +3107,9 @@ $('#props-body').addEventListener('change', e => {
       case 'rot': if (isFinite(num)) x.rot = normDeg(-num); break;
       case 'px': if (isFinite(num)) x.p = [L(num), x.p[1]]; break; case 'py': if (isFinite(num)) x.p = [x.p[0], -L(num)]; break;
       case 'sc': if (num > 0) x.sc = num; break;
+      case 'circ': if (raw) x.circ = raw; else delete x.circ; break;
+      case 'pnote': x.note = raw; break;
+      case 'pn': if (num > 0) x.n = Math.round(num); break;
       case 'iw': if (num > 0) { const r = L(num) / x.w; x.w *= r; x.h *= r; } break;
       case 'op': if (isFinite(num)) x.op = clamp(num / 100, 0.05, 1); break;
       default:
@@ -2807,6 +3142,7 @@ async function doAct(a){
       if (sel.size) toast('Todo el plano elegido: arrastra cualquier parte para moverlo entero', 3500); else toast('El plano está vacío', 2000);
       break;
     case 'bgimg': $('#img-in').click(); break;
+    case 'pview': { const x = list[0]; if (x && x.t === 'photo') openPhoto(x); break; }
     case 'dup': { if (!list.length) return; mark(); const st = Math.max(stepNow() * 10, 10 / view.s * 2); const ids = []; list.forEach(x => { const n = clone(x); n.id = uid(); moveEnt(n, [st, st]); doc.ents.push(n); ids.push(n.id); }); sel = new Set(ids); changed(); break; }
     case 'rot90': mark(); list.forEach(x => rotEnt(x, list.length === 1 && x.p ? x.p : c, -90)); changed(); break;
     case 'rotn': { const v = await ask('Girar', 'Grados en sentido antihorario (negativo: horario).', {input:'45', label:'Ángulo (°)'}); const n = parseNum(v); if (!isFinite(n)) return; mark(); list.forEach(x => rotEnt(x, list.length === 1 && x.p ? x.p : c, -n)); changed(); break; }
@@ -2847,6 +3183,182 @@ TOOLS.calib = twoPoint(async (a, b) => {
   x.p = V.add(a, V.mul(V.sub(x.p, a), k)); x.w *= k; x.h *= k; sel = new Set([x.id]); changed(); toast('Imagen calibrada', 2000);
 }, {snap:{noSnap:true, noGrid:true}});
 TOOLN.calib = 'Calibrar'; TOOLH.calib = 'Toca dos puntos de una medida conocida';
+
+/* ===================== Fotos con nota en el plano =====================
+   Una marca numerada en el sitio donde se hizo la foto. Al tocarla se ve la foto, se escribe la nota
+   y se puede medir sobre ella tras calibrar con una medida conocida. La foto se guarda reducida (2000 px). */
+const PHOTO_R = 3.1; /* radio de la marca en mm de papel */
+function photoPrims(e){
+  const sc = doc.sheet.scale, r = PHOTO_R * sc;
+  return [
+    {t:'c', x:e.p[0], y:e.p[1], r:r * 1.32, th:0.9},
+    {t:'c', x:e.p[0], y:e.p[1], r, f:'ink', nw:1},
+    {t:'x', x:e.p[0], y:e.p[1], s:String(e.n || '·'), size:(String(e.n || '').length > 2 ? 2.4 : 3.1) * sc, anchor:'middle', base:'mid', bold:true, c:'#FFFFFF'}
+  ];
+}
+const nextPhotoN = () => doc.ents.reduce((m, e) => e.t === 'photo' ? Math.max(m, +e.n || 0) : m, 0) + 1;
+TOOLS.photo = {
+  down(ev){ setCur(ev, {noSnap:true}); }, move(){}, hover(ev){ setCur(ev, {noSnap:true}); requestRender(); },
+  up(ev){
+    const sp = setCur(ev, {noSnap:true}); mark();
+    const e = addEnt({t:'photo', p:sp.w, n:nextPhotoN(), note:'', date:Date.now()});
+    sel = new Set([e.id]); changed(); openPhoto(e, true);
+  }
+};
+const phScale = e => e && e.cal && V.dist(e.cal.a, e.cal.b) > 0 ? e.cal.mm / V.dist(e.cal.a, e.cal.b) : 0;
+/* medidas de la foto en un PDF: k = mm de papel por píxel de la foto */
+function photoMeasurePrims(e, x0, y0, k, P){
+  const T = q => [x0 + q[0] * k, y0 + q[1] * k], scl = phScale(e);
+  const add = (a, b, col, txt, dash) => {
+    const A = T(a), B = T(b), m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], tw = textW(txt, 2.8, true) + 2.4;
+    P.push({t:'p', pts:[A, B], w:0.5, c:col, dash:dash ? [1.5, 1] : null});
+    [A, B].forEach(q => P.push({t:'c', x:q[0], y:q[1], r:0.8, w:0, fill:col}));
+    P.push({t:'p', pts:[[m[0] - tw / 2, m[1] - 2.2], [m[0] + tw / 2, m[1] - 2.2], [m[0] + tw / 2, m[1] + 2.2], [m[0] - tw / 2, m[1] + 2.2]], close:true, w:0, fill:'#FFFFFF'});
+    P.push({t:'x', x:m[0], y:m[1], s:txt, size:2.8, anchor:'middle', base:'mid', bold:true, c:col});
+  };
+  if (e.cal) add(e.cal.a, e.cal.b, '#1F6FEB', '= ' + fmtLenU(e.cal.mm, 0), true);
+  (e.ms || []).forEach(q => add(q.a, q.b, '#C25E00', scl ? fmtLenU(V.dist(q.a, q.b) * scl, 0) : '?'));
+}
+/* miniaturas para el panel de propiedades */
+const phThumbs = new Map();
+async function loadThumb(src){
+  if (phThumbs.has(src)) return; phThumbs.set(src, '');
+  const r = await DB.get('imgs', src); if (!r || !r.data) return;
+  try {
+    const im = await loadImg(r.data), k = Math.min(1, 480 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    phThumbs.set(src, c.toDataURL('image/jpeg', 0.8));
+    if (!$('#props-body').contains(document.activeElement)) { $('#props-body').dataset.sig = ''; renderProps(); }
+  } catch (err) {}
+}
+/* Ventana de la foto */
+let phE = null, phIm = null, phMode = null, phPts = [], phHover = null, phDown = false, phView = null;
+async function openPhoto(e, isNew){
+  phE = e; phIm = null; phMode = null; phPts = []; phHover = null;
+  $('#mp-t').textContent = 'Foto ' + (e.n || '') + (e.date && e.src ? ' · ' + dateTxt(e.date) : '');
+  $('#ph-note').value = e.note || '';
+  $('#m-photo').hidden = false;
+  phUI(); phDraw();
+  if (e.src) { const r = await DB.get('imgs', e.src); if (r && r.data && phE === e) { try { phIm = await loadImg(r.data); } catch (err) { phIm = null; } } }
+  phUI(); phDraw();
+  void isNew;
+}
+function phUI(){
+  const has = !!phIm, e = phE; if (!e) return;
+  $('#ph-empty').hidden = has; $('#ph-tools').hidden = !has;
+  $$('#ph-tools [data-pa="cal"]').forEach(b => b.setAttribute('aria-pressed', String(phMode === 'cal')));
+  $$('#ph-tools [data-pa="mea"]').forEach(b => b.setAttribute('aria-pressed', String(phMode === 'mea')));
+  $('#ph-tools [data-pa="undo"]').hidden = !(e.ms && e.ms.length);
+  let t = '';
+  if (!has) t = 'Haz la foto desde donde marcaste el punto del plano. Se guarda en el plano, sin internet.';
+  else if (phMode === 'cal') t = phPts.length ? 'Ahora el otro extremo. Arrastra para afinar: la lupa te ayuda.' : 'Toca los dos extremos de algo cuya medida conozcas (un azulejo, el ancho de una puerta…) y escribe cuánto mide.';
+  else if (phMode === 'mea') t = !phScale(e) ? 'Primero calibra con una medida conocida.' : phPts.length ? 'Ahora el otro extremo.' : 'Toca los dos extremos de lo que quieras medir. La medida vale para cosas en el mismo plano que la referencia y con la foto hecha de frente.';
+  else t = phScale(e) ? 'Calibrada: ' + fmtLenU(e.cal.mm, 0) + ' de referencia. Pulsa «Medir en la foto» para medir.' : 'Para medir sobre la foto, calibra primero con una medida que conozcas.';
+  $('#ph-hint').textContent = t;
+}
+function phFit(){
+  const box = $('#ph-view'), w = box.clientWidth, h = box.clientHeight;
+  if (!phIm) return null;
+  const iw = phIm.naturalWidth, ih = phIm.naturalHeight, k = Math.min(w / iw, h / ih);
+  return {k, ox:(w - iw * k) / 2, oy:(h - ih * k) / 2, w, h, iw, ih};
+}
+function phDraw(){
+  const c = $('#ph-cv'), box = $('#ph-view'), r = window.devicePixelRatio || 1, w = box.clientWidth, h = box.clientHeight;
+  if (!w || !h) return;
+  if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); }
+  const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#111'; g.fillRect(0, 0, c.width, c.height);
+  phView = phFit(); if (!phView) return;
+  const {k, ox, oy, iw, ih} = phView, e = phE, scl = phScale(e);
+  g.setTransform(r, 0, 0, r, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(phIm, ox, oy, iw * k, ih * k);
+  const S = q => [ox + q[0] * k, oy + q[1] * k];
+  const seg = (a, b, col, txt, dash) => {
+    const A = S(a), B = S(b);
+    g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 5; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke();
+    g.strokeStyle = col; g.lineWidth = 2.5; g.setLineDash(dash ? [8, 5] : []); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke(); g.setLineDash([]);
+    g.fillStyle = col; [A, B].forEach(q => { g.beginPath(); g.arc(q[0], q[1], 4.5, 0, Math.PI * 2); g.fill(); });
+    if (txt) { g.font = '700 14px system-ui,-apple-system,sans-serif'; const tw = g.measureText(txt).width + 12, m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; g.fillStyle = 'rgba(255,255,255,.94)'; g.beginPath(); g.roundRect ? g.roundRect(m[0] - tw / 2, m[1] - 12, tw, 24, 7) : g.rect(m[0] - tw / 2, m[1] - 12, tw, 24); g.fill(); g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, m[0], m[1] + 1); }
+    g.restore();
+  };
+  if (e.cal) seg(e.cal.a, e.cal.b, '#1F6FEB', '= ' + fmtLenU(e.cal.mm, 0), true);
+  (e.ms || []).forEach(q => seg(q.a, q.b, '#E07B00', scl ? fmtLenU(V.dist(q.a, q.b) * scl, 0) : '?'));
+  if (phMode && phPts.length === 1 && phHover) seg(phPts[0], phHover, phMode === 'cal' ? '#1F6FEB' : '#E07B00', phMode === 'mea' && scl ? fmtLenU(V.dist(phPts[0], phHover) * scl, 0) : '', phMode === 'cal');
+  else if (phMode && phPts.length === 1) { const A = S(phPts[0]); g.fillStyle = phMode === 'cal' ? '#1F6FEB' : '#E07B00'; g.beginPath(); g.arc(A[0], A[1], 5, 0, Math.PI * 2); g.fill(); }
+  /* lupa: amplía alrededor del dedo para poner el punto con precisión */
+  if (phMode && phHover && phDown) {
+    const P = S(phHover), R = 62, z = 3, cx = P[0] < w / 2 ? w - R - 12 : R + 12, cy = R + 12;
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
+    g.fillStyle = '#111'; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    g.translate(cx, cy); g.scale(z, z); g.translate(-P[0], -P[1]); g.drawImage(phIm, ox, oy, iw * k, ih * k);
+    g.restore();
+    g.save(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = phMode === 'cal' ? '#4C8DFF' : '#FF9A1F'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 14, cy); g.lineTo(cx + 14, cy); g.moveTo(cx, cy - 14); g.lineTo(cx, cy + 14); g.stroke(); g.restore();
+  }
+}
+function phPoint(ev){
+  const v = phView; if (!v) return null;
+  const rc = $('#ph-cv').getBoundingClientRect(), x = (ev.clientX - rc.left - v.ox) / v.k, y = (ev.clientY - rc.top - v.oy) / v.k;
+  return [clamp(x, 0, v.iw), clamp(y, 0, v.ih)];
+}
+const phCv = $('#ph-cv');
+phCv.addEventListener('pointerdown', ev => { if (!phMode || !phIm) return; ev.preventDefault(); phCv.setPointerCapture(ev.pointerId); phDown = true; phHover = phPoint(ev); phDraw(); });
+phCv.addEventListener('pointermove', ev => { if (!phMode || !phIm) return; if (!phDown && ev.pointerType === 'touch') return; phHover = phPoint(ev); phDraw(); });
+phCv.addEventListener('pointercancel', () => { phDown = false; phDraw(); });
+phCv.addEventListener('pointerup', async ev => {
+  if (!phMode || !phIm || !phDown) return;
+  phDown = false; const p = phPoint(ev) || phHover; phHover = p;
+  if (!phPts.length) { phPts = [p]; phUI(); phDraw(); return; }
+  const a = phPts[0], b = p; phPts = [];
+  if (V.dist(a, b) * phView.k < 6) { phUI(); phDraw(); return; }
+  const e = phE;
+  if (phMode === 'cal') {
+    const v = await ask('Calibrar la foto', 'Medida real entre los dos puntos que has tocado.', {input:'', label:'Medida (' + uS() + ')'});
+    const n = parseNum(v);
+    if (n > 0) { mark(); e.cal = {a, b, mm:n * uK()}; changed(); phMode = 'mea'; }
+  } else {
+    if (!phScale(e)) { toast('Primero calibra con una medida conocida', 3000); phMode = 'cal'; }
+    else { mark(); e.ms = (e.ms || []).concat([{a, b}]); changed(); toast('Medida: ' + fmtLenU(V.dist(a, b) * phScale(e), 0), 3000); }
+  }
+  phHover = null; phUI(); phDraw();
+});
+window.addEventListener('resize', () => { if (!$('#m-photo').hidden) phDraw(); });
+async function addPhotoFile(f){
+  const e = phE; if (!e || !f) return;
+  $('#ph-hint').textContent = 'Guardando la foto…';
+  try {
+    const im0 = await loadImg(await readURL(f)), k = Math.min(1, 2000 / Math.max(im0.naturalWidth, im0.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im0.naturalWidth * k)); c.height = Math.max(1, Math.round(im0.naturalHeight * k));
+    c.getContext('2d').drawImage(im0, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', 0.84), id = 'pho' + uid();
+    if (!(await putImg({id, data}))) throw new Error('no queda espacio en este dispositivo');
+    mark(); e.src = id; e.iw = c.width; e.ih = c.height; e.date = f.lastModified || Date.now(); e.ms = []; delete e.cal; changed();
+    phThumbs.delete(id); loadThumb(id);
+    phIm = await loadImg(data); phMode = null; phPts = [];
+    $('#mp-t').textContent = 'Foto ' + (e.n || '') + ' · ' + dateTxt(e.date);
+    phUI(); phDraw(); setTimeout(() => $('#ph-note').focus(), 80);
+  } catch (err) { toast('No se pudo guardar la foto: ' + (err && err.message || err), 5000); phUI(); }
+}
+['#ph-cam', '#ph-lib'].forEach(s => $(s).addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) addPhotoFile(f); }));
+function closePhoto(){
+  const e = phE; $('#m-photo').hidden = true; phE = null; phIm = null; phMode = null; phPts = [];
+  if (!e) return;
+  /* un punto sin foto ni nota no sirve: se quita */
+  if (!e.src && !(e.note || '').trim() && entById(e.id)) { doc.ents = doc.ents.filter(x => x.id !== e.id); sel.delete(e.id); changed(); }
+  else { $('#props-body').dataset.sig = ''; renderProps(); requestRender(); }
+}
+$('#m-photo').addEventListener('click', async ev => {
+  if (ev.target === $('#m-photo')) { closePhoto(); return; }
+  const b = ev.target.closest('[data-pa]'); if (!b || !phE) return;
+  const a = b.dataset.pa;
+  if (a === 'close') closePhoto();
+  else if (a === 'cam') $('#ph-cam').click();
+  else if (a === 'lib') $('#ph-lib').click();
+  else if (a === 'cal' || a === 'mea') { phMode = phMode === a ? null : a; phPts = []; phHover = null; if (a === 'mea' && !phScale(phE)) phMode = 'cal'; phUI(); phDraw(); }
+  else if (a === 'undo') { if (phE.ms && phE.ms.length) { mark(); phE.ms = phE.ms.slice(0, -1); changed(); phUI(); phDraw(); } }
+  else if (a === 'del') { if (await ask('Borrar la foto ' + (phE.n || ''), 'Se quita del plano con su nota y sus medidas.', {yes:'Borrar', danger:true})) { const id = phE.id; mark(); doc.ents = doc.ents.filter(x => x.id !== id); sel.delete(id); changed(); phE = null; $('#m-photo').hidden = true; } }
+});
+$('#ph-note').addEventListener('focus', () => { if (phE) mark(); });
+$('#ph-note').addEventListener('input', e => { if (!phE) return; phE.note = e.target.value; scheduleSave(); });
 
 /* ---------- Barra de estado ---------- */
 function updStatus(){
@@ -2908,12 +3420,12 @@ $('#keypad').addEventListener('click', e => {
 });
 
 /* ---------- Teclado (Mac o iPad con teclado) ---------- */
-const KEYT = {v:'sel', h:'pan', w:'wall', q:'wallrect', l:'line', p:'pline', r:'rect', c:'circle', a:'arc', d:'dim', t:'text', s:'area', m:'measure', b:'free', e:'erase'};
+const KEYT = {v:'sel', h:'pan', w:'wall', q:'wallrect', l:'line', p:'pline', r:'rect', c:'circle', a:'arc', d:'dim', t:'text', s:'area', m:'measure', b:'free', e:'erase', k:'photo'};
 document.addEventListener('keydown', e => {
   const tg = e.target, inField = tg && tg.matches && tg.matches('input,textarea,select');
   if (e.key === ' ' && !inField) { spaceDown = true; cv.classList.add('pan'); e.preventDefault(); return; }
   const modal = $$('.modal').find(m => !m.hidden) || (!$('#home').hidden ? $('#home') : null);
-  if (modal) { if (e.key === 'Escape' && modal.classList.contains('modal')) modal.hidden = true; return; }
+  if (modal) { if (e.key === 'Escape' && modal.classList.contains('modal')) { if (modal.id === 'm-photo') closePhoto(); else modal.hidden = true; } return; }
   if (inField) return;
   const mod = e.metaKey || e.ctrlKey;
   if (mod && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
@@ -2966,7 +3478,7 @@ function openText(ent, pos){
   };
 }
 $('#tx-s').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('#tx-ok').click(); });
-cv.addEventListener('dblclick', e => { const h = hitTest(local(e), 'mouse'); if (h && h.t === 'text') openText(h); else if (h && h.t === 'area') { sel = new Set([h.id]); showProps(true); } });
+cv.addEventListener('dblclick', e => { const h = hitTest(local(e), 'mouse'); if (h && h.t === 'photo') openPhoto(h); else if (h && h.t === 'text') openText(h); else if (h && h.t === 'area') { sel = new Set([h.id]); showProps(true); } });
 
 /* Lámina, escala y cajetín */
 function openSheet(focusTb){
@@ -3062,13 +3574,111 @@ $('#layers-body').addEventListener('change', e => {
 $('#ly-add').addEventListener('click', () => { mark(); const id = 'L' + uid(); doc.layers.push({id, n:'Capa ' + (doc.layers.length + 1), col:null, vis:true, lock:false}); doc.cur = id; changed(); openLayers(); });
 $('#ly-auto').addEventListener('change', e => { doc.autoLayer = e.target.checked; changed(); });
 
-/* Medición y presupuesto */
-function takeoff(){
-  const rows = [];
-  const syms = new Map();
-  for (const e of doc.ents) if (e.t === 'sym') { const d = SYMI[e.sym]; if (!d) continue; const r = syms.get(e.sym) || {key:'sym:' + e.sym, n:d.n, cat:d.cat, q:0, u:'ud'}; r.q++; syms.set(e.sym, r); }
-  const cats = CATS.map(c => c.k);
-  [...syms.values()].sort((a, b) => cats.indexOf(a.cat) - cats.indexOf(b.cat) || a.n.localeCompare(b.n)).forEach(r => rows.push(r));
+/* ===================== Medición y presupuesto ===================== */
+/* Circuitos de una vivienda según la ITC-BT-25 */
+const CIRCS = [
+  ['C1', 'Iluminación'], ['C2', 'Tomas de uso general y frigorífico'], ['C3', 'Cocina y horno'], ['C4', 'Lavadora, lavavajillas y termo'],
+  ['C5', 'Tomas de baño y auxiliares de cocina'], ['C6', 'Iluminación adicional'], ['C7', 'Tomas de uso general adicional'], ['C8', 'Calefacción eléctrica'],
+  ['C9', 'Aire acondicionado'], ['C10', 'Secadora'], ['C11', 'Automatización y seguridad'], ['C12', 'Circuito adicional (C3, C4 o C5)'], ['C13', 'Recarga del vehículo eléctrico']
+];
+const CIRCN = Object.fromEntries(CIRCS);
+const CIRC_OPTS = () => [['', 'Sin circuito']].concat(CIRCS.map(([k, n]) => [k, k + ' · ' + n]));
+const ELEC_CATS = new Set(['tomas', 'mec', 'luz', 'cuadros', 'telecom', 'seguridad', 'energia', 'pci']);
+const BUDGET_CATS = new Set([...ELEC_CATS, 'fonta']);
+const isElec = e => e && e.t === 'sym' && SYMI[e.sym] && ELEC_CATS.has(SYMI[e.sym].cat);
+/* Circuito que le toca a cada símbolo (lo que no está aquí se deja para elegir a mano) */
+const AUTO_C = {};
+[['C1', ['interruptor', 'interruptor-doble', 'interruptor-bipolar', 'conmutador', 'conmutador-doble', 'cruzamiento', 'pulsador', 'pulsador-luminoso', 'regulador', 'temporizado', 'detector-mov', 'detector-techo', 'telerruptor', 'pulsador-timbre', 'timbre', 'zumbador']],
+ ['C2', ['enchufe', 'enchufe-doble', 'enchufe-triple', 'enchufe-usb', 'enchufe-sin-tt', 'enchufe-suelo', 'enchufe-ordenador', 'enchufe-estanco']],
+ ['C3', ['enchufe-25']], ['C4', ['toma-lavadora', 'toma-termo', 'termo']], ['C8', ['radiador-el']], ['C9', ['toma-aa', 'split', 'cassette']],
+ ['C11', ['central-alarma', 'teclado', 'actuador', 'pantalla-dom', 'motor-persiana', 'pulsador-persiana']], ['C13', ['toma-ve']]
+].forEach(([c, ids]) => ids.forEach(id => { AUTO_C[id] = c; }));
+function autoCircOf(e){
+  const d = SYMI[e.sym]; if (!d) return '';
+  let c = AUTO_C[e.sym] || (d.cat === 'luz' && e.sym !== 'lampara-pie' ? 'C1' : '');
+  /* las tomas de uso general de un baño o de la cocina van al C5 */
+  if (c === 'C2') {
+    const r = (e.rot || 0) * D2R, ins = [e.p, [e.p[0] - Math.sin(r) * 150, e.p[1] + Math.cos(r) * 150]];
+    const room = doc.ents.find(a => a.t === 'area' && a.pts && a.pts.length > 2 && ins.some(q => inPoly(q, a.pts)));
+    if (room && /ba[ñn]o|aseo|cocina/i.test(room.name || '')) c = 'C5';
+  }
+  return c;
+}
+function autoCircuits(){
+  const list = doc.ents.filter(e => isElec(e) && !e.circ);
+  let n = 0, marked = false;
+  for (const e of list) { const c = autoCircOf(e); if (c) { if (!marked) { mark(); marked = true; } e.circ = c; n++; } }
+  const left = doc.ents.filter(e => isElec(e) && !e.circ).length;
+  if (n) changed();
+  toast(n ? n + ' símbolos con su circuito' + (left ? ' · ' + left + ' sin circuito: elígelo tú en Propiedades' : '') : left ? 'Quedan ' + left + ' símbolos sin circuito: elige el suyo en Propiedades' : 'Todos los símbolos ya tienen circuito', 5000);
+}
+/* etiqueta «C2» junto a cada símbolo, si se ha pedido ver los circuitos */
+function circLabelPrims(e){
+  if (!e.circ || !doc.budget || !doc.budget.showCirc) return [];
+  const b = symBBW(e), sc = doc.sheet.scale;
+  return [{t:'x', x:b[2] + 0.6 * sc, y:b[1] + 0.9 * sc, s:e.circ, size:2.2 * sc, anchor:'start', base:'mid', bold:true}];
+}
+
+/* Datos del presupuesto de cada plano */
+function budgetOf(d){
+  const E = Meta.get('empresa', {});
+  if (!d.budget) d.budget = {};
+  const B = d.budget;
+  if (B.iva == null) B.iva = E.iva != null && E.iva !== '' ? +E.iva : 21;
+  if (B.valid == null) B.valid = E.valid != null && E.valid !== '' ? +E.valid : 30;
+  if (B.notes == null) B.notes = E.cond || '';
+  if (!B.group) B.group = 'circ';
+  if (!Array.isArray(B.extras)) B.extras = [];
+  return B;
+}
+/* Precios: los del plano mandan; si no hay, los de «Mi tarifa» */
+function tKey(key){
+  if (key.indexOf('len:') === 0) { const L = doc.layers.find(l => l.id === key.slice(4)); return 'len:' + (L ? L.n : key.slice(4)); }
+  if (key.indexOf('area:') === 0) return 'area';
+  return key;
+}
+function docPrice(key){ const v = doc.prices[key]; if (v == null) return null; if (typeof v === 'number') return {m:v, o:0}; return {m:+v.m || 0, o:+v.o || 0}; }
+function priceOf(key){
+  const d = docPrice(key); if (d) return Object.assign({src:'doc'}, d);
+  const t = Meta.get('tarifa', {})[tKey(key)]; if (t && (+t.m || +t.o)) return {m:+t.m || 0, o:+t.o || 0, src:'tarifa'};
+  return {m:0, o:0, src:null};
+}
+function setPrice(key, part, raw){
+  const p = priceOf(key), cur = {m:p.m, o:p.o}, v = parseNum(raw);
+  cur[part] = isFinite(v) && v > 0 ? v : 0;
+  const emptyBoth = String(raw).trim() === '' && !cur.m && !cur.o;
+  if (emptyBoth) delete doc.prices[key]; else doc.prices[key] = cur;
+}
+const money = v => (+v || 0).toLocaleString('es-ES', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
+const qtyTxt = r => (r.u === 'ud' && Number.isInteger(r.q) ? String(r.q) : fmtNum(r.q, 2)) + ' ' + r.u;
+function grpLabel(r, g){
+  if (g === 'none') return '';
+  if (r.extra) return 'Otras partidas';
+  if (!r.cat) return 'Obra y superficies';
+  if (g === 'circ' && ELEC_CATS.has(r.cat)) return r.circ ? r.circ + ' · ' + CIRCN[r.circ] : 'Sin circuito';
+  const c = CATS.find(x => x.k === r.cat); return c ? c.n : 'Otros';
+}
+function grpRank(label){
+  const i = CIRCS.findIndex(c => label.indexOf(c[0] + ' · ') === 0); if (i >= 0) return i;
+  if (label === 'Sin circuito') return 50;
+  const j = CATS.findIndex(c => c.n === label); if (j >= 0) return 100 + j;
+  if (label === 'Obra y superficies') return 500;
+  if (label === 'Otras partidas') return 600;
+  return 400;
+}
+/* Filas de la medición, con precio, importe y grupo (circuito o tipo) */
+function takeoff(opts){
+  opts = opts || {};
+  const B = budgetOf(doc), g = B.group || 'circ', showAll = opts.all != null ? opts.all : !!B.all;
+  const rows = [], syms = new Map();
+  for (const e of doc.ents) if (e.t === 'sym') {
+    const d = SYMI[e.sym]; if (!d) continue;
+    const c = ELEC_CATS.has(d.cat) ? (e.circ || '') : '';
+    const k = (g === 'circ' ? c + '|' : '') + e.sym;
+    const r = syms.get(k) || {key:'sym:' + e.sym, n:d.n, cat:d.cat, q:0, u:'ud', circ:g === 'circ' ? c : ''};
+    r.q++; syms.set(k, r);
+  }
+  syms.forEach(r => rows.push(r));
   const walls = doc.ents.filter(e => e.t === 'wall');
   if (walls.length) {
     const L = walls.reduce((s, w) => s + V.dist(w.a, w.b), 0) / 1000, A = walls.reduce((s, w) => s + V.dist(w.a, w.b) * (+w.h || doc.wallH), 0) / 1e6;
@@ -3078,30 +3688,336 @@ function takeoff(){
   for (const e of doc.ents) { let l = 0; if (e.t === 'line') l = V.dist(e.a, e.b); else if (e.t === 'pline') l = polyLen(e.pts, e.closed); else if (e.t === 'arc') l = e.r * (e.a1 - e.a0) * D2R; else if (e.t === 'circle') l = 2 * Math.PI * e.r; if (l) { const L = layerOf(e); byLayer.set(L.id, (byLayer.get(L.id) || 0) + l); } }
   for (const [id, l] of byLayer) { const L = doc.layers.find(x => x.id === id); rows.push({key:'len:' + id, n:'Líneas · ' + (L ? L.n : id), q:l / 1000, u:'m'}); }
   const areas = doc.ents.filter(e => e.t === 'area');
-  areas.forEach((a, i) => rows.push({key:'area:' + a.id, n:'Superficie · ' + (a.name || 'sin nombre ' + (i + 1)), q:Math.abs(polyArea(a.pts)) / 1e6, u:'m²', area:true}));
+  areas.forEach((a, i) => rows.push({key:'area:' + a.id, n:'Superficie · ' + (a.name || 'sin nombre ' + (i + 1)), q:Math.abs(polyArea(a.pts)) / 1e6, u:'m²'}));
   if (areas.length > 1) rows.push({key:'area:total', n:'Superficie total', q:areas.reduce((s, a) => s + Math.abs(polyArea(a.pts)), 0) / 1e6, u:'m²', total:true});
-  rows.forEach(r => { r.p = +doc.prices[r.key] || 0; r.sub = r.q * r.p; });
-  return rows;
+  rows.forEach(r => { const p = r.total ? {m:0, o:0, src:null} : priceOf(r.key); r.m = p.m; r.o = p.o; r.src = p.src; r.p = p.m + p.o; r.sub = r.total ? 0 : r.q * r.p; });
+  let out = rows.filter(r => showAll || r.p > 0 || r.total || !r.cat || BUDGET_CATS.has(r.cat));
+  B.extras.forEach(x => { const m = +x.m || 0, o = +x.o || 0, q = +x.q || 0; out.push({key:'x:' + x.id, extra:x, n:x.n || '', q, u:x.u || 'ud', m, o, p:m + o, sub:q * (m + o), src:'doc'}); });
+  out.forEach(r => { r.grp = grpLabel(r, g); });
+  const cats = CATS.map(c => c.k);
+  out.sort((a, b) => {
+    const g = grpRank(a.grp) - grpRank(b.grp) || a.grp.localeCompare(b.grp); if (g) return g;
+    if (a.extra || b.extra) return (a.extra ? 1 : 0) - (b.extra ? 1 : 0);
+    const ca = a.cat ? cats.indexOf(a.cat) : 999, cb = b.cat ? cats.indexOf(b.cat) : 999;
+    return ca - cb || (a.total ? 1 : 0) - (b.total ? 1 : 0) || (a.cat && b.cat ? a.n.localeCompare(b.n) : 0);
+  });
+  return out;
 }
-const money = v => v.toLocaleString('es-ES', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
-function openTake(){
-  const rows = takeoff(), b = $('#take-body');
-  if (!rows.length) { b.innerHTML = '<p class="hint">Todavía no hay nada que medir: dibuja muros o coloca símbolos.</p>'; $('#m-take').hidden = false; return; }
-  const tot = rows.reduce((s, r) => s + (r.total ? 0 : r.sub), 0);
-  b.innerHTML = `<div style="overflow-x:auto"><table class="tk"><thead><tr><th>Concepto</th><th class="n">Cantidad</th><th class="n">Precio</th><th class="n">Importe</th></tr></thead><tbody>${rows.map(r => `<tr><td>${hesc(r.n)}</td><td class="n">${r.u === 'ud' ? r.q : fmtNum(r.q, 2)} ${r.u}</td><td class="n">${r.total ? '' : `<input data-pk="${hesc(r.key)}" value="${r.p ? fmtNum(r.p, 2) : ''}" inputmode="decimal" placeholder="0">`}</td><td class="n">${r.total || !r.p ? '' : money(r.sub)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Total (sin IVA)</td><td class="n">${money(tot)}</td></tr><tr><td colspan="3">IVA 21 %</td><td class="n">${money(tot * 0.21)}</td></tr><tr><td colspan="3">Total con IVA</td><td class="n">${money(tot * 1.21)}</td></tr></tfoot></table></div>`;
+function budgetTotals(rows){
+  const B = budgetOf(doc);
+  let m = 0, o = 0; rows.forEach(r => { if (!r.total) { m += r.q * r.m; o += r.q * r.o; } });
+  const base = m + o, iva = base * (+B.iva || 0) / 100;
+  return {m, o, base, iva, tot:base + iva, ivaP:+B.iva || 0};
+}
+function groupSums(rows){ const s = new Map(); rows.forEach(r => { if (!r.total) s.set(r.grp, (s.get(r.grp) || 0) + r.sub); }); return s; }
+
+/* ---------- Ventana: Presupuesto · Mi tarifa · Mis datos ---------- */
+let takeTab = 'pres';
+function openTake(tab){
+  if (tab) takeTab = tab;
+  $$('#tk-tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === takeTab)));
+  if (takeTab === 'tarifa') renderTarifa(); else if (takeTab === 'datos') renderDatos(); else renderPres();
   $('#m-take').hidden = false;
 }
-$('#b-take').addEventListener('click', openTake);
-$('#take-body').addEventListener('change', e => { const i = e.target.closest('[data-pk]'); if (!i) return; const v = parseNum(i.value); if (isFinite(v) && v > 0) doc.prices[i.dataset.pk] = v; else delete doc.prices[i.dataset.pk]; scheduleSave(); openTake(); });
+$('#b-take').addEventListener('click', () => openTake());
+$('#tk-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) openTake(b.dataset.tab); });
+const IVAS = [21, 10, 4, 0];
+function renderPres(){
+  const B = budgetOf(doc), rows = takeoff(), T = budgetTotals(rows), GS = groupSums(rows), b = $('#take-body');
+  const nNoC = doc.ents.filter(e => isElec(e) && !e.circ).length;
+  let h = `<p class="hint">Cuenta los símbolos y mide muros, líneas y superficies del plano. Pon el precio de material y de mano de obra por unidad: lo que ya esté en «Mi tarifa» sale solo (en gris).</p>`;
+  h += `<div class="row tk-bar"><label class="fld"><span>Agrupar</span><select data-b="group">${[['circ', 'Por circuito'], ['cat', 'Por tipo'], ['none', 'Sin agrupar']].map(([v, t]) => `<option value="${v}"${B.group === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  h += `<button class="btn" type="button" data-tk="auto">Asignar circuitos${nNoC ? ' (' + nNoC + ' sin circuito)' : ''}</button>`;
+  h += `<label class="chk"><input type="checkbox" data-b="showCirc"${B.showCirc ? ' checked' : ''}> Ver los circuitos en el plano</label>`;
+  h += `<label class="chk"><input type="checkbox" data-b="all"${B.all ? ' checked' : ''}> Ver también mobiliario y carpintería</label></div>`;
+  h += `<div style="overflow-x:auto"><table class="tk"><thead><tr><th>Concepto</th><th class="n">Cantidad</th><th class="n">Material €/ud</th><th class="n">Mano de obra €/ud</th><th class="n">Importe</th></tr></thead><tbody>`;
+  let last = null;
+  const inp = (r, pt) => `<input data-pk="${hesc(r.key)}" data-pt="${pt}" value="${r[pt] ? fmtNum(r[pt], 2) : ''}" inputmode="decimal" placeholder="0"${r.src === 'tarifa' ? ' class="tf" title="De tu tarifa"' : ''}>`;
+  for (const r of rows) {
+    if (r.grp !== last) { last = r.grp; if (r.grp) h += `<tr class="gh"><td colspan="4">${hesc(r.grp)}</td><td class="n" data-gs="${hesc(r.grp)}">${GS.get(r.grp) ? money(GS.get(r.grp)) : ''}</td></tr>`; }
+    if (r.extra) {
+      const x = r.extra;
+      h += `<tr data-x="${hesc(x.id)}"><td><input class="cx" data-xf="n" value="${hesc(x.n || '')}" placeholder="Concepto (p. ej. Cable 2,5 mm²)"></td><td class="n ci"><input class="qx" data-xf="q" value="${x.q != null ? fmtNum(+x.q, 2) : ''}" inputmode="decimal" placeholder="1"> <input class="ux" data-xf="u" value="${hesc(x.u || 'ud')}"></td><td class="n"><input data-xf="m" value="${+x.m ? fmtNum(+x.m, 2) : ''}" inputmode="decimal" placeholder="0"></td><td class="n"><input data-xf="o" value="${+x.o ? fmtNum(+x.o, 2) : ''}" inputmode="decimal" placeholder="0"></td><td class="n ci"><span data-sub="${hesc(r.key)}">${r.sub ? money(r.sub) : ''}</span><button class="xb" type="button" data-tk="xdel" aria-label="Quitar partida">×</button></td></tr>`;
+      continue;
+    }
+    h += `<tr${r.p || r.total ? '' : ' class="np"'}><td>${hesc(r.n)}</td><td class="n">${qtyTxt(r)}</td><td class="n">${r.total ? '' : inp(r, 'm')}</td><td class="n">${r.total ? '' : inp(r, 'o')}</td><td class="n" data-sub="${hesc(r.key)}">${r.sub ? money(r.sub) : ''}</td></tr>`;
+  }
+  h += `<tr><td colspan="5"><button class="btn sm" type="button" data-tk="xadd">+ Añadir partida (cable, tubo, boletín…)</button></td></tr></tbody>`;
+  h += `<tfoot><tr><td colspan="4">Material</td><td class="n" data-tt="m">${money(T.m)}</td></tr><tr><td colspan="4">Mano de obra</td><td class="n" data-tt="o">${money(T.o)}</td></tr><tr><td colspan="4">Base imponible</td><td class="n" data-tt="base">${money(T.base)}</td></tr>`;
+  h += `<tr><td colspan="4">IVA <select data-b="iva" aria-label="IVA">${IVAS.concat(IVAS.includes(+B.iva) ? [] : [+B.iva]).map(v => `<option value="${v}"${+B.iva === v ? ' selected' : ''}>${v} %</option>`).join('')}</select></td><td class="n" data-tt="iva">${money(T.iva)}</td></tr><tr class="tt"><td colspan="4">Total</td><td class="n" data-tt="tot">${money(T.tot)}</td></tr></tfoot></table></div>`;
+  const FB = (lab, k, val, o) => `<label class="fld${o && o.full ? ' full' : ''}"><span>${lab}</span><input data-${o && o.tb ? 'tbf' : 'b'}="${k}" value="${hesc(val == null ? '' : val)}"${o && o.num ? ' inputmode="decimal"' : ''} autocomplete="off"></label>`;
+  h += `<h3 class="tk-sec">Datos del presupuesto</h3><div class="pg tk-f">${FB('Nº de presupuesto', 'num', B.num)}${FB('Validez (días)', 'valid', B.valid, {num:1})}${FB('Cliente', 'cliente', doc.tb.cliente, {tb:1})}${FB('NIF del cliente', 'cliNif', B.cliNif)}${FB('Teléfono del cliente', 'cliTel', B.cliTel)}${FB('Correo del cliente', 'cliEmail', B.cliEmail)}${FB('Dirección de la obra', 'emplazamiento', doc.tb.emplazamiento, {tb:1, full:1})}<label class="fld full"><span>Condiciones y notas</span><textarea data-b="notes" rows="3">${hesc(B.notes || '')}</textarea></label></div>`;
+  h += `<div class="row"><label class="chk"><input type="checkbox" id="tk-plan"${lastPref('qplan', '1') === '1' ? ' checked' : ''}> Añadir el plano al PDF</label><label class="chk"><input type="checkbox" id="tk-fotos"${lastPref('qfotos', '0') === '1' ? ' checked' : ''}> Añadir las fotos</label></div>`;
+  h += `<div class="row"><button class="btn pri" type="button" data-tk="pdf">PDF del presupuesto</button><button class="btn" type="button" data-tk="app">Pasar a la app Presupuestos</button><button class="btn" type="button" data-tk="save-tarifa">Guardar estos precios en mi tarifa</button><button class="btn" type="button" data-tk="csv">Exportar CSV</button></div>`;
+  if (!Object.keys(Meta.get('empresa', {})).some(k => Meta.get('empresa', {})[k])) h += `<p class="hint">Para que el PDF salga con tu nombre, NIF y logo, rellena «Mis datos y logo».</p>`;
+  b.innerHTML = h;
+}
+/* Al escribir un precio se recalculan los importes sin redibujar la tabla (así no se pierde el teclado) */
+function refreshPres(){
+  const rows = takeoff(), T = budgetTotals(rows), GS = groupSums(rows), b = $('#take-body');
+  rows.forEach(r => { const c = b.querySelector(`[data-sub="${CSS.escape(r.key)}"]`); if (c) c.textContent = r.sub ? money(r.sub) : ''; });
+  GS.forEach((v, k) => { const c = b.querySelector(`[data-gs="${CSS.escape(k)}"]`); if (c) c.textContent = v ? money(v) : ''; });
+  ['m', 'o', 'base', 'iva', 'tot'].forEach(k => { const c = b.querySelector(`[data-tt="${k}"]`); if (c) c.textContent = money(T[k]); });
+}
+$('#take-body').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.pk) { setPrice(t.dataset.pk, t.dataset.pt, t.value); t.classList.remove('tf'); t.removeAttribute('title'); scheduleSave(); refreshPres(); return; }
+  if (t.dataset.xf) { const x = budgetOf(doc).extras.find(q => q.id === t.closest('[data-x]').dataset.x); if (!x) return; const f = t.dataset.xf; if (f === 'n' || f === 'u') x[f] = t.value; else { const v = parseNum(t.value); x[f] = isFinite(v) ? v : 0; } scheduleSave(); refreshPres(); return; }
+  if (t.dataset.b && t.tagName !== 'SELECT' && t.type !== 'checkbox') { const B = budgetOf(doc), k = t.dataset.b; if (k === 'valid') { const v = parseNum(t.value); B.valid = isFinite(v) ? v : ''; } else B[k] = t.value; scheduleSave(); return; }
+  if (t.dataset.tbf) { doc.tb[t.dataset.tbf] = t.value; scheduleSave(); requestRender(); return; }
+  if (t.dataset.tq != null) { filterTarifa(t.value); return; }
+  if (t.dataset.tf) { const T = Meta.get('tarifa', {}), k = t.dataset.tf, v = parseNum(t.value), cur = Object.assign({m:0, o:0}, T[k] || {}); cur[t.dataset.pt] = isFinite(v) && v > 0 ? v : 0; if (!cur.m && !cur.o) delete T[k]; else T[k] = cur; saveMetaSoon('tarifa', T); return; }
+  if (t.dataset.em) { const E = Meta.get('empresa', {}); E[t.dataset.em] = t.value; saveMetaSoon('empresa', E); }
+});
+$('#take-body').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'tk-plan') { setLastPref('qplan', t.checked ? '1' : '0'); return; }
+  if (t.id === 'tk-fotos') { setLastPref('qfotos', t.checked ? '1' : '0'); return; }
+  if (t.dataset.b && (t.tagName === 'SELECT' || t.type === 'checkbox')) {
+    const B = budgetOf(doc), k = t.dataset.b;
+    B[k] = t.type === 'checkbox' ? t.checked : k === 'iva' ? +t.value : t.value;
+    scheduleSave(); if (k === 'showCirc') { sceneVer++; requestRender(); }
+    renderPres(); return;
+  }
+  if (t.dataset.em === 'iva' || t.dataset.em === 'valid') { const E = Meta.get('empresa', {}); E[t.dataset.em] = t.value; saveMetaSoon('empresa', E); }
+});
+$('#take-body').addEventListener('click', e => {
+  const b = e.target.closest('[data-tk]'); if (!b) return;
+  const a = b.dataset.tk, B = budgetOf(doc);
+  if (a === 'auto') { autoCircuits(); renderPres(); }
+  else if (a === 'xadd') { const x = {id:uid(), n:'', q:1, u:'ud', m:0, o:0}; B.extras.push(x); scheduleSave(); renderPres(); const i = $(`#take-body [data-x="${x.id}"] [data-xf="n"]`); if (i) i.focus(); }
+  else if (a === 'xdel') { const id = b.closest('[data-x]').dataset.x; B.extras = B.extras.filter(x => x.id !== id); scheduleSave(); renderPres(); }
+  else if (a === 'save-tarifa') {
+    const T = Meta.get('tarifa', {}), keys = new Set();
+    takeoff({all:true}).forEach(r => { if (r.extra || r.total || r.src !== 'doc') return; T[tKey(r.key)] = {m:r.m, o:r.o}; keys.add(tKey(r.key)); });
+    const n = keys.size;
+    Meta.set('tarifa', T); toast(n ? n + ' precios guardados en tu tarifa: saldrán solos en los planos nuevos' : 'No hay precios nuevos que guardar', 4000); renderPres();
+  }
+  else if (a === 'pdf') quotePDF().catch(err => { console.error(err); toast('No se pudo hacer el PDF: ' + (err && err.message || err), 5000); });
+  else if (a === 'app') toPresupuestosApp();
+  else if (a === 'csv') takeCSV();
+  else if (a === 'tf-exp') { const blob = new Blob([JSON.stringify({app:'planos-cad-tarifa', v:1, date:Date.now(), tarifa:Meta.get('tarifa', {})})], {type:'application/json'}); deliver(blob, 'Mi tarifa Planos CAD.json', 'application/json', 'Tarifa'); }
+  else if (a === 'tf-imp') $('#file-in').click();
+  else if (a === 'logo') $('#logo-in').click();
+  else if (a === 'logo-del') { DB.del('imgs', 'logo'); logoCache = null; renderDatos(); }
+});
+let metaT = {};
+function saveMetaSoon(k, v){ Meta.cache[k] = v; clearTimeout(metaT[k]); metaT[k] = setTimeout(() => Meta.set(k, v), 400); }
+
+/* Mi tarifa: precio de material y mano de obra de cada símbolo, muro, línea y superficie */
+function tarifaItems(){
+  const out = [{k:'wall:m', n:'Muros (eje)', u:'m', g:'Obra y superficies'}, {k:'wall:m2', n:'Muros (paramento a una cara)', u:'m²', g:'Obra y superficies'}, {k:'area', n:'Superficie (por m²)', u:'m²', g:'Obra y superficies'}];
+  const names = [...new Set(DEF_LAYERS().map(l => l.n).concat(doc.layers.map(l => l.n)))];
+  names.forEach(n => out.push({k:'len:' + n, n:'Líneas de la capa ' + n, u:'m', g:'Obra y superficies'}));
+  const order = CATS.slice().sort((a, b) => (BUDGET_CATS.has(b.k) ? 1 : 0) - (BUDGET_CATS.has(a.k) ? 1 : 0));
+  order.forEach(c => SYMS.filter(s => s.cat === c.k).forEach(s => out.push({k:'sym:' + s.id, n:s.n, u:'ud', g:c.n})));
+  return out;
+}
+function renderTarifa(){
+  const T = Meta.get('tarifa', {}), items = tarifaItems(), n = Object.keys(T).length;
+  let h = `<p class="hint">Tus precios para todos los planos. En cada plano puedes cambiarlos solo para ese presupuesto. ${n ? n + ' conceptos con precio.' : 'Aún no tienes ningún precio.'}</p>`;
+  h += `<div class="row tk-bar"><label class="fld" style="flex:1 1 220px"><span>Buscar</span><input data-tq="" type="search" placeholder="enchufe, downlight, cuadro…" autocomplete="off"></label><button class="btn" type="button" data-tk="tf-exp">Exportar tarifa</button><button class="btn" type="button" data-tk="tf-imp">Importar tarifa</button></div>`;
+  h += `<div style="overflow-x:auto"><table class="tk" id="tf-tab"><thead><tr><th>Concepto</th><th class="n">Ud</th><th class="n">Material €</th><th class="n">Mano de obra €</th></tr></thead><tbody>`;
+  let last = null;
+  for (const it of items) {
+    if (it.g !== last) { last = it.g; h += `<tr class="gh" data-g="${hesc(it.g)}"><td colspan="4">${hesc(it.g)}</td></tr>`; }
+    const p = T[it.k] || {};
+    h += `<tr data-gi="${hesc(it.g)}" data-n="${hesc(norm(it.n))}"><td>${hesc(it.n)}</td><td class="n">${it.u}</td><td class="n"><input data-tf="${hesc(it.k)}" data-pt="m" value="${+p.m ? fmtNum(+p.m, 2) : ''}" inputmode="decimal" placeholder="0"></td><td class="n"><input data-tf="${hesc(it.k)}" data-pt="o" value="${+p.o ? fmtNum(+p.o, 2) : ''}" inputmode="decimal" placeholder="0"></td></tr>`;
+  }
+  $('#take-body').innerHTML = h + '</tbody></table></div>';
+}
+function filterTarifa(q){
+  q = norm(q || '').trim(); const tab = $('#tf-tab'); if (!tab) return;
+  const vis = new Set();
+  tab.querySelectorAll('tr[data-gi]').forEach(tr => { const on = !q || tr.dataset.n.indexOf(q) >= 0; tr.hidden = !on; if (on) vis.add(tr.dataset.gi); });
+  tab.querySelectorAll('tr[data-g]').forEach(tr => { tr.hidden = !vis.has(tr.dataset.g); });
+}
+/* Mis datos: salen en el PDF del presupuesto */
+let logoCache = null;
+async function logoData(){ if (logoCache !== null) return logoCache; const r = await DB.get('imgs', 'logo'); logoCache = r && r.data ? r.data : ''; return logoCache; }
+async function renderDatos(){
+  const E = Meta.get('empresa', {}), lg = await logoData();
+  const FE = (lab, k, o) => `<label class="fld${o && o.full ? ' full' : ''}"><span>${lab}</span><input data-em="${k}" value="${hesc(E[k] || '')}"${o && o.num ? ' inputmode="decimal"' : ''} autocomplete="off"></label>`;
+  let h = `<p class="hint">Salen arriba en el PDF del presupuesto. Se guardan en este dispositivo y viajan en la copia de seguridad.</p>`;
+  h += `<div class="logo-p"><div class="lb">${lg ? `<img src="${lg}" alt="Logo">` : 'Sin logo'}</div><div class="row"><button class="btn" type="button" data-tk="logo">${lg ? 'Cambiar logo' : 'Elegir logo'}</button>${lg ? '<button class="btn ko" type="button" data-tk="logo-del">Quitar</button>' : ''}</div></div>`;
+  h += `<div class="pg tk-f">${FE('Nombre o empresa', 'nombre', {full:1})}${FE('NIF / CIF', 'nif')}${FE('Teléfono', 'tel')}${FE('Correo', 'email')}${FE('Dirección', 'dir', {full:1})}${FE('Web', 'web')}${FE('Nº de empresa instaladora', 'inst')}${FE('IBAN (para el pago)', 'iban')}</div>`;
+  h += `<h3 class="tk-sec">Para los presupuestos nuevos</h3><div class="pg tk-f"><label class="fld"><span>IVA</span><select data-em="iva">${IVAS.map(v => `<option value="${v}"${String(E.iva == null || E.iva === '' ? 21 : E.iva) === String(v) ? ' selected' : ''}>${v} %</option>`).join('')}</select></label>${FE('Validez (días)', 'valid', {num:1})}<label class="fld full"><span>Condiciones y notas</span><textarea data-em="cond" rows="3" placeholder="Forma de pago, plazo de ejecución, garantía…">${hesc(E.cond || '')}</textarea></label></div>`;
+  $('#take-body').innerHTML = h;
+}
+$('#logo-in').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const im = await loadImg(await readURL(f)), k = Math.min(1, 800 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const g = c.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', 0.92);
+    await putImg({id:'logo', data}); logoCache = data; renderDatos();
+  } catch (err) { toast('No se pudo abrir la imagen del logo', 3000); }
+});
+
+/* ---------- PDF del presupuesto (A4 vertical, con tu logo) ---------- */
+async function jpegOf(src, maxPx){
+  const im = await loadImg(src);
+  const k = Math.min(1, (maxPx || 2000) / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+  const url = c.toDataURL('image/jpeg', 0.86), bin = atob(url.slice(url.indexOf(',') + 1)), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return {jpeg:bytes, iw:w, ih:h};
+}
+function wrapText(s, size, maxW, bold){
+  const out = [];
+  String(s || '').split(/\n/).forEach(par => {
+    let line = '';
+    par.split(/\s+/).forEach(w => { if (!w) return; const t = line ? line + ' ' + w : w; if (textW(t, size, bold) <= maxW || !line) line = t; else { out.push(line); line = w; } });
+    out.push(line);
+  });
+  return out;
+}
+/* Páginas A4 con las fotos (dos por página) y sus notas */
+async function photoPages(white){
+  const list = doc.ents.filter(e => e.t === 'photo' && e.src).sort((a, b) => (a.n || 0) - (b.n || 0));
+  const pages = [], W = 210, H = 297, M = 15, ink = '#1A1F21', mut = '#5B6560';
+  for (let i = 0; i < list.length; i += 2) {
+    const P = [];
+    P.push({t:'x', x:M, y:M + 2, s:'Fotos · ' + (doc.tb.titulo || doc.name), size:5, anchor:'start', base:'mid', bold:true, c:ink});
+    for (let j = 0; j < 2 && i + j < list.length; j++) {
+      const e = list[i + j], r = await DB.get('imgs', e.src); if (!r || !r.data) continue;
+      const im = await jpegOf(r.data, 1600), top = M + 10 + j * 135, boxW = W - 2 * M, boxH = 100;
+      const k = Math.min(boxW / im.iw, boxH / im.ih), w = im.iw * k, h = im.ih * k, x = M + (boxW - w) / 2;
+      P.push({t:'img', x, y:top, w, h, im});
+      if (e.ms && e.ms.length) photoMeasurePrims(e, x, top, w / (e.iw || im.iw), P);
+      P.push({t:'x', x:M, y:top + boxH + 6, s:'Foto ' + (e.n || i + j + 1) + (e.date ? ' · ' + dateTxt(e.date) : ''), size:3.6, anchor:'start', base:'mid', bold:true, c:ink});
+      wrapText(e.note || '', 3.2, boxW, false).slice(0, 5).forEach((ln, q) => P.push({t:'x', x:M, y:top + boxH + 12 + q * 4.6, s:ln, size:3.2, anchor:'start', base:'mid', c:mut}));
+    }
+    pages.push({prims:P, W, H});
+  }
+  void white;
+  return pages;
+}
+async function quotePDF(){
+  const B = budgetOf(doc), E = Meta.get('empresa', {}), all = takeoff();
+  const rows = all.filter(r => r.extra ? (r.n || r.p) : (r.p > 0 && !r.total));
+  if (!rows.length) { toast('Pon precio a algún concepto para hacer el presupuesto', 3500); return; }
+  const T = budgetTotals(rows), GS = groupSums(rows), hasMO = rows.some(r => r.o > 0);
+  const W = 210, H = 297, M = 15, ink = '#1A1F21', mut = '#5B6560', line = '#C9CEC9', soft = '#EEF1ED', acc = '#F2B705';
+  const lg = await logoData(), L = lg ? await jpegOf(lg, 900) : null;
+  const pages = []; let P = [], y = 0;
+  const T1 = (x, yy, s, size, o) => P.push(Object.assign({t:'x', x, y:yy, s:String(s == null ? '' : s), size, anchor:'start', base:'mid', c:ink}, o || {}));
+  const HL = (x1, yy, x2, w, c) => P.push({t:'p', pts:[[x1, yy], [x2, yy]], w:w || 0.2, c:c || line});
+  const BOX = (x, yy, w, h, fill) => P.push({t:'p', pts:[[x, yy], [x + w, yy], [x + w, yy + h], [x, yy + h]], close:true, w:0, fill});
+  const num = B.num || '', title = 'PRESUPUESTO';
+  /* columnas */
+  const cQ = hasMO ? 112 : 140, cM = 140, cO = 166, cI = W - M - 2, cW = (hasMO ? cQ - 18 : cQ - 18) - (M + 2);
+  const head = () => {
+    BOX(M, y, W - 2 * M, 7, soft);
+    T1(M + 2, y + 3.6, 'Concepto', 2.9, {bold:true}); T1(cQ, y + 3.6, 'Cantidad', 2.9, {bold:true, anchor:'end'});
+    if (hasMO) { T1(cM, y + 3.6, 'Material', 2.9, {bold:true, anchor:'end'}); T1(cO, y + 3.6, 'Mano de obra', 2.9, {bold:true, anchor:'end'}); }
+    else T1(cM + 20, y + 3.6, 'Precio', 2.9, {bold:true, anchor:'end'});
+    T1(cI, y + 3.6, 'Importe', 2.9, {bold:true, anchor:'end'}); y += 9;
+  };
+  const newPage = () => { pages.push(P); P = []; y = M; T1(M, y + 2, E.nombre || '', 3.4, {bold:true}); T1(W - M, y + 2, title + (num ? ' Nº ' + num : '') + ' · continuación', 3, {anchor:'end', c:mut}); y += 8; HL(M, y, W - M, 0.3, ink); y += 4; head(); };
+  const room = need => { if (y + need > H - 22) newPage(); };
+  /* cabecera: logo y datos de la empresa */
+  y = M;
+  let hL = 0;
+  if (L) { const k = Math.min(48 / L.iw, 24 / L.ih), w = L.iw * k, h = L.ih * k; P.push({t:'img', x:M, y, w, h, im:L}); hL = h; }
+  const info = [E.nif ? 'NIF ' + E.nif : '', E.dir, [E.tel, E.email].filter(Boolean).join(' · '), E.web, E.inst ? 'Empresa instaladora nº ' + E.inst : ''].filter(Boolean);
+  let yi = y + 3; if (E.nombre) { T1(W - M, yi, E.nombre, 4.4, {bold:true, anchor:'end'}); yi += 5.6; }
+  info.forEach(s => { T1(W - M, yi, s, 3, {anchor:'end', c:mut}); yi += 4.2; });
+  y = Math.max(y + hL, yi) + 4;
+  BOX(M, y, W - 2 * M, 1, acc); y += 9;
+  T1(M, y, title, 7, {bold:true});
+  const meta = [num ? 'Nº ' + num : '', 'Fecha ' + today(), B.valid ? 'Válido ' + fmtNum(+B.valid, 0) + ' días' : ''].filter(Boolean);
+  meta.forEach((s, i) => T1(W - M, y - 3 + i * 4.4, s, 3.2, {anchor:'end', bold:i === 0 && !!num}));
+  y += Math.max(8, meta.length * 4.4) + 2;
+  /* cliente y obra */
+  const cl = [[doc.tb.cliente || '', true], [[B.cliNif ? 'NIF ' + B.cliNif : '', B.cliTel, B.cliEmail].filter(Boolean).join(' · '), false]].filter(x => x[0]);
+  const ob = [doc.tb.emplazamiento || '', doc.tb.titulo && doc.tb.titulo !== doc.tb.emplazamiento ? doc.tb.titulo : doc.name].filter(Boolean);
+  const bh = 8 + Math.max(cl.length, ob.length) * 4.6 + 2;
+  BOX(M, y, W - 2 * M, bh, soft);
+  T1(M + 4, y + 4.5, 'CLIENTE', 2.5, {bold:true, c:mut}); T1(W / 2 + 2, y + 4.5, 'OBRA', 2.5, {bold:true, c:mut});
+  cl.forEach(([s, bold], i) => T1(M + 4, y + 9.5 + i * 4.6, fitText(s, 3.3, W / 2 - M - 8, bold), 3.3, {bold}));
+  ob.forEach((s, i) => T1(W / 2 + 2, y + 9.5 + i * 4.6, fitText(s, 3.3, W / 2 - M - 6, i === 0), 3.3, {bold:i === 0}));
+  y += bh + 7;
+  /* tabla */
+  head();
+  let last = null;
+  for (const r of rows) {
+    if (B.group !== 'none' && r.grp !== last) { last = r.grp; room(14); y += 1.5; T1(M + 2, y, r.grp, 3.2, {bold:true}); T1(cI, y, money(GS.get(r.grp) || 0), 3.2, {bold:true, anchor:'end'}); y += 2.2; HL(M, y, W - M, 0.25, ink); y += 4; }
+    const lines = wrapText(r.n || '', 3.1, cW, false).slice(0, 3);
+    room(lines.length * 4.2 + 3);
+    lines.forEach((ln, i) => T1(M + 2, y + i * 4.2, ln, 3.1));
+    T1(cQ, y, qtyTxt(r), 3.1, {anchor:'end'});
+    if (hasMO) { T1(cM, y, r.m ? money(r.m) : '', 3.1, {anchor:'end'}); T1(cO, y, r.o ? money(r.o) : '', 3.1, {anchor:'end'}); }
+    else T1(cM + 20, y, money(r.p), 3.1, {anchor:'end'});
+    T1(cI, y, money(r.sub), 3.1, {anchor:'end'});
+    y += (lines.length - 1) * 4.2 + 3; HL(M, y, W - M, 0.15); y += 3.6;
+  }
+  /* totales */
+  const tl = [hasMO ? ['Material', money(T.m)] : null, hasMO ? ['Mano de obra', money(T.o)] : null, ['Base imponible', money(T.base)], ['IVA ' + fmtNum(T.ivaP, 0) + ' %', money(T.iva)]].filter(Boolean);
+  room(tl.length * 5.2 + 16); y += 3;
+  tl.forEach(([a, b]) => { T1(W - M - 62, y, a, 3.3, {c:mut}); T1(cI, y, b, 3.3, {anchor:'end'}); y += 5.2; });
+  BOX(W - M - 66, y - 1.5, 66, 9, acc); T1(W - M - 62, y + 3, 'TOTAL', 4, {bold:true, c:'#1A170A'}); T1(cI, y + 3, money(T.tot), 4.4, {bold:true, anchor:'end', c:'#1A170A'}); y += 14;
+  /* condiciones, pago y firmas */
+  const notes = [B.notes || '', E.iban ? 'Pago por transferencia a ' + E.iban : ''].filter(Boolean).join('\n');
+  if (notes.trim()) {
+    const nl = wrapText(notes, 3, W - 2 * M, false);
+    room(8 + Math.min(nl.length, 14) * 4.2);
+    T1(M, y, 'Condiciones', 3.3, {bold:true}); y += 5;
+    nl.forEach(ln => { room(4.2); T1(M, y, ln, 3, {c:mut}); y += 4.2; });
+    y += 3;
+  }
+  room(30); y += 2;
+  const fw = (W - 2 * M - 10) / 2;
+  [[M, 'Por la empresa'], [M + fw + 10, 'Acepto el presupuesto (firma y fecha)']].forEach(([x, s]) => { P.push({t:'p', pts:[[x, y], [x + fw, y], [x + fw, y + 24], [x, y + 24]], close:true, w:0.2, c:line}); T1(x + 3, y + 4, s, 2.8, {c:mut}); });
+  pages.push(P);
+  /* pie con el número de página */
+  const N = pages.length;
+  pages.forEach((pg, i) => { pg.push({t:'x', x:W / 2, y:H - 8, s:'Página ' + (i + 1) + ' de ' + N, size:2.6, anchor:'middle', base:'mid', c:mut}); });
+  const all2 = pages.map(pr => ({prims:pr, W, H}));
+  /* el plano y las fotos detrás, si se ha pedido */
+  if (lastPref('qplan', '1') === '1') { const R = paperPrims(true); all2.push({prims:R.prims, W:R.W, H:R.H}); setPal(false); }
+  if (lastPref('qfotos', '0') === '1') (await photoPages(true)).forEach(pg => all2.push(pg));
+  const blob = pdfOf(all2, W, H, {title:'Presupuesto ' + (num || doc.name)});
+  deliver(blob, 'Presupuesto ' + safeName(num ? num + ' ' + (doc.tb.cliente || doc.name) : (doc.tb.cliente || doc.name)) + '.pdf', 'application/pdf', 'Presupuesto');
+}
+
+/* ---------- Pasar el presupuesto a la app «Presupuestos» ----------
+   Se hace un archivo de copia de esa app con un solo presupuesto: allí se abre con Ajustes → «Importar copia»
+   y queda como borrador (no toca ni tus materiales ni tus ajustes). */
+function toPresupuestosApp(){
+  const B = budgetOf(doc), rows = takeoff().filter(r => r.extra ? (r.n || r.p) : (r.p > 0 && !r.total));
+  if (!rows.length) { toast('Pon precio a algún concepto antes de pasarlo', 3500); return; }
+  const d = new Date(), iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const r2 = v => Math.round((+v || 0) * 10000) / 10000, now = Date.now(), id = 'p-' + uid();
+  const name = r => (r.circ && B.group === 'circ' ? r.circ + ' · ' : '') + (r.n || 'Partida');
+  const q = {
+    id, tipo:'presupuesto', num:B.num || '', numAuto:!B.num, fecha:iso, estado:'borrador',
+    cliente:{nombre:doc.tb.cliente || '', nif:B.cliNif || '', tel:B.cliTel || '', email:B.cliEmail || '', dir:doc.tb.emplazamiento || ''},
+    obra:doc.tb.emplazamiento || '', trabajo:doc.tb.titulo || doc.name,
+    mat:rows.filter(r => r.m > 0).map(r => ({k:uid(), nombre:name(r), unidad:r.u, cant:r2(r.q), coste:r2(r.m), cat:'otros', fuente:{}})),
+    mo:rows.filter(r => r.o > 0).map(r => ({k:uid(), desc:name(r), unidad:r.u, cant:r2(r.q), precio:r2(r.o)})),
+    margen:0, dto:0, iva:+B.iva || 0, validez:+B.valid || 30, notas:B.notes || '', ret:0, pago:'', fechaOp:'', simplificada:false,
+    creado:now, actualizado:now
+  };
+  const data = {app:'presupuestos', version:1, exportado:d.toISOString(), materiales:{}, presupuestos:{[id]:q}};
+  const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
+  saveFile(blob, 'Para Presupuestos - ' + safeName(doc.tb.cliente || doc.name) + '.json', 'application/json').then(r => {
+    if (r === 'needs-tap') { toast('Archivo listo', 15000, {label:'Compartir', fn:toPresupuestosApp}); return; }
+    if (r !== 'cancelled') toast('Guárdalo en Archivos. En la app Presupuestos: Ajustes → «Importar copia» y elige este archivo.', 9000);
+  });
+}
+
+/* CSV para Excel o Numbers */
 function takeCSV(){
-  const rows = takeoff(), q = s => '"' + String(s).replace(/"/g, '""') + '"', n = v => fmtNum(v, 2);
-  let s = '﻿Concepto;Cantidad;Unidad;Precio;Importe\n';
-  rows.forEach(r => { s += [q(r.n), n(r.q), r.u, r.total ? '' : n(r.p), r.total ? '' : n(r.sub)].join(';') + '\n'; });
-  const tot = rows.reduce((t, r) => t + (r.total ? 0 : r.sub), 0);
-  s += ['"Total sin IVA"', '', '', '', n(tot)].join(';') + '\n' + ['"Total con IVA 21 %"', '', '', '', n(tot * 1.21)].join(';') + '\n';
+  const rows = takeoff(), T = budgetTotals(rows), q = s => '"' + String(s).replace(/"/g, '""') + '"', n = v => fmtNum(v, 2);
+  let s = '\ufeffGrupo;Concepto;Cantidad;Unidad;Material;Mano de obra;Precio;Importe\n';
+  rows.forEach(r => { s += [q(r.grp || ''), q(r.n), n(r.q), r.u, r.total ? '' : n(r.m), r.total ? '' : n(r.o), r.total ? '' : n(r.p), r.total ? '' : n(r.sub)].join(';') + '\n'; });
+  s += ['', '"Material"', '', '', '', '', '', n(T.m)].join(';') + '\n' + ['', '"Mano de obra"', '', '', '', '', '', n(T.o)].join(';') + '\n';
+  s += ['', '"Base imponible"', '', '', '', '', '', n(T.base)].join(';') + '\n' + ['', q('IVA ' + fmtNum(T.ivaP, 0) + ' %'), '', '', '', '', '', n(T.iva)].join(';') + '\n' + ['', '"Total"', '', '', '', '', '', n(T.tot)].join(';') + '\n';
   deliver(new Blob([s], {type:'text/csv;charset=utf-8'}), safeName(doc.name) + ' - medición.csv', 'text/csv', 'Medición');
 }
-$('#tk-csv').addEventListener('click', takeCSV);
 
 /* Nombre del plano */
 $('#b-name').addEventListener('click', async () => { const v = await ask('Nombre del plano', '', {input:doc.name, label:'Nombre'}); if (v && v.trim()) { doc.name = v.trim(); $('#docname').textContent = doc.name; changed(); } });
@@ -3149,12 +4065,14 @@ function paperPrims(white){
       case 'dim': return dimPrims(e);
       case 'text': return textPrims(e);
       case 'sym': return symPrimsW(e);
+      case 'photo': return photoPrims(e);
     }
     return [];
   };
   for (const e of O.op) push(entPr(e), e);
   for (const e of O.ot) push(entPr(e), e);
   for (const e of O.tx) push(entPr(e), e);
+  if (doc.budget && doc.budget.showCirc) for (const e of O.ot) if (e.t === 'sym' && e.circ) push(circLabelPrims(e), e);
   if (Fm.sheet) {
     const save = {x:doc.sheet.x, y:doc.sheet.y};
     sheetPaperPrims(white).forEach(q => out.push(q));
@@ -3163,24 +4081,31 @@ function paperPrims(white){
   return {prims:out, W:Fm.W, H:Fm.H, F:Fm};
 }
 function takeoffPage(W, H, white){
-  const rows = takeoff(), ink = white || doc.bg === 'white' ? '#000000' : '#FFFFFF', P = [];
+  const rows = takeoff(), T = budgetTotals(rows), ink = white || doc.bg === 'white' ? '#000000' : '#FFFFFF', P = [];
   if (!(white || doc.bg === 'white')) P.push({t:'p', pts:[[0, 0], [W, 0], [W, H], [0, H]], close:true, w:0, fill:'#000000'});
   P.push({t:'x', x:20, y:24, s:'Medición · ' + (doc.tb.titulo || doc.name), size:6, anchor:'start', base:'mid', bold:true, c:ink});
   P.push({t:'x', x:20, y:32, s:today(), size:3, anchor:'start', base:'mid', c:ink});
   let y = 44; const cols = [20, W - 120, W - 70, W - 20];
   const row = (a, b, c, d, bold) => { P.push({t:'x', x:cols[0], y, s:fitText(a, 3.2, cols[1] - cols[0] - 30, bold), size:3.2, anchor:'start', base:'mid', bold, c:ink}); P.push({t:'x', x:cols[1], y, s:b, size:3.2, anchor:'end', base:'mid', bold, c:ink}); P.push({t:'x', x:cols[2], y, s:c, size:3.2, anchor:'end', base:'mid', bold, c:ink}); P.push({t:'x', x:cols[3], y, s:d, size:3.2, anchor:'end', base:'mid', bold, c:ink}); y += 6.2; P.push({t:'p', pts:[[20, y - 3.1], [W - 20, y - 3.1]], w:0.15, c:ink}); };
   row('Concepto', 'Cantidad', 'Precio', 'Importe', true);
-  let tot = 0;
-  for (const r of rows) { if (y > H - 30) break; row(r.n, (r.u === 'ud' ? r.q : fmtNum(r.q, 2)) + ' ' + r.u, r.total || !r.p ? '' : money(r.p), r.total || !r.p ? '' : money(r.sub)); if (!r.total) tot += r.sub; }
-  if (tot) { y += 3; row('Total sin IVA', '', '', money(tot), true); row('IVA 21 %', '', '', money(tot * 0.21)); row('Total con IVA', '', '', money(tot * 1.21), true); }
+  let last = null;
+  for (const r of rows) {
+    if (y > H - 40) break;
+    if (r.grp && r.grp !== last) { last = r.grp; row(r.grp, '', '', '', true); }
+    row(r.n, qtyTxt(r), r.total || !r.p ? '' : money(r.p), r.total || !r.p ? '' : money(r.sub));
+  }
+  if (T.base) { y += 3; row('Base imponible', '', '', money(T.base), true); row('IVA ' + fmtNum(T.ivaP, 0) + ' %', '', '', money(T.iva)); row('Total con IVA', '', '', money(T.tot), true); }
   return P;
 }
-function exportPDF(){
-  const white = $('#x-white').checked, R = paperPrims(white), pages = [R.prims];
-  if ($('#x-take').checked) pages.push(takeoffPage(R.W, R.H, white));
-  const blob = pdfOf(pages, R.W, R.H, {title:doc.tb.titulo || doc.name});
-  setPal(false);
-  deliver(blob, safeName(doc.name) + '.pdf', 'application/pdf', 'PDF');
+async function exportPDF(){
+  try {
+    const white = $('#x-white').checked, R = paperPrims(white), pages = [R.prims];
+    setPal(false);
+    if ($('#x-take').checked) pages.push(takeoffPage(R.W, R.H, white));
+    if ($('#x-fotos').checked) { setLastPref('xfotos', '1'); (await photoPages(white)).forEach(pg => pages.push(pg)); } else setLastPref('xfotos', '0');
+    const blob = pdfOf(pages, R.W, R.H, {title:doc.tb.titulo || doc.name});
+    deliver(blob, safeName(doc.name) + '.pdf', 'application/pdf', 'PDF');
+  } catch (err) { console.error(err); toast('No se pudo exportar: ' + (err && err.message || err), 5000); }
 }
 function exportSVG(){
   const white = $('#x-white').checked, R = paperPrims(white); setPal(false);
@@ -3265,7 +4190,8 @@ function exportDXF(){
       case 'arc': ARC(e.c, e.r, e.a0, e.a1, L, c); break;
       case 'dim': dimPrims(e).forEach(q => emit(q, L, c)); break;
       case 'text': textPrims(e).forEach(q => emit(q, L, c)); break;
-      case 'sym': symPrimsW(e).forEach(q => emit(q, L, c)); break;
+      case 'sym': symPrimsW(e).forEach(q => emit(q, L, c)); if (doc.budget && doc.budget.showCirc && e.circ) circLabelPrims(e).forEach(q => emit(q, L, c)); break;
+      case 'photo': photoPrims(e).forEach(q => emit(q, L, c)); break;
     }
   }
   if (doc.sheet.show) {
@@ -3282,11 +4208,11 @@ function exportDXF(){
 }
 async function exportJSON(){
   const imgs = [];
-  for (const id of new Set(doc.ents.filter(e => e.t === 'img').map(e => e.src))) { const r = await DB.get('imgs', id); if (r) imgs.push(r); }
+  for (const id of new Set(doc.ents.filter(e => (e.t === 'img' || e.t === 'photo') && e.src).map(e => e.src))) { const r = await DB.get('imgs', id); if (r) imgs.push(r); }
   const blob = new Blob([JSON.stringify({app:'planos-cad', v:1, doc, imgs})], {type:'application/json'});
   deliver(blob, safeName(doc.name) + '.planocad', 'application/json', 'Archivo del plano');
 }
-$('#b-export').addEventListener('click', () => { $('#x-white').checked = lastPref('xwhite', '0') === '1'; $('#m-export').hidden = false; });
+$('#b-export').addEventListener('click', () => { $('#x-white').checked = lastPref('xwhite', '0') === '1'; const nf = doc.ents.filter(e => e.t === 'photo' && e.src).length; $('#x-fotos').checked = nf > 0 && lastPref('xfotos', '0') === '1'; $('#x-fotos').closest('label').hidden = !nf; $('#m-export').hidden = false; });
 $('#x-white').addEventListener('change', e => setLastPref('xwhite', e.target.checked ? '1' : '0'));
 const xrun = fn => () => { $('#m-export').hidden = true; try { fn(); } catch (err) { console.error(err); toast('No se pudo exportar: ' + (err && err.message || err), 5000); } };
 $('#x-pdf').addEventListener('click', xrun(exportPDF));
@@ -3304,7 +4230,7 @@ async function addImageFile(file){
   let url = await readURL(file), im = await loadImg(url);
   const max = 3200;
   if (Math.max(im.naturalWidth, im.naturalHeight) > max || file.size > 2.5e6) { const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), oc = document.createElement('canvas'); oc.width = Math.round(im.naturalWidth * k); oc.height = Math.round(im.naturalHeight * k); oc.getContext('2d').drawImage(im, 0, 0, oc.width, oc.height); url = oc.toDataURL('image/jpeg', 0.86); im = await loadImg(url); }
-  const id = 'img' + uid(); await DB.put('imgs', {id, data:url}); imgCache.set(id, im);
+  const id = 'img' + uid(); await putImg({id, data:url}); imgCache.set(id, im);
   const c = toWorld(CW / 2, CH / 2), w = Math.max(1000, CW / view.s * 0.7), h = w * im.naturalHeight / im.naturalWidth;
   mark(); const e = addEnt({t:'img', src:id, p:[c[0] - w / 2, c[1] - h / 2], w, h, op:0.6, L:doc.cur}); doc.ents = [e].concat(doc.ents.filter(x => x !== e)); sel = new Set([e.id]); setTool('sel'); changed();
   toast('Imagen puesta de fondo. Pulsa «Calibrar escala» para darle su tamaño real.', 6000);
@@ -3313,20 +4239,23 @@ $('#img-in').addEventListener('change', async e => { const f = e.target.files[0]
 $('#file-in').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
-    if (/^image\//.test(f.type)) { if (!doc) await openDoc(newDoc()); $('#home').hidden = true; await addImageFile(f); return; }
+    /* ojo: los navegadores dicen que un .dxf es «image/vnd.dxf»: se mira antes la extensión */
+    const isDxf = /\.dxf$/i.test(f.name) || /dxf/i.test(f.type || '');
+    if (!isDxf && /^image\//.test(f.type)) { if (!doc) await openDoc(newDoc()); $('#home').hidden = true; await addImageFile(f); return; }
     if (doc) await saveNow();
     const txt = await readText(f);
-    if (/\.dxf$/i.test(f.name) || /^\s*0\s*[\r\n]+\s*SECTION/.test(txt)) { const d = dxfToDoc(txt, f.name.replace(/\.dxf$/i, '')); await DB.put('docs', d); await openDoc(d); $('#home').hidden = true; toast('DXF abierto: ' + d.ents.length + ' objetos', 3500); return; }
+    if (isDxf || /^\s*0\s*[\r\n]+\s*SECTION/.test(txt)) { const d = dxfToDoc(txt, f.name.replace(/\.dxf$/i, '')); await DB.put('docs', d); await openDoc(d); $('#home').hidden = true; toast('DXF abierto: ' + d.ents.length + ' objetos', 3500); return; }
     const o = JSON.parse(txt);
     if (o && o.app === 'planos-cad-backup' && Array.isArray(o.docs)) {
-      for (const im of o.imgs || []) await DB.put('imgs', im);
-      let n = 0; for (const d0 of o.docs) { const d = normDoc(d0); if (d) { await DB.put('docs', d); n++; } }
-      toast(n + ' planos recuperados de la copia', 3500); renderHome(); return;
+      const r = await restoreBackup(o);
+      toast('Copia del ' + dateTxt(o.date) + ': ' + r.nNew + ' planos nuevos, ' + r.nUpd + ' actualizados' + (r.nSkip ? ', ' + r.nSkip + ' sin tocar porque aquí están más nuevos' : ''), 7000);
+      $('#home').hidden = false; renderHome(); return;
     }
+    if (o && o.app === 'planos-cad-tarifa' && o.tarifa) { await Meta.set('tarifa', Object.assign({}, Meta.get('tarifa', {}), o.tarifa)); toast('Tarifa importada: ' + Object.keys(o.tarifa).length + ' precios', 3500); if (!$('#m-take').hidden) openTake(); return; }
     const d = normDoc(o && o.doc ? o.doc : o); if (!d) throw new Error('no es un plano');
-    for (const im of (o.imgs || [])) await DB.put('imgs', im);
+    for (const im of (o.imgs || [])) await putImg(im);
     const ex = await DB.get('docs', d.id); if (ex) { d.id = uid(); d.name += ' (copia)'; }
-    await DB.put('docs', d); await openDoc(d); $('#home').hidden = true; toast('Plano abierto', 2000);
+    await DB.put('docs', d); Mirror.doc(d, true); BK.touch(); await openDoc(d); $('#home').hidden = true; toast('Plano abierto', 2000);
   } catch (err) { console.error(err); toast('No se pudo abrir el archivo: ' + (err && err.message || 'formato desconocido'), 5000); }
 });
 /* Lector de DXF: líneas, polilíneas (con curvas), círculos, arcos, elipses, textos, sólidos y bloques. */
@@ -3404,29 +4333,93 @@ function dxfToDoc(txt, name){
 }
 
 /* ---------- Mis planos ---------- */
+const dateTxt = t => new Date(t || Date.now()).toLocaleString('es-ES', {dateStyle:'short', timeStyle:'short'});
+const storeInfo = {persisted:null};
 async function renderHome(){
   const box = $('#docs'), all = (await DB.all('docs')).filter(d => d && d.id).sort((a, b) => (b.updated || 0) - (a.updated || 0));
   $('#h-back').hidden = !doc;
+  renderBk();
+  const nt = (await DB.keys('trash')).length; $('#h-trash').textContent = 'Papelera' + (nt ? ' (' + nt + ')' : '');
   if (!all.length) { box.innerHTML = '<p class="hint">Aún no tienes planos. Crea uno nuevo o abre el de ejemplo.</p>'; return; }
-  box.innerHTML = all.map(d => `<div class="dcard" data-id="${d.id}"><button class="th" type="button" data-h="open" style="background:${d.bg === 'white' ? '#fff' : '#000'}">${d.thumb ? `<img src="${d.thumb}" alt="">` : ''}</button><div class="meta"><b>${hesc(d.name)}</b><small>${new Date(d.updated || d.created || Date.now()).toLocaleString('es-ES', {dateStyle:'short', timeStyle:'short'})} · ${(d.ents || []).length} objetos</small></div><div class="ops"><button class="btn" type="button" data-h="open">Abrir</button><button class="btn" type="button" data-h="dup">Duplicar</button><button class="btn ko" type="button" data-h="del">Borrar</button></div></div>`).join('');
+  box.innerHTML = all.map(d => `<div class="dcard" data-id="${d.id}"><button class="th" type="button" data-h="open" style="background:${d.bg === 'white' ? '#fff' : '#000'}">${d.thumb ? `<img src="${d.thumb}" alt="">` : ''}</button><div class="meta"><b>${hesc(d.name)}</b><small>${dateTxt(d.updated || d.created)} · ${(d.ents || []).length} objetos</small></div><div class="ops"><button class="btn" type="button" data-h="open">Abrir</button><button class="btn" type="button" data-h="dup">Duplicar</button><button class="btn" type="button" data-h="vers">Versiones</button><button class="btn ko" type="button" data-h="del">Borrar</button></div></div>`).join('');
 }
+async function renderBk(){
+  const due = BK.overdue(), last = BK.last;
+  $('#bk-box').classList.toggle('due', due);
+  $('#bk-st').textContent = last ? 'Última copia: ' + agoTxt(last) + (due ? ' · conviene hacer otra' : BK.dirty ? ' · hay cambios después' : ' · al día') : (BK.dirty ? 'Aún no has hecho ninguna copia' : 'Aún no has hecho ninguna copia');
+  $('#bk-days').value = String(BK.days);
+  let info = '';
+  try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e && e.usage != null) info += 'Espacio usado: ' + fmtNum(e.usage / 1048576, 1) + ' MB. '; } } catch (e) {}
+  if (storeInfo.persisted === true) info += 'Protegido: Safari no borrará estos planos para hacer sitio. ';
+  else if (storeInfo.persisted === false) info += 'Este navegador puede borrar los datos si le falta espacio: abre la app desde el icono de la pantalla de inicio y haz copias. ';
+  if (Mirror.ok === true) info += 'Copia interna activa.';
+  $('#bk-info').textContent = info.trim();
+}
+$('#bk-days').addEventListener('change', e => { prefs.bkDays = +e.target.value; savePrefs(); renderBk(); });
 $('#docs').addEventListener('click', async e => {
   const b = e.target.closest('[data-h]'); if (!b) return;
   const id = b.closest('[data-id]').dataset.id, d = normDoc(await DB.get('docs', id)); if (!d) return;
   if (b.dataset.h === 'open') { await openDoc(d); $('#home').hidden = true; }
-  else if (b.dataset.h === 'dup') { const n = clone(d); n.id = uid(); n.name = d.name + ' (copia)'; n.created = n.updated = Date.now(); await DB.put('docs', n); renderHome(); }
-  else if (b.dataset.h === 'del') { if (await ask('Borrar «' + d.name + '»', 'No se puede deshacer.', {yes:'Borrar', danger:true})) { await DB.del('docs', id); if (doc && doc.id === id) doc = null; renderHome(); } }
+  else if (b.dataset.h === 'dup') { const n = clone(d); n.id = uid(); n.name = d.name + ' (copia)'; n.created = n.updated = Date.now(); await DB.put('docs', n); Mirror.doc(n, true); BK.touch(); renderHome(); }
+  else if (b.dataset.h === 'vers') openVersions(d);
+  else if (b.dataset.h === 'del') {
+    if (!(await ask('Borrar «' + d.name + '»', 'Irá a la papelera: podrás recuperarlo durante 30 días.', {yes:'Borrar', danger:true}))) return;
+    if (doc && doc.id === id) { await saveNow(true); doc = null; }
+    if (await trashDoc(id)) { BK.touch(); toast('«' + d.name + '» está en la papelera', 5000, {label:'Deshacer', fn:async () => { await untrashDoc(id); renderHome(); }}); }
+    else toast('No se pudo borrar', 3000);
+    renderHome();
+  }
+});
+/* Versiones */
+async function openVersions(d){
+  const m = $('#m-vers'), b = $('#vers-body');
+  $('#mv-t').textContent = 'Versiones de «' + d.name + '»';
+  const list = (await DB.range('vers', d.id + ':')).sort((x, y) => y.t - x.t);
+  b.innerHTML = list.length ? list.map(v => `<div class="li" data-k="${hesc(v.k)}"><div class="tx"><b>${dateTxt(v.t)}</b><small>${agoTxt(v.t)} · ${v.n} objetos${v.why ? ' · ' + hesc(v.why) : ''}</small></div><button class="btn" type="button" data-v="copy">Abrir como copia</button><button class="btn pri" type="button" data-v="restore">Recuperar</button></div>`).join('') : '<p class="hint">Este plano aún no tiene versiones anteriores. Se irán guardando solas mientras trabajas.</p>';
+  b.dataset.id = d.id; m.hidden = false;
+}
+$('#vers-body').addEventListener('click', async e => {
+  const bt = e.target.closest('[data-v]'); if (!bt) return;
+  const v = await DB.get('vers', bt.closest('[data-k]').dataset.k); if (!v) return;
+  const nd = normDoc(clone(v.doc)); if (!nd) return;
+  if (bt.dataset.v === 'copy') { nd.id = uid(); nd.name = v.name + ' (' + dateTxt(v.t).replace(/\//g, '-') + ')'; nd.created = nd.updated = Date.now(); }
+  else {
+    if (!(await ask('Recuperar la versión del ' + dateTxt(v.t), 'El plano volverá a como estaba entonces. Antes se guarda cómo está ahora, por si te arrepientes.', {yes:'Recuperar'}))) return;
+    if (doc && doc.id === v.id) await saveNow(true);
+    const cur = await DB.get('docs', v.id); if (cur) await addVersion(cur, 'Antes de recuperar', true);
+    nd.updated = Date.now();
+  }
+  await DB.put('docs', nd); Mirror.doc(nd, true); BK.touch();
+  $('#m-vers').hidden = true;
+  if (doc && doc.id === nd.id) doc = null;
+  await openDoc(nd); $('#home').hidden = true;
+  toast(bt.dataset.v === 'copy' ? 'Versión abierta como un plano nuevo' : 'Versión recuperada', 3000);
+});
+/* Papelera */
+async function openTrash(){
+  const list = (await DB.all('trash')).sort((a, b) => b.at - a.at), b = $('#trash-body');
+  b.innerHTML = list.length ? list.map(r => `<div class="li" data-id="${hesc(r.id)}"><div class="tx"><b>${hesc((r.d && r.d.name) || 'Plano')}</b><small>Borrado ${agoTxt(r.at)} · se borra del todo en ${Math.max(0, Math.ceil(30 - (Date.now() - r.at) / 864e5))} días</small></div><button class="btn ko" type="button" data-t="kill">Borrar ya</button><button class="btn pri" type="button" data-t="back">Recuperar</button></div>`).join('') : '<p class="hint">La papelera está vacía.</p>';
+  $('#tr-empty').hidden = !list.length;
+  $('#m-trash').hidden = false;
+}
+$('#h-trash').addEventListener('click', openTrash);
+$('#trash-body').addEventListener('click', async e => {
+  const bt = e.target.closest('[data-t]'); if (!bt) return;
+  const id = bt.closest('[data-id]').dataset.id;
+  if (bt.dataset.t === 'back') { const d = await untrashDoc(id); if (d) toast('«' + d.name + '» recuperado', 2500); }
+  else if (await ask('Borrar para siempre', 'Este plano y sus versiones se borran del todo. No se puede deshacer.', {yes:'Borrar', danger:true})) { await DB.del('trash', id); await dropVersions(id); }
+  openTrash(); renderHome();
+});
+$('#tr-empty').addEventListener('click', async () => {
+  if (!(await ask('Vaciar la papelera', 'Los planos de la papelera y sus versiones se borran del todo. No se puede deshacer.', {yes:'Vaciar', danger:true}))) return;
+  await purgeTrash(true); await gcImages(); openTrash(); renderHome();
 });
 $('#b-home').addEventListener('click', async () => { if (draft) finishOrCancel(); await saveNow(true); renderHome(); $('#home').hidden = false; });
 $('#h-back').addEventListener('click', () => { $('#home').hidden = true; });
 $('#h-new').addEventListener('click', async () => { const d = newDoc(); await DB.put('docs', d); await openDoc(d); $('#home').hidden = true; });
 $('#h-demo').addEventListener('click', async () => { const d = demoDoc(); await DB.put('docs', d); await openDoc(d); $('#home').hidden = true; });
 $('#h-import').addEventListener('click', () => $('#file-in').click());
-$('#h-backup').addEventListener('click', async () => {
-  if (doc) await saveNow();
-  const docs = await DB.all('docs'), imgs = await DB.all('imgs');
-  deliver(new Blob([JSON.stringify({app:'planos-cad-backup', v:1, date:Date.now(), docs, imgs})], {type:'application/json'}), 'Copia planos ' + today().replace(/\//g, '-') + '.planocad', 'application/json', 'Copia de seguridad');
-});
+$('#h-backup').addEventListener('click', doBackup);
 async function openDoc(d){
   if (doc && doc.id !== d.id) await saveNow(true);
   doc = d; undoStack.length = 0; redoStack.length = 0; sel.clear(); draft = null; measureRes = null;
@@ -3435,6 +4428,7 @@ async function openDoc(d){
   $('#docname').textContent = doc.name; $('#docsave').textContent = 'Guardado';
   try { localStorage.setItem('planos:last', doc.id); } catch (err) {}
   updStatus(); setTool('sel'); resize(); fitView(); changed(true); updUndo();
+  versionAtOpen(doc);
 }
 
 /* ---------- Plano de ejemplo: vivienda de 3 estancias con electricidad ---------- */
@@ -3484,6 +4478,7 @@ function demoDoc(){
     addEnt({t:'dim', a:[-125, -125], b:[10125, -125], off:-900}); addEnt({t:'dim', a:[-125, -125], b:[-125, 8125], off:900});
     addEnt({t:'dim', a:[-125, 8125], b:[4000, 8125], off:600}); addEnt({t:'dim', a:[4000, 8125], b:[7000, 8125], off:600}); addEnt({t:'dim', a:[7000, 8125], b:[10125, 8125], off:600});
     at('norte', [11300, -500]);
+    d.ents.forEach(e => { if (isElec(e)) { const c = autoCircOf(e); if (c) e.circ = c; } });
     fitSheet(false);
   } finally { doc = prev; sceneVer++; }
   return d;
@@ -3498,11 +4493,21 @@ async function boot(){
   if (matchMedia('(max-width:1000px)').matches) { prefs.lib = false; $('#lib').hidden = true; $('#b-lib').setAttribute('aria-pressed', 'false'); prefs.props = false; }
   propsUI(!!prefs.props);
   renderLib(); resize();
+  await Meta.load();
+  /* pide a Safari que no borre los planos para hacer sitio */
+  try { if (navigator.storage && navigator.storage.persist) storeInfo.persisted = (await navigator.storage.persisted()) || (await navigator.storage.persist()); } catch (err) {}
+  /* planos que solo estén en la copia interna (si la base de datos perdió algo) */
+  let rec = 0; try { rec = await Mirror.recover(); } catch (err) {}
+  try { await purgeTrash(false); } catch (err) {}
   let d = null;
   try { const last = localStorage.getItem('planos:last'); if (last) d = normDoc(await DB.get('docs', last)); } catch (err) {}
   if (!d) { const all = (await DB.all('docs')).sort((a, b) => (b.updated || 0) - (a.updated || 0)); if (all.length) d = normDoc(all[0]); }
   if (!d) { d = demoDoc(); await DB.put('docs', d); }
   await openDoc(d);
+  /* copia interna de lo que aún no esté (planos de antes de esta versión, fotos…) */
+  setTimeout(() => { Mirror.sync().catch(() => {}); }, 2500);
+  if (rec) toast(rec + (rec === 1 ? ' plano recuperado' : ' planos recuperados') + ' de la copia interna', 6000);
+  else if (BK.overdue()) setTimeout(() => toast('Hace ' + agoTxt(BK.last || BK.dirty).replace('hace ', '') + ' que no haces copia de seguridad de tus planos.', 15000, {label:'Hacer copia', fn:doBackup}), 1500);
 }
 boot();
 /* Acceso para comprobaciones automáticas (no cambia nada de la app) */
