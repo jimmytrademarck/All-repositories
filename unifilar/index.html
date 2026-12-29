@@ -492,6 +492,28 @@ table.bom th.mk,table.bom td.mk{min-width:9.5rem}
 .pl-sum{margin:0;line-height:1.45}
 #pl-body .rl{margin:0}
 #pl-body tr.mute td{color:var(--muted)}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,select,[contenteditable="true"],.ied{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.cpal{display:grid;gap:6px;width:100%}
+.cpal-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.cpal-com{display:flex;flex-wrap:wrap;gap:6px}.cpal-com .sw{width:30px;height:30px}
+.cpal-g .sw,.cpal-rec .sw{width:auto;height:auto;min-width:0;aspect-ratio:1/1;border-radius:6px;margin:0;padding:0}
+.cpal-rec{display:grid;grid-template-columns:auto repeat(12,minmax(0,1fr));gap:3px;align-items:center}
+.cpal-l{font-size:.72rem;color:var(--muted);padding-right:4px}
+.sw.lt{box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.cpal .sw.on{outline:2.5px solid var(--ink);outline-offset:1px}
+.pal-any{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.bpal .cpal{width:min(420px,calc(100vw - 40px))}
+.bpal .cpal-g .sw{min-height:22px}
+.bpal-br{flex-basis:100%;height:0}
+.szpal{display:grid !important;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:min(420px,calc(100vw - 40px))}
+.szb{all:unset;cursor:pointer;display:grid;justify-items:center;gap:1px;padding:5px 2px;border-radius:8px;background:rgba(255,255,255,.08);color:inherit;line-height:1.1;touch-action:manipulation}
+.szb b{font-size:.92rem}.szb span{font-size:.62rem;opacity:.7}
+.szb.on{background:var(--accent);color:var(--accent-ink)}
+.szpal-n{grid-column:1/-1;font-size:.7rem;opacity:.7;text-align:center}
+.banner .szb{background:var(--sunk)}
+.tx-car{font-size:.7em;opacity:.7}
+select.szsel{width:100%;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
 </style>
 <script>
 /* Deja la app guardada en la tableta para usarla sin conexión y avisa de si está lista o de qué lo impide. */
@@ -3725,8 +3747,9 @@ function textPrims(el, out){
 /* Separación del título desde el borde izquierdo del recuadro (para que no lo cruce la línea que entra) */
 const frameTx = el => Math.max(0, Math.min(+el.tx || 0, el.w - 5));
 function framePrims(el, out){
-  out.push({t:'p', pts:[[el.x, el.y], [el.x + el.w, el.y], [el.x + el.w, el.y + el.h], [el.x, el.y + el.h]], close:true, w:el.dash === false ? 0.5 : 0.35, c:'#000', dash:el.dash === false ? null : [2.4, 1.2]});
-  if (el.s) out.push({t:'x', x:el.x + frameTx(el) + 1.6, y:el.y + 3.2, s:el.s, size:2.8, anchor:'start', bold:true, rot:0, base:'mid', c:'#000'});
+  const fc = typeof el.col === 'string' && /^#[0-9a-f]{6}$/.test(el.col) ? el.col : '#000';
+  out.push({t:'p', pts:[[el.x, el.y], [el.x + el.w, el.y], [el.x + el.w, el.y + el.h], [el.x, el.y + el.h]], close:true, w:el.dash === false ? 0.5 : 0.35, c:fc, dash:el.dash === false ? null : [2.4, 1.2]});
+  if (el.s) out.push({t:'x', x:el.x + frameTx(el) + 1.6, y:el.y + 3.2, s:el.s, size:2.8, anchor:'start', bold:true, rot:0, base:'mid', c:fc});
   return out;
 }
 function elBox(el){
@@ -8528,7 +8551,7 @@ function normDoc(d){
         if (e.nd) n.nd = 1;
       }
     } else if (e.type === 'text' && isNum(x) && isNum(y)) {
-      n = {type:'text', id, x, y, s:e.s == null || typeof e.s === 'object' ? 'Texto' : String(e.s).slice(0, 2000), size:clamp(+e.size || 3.5, 1, 40), b:!!e.b, rot:e.rot === -90 ? -90 : 0};
+      n = {type:'text', id, x, y, s:e.s == null || typeof e.s === 'object' ? 'Texto' : String(e.s).slice(0, 2000), size:clamp(+e.size || 3.5, 1, 100), b:!!e.b, rot:e.rot === -90 ? -90 : 0};
       /* Color, tipo de letra, cursiva y subrayado (los de la app y los de los planos importados) */
       if (typeof e.col === 'string' && /^#[0-9a-f]{6}$/i.test(e.col) && e.col.toLowerCase() !== '#000000') n.col = e.col.toLowerCase();
       if (e.ff === 'serif' || e.ff === 'mono') n.ff = e.ff;
@@ -8543,6 +8566,7 @@ function normDoc(d){
       }
     } else if (e.type === 'frame' && isNum(x) && isNum(y) && isNum(+e.w) && isNum(+e.h)) {
       n = {type:'frame', id, x, y, w:clamp(+e.w, 5, 2000), h:clamp(+e.h, 5, 2000), s:String(e.s == null ? '' : e.s).slice(0, 200), dash:e.dash !== false};
+      if (typeof e.col === 'string' && /^#[0-9a-f]{6}$/i.test(e.col) && e.col.toLowerCase() !== '#000000') n.col = e.col.toLowerCase();
       if (isNum(+e.tx) && +e.tx > 0) n.tx = Math.round(Math.min(+e.tx, n.w) * 100) / 100;
     }
     /* Orden de dibujo del plano original (lo que va encima y lo que va debajo, como en el archivo) */
@@ -9217,6 +9241,10 @@ function addFrame(x, y, w, h){
    Un cuadro de escritura se pone encima del texto, en su sitio y con su tamaño, y lo escrito se ve en la hoja al momento.
    Enter, Esc o tocar fuera terminan; Mayús+Enter hace otra línea en los textos; Tab pasa a la siguiente casilla del cajetín. */
 const ied = $('#ied'), iedTip = $('#ied-tip');
+/* Nada de la app se selecciona ni saca el menú de Copiar, Seleccionar o Buscar al mantener pulsado: solo lo que se escribe. */
+const editable = t => !!(t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]'));
+document.addEventListener('selectstart', e => { if (!editable(e.target)) e.preventDefault(); });
+document.addEventListener('contextmenu', e => { if (!editable(e.target)) e.preventDefault(); });
 let ed = null, lastTap = {id:null, t:0};
 function edSpec(){
   if (!ed || !doc) return null;
@@ -9248,10 +9276,12 @@ function edPlace(){
   /* Barra de la letra y del dictado: encima del cuadro, o debajo si arriba no cabe. La ayuda va al otro lado. */
   let barAbove = null;
   if (!tbar.hidden) {
-    const bw = tbar.offsetWidth, bh = tbar.offsetHeight;
+    const bw = tbar.offsetWidth, bh = tbar.offsetHeight, vv = window.visualViewport;
     tbar.style.left = clamp(left, 4, Math.max(4, sr.width - bw - 4)) + 'px';
-    barAbove = top - bh - 8 >= 4;
-    tbar.style.top = (barAbove ? top - bh - 8 : top + h + 8) + 'px';
+    const limit = Math.min(sr.height, (vv ? vv.offsetTop + vv.height : innerHeight) - sr.top) - 4;
+    if (IPAD) barAbove = !(top + h + 10 + bh <= limit) && top - bh - 8 >= 4;
+    else barAbove = top - bh - 8 >= 4;
+    tbar.style.top = (barAbove ? top - bh - 8 : top + h + 10) + 'px';
   }
   const tw2 = iedTip.offsetWidth || 0, below = top + h + 4 + 26 < sr.height;
   const tipTop = barAbove === null ? (below ? top + h + 4 : Math.max(4, top - 26)) : barAbove ? (below ? top + h + 4 : null) : (top - 26 >= 4 ? top - 26 : null);
@@ -9266,7 +9296,7 @@ function edEnsureVisible(){
   const sr = stage.getBoundingClientRect(), r = stage.getBoundingClientRect(), vv = window.visualViewport;
   const lh = Math.max(15, sp.size * view.s) * 1.25;
   const sy = r.top + (sp.cy - view.y) * view.s, sx = r.left + (sp.x - view.x) * view.s;
-  let bottom = Math.min(sr.bottom, vv ? vv.offsetTop + vv.height : innerHeight) - lh - 24;
+  let bottom = Math.min(sr.bottom, vv ? vv.offsetTop + vv.height : innerHeight) - lh - 24 - (IPAD && !tbar.hidden ? (tbar.offsetHeight || 48) + 10 : 0);
   const topL = sr.top + lh + 8, pr = $('#props');
   /* En vertical, el panel de propiedades flota abajo: tampoco debe tapar lo que se escribe. */
   if (isNarrow() && !pr.hidden) { const q = pr.getBoundingClientRect(); if (q.height && q.left < sx + 60) bottom = Math.min(bottom, q.top - lh - 16); }
@@ -9295,7 +9325,7 @@ function edOpen(kind, ref, o){
   ied.placeholder = kind === 'info' ? (ref === 'titulo' ? doc.name : CAJ_NAMES[ref]) : kind === 'frame' ? 'Nombre del recuadro' : 'Escribe aquí';
   ied.setAttribute('aria-label', kind === 'info' ? 'Cajetín: ' + CAJ_NAMES[ref] : kind === 'frame' ? 'Nombre del recuadro' : 'Texto');
   iedTip.textContent = kind === 'info' ? 'Cajetín · ' + CAJ_NAMES[ref] + ' — Enter para terminar · Tab, siguiente casilla' : kind === 'text' ? 'Enter para terminar · Mayús+Enter, otra línea' : 'Enter para terminar';
-  ied.hidden = false; iedTip.hidden = false;
+  ied.hidden = false; iedTip.hidden = true;
   txtPal = false; tbar.hidden = false; tbar.innerHTML = tbarHTML();
   if (o.append != null) edApply(ied.value);
   edPlace();
@@ -9368,38 +9398,70 @@ document.addEventListener('pointerdown', e => {
 /* ---------- Letra de los textos: tamaño, negrita, cursiva, subrayado, tipo de letra y color ----------
    Se cambia en la barra que sale encima del texto al escribir, en el aviso de la herramienta Texto (para los
    textos nuevos) y en el panel del texto elegido. Lo último elegido al escribir se usa en los textos nuevos. */
+/* ---------- Paleta de colores completa ----------
+   12 tonos en 6 claridades, 10 grises, los últimos colores que has elegido con «Otro color» y el selector del
+   sistema, que en el iPad y en el Mac trae el espectro entero, la cuadrícula, los deslizadores y el cuentagotas. */
+const PAL_HUES = [[0, 'Rojo'], [22, 'Naranja'], [40, 'Ámbar'], [54, 'Amarillo'], [88, 'Lima'], [128, 'Verde'], [164, 'Verde azulado'], [190, 'Turquesa'], [212, 'Azul'], [236, 'Añil'], [270, 'Violeta'], [318, 'Magenta']];
+const PAL_ROWS = [[0.85, 0.2, 'muy oscuro'], [0.8, 0.3, 'oscuro'], [0.78, 0.42, ''], [0.85, 0.54, 'vivo'], [0.8, 0.68, 'claro'], [0.75, 0.83, 'muy claro']];
+const PAL_GRAYS = [['#000000', 'Negro'], ['#262626', 'Gris casi negro'], ['#404040', 'Gris muy oscuro'], ['#595959', 'Gris oscuro'], ['#737373', 'Gris'], ['#8c8c8c', 'Gris medio'], ['#a6a6a6', 'Gris claro'], ['#bfbfbf', 'Gris muy claro'], ['#d9d9d9', 'Gris perla'], ['#ffffff', 'Blanco']];
+function palHex(h, s, l){
+  const f = n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); const v = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(v * 255).toString(16).padStart(2, '0'); };
+  return '#' + f(0) + f(8) + f(4);
+}
+const PAL_GRID = PAL_ROWS.map(([s, l, nm]) => PAL_HUES.map(([h, hn]) => [palHex(h, s, l), hn + (nm ? ' ' + nm : '')]));
+/* Los de siempre en los textos, arriba del todo. */
+const PAL_COMMON = [['#000000', 'Negro'], ['#c62828', 'Rojo'], ['#1f3a93', 'Azul oscuro'], ['#2f80ed', 'Azul'], ['#2e9e44', 'Verde'], ['#7b4a26', 'Marrón'], ['#f57c00', 'Naranja'], ['#7e3fb8', 'Violeta'], ['#8c9196', 'Gris']];
+const PAL_ALL = [].concat(PAL_COMMON, ...PAL_GRID, PAL_GRAYS);
+const palIs = c => typeof c === 'string' && /^#[0-9a-f]{6}$/.test(c);
+const palName = c => { c = String(c || '').toLowerCase(); const f = PAL_ALL.find(x => x[0] === c); return f ? f[1] : 'Otro color (' + c.toUpperCase() + ')'; };
+function palRecent(){ const r = Array.isArray(prefs.recentCols) ? prefs.recentCols : []; return r.map(c => String(c).toLowerCase()).filter(palIs).slice(0, 12); }
+function palAddRecent(c){
+  c = String(c || '').toLowerCase(); if (!palIs(c) || PAL_ALL.some(x => x[0] === c)) return;
+  prefs.recentCols = [c].concat(palRecent().filter(x => x !== c)).slice(0, 12); savePrefs();
+}
+/* La paleta: attrs(c) da los atributos de cada botón (a qué se aplica); cur, el color que hay ahora. */
+function palGridHTML(cur, attrs, common){
+  cur = String(cur || '').toLowerCase();
+  const sw = ([c, n]) => { const lt = c === '#ffffff' || c === '#d9d9d9' || PAL_GRID[5].some(x => x[0] === c); return `<button type="button" class="sw${lt ? ' lt' : ''}${cur === c ? ' on' : ''}" ${attrs(c)} style="background:${c}" title="${hesc(n)}" aria-label="${hesc(n)}"></button>`; };
+  const rec = palRecent();
+  return `<div class="cpal">${common ? `<div class="cpal-com">${PAL_COMMON.map(sw).join('')}</div>` : ''}${rec.length ? `<div class="cpal-rec"><span class="cpal-l">Últimos</span>${rec.map(c => sw([c, 'Otro color (' + c.toUpperCase() + ')'])).join('')}</div>` : ''}<div class="cpal-g">${PAL_GRID.map(r => r.map(sw).join('')).join('')}</div><div class="cpal-g">${PAL_GRAYS.map(sw).join('')}</div></div>`;
+}
 const tbar = $('#tbar');
-const TSIZES = [1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 12, 14, 16, 20, 25, 30, 40];
+/* Todos los tamaños de letra, en mm de alto (con su equivalencia en puntos, como en un procesador de textos). */
+const TMAX = 100;
+const TSIZES = [1, 1.2, 1.5, 1.8, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 25, 28, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100];
+const ptOf = mm => Math.round(mm / 0.3528);
 const TCOLS = [['#000000', 'Negro'], ['#c62828', 'Rojo'], ['#1f3a93', 'Azul oscuro'], ['#2f80ed', 'Azul'], ['#2e9e44', 'Verde'], ['#7b4a26', 'Marrón'], ['#f57c00', 'Naranja'], ['#7e3fb8', 'Violeta'], ['#8c9196', 'Gris']];
 const FFN = {'':'Normal', serif:'Clásica', mono:'Máquina'};
 const FFCSS = {'':'Helvetica,Arial,sans-serif', serif:"'Times New Roman',Times,serif", mono:"'Courier New',Courier,monospace"};
 const MIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>';
-let txtPal = false, tbarHold = -1e9;
+let txtPal = false, txtSzPal = false, tbarHold = -1e9;
 function txtDef(){
   const t = prefs.txt && typeof prefs.txt === 'object' ? prefs.txt : {};
-  const size = isFinite(+t.size) && +t.size >= 1 && +t.size <= 40 ? +t.size : 3.5;
+  const size = isFinite(+t.size) && +t.size >= 1 && +t.size <= TMAX ? +t.size : 3.5;
   const col = typeof t.col === 'string' && /^#[0-9a-f]{6}$/i.test(t.col) && t.col.toLowerCase() !== '#000000' ? t.col.toLowerCase() : '';
   return {size, b:!!t.b, it:!!t.it, u:!!t.u, ff:t.ff === 'serif' || t.ff === 'mono' ? t.ff : '', col};
 }
 function txtSaveDef(st){ prefs.txt = {size:st.size, b:!!st.b, it:!!st.it, u:!!st.u, ff:st.ff || '', col:st.col || ''}; savePrefs(); }
 function txtStyleOf(el){ const c = txtCol(el).toLowerCase(); return {size:+el.size || 3.5, b:!!el.b, it:!!el.it, u:!!el.u, ff:el.ff === 'serif' || el.ff === 'mono' ? el.ff : '', col:c === '#000' || c === '#000000' ? '' : c}; }
 function stepSize(z, dir){
-  if (dir > 0) { const n = TSIZES.find(v => v > z + 0.01); return n || 40; }
+  if (dir > 0) { const n = TSIZES.find(v => v > z + 0.01); return n || TMAX; }
   const n = TSIZES.slice().reverse().find(v => v < z - 0.01); return n || 1;
 }
 const fmtMm = v => String(Math.round(v * 100) / 100).replace('.', ',');
 function txtCtlHTML(st, edit){
-  const col = st.col || '#000000', cn = (TCOLS.find(c => c[0] === col) || [0, 'Otro color'])[1];
+  const col = st.col || '#000000', cn = palName(col);
   return `<button class="tx" type="button" data-tx="sz-" aria-label="Letra más pequeña" title="Letra más pequeña"${st.size <= 1 ? ' disabled' : ''}>A−</button>`
-    + `<span class="tx tx-sz" title="Tamaño de la letra">${fmtMm(st.size)} mm</span>`
-    + `<button class="tx" type="button" data-tx="sz+" aria-label="Letra más grande" title="Letra más grande"${st.size >= 40 ? ' disabled' : ''}>A+</button><span class="tx-sep"></span>`
+    + `<button class="tx tx-sz" type="button" data-tx="szl" aria-expanded="${txtSzPal}" aria-label="Tamaño de la letra: ${fmtMm(st.size)} mm. Toca para ver todos los tamaños" title="Todos los tamaños">${fmtMm(st.size)} mm <span class="tx-car">▾</span></button>`
+    + `<button class="tx" type="button" data-tx="sz+" aria-label="Letra más grande" title="Letra más grande"${st.size >= TMAX ? ' disabled' : ''}>A+</button><span class="tx-sep"></span>`
     + `<button class="tx tx-b" type="button" data-tx="b" aria-pressed="${!!st.b}" aria-label="Negrita" title="Negrita (${MODK}B)">N</button>`
     + `<button class="tx tx-i" type="button" data-tx="it" aria-pressed="${!!st.it}" aria-label="Cursiva" title="Cursiva (${MODK}I)">K</button>`
     + `<button class="tx tx-u" type="button" data-tx="u" aria-pressed="${!!st.u}" aria-label="Subrayado" title="Subrayado (${MODK}U)">S</button>`
     + `<button class="tx" type="button" data-tx="ff" aria-label="Tipo de letra: ${FFN[st.ff || '']}. Toca para cambiarlo" title="Tipo de letra"><span style="font-family:${FFCSS[st.ff || ''].replace(/"/g, '&quot;')}">Aa</span> ${FFN[st.ff || '']}</button>`
     + `<button class="tx" type="button" data-tx="col" aria-expanded="${txtPal}" aria-label="Color: ${hesc(cn)}" title="Color"><span class="tx-dot" style="background:${col}"></span></button>`
-    + (edit ? `<span class="tx-sep"></span>${micBtnHTML()}<button class="tx ok" type="button" data-tx="ok">OK</button>` : '')
-    + (txtPal ? `<div class="bpal">${TCOLS.map(c => `<button type="button" class="sw${col === c[0] ? ' on' : ''}" data-tx="c" data-v="${c[0]}" style="background:${c[0]}" title="${hesc(c[1])}" aria-label="${hesc(c[1])}"></button>`).join('')}</div>` : '');
+    + (edit ? `<span class="tx-sep"></span>${micBtnHTML()}<button class="tx ok" type="button" data-tx="ok" title="Terminar (Intro). Otra línea: Mayúsculas + Intro">OK</button>` : '')
+    + (txtSzPal ? `<div class="bpal szpal">${TSIZES.map(v => `<button type="button" class="szb${Math.abs(v - st.size) < 0.01 ? ' on' : ''}" data-tx="sz" data-v="${v}" aria-label="${fmtMm(v)} milímetros"><b>${fmtMm(v)}</b><span>${ptOf(v)} pt</span></button>`).join('')}<span class="szpal-n">mm de alto · pt aproximados</span></div>` : '')
+    + (txtPal ? `<div class="bpal">${palGridHTML(col, c => `data-tx="c" data-v="${c}"`, true)}${edit ? '' : `<label class="sw sw-any" title="Otro color"><input type="color" id="tx-any" value="${col}" aria-label="Otro color"></label><span class="bpal-n">Otro color</span>`}</div>` : '');
 }
 const micBtnHTML = () => `<button class="tx mic${dict ? ' on' : ''}" type="button" data-tx="mic" aria-pressed="${!!dict}" aria-label="${dict ? 'Parar el dictado' : 'Dictar por voz'}" title="${dict ? 'Parar el dictado' : 'Dictar por voz'}">${MIC_SVG}<span>${dict ? 'Escuchando…' : 'Dictar'}</span></button>`;
 function tbarHTML(){
@@ -9415,13 +9477,15 @@ function refreshTxtUI(){
 function txtAct(a, v){
   if (a === 'mic') { dictToggle(); return; }
   if (a === 'ok') { dictStop(); edClose(true); return; }
-  if (a === 'col') { txtPal = !txtPal; refreshTxtUI(); return; }
+  if (a === 'col') { txtPal = !txtPal; txtSzPal = false; refreshTxtUI(); return; }
+  if (a === 'szl') { txtSzPal = !txtSzPal; txtPal = false; refreshTxtUI(); return; }
   const el = ed && ed.kind === 'text' ? byId(ed.id) : null;
   const st = el ? txtStyleOf(el) : txtDef(), was = Object.assign({}, st);
   if (a === 'sz-' || a === 'sz+') st.size = stepSize(st.size, a === 'sz+' ? 1 : -1);
+  else if (a === 'sz') { const n = +v; if (!isFinite(n) || n < 1 || n > TMAX) return; st.size = n; txtSzPal = false; }
   else if (a === 'b' || a === 'it' || a === 'u') st[a] = !st[a];
   else if (a === 'ff') st.ff = st.ff === '' ? 'serif' : st.ff === 'serif' ? 'mono' : '';
-  else if (a === 'c') { const c = String(v || '').toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(c)) return; st.col = c === '#000000' ? '' : c; txtPal = false; }
+  else if (a === 'c') { const c = String(v || '').toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(c)) return; st.col = c === '#000000' ? '' : c; txtPal = false; palAddRecent(c); }
   else return;
   if (el) {
     el.size = st.size; el.b = st.b;
@@ -9448,6 +9512,10 @@ function txtWire(box){
   box.addEventListener('click', e => { const b = e.target.closest('[data-tx]'); if (b && !e.detail && !b.disabled) txtAct(b.dataset.tx, b.dataset.v); });
 }
 txtWire(tbar); txtWire($('#banner'));
+/* En el iPad, que tocar los botones de la barra no seleccione texto ni saque el menú de Copiar y Seleccionar. */
+tbar.addEventListener('touchstart', e => { if (e.target.closest('[data-tx], .bpal')) e.preventDefault(); }, {passive:false});
+/* «Otro color» de la herramienta Texto: el selector del sistema. */
+$('#banner').addEventListener('change', e => { if (e.target.id === 'tx-any') txtAct('c', e.target.value); });
 
 /* ---------- Dictado por voz ----------
    Lo dicho se escribe donde está el cursor del texto que se está escribiendo (también en el cajetín y en los
@@ -10242,7 +10310,7 @@ function updateBanner(){
     const dot = `<span class="dot" style="${swStyle(prefs.wireCol || 'negro')}"></span>`;
     if (wireDraft) h = `<span class="mtag">Cable: toca para hacer esquinas</span><button class="bb pri" data-b="wfinish" type="button">Terminar</button><button class="bb" data-b="wcancel" type="button">Cancelar</button>`;
     else h = `<button class="bb${wireKind === 'linea' ? ' on' : ''}" data-b="wk-linea" type="button">Línea</button><button class="bb${wireKind === 'barra' ? ' on' : ''}" data-b="wk-barra" type="button">Barra</button><button class="bb${wireKind === 'cable' ? ' on' : ''}" data-b="wk-cable" type="button" title="Cable grueso con su color, para cablear aparatos 2D">Cable 2D</button><button class="bb${wirePal ? ' on' : ''}" data-b="wcol" type="button" aria-label="Color del cable">${dot}Color</button>${stepBtns}`
-      + (wirePal ? `<div class="bpal">${Object.keys(WCOL).map(k => `<button type="button" class="sw${(prefs.wireCol || 'negro') === k ? ' on' : ''}" data-b="wc-${k}" style="${swStyle(k)}" title="${hesc(wireColName(k))}" aria-label="${hesc(wireColName(k))}"></button>`).join('')}<label class="sw sw-any" title="Otro color"><input type="color" id="wc-any" value="${/^#/.test(prefs.wireCol || '') ? prefs.wireCol : '#ff00aa'}" aria-label="Otro color"></label><span class="bpal-n">${hesc(wireColName(prefs.wireCol || 'negro'))}</span></div>` : '');
+      + (wirePal ? `<div class="bpal">${Object.keys(WCOL).map(k => `<button type="button" class="sw${(prefs.wireCol || 'negro') === k ? ' on' : ''}" data-b="wc-${k}" style="${swStyle(k)}" title="${hesc(wireColName(k))}" aria-label="${hesc(wireColName(k))}"></button>`).join('')}<div class="bpal-br"></div>${palGridHTML(/^#/.test(prefs.wireCol || '') ? prefs.wireCol : '', c => `data-b="wc-${c}"`)}<label class="sw sw-any" title="Otro color"><input type="color" id="wc-any" value="${/^#/.test(prefs.wireCol || '') ? prefs.wireCol : '#ff00aa'}" aria-label="Otro color"></label><span class="bpal-n">${hesc(wireColName(prefs.wireCol || 'negro'))}</span></div>` : '');
   } else if (tool === 'text' && !(ed && ed.kind === 'text')) {
     h = `<span class="mtag">Toca el plano para escribir</span>` + txtCtlHTML(txtDef(), false);
   } else if (tool === 'addsym') {
@@ -10258,7 +10326,7 @@ function updateBanner(){
   $('#b-2d').setAttribute('aria-pressed', String(!!two));
 }
 $('#banner').addEventListener('input', e => { if (e.target.id === 'wc-any') { prefs.wireCol = e.target.value; savePrefs(); const n = $('#banner .bpal-n'); if (n) n.textContent = 'Otro color'; const d = $('#banner .dot'); if (d) d.setAttribute('style', swStyle(prefs.wireCol)); } });
-$('#banner').addEventListener('change', e => { if (e.target.id === 'wc-any') { wirePal = false; updateBanner(); } });
+$('#banner').addEventListener('change', e => { if (e.target.id === 'wc-any') { palAddRecent(e.target.value); wirePal = false; updateBanner(); } });
 $('#banner').addEventListener('click', e => {
   const t = e.target.closest('[data-b]'); if (!t) return;
   const k = t.dataset.b;
@@ -10591,7 +10659,8 @@ function swStyle(k){
 }
 function paletteHTML(scope, cur){
   cur = cur || 'negro';
-  return `<div class="f"><span class="fl">Color del cable</span><div class="pal">${Object.keys(WCOL).map(k => `<button type="button" class="sw${cur === k ? ' on' : ''}" data-scope="${scope}" data-k="col" data-v="${k}" style="${swStyle(k)}" title="${hesc(wireColName(k))}" aria-label="${hesc(wireColName(k))}"></button>`).join('')}<label class="sw sw-any${/^#/.test(cur) ? ' on' : ''}" title="Otro color"${/^#/.test(cur) ? ` style="background:${cur}"` : ''}><input type="color" data-scope="${scope}" data-k="col" value="${/^#/.test(cur) ? cur : '#ff00aa'}" aria-label="Otro color"></label></div><p class="hint" style="margin:0">${hesc(wireColName(cur))}${scope === 'el' ? ' · <button type="button" class="linkbtn" data-act="wcdef">Usar este color en los cables nuevos</button>' : ''}</p></div>`;
+  const hx = /^#/.test(cur), inPal = hx && PAL_ALL.some(c => c[0] === cur.toLowerCase());
+  return `<div class="f"><span class="fl">Color del cable</span><div class="pal">${Object.keys(WCOL).map(k => `<button type="button" class="sw${cur === k ? ' on' : ''}" data-scope="${scope}" data-k="col" data-v="${k}" style="${swStyle(k)}" title="${hesc(wireColName(k))}" aria-label="${hesc(wireColName(k))}"></button>`).join('')}</div>${palGridHTML(hx ? cur : '', c => `data-scope="${scope}" data-k="col" data-v="${c}"`)}<div class="pal-any"><label class="sw sw-any${hx && !inPal ? ' on' : ''}" title="Otro color"${hx && !inPal ? ` style="background:${cur}"` : ''}><input type="color" data-scope="${scope}" data-k="col" value="${hx ? cur : '#ff00aa'}" aria-label="Otro color"></label><span>Otro color</span></div><p class="hint" style="margin:0">${hesc(hx ? palName(cur) : wireColName(cur))}${scope === 'el' ? ' · <button type="button" class="linkbtn" data-act="wcdef">Usar este color en los cables nuevos</button>' : ''}</p></div>`;
 }
 function chipsHTML(scope, k, val, chips, labels){
   return `<div class="chips">${chips.map((c, i) => `<button class="chip" type="button" data-scope="${scope}" data-k="${k}" data-v="${hesc(c)}" aria-pressed="${String(val) === String(c)}">${hesc(labels ? labels[i] : c)}</button>`).join('')}</div>`;
@@ -10688,17 +10757,18 @@ function renderProps(){
         + NUDGE + '<div class="row"><button class="btn del grow1" type="button" data-act="del">Borrar cable</button></div>';
     } else if (el.type === 'text') {
       title.textContent = 'Texto';
-      const tcol = txtCol(el).toLowerCase() === '#000' ? '#000000' : txtCol(el).toLowerCase(), tcolIn = TCOLS.some(c => c[0] === tcol);
+      const tcol = txtCol(el).toLowerCase() === '#000' ? '#000000' : txtCol(el).toLowerCase(), tcolIn = PAL_ALL.some(c => c[0] === tcol);
       h = fieldHTML('el', 's', 'Texto', el.s, {area:true})
         + `<div class="row" style="margin-top:-4px"><button class="btn grow1" type="button" data-act="tdict">${MIC_SVG.replace('<svg ', '<svg class="ico-mic" ')}Dictar</button></div>`
-        + '<p class="hint" style="margin-top:-4px">O escribe en el plano: toca otra vez el texto, o selecciónalo y escribe. Al escribir en el plano sale encima una barra para cambiar la letra y dictar.</p>'
+        + '<p class="hint" style="margin-top:-4px">O escribe en el plano: toca otra vez el texto, o selecciónalo y escribe. Al escribir en el plano sale una barra para cambiar la letra, el color y dictar.</p>'
         + fieldHTML('el', 'size', 'Tamaño de letra', String(el.size), {u:'mm', num:true}) + chipsHTML('el', 'size', String(el.size), ['2', '2.5', '3.5', '5', '7', '10'], ['2', '2,5', '3,5', '5', '7', '10'])
+        + `<div class="f"><select class="szsel" data-scope="el" data-k="size" aria-label="Todos los tamaños de letra">${(TSIZES.some(v => Math.abs(v - el.size) < 0.01) ? [] : [+el.size]).concat(TSIZES).map(v => `<option value="${v}"${Math.abs(v - el.size) < 0.01 ? ' selected' : ''}>${fmtMm(v)} mm · ${ptOf(v)} pt</option>`).join('')}</select></div>`
         + `<div class="f"><span class="fl">Estilo</span><div class="chips">`
           + `<button class="chip" type="button" data-scope="el" data-k="b" data-v="${!el.b}" aria-pressed="${!!el.b}" style="font-weight:800">Negrita</button>`
           + `<button class="chip" type="button" data-scope="el" data-k="it" data-v="${!el.it}" aria-pressed="${!!el.it}" style="font-style:italic">Cursiva</button>`
           + `<button class="chip" type="button" data-scope="el" data-k="u" data-v="${!el.u}" aria-pressed="${!!el.u}" style="text-decoration:underline;text-underline-offset:3px">Subrayado</button></div></div>`
         + segHTML('Tipo de letra', 'el', 'ff', el.ff === 'serif' || el.ff === 'mono' ? el.ff : '', ['', 'serif', 'mono'], ['Normal', 'Clásica', 'Máquina'])
-        + `<div class="f"><span class="fl">Color</span><div class="pal">${TCOLS.map(c => `<button type="button" class="sw${tcol === c[0] ? ' on' : ''}" data-scope="el" data-k="col" data-v="${c[0]}" style="background:${c[0]}" title="${hesc(c[1])}" aria-label="${hesc(c[1])}"></button>`).join('')}<label class="sw sw-any${tcolIn ? '' : ' on'}" title="Otro color"${tcolIn ? '' : ` style="background:${tcol}"`}><input type="color" data-scope="el" data-k="col" value="${tcol}" aria-label="Otro color"></label></div><p class="hint" style="margin:0">${hesc((TCOLS.find(c => c[0] === tcol) || [0, 'Otro color'])[1])} · <button type="button" class="linkbtn" data-act="tdef">Usar esta letra en los textos nuevos</button></p></div>`
+        + `<div class="f"><span class="fl">Color</span>${palGridHTML(tcol, c => `data-scope="el" data-k="col" data-v="${c}"`, true)}<div class="pal-any"><label class="sw sw-any${tcolIn ? '' : ' on'}" title="Otro color"${tcolIn ? '' : ` style="background:${tcol}"`}><input type="color" data-scope="el" data-k="col" value="${tcol}" aria-label="Otro color"></label><span>Otro color</span></div><p class="hint" style="margin:0">${hesc(palName(tcol))} · <button type="button" class="linkbtn" data-act="tdef">Usar esta letra en los textos nuevos</button></p></div>`
         + segHTML('Dirección', 'el', 'rot', String(el.rot || 0), ['0', '-90'], ['Horizontal', 'Vertical'])
         + ACTS(false);
     } else if (el.type === 'frame') {
@@ -10706,6 +10776,7 @@ function renderProps(){
       h = fieldHTML('el', 's', 'Texto', el.s || '', {chips:['CGMP', 'Cuadro secundario', 'CGP', 'Cuadro de contadores']})
         + segHTML('Línea', 'el', 'dash', String(el.dash !== false), ['true', 'false'], ['Discontinua', 'Continua'])
         + `<div class="two"><div>${fieldHTML('el', 'w', 'Ancho', el.w, {u:'mm', num:true})}</div><div>${fieldHTML('el', 'h', 'Alto', el.h, {u:'mm', num:true})}</div></div>`
+        + (() => { const fc = el.col || '#000000', fin = PAL_ALL.some(c => c[0] === fc); return `<div class="f"><span class="fl">Color</span>${palGridHTML(fc, c => `data-scope="el" data-k="col" data-v="${c}"`, true)}<div class="pal-any"><label class="sw sw-any${fin ? '' : ' on'}" title="Otro color"${fin ? '' : ` style="background:${fc}"`}><input type="color" data-scope="el" data-k="col" value="${fc}" aria-label="Otro color"></label><span>Otro color</span></div><p class="hint" style="margin:0">${hesc(palName(fc))}</p></div>`; })()
         + '<p class="hint">Arrastra el círculo de la esquina para cambiar el tamaño. Se toca por el borde.</p>'
         + ACTS(false);
     }
@@ -10736,10 +10807,11 @@ function setVal(scope, k, v, el){
       const b = textBox(el); dropExact(el); el.rot = +v === -90 ? -90 : 0; el.x = el.rot ? b[0] : b[0]; el.y = el.rot ? b[3] : b[1];
     }
     else if (k === 'ls' || k === 'rot') el[k] = +v;
-    else if (k === 'size' || k === 'w' || k === 'h') { const n = parseFloat(String(v).replace(',', '.')); if (!isNaN(n) && n > 0) { el[k] = k === 'size' ? clamp(n, 1, 40) : Math.min(2000, Math.max(5, n)); if (k === 'size') { delete el.fw; delete el.fws; } } }
+    else if (k === 'size' || k === 'w' || k === 'h') { const n = parseFloat(String(v).replace(',', '.')); if (!isNaN(n) && n > 0) { el[k] = k === 'size' ? clamp(n, 1, TMAX) : Math.min(2000, Math.max(5, n)); if (k === 'size') { delete el.fw; delete el.fws; } } }
     else if (k === 'k' && el.type === 'wire') { el.k = v; dropExact(el); }
     else if (el.type === 'text' && (k === 'b' || k === 'it' || k === 'u')) { const on = v === true || v === 'true'; if (k === 'b') el.b = on; else if (on) el[k] = true; else delete el[k]; if (k !== 'u') { delete el.fw; delete el.fws; } }
     else if (el.type === 'text' && k === 'ff') { if (v === 'serif' || v === 'mono') el.ff = v; else delete el.ff; delete el.fw; delete el.fws; }
+    else if (el.type === 'frame' && k === 'col') { const c = String(v || '').toLowerCase(); if (/^#[0-9a-f]{6}$/.test(c) && c !== '#000000') el.col = c; else if (c === '#000000' || !c) delete el.col; }
     else if (el.type === 'text' && k === 'col') { const c = String(v || '').toLowerCase(); if (/^#[0-9a-f]{6}$/.test(c) && c !== '#000000') el.col = c; else if (c === '#000000' || !c) delete el.col; }
     else if (k === 'b' || k === 'dash') el[k] = v === 'true';
     else el[k] = v;
@@ -10765,7 +10837,7 @@ $('#props-body').addEventListener('input', e => {
   if (chips && chips.classList.contains('chips')) chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.v === t.value)));
   commitSoon();
 });
-$('#props-body').addEventListener('change', () => commit());
+$('#props-body').addEventListener('change', e => { if (e.target && e.target.type === 'color') palAddRecent(e.target.value); commit(); });
 $('#props-body').addEventListener('click', e => {
   const c = e.target.closest('.chip') || e.target.closest('button.sw');
   if (c) {
