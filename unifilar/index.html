@@ -514,6 +514,10 @@ input,textarea,select,[contenteditable="true"],.ied{-webkit-user-select:text;use
 .banner .szb{background:var(--sunk)}
 .tx-car{font-size:.7em;opacity:.7}
 select.szsel{width:100%;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.ied-grip{position:absolute;z-index:8;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.28);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.ied-grip[hidden]{display:none}
+.ied-grip svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ied-grip.on{cursor:grabbing;background:var(--accent);color:var(--accent-ink)}
 </style>
 <script>
 /* Deja la app guardada en la tableta para usarla sin conexión y avisa de si está lista o de qué lo impide. */
@@ -594,7 +598,7 @@ select.szsel{width:100%;min-height:40px;border:1px solid var(--line);border-radi
         <g id="g-guide" pointer-events="none"></g>
       </svg>
       <textarea id="ied" class="ied" hidden rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Texto"></textarea>
-      <div class="ied-tip" id="ied-tip" hidden></div>
+      <div class="ied-grip" id="ied-grip" hidden role="button" aria-label="Mover el texto" title="Arrastra para mover el texto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg></div><div class="ied-tip" id="ied-tip" hidden></div>
       <div class="tbar" id="tbar" hidden role="toolbar" aria-label="Letra y dictado"></div>
       <div class="szbadge" id="szbadge" hidden></div>
       <div class="banner" id="banner" hidden></div>
@@ -9240,7 +9244,7 @@ function addFrame(x, y, w, h){
 /* ---------- Escribir directamente en el plano y en el cajetín ----------
    Un cuadro de escritura se pone encima del texto, en su sitio y con su tamaño, y lo escrito se ve en la hoja al momento.
    Enter, Esc o tocar fuera terminan; Mayús+Enter hace otra línea en los textos; Tab pasa a la siguiente casilla del cajetín. */
-const ied = $('#ied'), iedTip = $('#ied-tip');
+const ied = $('#ied'), iedTip = $('#ied-tip'), iedGrip = $('#ied-grip');
 /* Nada de la app se selecciona ni saca el menú de Copiar, Seleccionar o Buscar al mantener pulsado: solo lo que se escribe. */
 const editable = t => !!(t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]'));
 document.addEventListener('selectstart', e => { if (!editable(e.target)) e.preventDefault(); });
@@ -9283,6 +9287,10 @@ function edPlace(){
     else barAbove = top - bh - 8 >= 4;
     tbar.style.top = (barAbove ? top - bh - 8 : top + h + 10) + 'px';
   }
+  if (!iedGrip.hidden) {
+    const gs = 36, gl = left - gs - 6 >= 4 ? left - gs - 6 : Math.min(sr.width - gs - 4, left + w + 6);
+    iedGrip.style.left = gl + 'px'; iedGrip.style.top = clamp(top + h / 2 - gs / 2, 4, Math.max(4, sr.height - gs - 4)) + 'px';
+  }
   const tw2 = iedTip.offsetWidth || 0, below = top + h + 4 + 26 < sr.height;
   const tipTop = barAbove === null ? (below ? top + h + 4 : Math.max(4, top - 26)) : barAbove ? (below ? top + h + 4 : null) : (top - 26 >= 4 ? top - 26 : null);
   iedTip.style.visibility = tipTop == null ? 'hidden' : '';
@@ -9324,8 +9332,8 @@ function edOpen(kind, ref, o){
   ied.value = o.append != null ? e.orig + o.append : e.orig;
   ied.placeholder = kind === 'info' ? (ref === 'titulo' ? doc.name : CAJ_NAMES[ref]) : kind === 'frame' ? 'Nombre del recuadro' : 'Escribe aquí';
   ied.setAttribute('aria-label', kind === 'info' ? 'Cajetín: ' + CAJ_NAMES[ref] : kind === 'frame' ? 'Nombre del recuadro' : 'Texto');
-  iedTip.textContent = kind === 'info' ? 'Cajetín · ' + CAJ_NAMES[ref] + ' — Enter para terminar · Tab, siguiente casilla' : kind === 'text' ? 'Enter para terminar · Mayús+Enter, otra línea' : 'Enter para terminar';
-  ied.hidden = false; iedTip.hidden = true;
+  iedTip.textContent = kind === 'info' ? 'Cajetín · ' + CAJ_NAMES[ref] + ' — Enter para terminar · Tab, siguiente casilla' : kind === 'text' ? 'Intro, otra línea · ' + MODK + ' Intro o Esc para terminar' : 'Enter para terminar';
+  ied.hidden = false; iedTip.hidden = true; iedGrip.hidden = kind !== 'text';
   txtPal = false; tbar.hidden = false; tbar.innerHTML = tbarHTML();
   if (o.append != null) edApply(ied.value);
   edPlace();
@@ -9346,7 +9354,7 @@ function edClose(keep, soft){
   if (!ed) return;
   dictStop(true);
   const e = ed; ed = null;
-  ied.hidden = true; iedTip.hidden = true; tbar.hidden = true; txtPal = false;
+  ied.hidden = true; iedTip.hidden = true; tbar.hidden = true; txtPal = false; iedGrip.hidden = true; gripDrag = null;
   updateBanner();
   if (document.activeElement === ied) ied.blur();
   if (e.kind === 'info') { if (!keep) doc.info[e.k] = e.orig; }
@@ -9371,7 +9379,10 @@ ied.addEventListener('keydown', e => {
   e.stopPropagation();
   if (!ed || e.isComposing || e.keyCode === 229) return;
   if ((e.metaKey || e.ctrlKey) && !e.altKey && ed.kind === 'text' && /^[biu]$/i.test(e.key)) { e.preventDefault(); const k = e.key.toLowerCase(); txtAct(k === 'i' ? 'it' : k); return; }
-  if (e.key === 'Enter' && !(ed.multi && (e.shiftKey || e.altKey))) { e.preventDefault(); edClose(true); }
+  /* En un texto, Intro baja a la línea siguiente, como en un procesador de textos. Se termina con OK, tocando fuera,
+     con ⌘ Intro (Ctrl + Intro en Windows) o con Esc. En el cajetín y en los recuadros, Intro termina. */
+  if (e.key === 'Enter' && ed.multi && (e.metaKey || e.ctrlKey)) { e.preventDefault(); edClose(true); }
+  else if (e.key === 'Enter' && !ed.multi) { e.preventDefault(); edClose(true); }
   else if (e.key === 'Escape') { e.preventDefault(); edClose(true); }
   else if (e.key === 'Tab' && ed.kind === 'info') {
     e.preventDefault();
@@ -9386,11 +9397,40 @@ ied.addEventListener('blur', e => {
   if ((e.relatedTarget && tbar.contains(e.relatedTarget)) || performance.now() - tbarHold < 600) { setTimeout(() => { if (ed && document.activeElement !== ied) { try { ied.focus({preventScroll:true}); } catch (er) { ied.focus(); } } }, 0); return; }
   edClose(true, samePropField(e.relatedTarget));
 });
+/* El asa del texto abierto: arrastrándola, el texto se mueve por la hoja (de medio en medio milímetro) sin dejar de
+   escribir. Las flechas del teclado siguen moviendo el cursor del texto. */
+let gripDrag = null;
+iedGrip.addEventListener('pointerdown', e => {
+  if (!ed || ed.kind !== 'text') return;
+  e.preventDefault(); e.stopPropagation(); tbarHold = performance.now();
+  const el = byId(ed.id); if (!el) return;
+  gripDrag = {id:e.pointerId, px:e.clientX, py:e.clientY, x:el.x, y:el.y, moved:false};
+  try { iedGrip.setPointerCapture(e.pointerId); } catch (er) {}
+  iedGrip.classList.add('on');
+});
+iedGrip.addEventListener('pointermove', e => {
+  if (!gripDrag || e.pointerId !== gripDrag.id || !ed) return;
+  e.preventDefault(); tbarHold = performance.now();
+  const el = byId(ed.id); if (!el) return;
+  const dx = (e.clientX - gripDrag.px) / view.s, dy = (e.clientY - gripDrag.py) / view.s;
+  const nx = Math.round((gripDrag.x + dx) * 2) / 2, ny = Math.round((gripDrag.y + dy) * 2) / 2;
+  if (nx === el.x && ny === el.y) return;
+  el.x = nx; el.y = ny; gripDrag.moved = true;
+  rerenderEl(el); renderOverlay(); edPlace();
+});
+const gripEnd = e => {
+  if (!gripDrag || (e && e.pointerId !== gripDrag.id)) return;
+  const moved = gripDrag.moved; gripDrag = null; iedGrip.classList.remove('on'); tbarHold = performance.now();
+  if (moved && ed) { const el = byId(ed.id); if (el && sel.size === 1 && sel.has(el.id)) renderProps(); }
+  if (ed && document.activeElement !== ied) { try { ied.focus({preventScroll:true}); } catch (er) { ied.focus(); } }
+};
+iedGrip.addEventListener('pointerup', gripEnd); iedGrip.addEventListener('pointercancel', gripEnd); iedGrip.addEventListener('lostpointercapture', gripEnd);
+iedGrip.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
 /* Un clic en la hoja no debe llevarse el foco del cuadro de escritura ni seleccionar nada de la página. */
 svg.addEventListener('mousedown', e => e.preventDefault());
 /* Tocar o hacer clic en cualquier otro sitio termina la escritura (Safari no quita el foco al pulsar un botón). */
 document.addEventListener('pointerdown', e => {
-  if (!ed || e.target === ied || tbar.contains(e.target)) return;
+  if (!ed || e.target === ied || tbar.contains(e.target) || iedGrip.contains(e.target)) return;
   /* Con «Solo Apple Pencil», un dedo o la palma sobre el plano no cortan lo que se está escribiendo. */
   if (e.pointerType === 'touch' && svg.contains(e.target) && pencilOnly()) return;
   edClose(true, samePropField(e.target));
@@ -9459,7 +9499,7 @@ function txtCtlHTML(st, edit){
     + `<button class="tx tx-u" type="button" data-tx="u" aria-pressed="${!!st.u}" aria-label="Subrayado" title="Subrayado (${MODK}U)">S</button>`
     + `<button class="tx" type="button" data-tx="ff" aria-label="Tipo de letra: ${FFN[st.ff || '']}. Toca para cambiarlo" title="Tipo de letra"><span style="font-family:${FFCSS[st.ff || ''].replace(/"/g, '&quot;')}">Aa</span> ${FFN[st.ff || '']}</button>`
     + `<button class="tx" type="button" data-tx="col" aria-expanded="${txtPal}" aria-label="Color: ${hesc(cn)}" title="Color"><span class="tx-dot" style="background:${col}"></span></button>`
-    + (edit ? `<span class="tx-sep"></span>${micBtnHTML()}<button class="tx ok" type="button" data-tx="ok" title="Terminar (Intro). Otra línea: Mayúsculas + Intro">OK</button>` : '')
+    + (edit ? `<span class="tx-sep"></span>${micBtnHTML()}<button class="tx ok" type="button" data-tx="ok" title="Terminar (${MODK} Intro o Esc). Intro: otra línea">OK</button>` : '')
     + (txtSzPal ? `<div class="bpal szpal">${TSIZES.map(v => `<button type="button" class="szb${Math.abs(v - st.size) < 0.01 ? ' on' : ''}" data-tx="sz" data-v="${v}" aria-label="${fmtMm(v)} milímetros"><b>${fmtMm(v)}</b><span>${ptOf(v)} pt</span></button>`).join('')}<span class="szpal-n">mm de alto · pt aproximados</span></div>` : '')
     + (txtPal ? `<div class="bpal">${palGridHTML(col, c => `data-tx="c" data-v="${c}"`, true)}${edit ? '' : `<label class="sw sw-any" title="Otro color"><input type="color" id="tx-any" value="${col}" aria-label="Otro color"></label><span class="bpal-n">Otro color</span>`}</div>` : '');
 }
