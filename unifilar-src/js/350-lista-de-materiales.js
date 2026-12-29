@@ -475,6 +475,7 @@ function rebtCheck(){
   igas.forEach(g => {
     const In = numOf(g.p.In);
     if (isNaN(In)) add('warn', `${nameOf(g)}: no tiene intensidad indicada (mínimo ${REG.iga.minA} A).`, 'ITC-BT-25, 2.1', [g.id]);
+    else if (In < REG.iga.minA && calcSet(doc).uso !== 'viv') add('info', `${nameOf(g)}: ${fmtN(In)} A. El mínimo de ${REG.iga.minA} A es para viviendas; en un local o un garaje manda su potencia prevista.`, 'ITC-BT-10', [g.id]);
     else if (In < REG.iga.minA) add('ko', `${nameOf(g)}: ${fmtN(In)} A. El IGA tiene que ser de ${REG.iga.minA} A como mínimo.`, 'ITC-BT-25, 2.1', [g.id]);
     else add('ok', `${nameOf(g)}: ${fmtN(In)} A, por encima del mínimo de ${REG.iga.minA} A.`, 'ITC-BT-25, 2.1', [g.id]);
     if (REG.iga.omnipolar && String(g.p.polos || '').toUpperCase().replace(/\s/g, '') === '1P') add('ko', `${nameOf(g)}: es de 1 polo. El IGA tiene que ser de corte omnipolar (fase y neutro).`, 'ITC-BT-25, 2.1', [g.id]);

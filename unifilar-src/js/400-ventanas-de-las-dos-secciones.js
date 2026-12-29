@@ -1,10 +1,10 @@
 /* =============================== Ventanas de las dos secciones =============================== */
 /* Pestañas comunes: cuadro de vivienda, recarga y motores */
-const GTABS = [['gen', 'Vivienda'], ['ve', 'Recarga de vehículo eléctrico'], ['mot', 'Motores y bombas'], ['fv', 'Fotovoltaica y condensadores']];
+const GTABS = [['gen', 'Vivienda'], ['ve', 'Recarga de vehículo eléctrico'], ['mot', 'Motores y bombas'], ['fv', 'Fotovoltaica y condensadores'], ['bl', 'Edificios, locales y garajes']];
 const gtabsHTML = cur => `<div class="gtabs" role="tablist">${GTABS.map(([k, t]) => `<button class="gtab" type="button" role="tab" data-gtab="${k}" aria-selected="${k === cur}">${t}</button>`).join('')}</div>`;
 function openSec(k){
   closeModals();
-  if (k === 'gen') genOpen(); else if (k === 've') veOpen(); else if (k === 'mot') motOpen(); else if (k === 'fv') fvOpen();
+  if (k === 'gen') genOpen(); else if (k === 've') veOpen(); else if (k === 'mot') motOpen(); else if (k === 'fv') fvOpen(); else if (k === 'bl') blOpen();
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-gtab]'); if (t && t.getAttribute('aria-selected') !== 'true') openSec(t.dataset.gtab); });
 const chipsOf = (attr, vals, cur) => vals.map(([v, t]) => `<button class="chip" type="button" ${attr}="${hesc(String(v))}" aria-pressed="${String(v) === String(cur)}">${t}</button>`).join('');

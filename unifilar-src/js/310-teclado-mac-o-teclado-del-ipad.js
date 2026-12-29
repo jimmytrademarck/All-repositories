@@ -347,12 +347,12 @@ function plByText(t){
     : /aire|clima|split|bomba de calor|aerotermia/.test(t) ? 'C9' : /calefac|radiador|emisor|suelo radiante/.test(t) ? 'C8' : /recarga|vehiculo|coche|wallbox/.test(t) ? 'C13'
     : /frigo|nevera|congelador|extractor|campana/.test(t) ? 'C2' : '';
 }
-function plOf(d, big){
+function plOf(d, big, tri){
   const els = (d && d.els) || [];
   const frames = els.filter(e => e && e.type === 'frame' && isFinite(e.x) && isFinite(e.y) && isFinite(e.w) && isFinite(e.h) && String(e.s || '').trim())
     .map(f => ({f, name:String(f.s).trim().replace(/\s+/g, ' ').slice(0, 60), a:f.w * f.h}));
   const roomOf = e => { let best = null; frames.forEach(r => { if (e.x >= r.f.x && e.x <= r.f.x + r.f.w && e.y >= r.f.y && e.y <= r.f.y + r.f.h && (!best || r.a < best.a)) best = r; }); return best; };
-  const rooms = new Map(), skipped = [], pts = {}, ve = [];
+  const rooms = new Map(), skipped = [], pts = {}, ve = [], tf = [];
   const room = r => { const nm = r ? r.name : 'Fuera de las estancias'; if (!rooms.has(nm)) rooms.set(nm, {name:nm, kind:r ? plKind(nm) : 'otro', luz:0, tomas:0, otros:[], ids:[], fuera:!r}); return rooms.get(nm); };
   frames.forEach(r => room(r));
   const add = (c, R, id) => { (pts[c] = pts[c] || []).push({room:R.name, id}); R.ids.push(id); };
@@ -362,7 +362,11 @@ function plOf(d, big){
     if (PL_LUZ.has(k)) { const R = room(roomOf(e)); R.luz++; add('C1', R, e.id); return; }
     if (k === 'toma') {
       const R = room(roomOf(e)), tipo = plNorm(p.tipo);
-      if (/3p/.test(tipo)) { skipped.push({n:'Toma trifásica' + (txt ? ' «' + txt + '»' : ''), room:R.name, id:e.id}); return; }
+      if (/3p/.test(tipo)) {
+        if (tri) { R.tomas++; R.ids.push(e.id); tf.push({k:'toma', In:/32/.test(tipo) ? 32 : 16, txt, room:R.name, id:e.id}); }
+        else skipped.push({n:'Toma trifásica' + (txt ? ' «' + txt + '»' : ''), room:R.name, id:e.id, tri:true});
+        return;
+      }
       let c = /25/.test(tipo) ? 'C3' : plByText(txt);
       if (c === 'C8' || c === 'C9' || c === 'C13') c = c; else if (!c) c = (R.kind === 'bano' || R.kind === 'cocina') ? 'C5' : 'C2';
       R.tomas++; add(c, R, e.id); if (c === 'C13') ve.push({pot:NaN, id:e.id, room:R.name});
@@ -372,6 +376,13 @@ function plOf(d, big){
     if (k === 'carga') c = plByText(txt);
     if (k === 'termo' || k === 'clima') c = PL_REC[k];
     if (c) { const R = room(roomOf(e)); R.otros.push(String(p.nombre || SYM[k].n).slice(0, 40)); if (c === 'C13') ve.push({pot:numOf(p.pot), id:e.id, room:R.name}); else add(c, R, e.id); return; }
+    /* Motores trifásicos: con suministro trifásico, cada uno con su circuito (ITC-BT-47) */
+    if (k === 'motor' && /3/.test(String(p.fases || '3~'))) {
+      const R = room(roomOf(e));
+      if (tri) { R.otros.push('Motor' + (p.ref ? ' ' + p.ref : '')); R.ids.push(e.id); tf.push({k:'motor', kw:numOf(p.pot), txt:String(p.ref || ''), room:R.name, id:e.id}); }
+      else skipped.push({n:'Motor trifásico' + (p.ref ? ' ' + p.ref : ''), room:R.name, id:e.id, tri:true});
+      return;
+    }
     /* Lo que no es de una vivienda: se avisa para ponerlo a mano */
     const cat = SYM[k].cat;
     if (cat === 'rec' && !BOM_SKIP.has(k)) skipped.push({n:String(p.nombre || SYM[k].n), room:room(roomOf(e)).name, id:e.id});
@@ -395,7 +406,18 @@ function plOf(d, big){
   });
   ['C8', 'C9', 'C10'].forEach(c => { if (pts[c] && pts[c].length) { if (c === 'C10' && pts[c].length > 1) { put('C10', 'C10', pts[c].slice(0, 1)); put(c12(), 'C10', pts[c].slice(1), 'Adicional de C10 (secadora)'); } else put(c, c, pts[c]); } });
   ve.forEach((v, i) => { const big7 = v.pot >= 7000; circ.push({c:ve.length > 1 ? 'C13.' + (i + 1) : 'C13', base:'C13', d:PL_DESC.C13, In:big7 ? '32' : '16', cable:big7 ? '2×6+T mm²' : '2×2,5+T mm²', n:1, rooms:[v.room], ids:[v.id], ve:true}); });
-  const cn = c => { const m = /^C(\d+)(?:\.(\d+))?/.exec(c) || [0, 99, 0]; return +m[1] * 100 + (+m[2] || 0); };
+  /* Trifásicos: tomas de 16 o 32 A (3P+N+T) y motores, cada uno en su circuito de 4 polos */
+  let nT = 0, nM = 0;
+  tf.forEach(t => {
+    if (t.k === 'toma') {
+      const cb = CAB.elegir({Ib:t.In, In:t.In, tri:true, met:'B1', ins:'PVC', min:2.5});
+      circ.push({c:'TF' + (++nT), base:'TF', d:'Toma trifásica ' + t.In + ' A' + (t.txt ? ' ' + t.txt : ''), In:String(t.In), cable:cb ? CAB.txt(cb.s, 4) : '4×2,5+T mm²', n:1, rooms:[t.room], ids:[t.id], polos:'4P', curva:'C', tf:true});
+    } else {
+      const kw = t.kw > 0 ? t.kw : 0, f = kw ? blFuerza('M' + (nM + 1), 'Motor', kw * 1000, true, 20, true) : null;
+      circ.push({c:'M' + (++nM), base:'M', d:'Motor ' + (kw ? fmtN(kw) + ' kW' : 'trifásico') + (t.txt ? ' ' + t.txt : ''), In:f ? f.In : '16', cable:f && f.cable ? f.cable : '4×2,5+T mm²', n:1, rooms:[t.room], ids:[t.id], polos:'4P', curva:'D', tf:true, pot:kw ? String(Math.round(kw * 1000)) : ''});
+    }
+  });
+  const cn = c => { const m = /^C(\d+)(?:\.(\d+))?/.exec(c); return m ? +m[1] * 100 + (+m[2] || 0) : /^TF/.test(c) ? 9000 + (+c.slice(2) || 0) : 9500 + (+String(c).replace(/\D/g, '') || 0); };
   circ.sort((a, b) => cn(a.c) - cn(b.c));
   /* Electrificación (ITC-BT-25, 2.3): elevada con circuitos adicionales, calefacción, aire, secadora, recarga o más de 160 m² */
   const elevada = !!big || circ.some(x => /^C(6|7|8|9|10|11|12|13)/.test(x.c));
@@ -415,22 +437,29 @@ function plOf(d, big){
   if (!frames.length) notes.unshift('No hay estancias: pon cada una en un «Recuadro» con su nombre (Salón, Cocina, Baño…). Así se sabe qué tomas son del baño y de la cocina (C5).');
   ['C3', 'C4', 'C5'].forEach(c => { if (!(pts[c] || []).length) notes.push(`${c} (${PL_DESC[c].toLowerCase()}) no tiene puntos en el plano, pero es de la electrificación básica: se pone igual.`); });
   if (skipped.length) notes.push('No se pasan solos (ponlos a mano en el unifilar): ' + skipped.map(s => s.n + ' (' + s.room + ')').join(', ') + '.');
+  if (skipped.some(s => s.tri)) notes.push('Para pasar las tomas y los motores trifásicos, elige «Trifásico 400 V»: cada uno sale con su circuito de 4 polos.');
   const nPts = Object.values(pts).reduce((a, l) => a + l.length, 0) + ve.length;
-  return {rooms:[...rooms.values()], circ, elevada, iga:elevada ? '40' : '25', pot:elevada ? 9200 : 5750, notes, skipped, nPts, frames:frames.length};
+  return {rooms:[...rooms.values()], circ, elevada, tri:!!tri, iga:tri ? '25' : elevada ? '40' : '25', pot:elevada ? 9200 : 5750, notes, skipped, nPts:nPts + tf.length, frames:frames.length};
 }
 /* Diferenciales: como mucho 5 circuitos cada uno; la recarga, con el suyo propio (ITC-BT-52) */
 function plCfg(d, P){
-  const max = (REG.dif && REG.dif.maxCircuitos) || 5, C = P.circ.map(x => ({c:x.c, d:x.d + (x.n > 1 && !x.ve ? ' · ' + x.n + (x.base === 'C1' ? ' puntos' : ' tomas') : ''), In:x.In, cable:x.cable}));
+  const max = (REG.dif && REG.dif.maxCircuitos) || 5, C = P.circ.map(x => {
+    const o = {c:x.c, d:x.d + (x.n > 1 && !x.ve ? ' · ' + x.n + (x.base === 'C1' ? ' puntos' : ' tomas') : ''), In:x.In, cable:x.cable};
+    if (x.polos) o.polos = x.polos; if (x.curva) o.curva = x.curva; if (x.pot) o.pot = x.pot;
+    return o;
+  });
   const by = re => C.filter(x => re.test(x.c));
-  const fam = [by(/^C(1|2|5|6|7)(\.|$)/), by(/^C(3|4|10|12)(\.|$)/), by(/^C(8|9)(\.|$)/)];
+  const fam = [by(/^C(1|2|5|6|7)(\.|$)/), by(/^C(3|4|10|12)(\.|$)/), by(/^C(8|9)(\.|$)/), by(/^(TF|M)\d/)];
   const grupos = [];
-  fam.forEach(f => { for (let i = 0; i < f.length; i += max) grupos.push({In:'40', sens:'30', clase:'A', circ:f.slice(i, i + max)}); });
+  fam.forEach(f => { for (let i = 0; i < f.length; i += max) { const cs = f.slice(i, i + max), mx = Math.max(40, ...cs.map(x => +x.In || 0)); grupos.push({In:String(DIF_STD.find(v => v >= mx) || 125), sens:'30', clase:'A', circ:cs}); } });
   by(/^C13/).forEach(x => grupos.push({In:'40', sens:'30', clase:'A', circ:[x]}));
-  return {name:(projOf(d) ? projOf(d).name : d.name) + ' · unifilar', tri:false, iga:P.iga, sob:true, di:'DI ' + (P.elevada ? '2×10+T' : '2×6+T') + ' mm²', grupos};
+  /* Trifásico: IGA y diferenciales de 4 polos, derivación de 4 conductores y los circuitos de una fase repartidos entre L1, L2 y L3 */
+  if (P.tri) fasesAuto(grupos);
+  return {name:(projOf(d) ? projOf(d).name : d.name) + ' · unifilar', tri:!!P.tri, iga:P.iga, sob:true, di:'DI ' + (P.tri ? '4×6+T' : P.elevada ? '2×10+T' : '2×6+T') + ' mm²', grupos};
 }
 function plCreate(){
   if (!doc) return;
-  const P = plOf(doc, plOpen.big);
+  const P = plOf(doc, plOpen.big, plOpen.tri);
   if (!P.nPts) { toast('El plano no tiene puntos de luz, tomas ni receptores.'); return; }
   commit();
   let d;
@@ -452,7 +481,7 @@ function plOpen(){
   if (!doc) return;
   if (sim) setSim(false);
   if (wireDraft) finishDraft();
-  const P = plOf(doc, plOpen.big), e = s => hesc(String(s == null ? '' : s));
+  const P = plOf(doc, plOpen.big, plOpen.tri), e = s => hesc(String(s == null ? '' : s));
   const R = P.rooms.filter(r => r.ids.length || r.otros.length || !r.fuera);
   const body = !P.nPts ? `<p class="hint" style="margin:0">Este esquema no tiene puntos de luz, tomas ni receptores de vivienda. Dibuja el plano con los símbolos de «Planos de vivienda», «Receptores» y «Alumbrado», pon cada estancia en un «Recuadro» con su nombre y vuelve aquí.</p>`
     : `<p class="hint" style="margin:0">Cuenta los puntos de luz, las tomas y los receptores de cada estancia (cada estancia es un «Recuadro» con su nombre) y los reparte en los circuitos de la ITC-BT-25 con los límites de la Tabla 1. Lo que escribas en la referencia de una toma (Lavadora, Frigorífico, Horno…) dice a qué circuito va.</p>
@@ -465,14 +494,18 @@ function plOpen(){
       </tbody></table></div>
     </div>
     <div class="chips" role="group" aria-label="Superficie útil"><span class="fl" style="align-self:center">Más de 160 m² útiles</span><button class="chip" type="button" data-plbig="0" aria-pressed="${String(!plOpen.big)}">No</button><button class="chip" type="button" data-plbig="1" aria-pressed="${String(!!plOpen.big)}">Sí</button></div>
-    <p class="pl-sum"><b>Electrificación ${P.elevada ? 'elevada' : 'básica'}</b>: ${fmtW(P.pot)}, IGA de ${P.iga} A, derivación individual de ${P.elevada ? '10' : '6'} mm² y ${plCfg(doc, P).grupos.length} diferenciales de 30 mA tipo A (como mucho 5 circuitos cada uno${P.circ.some(c => c.ve) ? '; la recarga con el suyo' : ''}).</p>
+    <div class="chips" role="group" aria-label="Suministro"><span class="fl" style="align-self:center">Suministro</span><button class="chip" type="button" data-pltri="0" aria-pressed="${String(!plOpen.tri)}">Monofásico 230 V</button><button class="chip" type="button" data-pltri="1" aria-pressed="${String(!!plOpen.tri)}">Trifásico 400 V</button></div>
+    <p class="pl-sum"><b>Electrificación ${P.elevada ? 'elevada' : 'básica'}</b>: ${fmtW(P.pot)}, ${P.tri ? `trifásico 400/230 V, IGA de ${P.iga} A de 4 polos, derivación individual de 4×6+T mm², ${plCfg(doc, P).grupos.length} diferenciales de 4 polos de 30 mA tipo A (como mucho 5 circuitos cada uno${P.circ.some(c => c.ve) ? '; la recarga con el suyo' : ''}) y los circuitos de una fase repartidos entre L1, L2 y L3` : `IGA de ${P.iga} A, derivación individual de ${P.elevada ? '10' : '6'} mm² y ${plCfg(doc, P).grupos.length} diferenciales de 30 mA tipo A (como mucho 5 circuitos cada uno${P.circ.some(c => c.ve) ? '; la recarga con el suyo' : ''})`}.</p>
     ${P.notes.length ? `<ul class="rl">${P.notes.map(n => `<li class="ri warn"><span class="rico">!</span><div><p>${e(n)}</p></div></li>`).join('')}</ul>` : ''}`;
   $('#pl-body').innerHTML = body;
   $('#pl-go').disabled = !P.nPts;
   if ($('#m-plano').hidden) { closeModals(); openModal('#m-plano'); }
 }
 
-$('#pl-body').addEventListener('click', e => { const b = e.target.closest('[data-plbig]'); if (b) { plOpen.big = b.dataset.plbig === '1'; plOpen(); } });
+$('#pl-body').addEventListener('click', e => {
+  const b = e.target.closest('[data-plbig]'); if (b) { plOpen.big = b.dataset.plbig === '1'; plOpen(); return; }
+  const t = e.target.closest('[data-pltri]'); if (t) { plOpen.tri = t.dataset.pltri === '1'; plOpen(); }
+});
 $('#pl-go').addEventListener('click', plCreate);
 $('#rebt-body').addEventListener('click', e => { if (e.target.closest('[data-plano]')) plOpen(); });
 

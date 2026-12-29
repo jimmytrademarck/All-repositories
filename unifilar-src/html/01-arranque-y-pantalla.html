@@ -126,6 +126,7 @@
         <button class="btn pri" type="button" id="h-ve">Recarga de vehículo eléctrico</button>
         <button class="btn pri" type="button" id="h-mot">Motores y bombas</button>
         <button class="btn pri" type="button" id="h-fv">Fotovoltaica y condensadores</button>
+        <button class="btn pri" type="button" id="h-bl">Edificios, locales y garajes</button>
         <button class="btn dark" type="button" id="h-new">Esquema en blanco</button>
         <button class="btn" type="button" id="h-import">Abrir archivo o plano</button>
         <button class="btn" type="button" id="h-conv2d" title="Lee un unifilar en PDF (o DXF, SVG, QElectroTech) y lo convierte en un cuadro en 2D">Convertir unifilar PDF a 2D</button>
@@ -307,6 +308,14 @@
     <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mf-t">
       <div class="mhead"><h2 id="mf-t">Fotovoltaica y condensadores</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
       <div id="fv-body" style="display:grid;gap:12px"></div>
+    </div>
+  </div>
+
+  <!-- Edificios, locales y garajes (ITC-BT-10, 14, 15, 16 y 28) -->
+  <div class="modal" id="m-bl" hidden>
+    <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="mb-t">
+      <div class="mhead"><h2 id="mb-t">Edificios, locales y garajes</h2><button class="btn rebt-b" type="button" data-norma="bl" title="Lo que piden las ITC-BT-10, 14, 15, 16 y 28">ITC-BT-10 y 28</button><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div id="bl-body" style="display:grid;gap:12px"></div>
     </div>
   </div>
 

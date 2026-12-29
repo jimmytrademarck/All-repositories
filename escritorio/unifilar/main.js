@@ -160,10 +160,14 @@ function smokeTest(win) {
         r.marcas = E.bomOf(dv).items.every(x => typeof x.key === 'string') && E.mkLearn({}) === 0;
         const pl = E.plOf(U.normDoc({id:'pl', name:'p', els:[{type:'frame', id:'f', x:0, y:0, w:100, h:100, s:'Baño'}, {type:'sym', id:'a', k:'lampara', x:10, y:10, r:0, p:{}}, {type:'sym', id:'b', k:'toma', x:20, y:20, r:0, p:{}}]}));
         r.plano = (pl.circ.find(c => c.c === 'C5') || {}).n;
+        /* Edificios, locales y garajes, y el plano en trifásico */
+        E.blReset('edif'); r.edificio = E.blDoc(E.BG).els.filter(e => e.type === 'sym').length;
+        E.blReset('gar'); r.garaje = E.blDoc(E.BG).els.filter(e => e.type === 'sym').length;
+        r.trifasico = E.plCfg({name:'p'}, E.plOf(U.normDoc({id:'pt', name:'p', els:[{type:'sym', id:'t', k:'toma', x:20, y:20, r:0, p:{tipo:'16 A 3P+N+T'}}, {type:'sym', id:'a', k:'lampara', x:10, y:10, r:0, p:{}}]}), false, true)).tri === true;
         E.addSheet(); r.hojas = E.projSheets(U.doc.proj.id).length;
         r.ok = r.nativo && r.inicio === 5 && r.aviso && r.recarga > 20 && r.motor > 20 && r.guardado && r.pdf > 5000 && r.simulacion
           && r.dxf > 10000 && r.materiales > 5 && r.boletin > 0 && r.hojas === 2 && r.numeros === 12 && r.referencias > 10 && r.regleta
-          && r.calculos > 0 && r.cortocircuito > 0 && r.fotovoltaica >= 7 && r.condensadores > 8 && r.etiquetas > 2 && r.buscar > 5 && r.memoria > 20000 && r.marcas && r.plano === 1;
+          && r.calculos > 0 && r.cortocircuito > 0 && r.fotovoltaica >= 7 && r.condensadores > 8 && r.etiquetas > 2 && r.buscar > 5 && r.memoria > 20000 && r.marcas && r.plano === 1 && r.edificio > 10 && r.garaje > 10 && r.trifasico;
         return JSON.stringify(r);
       })()`));
       clearTimeout(timer); done(r.ok ? 0 : 1, r);

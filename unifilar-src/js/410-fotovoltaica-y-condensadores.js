@@ -220,7 +220,18 @@ const NORMA = {
     ['Ascensores y grúas (6)', 'La intensidad a plena carga es la de subir la carga normal a su velocidad, multiplicada por 1,3.'],
     ['Caída de tensión (ITC-BT-19)', '5 % como máximo en los circuitos de fuerza de instalaciones interiores (3 % en las viviendas).'],
     ['Piscinas (ITC-BT-31)', 'Diferencial de 30 mA. En el volumen 0, muy baja tensión de seguridad a 12 V en alterna, con el transformador de seguridad fuera de los volúmenes 0, 1 y 2.'],
-    ['Variadores', 'Las fugas pueden llevar continua: diferencial tipo B en los trifásicos (F o B en los monofásicos) y cable apantallado al motor, como dice el fabricante.']]}
+    ['Variadores', 'Las fugas pueden llevar continua: diferencial tipo B en los trifásicos (F o B en los monofásicos) y cable apantallado al motor, como dice el fabricante.']]},
+  bl:{t:'Edificios, locales y garajes · ITC-BT-10, 14, 15, 16 y 28', items:[
+    ['Viviendas (ITC-BT-10, 2 y 3.1)', 'Electrificación básica, 5750 W como mínimo; elevada, 9200 W (más electrodomésticos, calefacción o aire acondicionado, más de 160 m², o recarga en una unifamiliar). La carga es la media de las viviendas por el coeficiente de la tabla 1: 1, 2, 3, 3,8, 4,6, 5,4, 6,2, 7, 7,8, 8,5 … 15,3 con 21, y 15,3 + (n − 21)·0,5 con más. Con tarifa nocturna, el número de viviendas.'],
+    ['Servicios generales (3.2)', 'Ascensores, grupos de presión, calefacción o frío centrales, alumbrado de portal, escalera y zonas comunes y el resto del servicio general, sumados sin simultaneidad.'],
+    ['Locales y oficinas (3.3)', '100 W por m² y planta como mínimo, con un mínimo de 3450 W a 230 V por local, simultaneidad 1. En una concentración de industrias, 125 W/m² y 10350 W por local (4.2).'],
+    ['Garajes (3.4)', '10 W por m² y planta con ventilación natural y 20 W con ventilación forzada, con un mínimo de 3450 W a 230 V, simultaneidad 1.'],
+    ['Recarga del vehículo eléctrico (5.2 e ITC-BT-52, 4)', 'En aparcamientos de propiedad horizontal, 3680 W por el 10 % de las plazas construidas. En los esquemas colectivos (1a, 1b y 1c), simultaneidad 0,3 con SPL y 1 sin SPL; en los demás, 1.'],
+    ['Línea general (ITC-BT-14)', 'Conductores unipolares de cobre o aluminio, 0,6/1 kV, no propagadores del incendio y con emisión de humos y opacidad reducida; mínimo 10 mm² de cobre o 16 mm² de aluminio, sin empalmes. Caída máxima del 0,5 % con los contadores totalmente concentrados y del 1 % con concentración parcial. Neutro y diámetro del tubo según la tabla 1.'],
+    ['Derivaciones individuales (ITC-BT-15)', 'Mínimo 6 mm² de cobre y un hilo de mando de 1,5 mm². Caída máxima del 1 % con los contadores totalmente concentrados, 0,5 % con concentración parcial y 1,5 % con un solo usuario sin línea general.'],
+    ['Centralización (ITC-BT-16)', 'Interruptor general de maniobra, obligatorio con más de dos usuarios: 160 A como mínimo hasta 90 kW y 250 A hasta 150 kW. Fusibles de seguridad de cada suministro en la unidad de embarrado. Con más de 16 contadores, en un local.'],
+    ['Pública concurrencia (ITC-BT-28, 1)', 'Garajes cerrados y cubiertos para más de 5 vehículos, bares, restaurantes, hoteles, etc., sea cual sea su ocupación. Comercios, oficinas con presencia de público, gimnasios, consultorios y otros, con más de 50 personas, a 1 persona por cada 0,8 m² útiles (sin pasillos, vestíbulos ni servicios).'],
+    ['Instalación (ITC-BT-28, 2 a 4)', 'Alumbrado de emergencia en todos. Alumbrado repartido para que un circuito no deje sin luz más de la tercera parte de las lámparas. Cuadro cerca de la entrada, fuera del alcance del público. Cables no propagadores del incendio y con emisión de humos y opacidad reducida. Suministro de reserva, entre otros, en aparcamientos subterráneos de más de 100 vehículos y comercios de más de 2000 m².']]}
 };
 function openNorma(k){
   const N = NORMA[k]; if (!N) return;
@@ -541,9 +552,11 @@ function generate(cfg){
     if (n > 1) { wire([[X, Y.id + 10], [X, Y.gbus]]); wire([[cx[0], Y.gbus], [cx[n - 1], Y.gbus]]); g.circ.forEach((c, j) => wire([[cx[j], Y.gbus], [cx[j], Y.pia - 10]]));
     } else wire([[X, Y.id + 10], [X, Y.pia - 10]]);
     g.circ.forEach((c, j) => {
-      sym('pia', cx[j], Y.pia, {In:c.In || '', curva:'C', polos:'1P+N', tipo:''});
+      sym('pia', cx[j], Y.pia, {In:c.In || '', curva:c.curva || 'C', polos:c.polos || '1P+N', tipo:''});
       wire([[cx[j], Y.pia + 10], [cx[j], Y.out - 10]]);
-      sym('salida', cx[j], Y.out, {circ: c.c === 'Otro' ? '' : String(c.c || '').trim(), desc:c.d || '', cable:c.cable || '', pot:'', extra:''});
+      const sp0 = {circ: c.c === 'Otro' ? '' : String(c.c || '').trim(), desc:c.d || '', cable:c.cable || '', pot:c.pot || '', extra:''};
+      if (c.fase) sp0.fase = c.fase;
+      sym('salida', cx[j], Y.out, sp0);
     });
   });
   return d;

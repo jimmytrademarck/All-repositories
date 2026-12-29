@@ -43,5 +43,6 @@ js/380-recarga-de-vehiculo-electrico-itc-bt.js
 js/390-motores-y-bombas-itc-bt-47.js
 js/400-ventanas-de-las-dos-secciones.js
 js/410-fotovoltaica-y-condensadores.js
+js/415-edificios-locales-y-garajes.js
 js/420-convertir-a-2d.js
 html/99-final.html
