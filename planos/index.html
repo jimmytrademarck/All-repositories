@@ -3916,8 +3916,9 @@ async function quotePDF(){
     else T1(cM + 20, y + 3.6, 'Precio', 2.9, {bold:true, anchor:'end'});
     T1(cI, y + 3.6, 'Importe', 2.9, {bold:true, anchor:'end'}); y += 9;
   };
-  const newPage = () => { pages.push(P); P = []; y = M; T1(M, y + 2, E.nombre || '', 3.4, {bold:true}); T1(W - M, y + 2, title + (num ? ' Nº ' + num : '') + ' · continuación', 3, {anchor:'end', c:mut}); y += 8; HL(M, y, W - M, 0.3, ink); y += 4; head(); };
-  const room = need => { if (y + need > H - 22) newPage(); };
+  /* página nueva: la cabecera de la tabla solo se repite si siguen filas de la tabla */
+  const newPage = withHead => { pages.push(P); P = []; y = M; T1(M, y + 2, E.nombre || '', 3.4, {bold:true}); T1(W - M, y + 2, title + (num ? ' Nº ' + num : '') + ' · continuación', 3, {anchor:'end', c:mut}); y += 8; HL(M, y, W - M, 0.3, ink); y += 6; if (withHead !== false) head(); };
+  const room = (need, withHead) => { if (y + need > H - 22) newPage(withHead); };
   /* cabecera: logo y datos de la empresa */
   y = M;
   let hL = 0;
@@ -3956,19 +3957,19 @@ async function quotePDF(){
   }
   /* totales */
   const tl = [hasMO ? ['Material', money(T.m)] : null, hasMO ? ['Mano de obra', money(T.o)] : null, ['Base imponible', money(T.base)], ['IVA ' + fmtNum(T.ivaP, 0) + ' %', money(T.iva)]].filter(Boolean);
-  room(tl.length * 5.2 + 16); y += 3;
+  room(tl.length * 5.2 + 16, false); y += 3;
   tl.forEach(([a, b]) => { T1(W - M - 62, y, a, 3.3, {c:mut}); T1(cI, y, b, 3.3, {anchor:'end'}); y += 5.2; });
   BOX(W - M - 66, y - 1.5, 66, 9, acc); T1(W - M - 62, y + 3, 'TOTAL', 4, {bold:true, c:'#1A170A'}); T1(cI, y + 3, money(T.tot), 4.4, {bold:true, anchor:'end', c:'#1A170A'}); y += 14;
   /* condiciones, pago y firmas */
   const notes = [B.notes || '', E.iban ? 'Pago por transferencia a ' + E.iban : ''].filter(Boolean).join('\n');
   if (notes.trim()) {
     const nl = wrapText(notes, 3, W - 2 * M, false);
-    room(8 + Math.min(nl.length, 14) * 4.2);
+    room(8 + Math.min(nl.length, 14) * 4.2, false);
     T1(M, y, 'Condiciones', 3.3, {bold:true}); y += 5;
-    nl.forEach(ln => { room(4.2); T1(M, y, ln, 3, {c:mut}); y += 4.2; });
+    nl.forEach(ln => { room(4.2, false); T1(M, y, ln, 3, {c:mut}); y += 4.2; });
     y += 3;
   }
-  room(30); y += 2;
+  room(30, false); y += 2;
   const fw = (W - 2 * M - 10) / 2;
   [[M, 'Por la empresa'], [M + fw + 10, 'Acepto el presupuesto (firma y fecha)']].forEach(([x, s]) => { P.push({t:'p', pts:[[x, y], [x + fw, y], [x + fw, y + 24], [x, y + 24]], close:true, w:0.2, c:line}); T1(x + 3, y + 4, s, 2.8, {c:mut}); });
   pages.push(P);
