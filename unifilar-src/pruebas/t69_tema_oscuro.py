@@ -15,11 +15,11 @@ def lum(p):
     c = [v / 255 for v in p[:3]]
     c = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-def contrast(png):
+def contrast(png, crop=True):
     """Contraste entre el fondo del botón (el color que más sale) y el píxel del texto que más se aparta de él."""
     im = Image.open(io.BytesIO(png)).convert('RGB')
     w, h = im.size
-    im = im.crop((int(w * 0.12), int(h * 0.12), int(w * 0.88), int(h * 0.88)))
+    if crop: im = im.crop((int(w * 0.12), int(h * 0.12), int(w * 0.88), int(h * 0.88)))
     cols = im.getcolors(1 << 20)
     bg = max(cols)[1]; lb = lum(bg)
     best = 1
@@ -52,27 +52,28 @@ async def run(b, mode, scheme):
             if c < worst: worst = c; which = await els[i].inner_text()
         chk(worst >= 4.5, f'{label}: el número se lee (contraste {worst:.1f}, el peor en «{which.strip()}»)')
         await page.screenshot(path=OUT + f'{mode}_{scheme}_{where}.png')
-    # Barra de la herramienta Texto
+    # Desplegable de la letra (sin escribir y escribiendo) y barra de arriba al escribir
     await tap('[data-tool="text"]'); await page.wait_for_timeout(200)
-    await tap('#banner [data-tx="szl"]'); await page.wait_for_timeout(200)
-    await check('barra', '#banner .szb', 'tamaños en la barra de Texto')
-    for sel in ['#banner [data-tx="sz-"]', '#banner [data-tx="b"]']:
+    await tap('#b-txtcfg'); await page.wait_for_timeout(250)
+    await check('desplegable', '#txtcfg .szb', 'tamaños en el desplegable de la letra')
+    for sel in ['#txtcfg [data-tx="sz-"]', '#txtcfg [data-tx="b"]', '#txtcfg [data-tx="ffv"][data-v=""]']:
         el = await page.query_selector(sel)
-        if el: chk(contrast(await el.screenshot()) >= 4.5, f'{sel} se lee')
-    await tap('#banner [data-tx="szl"]'); await page.wait_for_timeout(150)
-    # Escribiendo
+        chk(el and contrast(await el.screenshot()) >= 4.5, f'{sel} se lee')
+    lab = await page.query_selector('#txtcfg .tc-l')
+    chk(lab and contrast(await lab.screenshot(), False) >= 4.5, 'los rótulos del desplegable se leen')
+    await tap('#txtcfg [data-tx="cfgx"]'); await page.wait_for_timeout(150)
     await page.mouse.click(int(vp['width'] * 0.35), int(vp['height'] * 0.5)); await page.wait_for_timeout(300)
     await page.keyboard.type('Prueba'); await page.wait_for_timeout(100)
-    await tap('#tbar [data-tx="szl"]'); await page.wait_for_timeout(200)
-    await check('escribiendo', '#tbar .szb', 'tamaños al escribir')
-    on = await page.query_selector('#tbar .szb.on')
+    for sel in ['#banner [data-tx="mic"]', '#banner [data-tx="ok"]']:
+        el = await page.query_selector(sel)
+        chk(el and contrast(await el.screenshot()) >= 4.5, f'{sel} se lee')
+    await tap('#b-txtcfg'); await page.wait_for_timeout(250)
+    await check('escribiendo', '#txtcfg .szb', 'tamaños al escribir')
+    on = await page.query_selector('#txtcfg .szb.on')
     chk(on and contrast(await on.screenshot()) >= 4.5, 'el tamaño elegido se lee')
-    await tap('#tbar [data-tx="szl"]'); await page.wait_for_timeout(150)
-    await tap('#tbar [data-tx="col"]'); await page.wait_for_timeout(200)
-    lab = await page.query_selector('#tbar .cpal-l')
-    if lab: chk(contrast(await lab.screenshot()) >= 3, 'los rótulos de la paleta se leen')
     await page.screenshot(path=OUT + f'{mode}_{scheme}_paleta.png')
-    await tap('#tbar [data-tx="ok"]'); await page.wait_for_timeout(200)
+    await tap('#txtcfg [data-tx="cfgx"]'); await page.wait_for_timeout(150)
+    await tap('#banner [data-tx="ok"]'); await page.wait_for_timeout(200)
     chk(not errs, 'sin errores: ' + str(errs[:3]))
     await ctx.close()
 async def main():

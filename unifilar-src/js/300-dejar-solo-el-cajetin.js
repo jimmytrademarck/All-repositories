@@ -155,7 +155,7 @@ function renderProps(){
       const tcol = txtCol(el).toLowerCase() === '#000' ? '#000000' : txtCol(el).toLowerCase(), tcolIn = PAL_ALL.some(c => c[0] === tcol);
       h = fieldHTML('el', 's', 'Texto', el.s, {area:true})
         + `<div class="row" style="margin-top:-4px"><button class="btn grow1" type="button" data-act="tdict">${MIC_SVG.replace('<svg ', '<svg class="ico-mic" ')}Dictar</button></div>`
-        + '<p class="hint" style="margin-top:-4px">O escribe en el plano: toca otra vez el texto, o selecciónalo y escribe. Al escribir en el plano sale una barra para cambiar la letra, el color y dictar.</p>'
+        + '<p class="hint" style="margin-top:-4px">O escribe en el plano: toca otra vez el texto, o selecciónalo y escribe. La letra y el color, en la flechita ▾ junto a «Texto»; Dictar y OK, en la barra de arriba.</p>'
         + fieldHTML('el', 'size', 'Tamaño de letra', String(el.size), {u:'mm', num:true}) + chipsHTML('el', 'size', String(el.size), ['2', '2.5', '3.5', '5', '7', '10'], ['2', '2,5', '3,5', '5', '7', '10'])
         + `<div class="f"><select class="szsel" data-scope="el" data-k="size" aria-label="Todos los tamaños de letra">${(TSIZES.some(v => Math.abs(v - el.size) < 0.01) ? [] : [+el.size]).concat(TSIZES).map(v => `<option value="${v}"${Math.abs(v - el.size) < 0.01 ? ' selected' : ''}>${fmtMm(v)} mm · ${ptOf(v)} pt</option>`).join('')}</select></div>`
         + `<div class="f"><span class="fl">Estilo</span><div class="chips">`

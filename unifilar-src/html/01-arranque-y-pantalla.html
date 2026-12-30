@@ -41,6 +41,7 @@
     <button class="tb" data-tool="erase" type="button" title="Goma: toca o pasa por encima para borrar (E)"><svg class="ico" viewBox="0 0 24 24"><path d="M15.2 4.4l4.4 4.4a1.6 1.6 0 0 1 0 2.3L11 19.7H6.8l-2.4-2.4a1.6 1.6 0 0 1 0-2.3L12.9 4.4a1.6 1.6 0 0 1 2.3 0z"/><path d="M9.2 8.6l6.2 6.2M11 19.7h9"/></svg>Goma</button>
     <button class="tb" data-tool="wire" type="button" title="Cable (W)"><svg class="ico" viewBox="0 0 24 24"><path d="M5 19v-8h14V5"/><circle cx="5" cy="19" r="1.8"/><circle cx="19" cy="5" r="1.8"/></svg>Cable</button>
     <button class="tb" data-tool="text" type="button" title="Texto (T)"><svg class="ico" viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></svg>Texto</button>
+    <button class="tb tbcar" id="b-txtcfg" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="txtcfg" title="Letra del texto: tamaño, estilo, tipo y color" aria-label="Elegir la letra del texto"><svg class="ddchev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
     <button class="tb" data-tool="frame" type="button" title="Recuadro"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="1" stroke-dasharray="3 2.4"/></svg>Recuadro</button>
     <button class="tb" data-tool="addsym" type="button" title="Añadir símbolos: toca un símbolo del plano para guardarlo en Mis símbolos con el nombre que quieras"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><path d="M17 13.5v7M13.5 17h7"/></svg><span class="tl2">Añadir símbolos</span></button>
     <button class="tb sim" id="b-sim" type="button" aria-pressed="false" title="Simular"><svg class="ico" viewBox="0 0 24 24"><path d="M13 2L5 13.5h6L10 22l8-11.5h-6z"/></svg>Simular</button>
@@ -105,6 +106,7 @@
   </div>
 
   <!-- Menú desplegable de símbolos -->
+  <div class="dd txtcfg" id="txtcfg" hidden role="dialog" aria-label="Letra del texto"></div>
   <div class="dd" id="dd" hidden role="dialog" aria-label="Símbolos">
     <div class="dd-head"><input type="search" id="dd-q" placeholder="Buscar símbolo" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar símbolo"><button class="x" type="button" id="dd-x" aria-label="Cerrar">×</button></div>
     <p class="dd-tip" id="dd-tip">Toca un símbolo y luego el plano donde lo quieras (puedes poner varios), o arrástralo hasta su sitio.</p>

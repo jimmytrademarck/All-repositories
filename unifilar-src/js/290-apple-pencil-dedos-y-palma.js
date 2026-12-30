@@ -178,13 +178,17 @@ function updateBanner(){
     cls = 'sim';
     const sources = doc && doc.els.some(e => e.type === 'sym' && SYM[e.k].kind === 'source');
     h = `<span class="mtag">⚡ ${sources ? 'Simulación' : 'Simulación: falta una red o un generador'}</span><button class="bb" data-b="simreset" type="button">Reiniciar</button><button class="bb bx" data-b="simoff" type="button" aria-label="Salir de la simulación">✕</button>`;
+  } else if (ed) {
+    /* Escribiendo: Dictar y OK en esta barra fija de arriba; la letra, en la flechita ▾ de «Texto». */
+    const msg = ed.kind === 'text' ? 'Intro: otra línea' : ed.kind === 'info' ? 'Cajetín · ' + CAJ_NAMES[ed.k] + ' · Tab: siguiente' : 'Nombre del recuadro';
+    h = `<span class="mtag">${hesc(msg)}</span>${micBtnHTML()}<button class="tx ok" type="button" data-tx="ok" title="Terminar (${ed.kind === 'text' ? MODK + ' Intro' : 'Intro'} o Esc)">OK</button>`;
   } else if (tool === 'wire') {
     const dot = `<span class="dot" style="${swStyle(prefs.wireCol || 'negro')}"></span>`;
     if (wireDraft) h = `<span class="mtag">Cable: toca para hacer esquinas</span><button class="bb pri" data-b="wfinish" type="button">Terminar</button><button class="bb" data-b="wcancel" type="button">Cancelar</button>`;
     else h = `<button class="bb${wireKind === 'linea' ? ' on' : ''}" data-b="wk-linea" type="button">Línea</button><button class="bb${wireKind === 'barra' ? ' on' : ''}" data-b="wk-barra" type="button">Barra</button><button class="bb${wireKind === 'cable' ? ' on' : ''}" data-b="wk-cable" type="button" title="Cable grueso con su color, para cablear aparatos 2D">Cable 2D</button><button class="bb${wirePal ? ' on' : ''}" data-b="wcol" type="button" aria-label="Color del cable">${dot}Color</button>${stepBtns}`
       + (wirePal ? `<div class="bpal">${Object.keys(WCOL).map(k => `<button type="button" class="sw${(prefs.wireCol || 'negro') === k ? ' on' : ''}" data-b="wc-${k}" style="${swStyle(k)}" title="${hesc(wireColName(k))}" aria-label="${hesc(wireColName(k))}"></button>`).join('')}<div class="bpal-br"></div>${palGridHTML(/^#/.test(prefs.wireCol || '') ? prefs.wireCol : '', c => `data-b="wc-${c}"`)}<label class="sw sw-any" title="Otro color"><input type="color" id="wc-any" value="${/^#/.test(prefs.wireCol || '') ? prefs.wireCol : '#ff00aa'}" aria-label="Otro color"></label><span class="bpal-n">${hesc(wireColName(prefs.wireCol || 'negro'))}</span></div>` : '');
-  } else if (tool === 'text' && !(ed && ed.kind === 'text')) {
-    h = `<span class="mtag">Toca el plano para escribir</span>` + txtCtlHTML(txtDef(), false);
+  } else if (tool === 'text') {
+    h = `<span class="mtag">Toca el plano para escribir · la letra, en ▾ junto a Texto</span>`;
   } else if (tool === 'addsym') {
     h = `<span class="mtag">Toca un símbolo del plano para añadirlo a Mis símbolos</span><button class="bb pri" data-b="addsym-off" type="button">Terminar</button>`;
   } else if (tool === 'place' && SYM[placeKind]) {

@@ -64,10 +64,12 @@ async function launch(ud, extra, init) {
   check('si se cancela, no dice que se ha guardado', !t.includes('guardado'), t);
   // ---------- 4. Dictado: el del sistema ----------
   await ev(`(() => { const d = ${U}.doc; d.els.push({type:'text', id:'T1', x:40, y:40, s:'Hola', size:3.5, b:false, rot:0}); ${U}.redraw(); ${U}.edOpen('text', 'T1'); })()`); await win.waitForTimeout(300);
-  await win.click('#tbar [data-tx="mic"]'); await win.waitForTimeout(300);
+  await win.click('#banner [data-tx="mic"]'); await win.waitForTimeout(300);
   t = await ev("document.querySelector('#toast').textContent");
   check('«Dictar» explica el dictado del sistema y sigue escribiendo', t.includes('Para dictar') && await ev("document.activeElement.id") === 'ied', t);
-  check('las barras de letra dicen Ctrl en vez de ⌘', (await ev("document.querySelector('#tbar [data-tx=\"b\"]').title")).includes('Ctrl+B'));
+  await win.click('#b-txtcfg'); await win.waitForTimeout(250);
+  check('la letra dice Ctrl en vez de ⌘', (await ev("document.querySelector('#txtcfg [data-tx=\"b\"]').title")).includes('Ctrl+B') && await ev("document.activeElement.id") === 'ied');
+  await win.click('#txtcfg [data-tx="cfgx"]'); await win.waitForTimeout(150);
   await ev(`${U}.edClose(true)`); await win.waitForTimeout(600);
   // ---------- 3. Enlaces y navegación ----------
   await app.evaluate(({ shell }) => { global.__ext = []; shell.openExternal = async u => { global.__ext.push(u); }; });
